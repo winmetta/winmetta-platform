@@ -40,6 +40,14 @@ export const miniApps: readonly MiniApp[] = [
     description: 'miniAppConverterDescription',
     status: 'beta',
   },
+  {
+    id: 'pali-dictionary',
+    slug: 'pali-dictionary',
+    icon: 'pali-dictionary',
+    name: 'miniAppPaliDictionaryName',
+    description: 'miniAppPaliDictionaryDescription',
+    status: 'beta',
+  },
 ];
 
 export const miniAppBySlug = (slug: string): MiniApp | undefined =>
