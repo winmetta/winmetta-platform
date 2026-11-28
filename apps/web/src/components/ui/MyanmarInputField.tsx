@@ -67,6 +67,11 @@ export interface MyanmarInputFieldProps {
   /** Written in Unicode; shown in the box's font. */
   placeholder?: string;
   defaultValue?: string;
+  /**
+   * Puts text in the box (example words, "Also matches"). Written in what the box holds: glyph codes
+   * in Win Innwa, Unicode otherwise. A new `seq` fills again, even with the same text.
+   */
+  fill?: { raw: string; seq: number } | null;
   /** How long after the last key the font and the notices follow the text. Default 400. */
   settleMs?: number;
 }
@@ -134,6 +139,7 @@ export default function MyanmarInputField({
   maxLength,
   placeholder,
   defaultValue = '',
+  fill = null,
   settleMs = 400,
 }: MyanmarInputFieldProps) {
   const setting = useSyncExternalStore(
@@ -166,6 +172,14 @@ export default function MyanmarInputField({
     setRaw(next.raw);
     setExtraNotes(next.notes);
   }, [setting.method]);
+
+  const filledSeq = useRef(0);
+  useEffect(() => {
+    if (!fill || fill.seq === filledSeq.current) return;
+    filledSeq.current = fill.seq;
+    setExtraNotes([]);
+    setRaw(fill.raw);
+  }, [fill]);
 
   useEffect(() => {
     const field = fieldRef.current;

@@ -1,0 +1,137 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// The Pāḷi Dictionary mini app (docs/pali-dictionary.md), answered by the mock. `?mock=` scenarios
+// work only in a build made with PUBLIC_PALI_MOCK_SCENARIOS=true.
+const PATH = '/en/mini-apps/pali-dictionary/';
+const scenarios = process.env.PUBLIC_PALI_MOCK_SCENARIOS === 'true';
+
+// Typing before the page has hydrated would be lost, so wait for it.
+async function open(page: Page, path = PATH, method?: string) {
+  await page.addInitScript((saved) => {
+    const w = window as unknown as Record<string, unknown>;
+    w.sent = [];
+    w.umami = {
+      track: (name: string, data: unknown) =>
+        (w.sent as unknown[]).push({ name, data }),
+    };
+    if (saved)
+      localStorage.setItem(
+        'winmetta.input',
+        JSON.stringify({ method: saved, stackKey: true }),
+      );
+  }, method);
+  await page.goto(path);
+  await expect(page.locator('[data-ready="true"]')).toBeVisible();
+}
+
+const lookUp = (page: Page) =>
+  page.getByRole('button', { name: 'Look up' }).click();
+
+test('an example word fills the box and finds three dictionaries', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: 'ဓမ္မ', exact: true }).click();
+  await expect(page.locator('#dictionary-input')).toHaveValue('ဓမ္မ');
+  await lookUp(page);
+  await expect(
+    page.getByRole('heading', { name: 'ဓမ္မ', level: 2, exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText('Sample entries.')).toBeVisible();
+  await expect(page.getByText('Exact match')).toBeVisible();
+  await expect(page.getByText('3 dictionaries')).toBeVisible();
+  await expect(page.getByText('Read by OCR', { exact: true })).toBeVisible();
+  await expect(page.getByText('Volume 1 · page 11')).toBeVisible();
+});
+
+test('Win Innwa typing: Shift+F stacks, and the word is found', async ({
+  page,
+}) => {
+  await open(page, PATH, 'win-innwa');
+  await page.locator('#dictionary-input').focus();
+  await page.keyboard.type('"r');
+  await page.keyboard.press('Shift+F');
+  await page.keyboard.press('r');
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('heading', { name: 'ဓမ္မ', level: 2, exact: true }),
+  ).toBeVisible();
+});
+
+test('a word with no entry says so', async ({ page }) => {
+  await open(page);
+  await page.locator('#dictionary-input').fill('ဘောဇ');
+  await lookUp(page);
+  await expect(page.getByText(/No entry for ဘောဇ/)).toBeVisible();
+});
+
+test('"Also matches" looks the near word up', async ({ page }) => {
+  await open(page);
+  await page.locator('#dictionary-input').fill('ဓမ္မ');
+  await lookUp(page);
+  await page.getByRole('button', { name: 'ဓမ္မပဒ', exact: true }).click();
+  await expect(page.locator('#dictionary-input')).toHaveValue('ဓမ္မပဒ');
+  await expect(
+    page.getByRole('heading', { name: 'ဓမ္မပဒ', level: 2, exact: true }),
+  ).toBeVisible();
+});
+
+test('a shared link looks the word up', async ({ page }) => {
+  await open(page, `${PATH}?q=${encodeURIComponent('သတ္တ')}`);
+  await expect(
+    page.getByRole('heading', { name: 'သတ္တ', level: 2, exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('#dictionary-input')).toHaveValue('သတ္တ');
+});
+
+test('refuses a word that is too long', async ({ page }) => {
+  await open(page);
+  await page.locator('#dictionary-input').fill('ဓ'.repeat(70));
+  await lookUp(page);
+  await expect(page.getByText(/too long for one word/)).toBeVisible();
+});
+
+test('counts use without sending the word', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'ဓမ္မ', exact: true }).click();
+  await lookUp(page);
+  await expect(
+    page.getByRole('heading', { name: 'ဓမ္မ', level: 2, exact: true }),
+  ).toBeVisible();
+  const sent = (await page.evaluate(
+    () => (window as unknown as { sent: unknown[] }).sent,
+  )) as { name: string; data: Record<string, string> }[];
+  const names = sent.map((event) => event.name);
+  expect(names).toContain('pali_example');
+  expect(names).toContain('pali_lookup');
+  expect(sent.find((event) => event.name === 'pali_lookup')?.data).toEqual({
+    method: 'auto',
+    length: '1-5',
+    match: 'exact',
+    results: '2-3',
+    via: 'mock',
+  });
+  expect(JSON.stringify(sent)).not.toMatch(/[က-႟]/u);
+  expect(JSON.stringify(sent)).not.toContain('sample');
+});
+
+test('an error keeps a way to try again', async ({ page }) => {
+  test.skip(!scenarios, 'needs PUBLIC_PALI_MOCK_SCENARIOS=true at build');
+  await open(page, `${PATH}?mock=error`);
+  await page.locator('#dictionary-input').fill('ဓမ္မ');
+  await lookUp(page);
+  await expect(
+    page.getByText('The dictionary could not be reached.'),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+});
+
+test('is translated in Burmese and listed in the privacy page', async ({
+  page,
+}) => {
+  await open(page, '/my/mini-apps/pali-dictionary/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'my');
+  await expect(page.getByRole('button', { name: 'ရှာမည်' })).toBeVisible();
+  await page.goto('/en/privacy/');
+  await expect(page.getByText(/Pāḷi Dictionary feature use/)).toBeVisible();
+});

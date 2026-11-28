@@ -1,0 +1,466 @@
+// The Pāḷi Dictionary page (docs/pali-dictionary.md §2). The typed word goes only to the lookup,
+// never to the analytics tracker; events carry fixed values (lib/pali-dictionary/events.ts).
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import MyanmarInputField, { type InputChange } from './ui/MyanmarInputField';
+import { track } from '../lib/analytics';
+import { copyText } from '../lib/clipboard';
+import { readInputSetting } from '../lib/input-method';
+import type { InputLabels } from '../lib/myanmar-input-view';
+import {
+  LookupError,
+  type LookupResponse,
+} from '../lib/pali-dictionary/contract';
+import { lookup } from '../lib/pali-dictionary/client';
+import * as events from '../lib/pali-dictionary/events';
+import {
+  EXAMPLES,
+  asZawgyi,
+  exampleRaw,
+  otherReading,
+} from '../lib/pali-dictionary/readings';
+import {
+  initialState,
+  type DictionaryState,
+  isBusy,
+  reduce,
+  showFilter,
+  visibleGroups,
+} from '../lib/pali-dictionary/state';
+import '../styles/mini-app.css';
+import '../styles/burmese-fonts.css';
+
+export interface Labels {
+  input: InputLabels;
+  fieldLabel: string;
+  lookup: string;
+  clear: string;
+  examples: string;
+  sample: string;
+  loading: string;
+  exact: string;
+  loose: string;
+  prefix: string;
+  countOne: string;
+  /** Has a {count} placeholder. */
+  countMany: string;
+  filter: string;
+  filterAll: string;
+  /** Has {volume} and {page} placeholders. */
+  volumePage: string;
+  /** Has a {volume} placeholder. */
+  volume: string;
+  /** Has a {page} placeholder. */
+  page: string;
+  ocr: string;
+  also: string;
+  share: string;
+  shareLabel: string;
+  shared: string;
+  sources: string;
+  /** Has a {word} placeholder. */
+  none: string;
+  /** Has a {word} placeholder. */
+  didYouMean: string;
+  searchZawgyi: string;
+  error: string;
+  retry: string;
+  tooLong: string;
+  keyMismatch: string;
+}
+
+const send = (event: events.DictionaryEvent) => track(event.name, event.data);
+
+export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
+  const [state, dispatch] = useReducer(reduce, initialState);
+  const [change, setChange] = useState<InputChange | null>(null);
+  const [fill, setFill] = useState<{ raw: string; seq: number } | null>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  const [copied, setCopied] = useState(false);
+  const latest = useRef(0);
+  const lastQuery = useRef('');
+
+  const fillBox = useCallback((unicode: string) => {
+    setFill((previous) => ({
+      raw: exampleRaw(unicode, readInputSetting().method),
+      seq: (previous?.seq ?? 0) + 1,
+    }));
+  }, []);
+
+  const run = useCallback(
+    async (query: string, raw: string, result: InputChange | null) => {
+      const id = ++latest.current;
+      lastQuery.current = query;
+      dispatch({ type: 'start', query });
+      const method = readInputSetting().method;
+      try {
+        const response = await lookup({ q: query });
+        let alternate = null;
+        if (response.groups.length === 0 && result) {
+          const other = otherReading(raw, method, result);
+          if (other) {
+            const second = await lookup({ q: other }).catch(() => null);
+            if (second && second.groups.length > 0)
+              alternate = { query: other, response: second };
+          }
+        }
+        if (id !== latest.current) return;
+        send(events.lookup(method, query.length, response));
+        dispatch({ type: 'success', response, alternate });
+      } catch (error) {
+        if (id !== latest.current) return;
+        const kind = error instanceof LookupError ? error.kind : 'error';
+        send(events.issue(kind));
+        dispatch({ type: 'failure', kind });
+      }
+    },
+    [],
+  );
+
+  const search = () => {
+    const query = change?.unicode.trim() ?? '';
+    if (query) void run(query, change?.raw ?? '', change);
+  };
+
+  // A shared link: /…/pali-dictionary/?q=ဓမ္မ fills the box and looks the word up.
+  useEffect(() => {
+    const q = new URLSearchParams(location.search).get('q')?.trim();
+    if (!q) return;
+    fillBox(q);
+    void run(q, q, null);
+  }, [fillBox, run]);
+
+  const clear = () => {
+    latest.current++;
+    dispatch({ type: 'clear' });
+    setFill((previous) => ({ raw: '', seq: (previous?.seq ?? 0) + 1 }));
+  };
+
+  const useWord = (word: string, kind: 'related' | 'alternate') => {
+    send(kind === 'related' ? events.related() : events.retry('other-reading'));
+    fillBox(word);
+    void run(word, word, null);
+  };
+
+  const share = async () => {
+    const url = new URL(location.href);
+    url.search = '';
+    url.searchParams.set('q', lastQuery.current);
+    if (await copyText(url.toString())) {
+      send(events.share());
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const unsure = change?.notes.some((note) => note.code === 'unsure') ?? false;
+  const searchAsZawgyi = () => {
+    send(events.retry('search-as-zawgyi'));
+    const query = asZawgyi(change?.raw ?? '');
+    if (query) void run(query, change?.raw ?? '', null);
+  };
+
+  const response = state.response;
+  const groups = visibleGroups(state);
+  const busy = isBusy(state);
+
+  return (
+    <div
+      className="grid gap-4 min-[900px]:grid-cols-2 min-[900px]:items-start"
+      data-ready={ready}
+    >
+      <form
+        className="grid gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          search();
+        }}
+      >
+        <MyanmarInputField
+          id="dictionary-input"
+          label={labels.fieldLabel}
+          labels={labels.input}
+          app="pali-dictionary"
+          showKeys
+          fill={fill}
+          onChange={setChange}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="submit"
+            className="mini-button mini-button--primary"
+            disabled={busy || (change?.unicode.trim() ?? '') === ''}
+            aria-busy={busy}
+          >
+            {busy ? labels.loading : labels.lookup}
+          </button>
+          <button
+            type="button"
+            className="mini-button mini-button--small mini-button--danger"
+            disabled={(change?.raw ?? '') === '' && state.phase === 'empty'}
+            onClick={clear}
+          >
+            {labels.clear}
+          </button>
+          {unsure && (
+            <button
+              type="button"
+              className="mini-button mini-button--small"
+              onClick={searchAsZawgyi}
+            >
+              {labels.searchZawgyi}
+            </button>
+          )}
+        </div>
+        {(change?.raw ?? '') === '' && state.phase === 'empty' && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mini-help">{labels.examples}</span>
+            {EXAMPLES.map((word) => (
+              <button
+                key={word}
+                type="button"
+                className="mini-button mini-button--small"
+                lang="my"
+                translate="no"
+                onClick={() => {
+                  send(events.example());
+                  fillBox(word);
+                }}
+              >
+                {word}
+              </button>
+            ))}
+          </div>
+        )}
+      </form>
+
+      <div
+        className="grid gap-3"
+        role="status"
+        aria-live="polite"
+        data-phase={state.phase}
+      >
+        <Problem
+          state={state}
+          labels={labels}
+          onRetry={search}
+          onAlternate={(word) => useWord(word, 'alternate')}
+        />
+        {response && response.groups.length > 0 && state.phase !== 'none' && (
+          <Results
+            response={response}
+            groups={groups}
+            filter={state.filter}
+            labels={labels}
+            copied={copied}
+            onFilter={(sourceId) => {
+              send(events.filter(sourceId ? 'one' : 'all'));
+              dispatch({ type: 'filter', sourceId });
+            }}
+            onRelated={(word) => useWord(word, 'related')}
+            onShare={share}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** What a lookup that found nothing, failed or was refused says (docs §2.1). */
+function Problem({
+  state,
+  labels,
+  onRetry,
+  onAlternate,
+}: {
+  state: DictionaryState;
+  labels: Labels;
+  onRetry: () => void;
+  onAlternate: (word: string) => void;
+}) {
+  return (
+    <>
+      {state.phase === 'error' && (
+        <div className="grid gap-2">
+          <p className="mini-error">
+            {state.issue === 'key-mismatch' ? labels.keyMismatch : labels.error}
+          </p>
+          <div>
+            <button
+              type="button"
+              className="mini-button mini-button--small"
+              onClick={onRetry}
+            >
+              {labels.retry}
+            </button>
+          </div>
+        </div>
+      )}
+      {state.phase === 'too-long' && (
+        <p className="mini-error">{labels.tooLong}</p>
+      )}
+      {state.phase === 'none' && (
+        <div className="grid gap-2">
+          <p className="mini-notice">
+            {labels.none.replace('{word}', state.query)}
+          </p>
+          {state.alternate && (
+            <button
+              type="button"
+              className="mini-button mini-button--small justify-self-start"
+              onClick={() => onAlternate(state.alternate!.query)}
+            >
+              {labels.didYouMean.replace('{word}', state.alternate.query)}
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+type Groups = ReturnType<typeof visibleGroups>;
+
+function Results({
+  response,
+  groups,
+  filter,
+  labels,
+  copied,
+  onFilter,
+  onRelated,
+  onShare,
+}: {
+  response: LookupResponse;
+  groups: Groups;
+  filter: string | null;
+  labels: Labels;
+  copied: boolean;
+  onFilter: (sourceId: string | null) => void;
+  onRelated: (word: string) => void;
+  onShare: () => void;
+}) {
+  const matchLabel = {
+    exact: labels.exact,
+    loose: labels.loose,
+    prefix: labels.prefix,
+    none: '',
+  }[response.matchKind];
+  const count = response.sources.length;
+  const title = (sourceId: string) =>
+    response.sources.find((source) => source.sourceId === sourceId)?.title ??
+    sourceId;
+  const place = (volume?: string, page?: number) => {
+    if (volume && page)
+      return labels.volumePage
+        .replace('{volume}', volume)
+        .replace('{page}', String(page));
+    if (volume) return labels.volume.replace('{volume}', volume);
+    if (page) return labels.page.replace('{page}', String(page));
+    return '';
+  };
+  return (
+    <div className="grid gap-3">
+      {response.mock && <p className="mini-notice">{labels.sample}</p>}
+      <div className="grid gap-1">
+        <p className="mini-help">{matchLabel}</p>
+        <p className="mini-help">
+          {count === 1
+            ? labels.countOne
+            : labels.countMany.replace('{count}', String(count))}
+        </p>
+        {showFilter(response) && (
+          <label className="mini-help flex items-center gap-2">
+            {labels.filter}
+            <select
+              className="mini-field mini-field--small"
+              value={filter ?? ''}
+              onChange={(event) => onFilter(event.target.value || null)}
+            >
+              <option value="">{labels.filterAll}</option>
+              {response.sources.map((source) => (
+                <option key={source.sourceId} value={source.sourceId}>
+                  {source.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+      {groups.map((group) => (
+        <section key={group.headword} className="grid gap-2">
+          <h2 className="text-2xl font-semibold" lang="my" translate="no">
+            {group.headword}
+          </h2>
+          {group.headwordIast && (
+            <p className="mini-help" translate="no">
+              {group.headwordIast}
+            </p>
+          )}
+          {group.entries.map((entry, index) => (
+            <article
+              key={`${entry.sourceId}-${index}`}
+              className="mini-panel grid gap-1"
+            >
+              <h3 className="font-semibold">{title(entry.sourceId)}</h3>
+              <p className="mini-help">
+                {place(entry.volumeCode, entry.printedPage)}
+                {entry.quality === 'ocr' && (
+                  <>
+                    {' '}
+                    <span className="mini-notice">{labels.ocr}</span>
+                  </>
+                )}
+              </p>
+              {entry.pos && <p className="mini-help">{entry.pos}</p>}
+              {entry.etymology && (
+                <p className="mini-help">{entry.etymology}</p>
+              )}
+              <p>{entry.definitionText}</p>
+            </article>
+          ))}
+        </section>
+      ))}
+      {response.related.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mini-help">{labels.also}</span>
+          {response.related.map((word) => (
+            <button
+              key={word}
+              type="button"
+              className="mini-button mini-button--small"
+              lang="my"
+              translate="no"
+              onClick={() => onRelated(word)}
+            >
+              {word}
+            </button>
+          ))}
+        </div>
+      )}
+      <div>
+        <button
+          type="button"
+          className="mini-button mini-button--small"
+          aria-label={labels.shareLabel}
+          onClick={onShare}
+        >
+          {copied ? labels.shared : labels.share}
+        </button>
+      </div>
+      <details className="mini-panel">
+        <summary>{labels.sources}</summary>
+        <ul className="grid gap-2 pt-2">
+          {response.sources.map((source) => (
+            <li key={source.sourceId} className="mini-help">
+              {source.title}
+              {source.author ? `, ${source.author}` : ''}
+              {source.year ? `, ${source.year}` : ''} · {source.licenseId}
+              {source.attribution ? ` · ${source.attribution}` : ''}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  );
+}

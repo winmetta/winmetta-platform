@@ -1,0 +1,79 @@
+---
+// The Pāḷi Dictionary (docs/pali-dictionary.md): Pāḷi words in Burmese script, with the dictionary each
+// meaning comes from. Answers come from a mock until the real data is connected. Unlinked and noindex
+// until PUBLIC_MINI_APPS is on, like the other mini apps.
+import MiniAppShell from '../../../../layouts/MiniAppShell.astro';
+import MiniAppHeader from '../../../../components/MiniAppHeader.astro';
+import '../../../../styles/mini-app.css';
+import PaliDictionaryIsland, {
+  type Labels,
+} from '../../../../components/PaliDictionaryIsland';
+import { localeCodes, type Locale } from '../../../../i18n/locales';
+import { t, type MessageKey } from '../../../../i18n/messages';
+import { inputLabels } from '../../../../lib/myanmar-input-view';
+import { miniAppBySlug } from '../../../../lib/mini-apps';
+export function getStaticPaths() {
+  return localeCodes.map((locale) => ({
+    params: { locale },
+    props: { locale },
+  }));
+}
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const app = miniAppBySlug('pali-dictionary')!;
+const name = t(locale, app.name);
+const text = (key: MessageKey) => t(locale, key);
+const labels: Labels = {
+  input: inputLabels(text),
+  fieldLabel: text('paliDictLabel'),
+  lookup: text('paliDictLookup'),
+  clear: text('paliDictClear'),
+  examples: text('paliDictExamples'),
+  sample: text('paliDictSample'),
+  loading: text('paliDictLoading'),
+  exact: text('paliDictExact'),
+  loose: text('paliDictLoose'),
+  prefix: text('paliDictPrefix'),
+  countOne: text('paliDictCountOne'),
+  countMany: text('paliDictCountMany'),
+  filter: text('paliDictFilter'),
+  filterAll: text('paliDictFilterAll'),
+  volumePage: text('paliDictVolumePage'),
+  volume: text('paliDictVolume'),
+  page: text('paliDictPage'),
+  ocr: text('paliDictOcr'),
+  also: text('paliDictAlso'),
+  share: text('paliDictShare'),
+  shareLabel: text('paliDictShareLabel'),
+  shared: text('paliDictShared'),
+  sources: text('paliDictSources'),
+  none: text('paliDictNone'),
+  didYouMean: text('paliDictDidYouMean'),
+  searchZawgyi: text('paliDictSearchZawgyi'),
+  error: text('paliDictError'),
+  retry: text('paliDictRetry'),
+  tooLong: text('paliDictTooLong'),
+  keyMismatch: text('paliDictKeyMismatch'),
+};
+---
+
+<MiniAppShell
+  locale={locale}
+  title={name}
+  path="mini-apps/pali-dictionary/"
+  wide
+>
+  <MiniAppHeader slot="app-header" {locale} title={name} icon={app.icon} />
+  <div class="mini-stack">
+    <p class="mini-help">{text('paliDictIntro')}</p>
+    <noscript>
+      <p class="mini-panel">{text('paliDictNeedsJs')}</p>
+    </noscript>
+    {/* An island renders as `display: contents`: a wrapper gives it the page's vertical spacing. */}
+    <div>
+      <PaliDictionaryIsland client:load labels={labels} />
+    </div>
+  </div>
+</MiniAppShell>
