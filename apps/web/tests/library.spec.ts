@@ -83,7 +83,7 @@ test('digital Pāḷi texts are reachable from the library in both languages', a
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Digital Pāḷi Texts',
   );
-  await expect(page.locator('main li.card')).toHaveCount(7);
+  await expect(page.locator('main li.card')).toHaveCount(8);
   await expect(
     page.getByRole('link', {
       name: 'Burmese-script files: VRI Chaṭṭha Saṅgāyana Tipiṭaka XML',
@@ -92,8 +92,16 @@ test('digital Pāḷi texts are reachable from the library in both languages', a
     'href',
     'https://github.com/VipassanaTech/tipitaka-xml/tree/main/mymr',
   );
+  await expect(
+    page.getByRole('link', {
+      name: 'Data licenses: Pāḷi–Myanmar Dictionaries',
+    }),
+  ).toHaveAttribute(
+    'href',
+    'https://github.com/winmetta/pali-myanmar-dictionaries/blob/main/DATA-LICENSES.md',
+  );
   const sources = page.getByRole('link', { name: /^Source on GitHub: / });
-  await expect(sources).toHaveCount(6);
+  await expect(sources).toHaveCount(7);
   for (const link of await sources.all())
     await expect(link.locator('img[src*="GitHub"]')).toHaveCount(1);
   await expect(
