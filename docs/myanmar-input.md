@@ -102,7 +102,7 @@ A React component in `apps/web/src/components/ui`, in the `mini-*` look ([design
 - the text field in the right font (`font-win-innwa` or `font-zawgyi` from `styles/burmese-fonts.css`; the Win Innwa file is already bundled for the converter), with `translate="no"`;
 - the method choice (`.mini-choices`, three short options), bound to the site-wide setting (section 6);
 - a small left-aligned caption under the box, only in Win Innwa (`Shown in "Win Innwa" font`; decided 2026-11-28, no caption for the other fonts), and, in Win Innwa and Auto-correct modes, a line showing the Unicode the app will receive ("Using ဓမ္မ (Unicode)");
-- an optional **on-screen Myanmar keyboard** (a "Myanmar keyboard" disclosure shown before the Pāḷi keys, section 4a), in Auto-correct and Unicode;
+- an optional **on-screen Myanmar keyboard** (a "Myanmar (Unicode) keyboard" disclosure shown before the Pāḷi keys, section 4a), in Auto-correct and Unicode;
 - an optional **keys tray** (a "Pāḷi keys" disclosure) that inserts Unicode in Auto-correct and Unicode and Win Innwa glyph codes in Win Innwa, per consumer option;
 - notices from `fixes` and `notes` in one `role="status"` area ("Moved ေ after the consonant"; nothing is said when Auto-correct cannot tell Unicode from Zawgyi);
 - `onChange({ raw, unicode, source, evidence, fixes, notes })`; apps read `unicode`.

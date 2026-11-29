@@ -364,7 +364,15 @@ export default function MyanmarInputField({
         <details className="mini-keys">
           <summary>{labels.keyboard.title}</summary>
           <div className="grid gap-2 pt-2">
-            <p className="mini-help mini-help--small">{labels.keyboard.note}</p>
+            <p className="mini-help mini-help--small">
+              {labels.keyboard.note
+                .split('Shift')
+                .flatMap((part, index) =>
+                  index === 0
+                    ? [part]
+                    : [<strong key={index}>Shift</strong>, part],
+                )}
+            </p>
             <MyanmarKeyboard
               labels={labels}
               multiline={multiline}
@@ -443,12 +451,19 @@ function MethodChoice({
               <dt>{names[method]}</dt>
               <dd>
                 {helps[method]}
+                {/* Each letter in its own box: the typed order shows even where a font would hide a lone ေ. */}
                 {method === 'auto-correct' && (
                   <>
                     {' '}
                     {labels.help.example}{' '}
-                    <span lang="my" translate="no">
-                      ေတ → တေ
+                    <span
+                      lang="my"
+                      translate="no"
+                      className="whitespace-nowrap"
+                    >
+                      <span className="inline-block">{'\u1031'}</span> +{' '}
+                      <span className="inline-block">{'\u1010'}</span> →{' '}
+                      <span className="inline-block">{'\u1010\u1031'}</span>
                     </span>
                   </>
                 )}

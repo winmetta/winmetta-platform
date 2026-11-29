@@ -188,7 +188,7 @@ test('the on-screen keyboard types the Windows layout and fixes ေ order', asyn
   page,
 }) => {
   await open(page);
-  await page.getByText('Myanmar keyboard', { exact: true }).click();
+  await page.getByText('Myanmar (Unicode) keyboard', { exact: true }).click();
   // Windows Visual order: ေ is typed before its consonant.
   await page.getByRole('button', { name: '◌ေ' }).click();
   await page.getByRole('button', { name: 'တ', exact: true }).click();
@@ -207,7 +207,7 @@ test('the on-screen keyboard types the Windows layout and fixes ေ order', asyn
 
 test('the on-screen keyboard is hidden in Win Innwa', async ({ page }) => {
   await open(page, { method: 'win-innwa', stackKey: true });
-  await expect(page.getByText('Myanmar keyboard', { exact: true })).toHaveCount(
-    0,
-  );
+  await expect(
+    page.getByText('Myanmar (Unicode) keyboard', { exact: true }),
+  ).toHaveCount(0);
 });
