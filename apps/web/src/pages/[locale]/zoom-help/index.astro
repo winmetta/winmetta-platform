@@ -3,7 +3,6 @@ import FeedbackLink from '../../../components/FeedbackLink.astro';
 import Shell from '../../../layouts/Shell.astro';
 import { localeCodes, type Locale } from '../../../i18n/locales';
 import { t, type MessageKey } from '../../../i18n/messages';
-import { route } from '../../../i18n/routes';
 import BrandIcon from '../../../components/BrandIcon.astro';
 import guide from '../../../content/zoom-help.json';
 export function getStaticPaths() {
@@ -23,22 +22,25 @@ interface Section {
   steps?: string[];
   items?: { icon: string; text: string }[];
   links?: { label: string; url: string; icon: string }[];
+  figures?: { id: string; alt: string; caption: string }[];
 }
 const { locale } = Astro.props;
 const text = (key: MessageKey) => t(locale, key);
 const sections = (guide as Record<string, Section[]>)[locale] ?? [];
-const more = [
-  ['zoomHelpMoreDownload', 'https://winmetta.org/2021/10/13/zoom-download/'],
-  ['zoomHelpMoreGuide', 'https://winmetta.org/2021/10/15/zoom-user-guide/'],
-  [
-    'zoomHelpMoreRaiseHand',
-    'https://winmetta.org/2021/10/15/how-to-raise-hand-in-zoom-meeting/',
-  ],
-  [
-    'zoomHelpMoreRename',
-    'https://winmetta.org/2021/10/23/zoom-how-to-change-name/',
-  ],
-] as const satisfies readonly (readonly [MessageKey, string])[];
+// Drawn guide illustrations (src/assets/zoom-help/<id>.svg, no text of their
+// own, so the same picture serves both languages; see assets/SOURCES.md).
+const images = import.meta.glob<{ src: string }>(
+  '../../../assets/zoom-help/*.svg',
+  {
+    eager: true,
+    import: 'default',
+  },
+);
+const figureSrc = (id: string) => {
+  const image = images[`../../../assets/zoom-help/${id}.svg`];
+  if (!image) throw new Error(`Zoom help figure not found: ${id}`);
+  return image.src;
+};
 ---
 
 <Shell locale={locale} title={text('zoomHelpTitle')} page="zoomHelp">
@@ -64,7 +66,7 @@ const more = [
       ))}
     </ul>
   </nav>
-  <div class="grid gap-4 lg:grid-cols-2">
+  <div class="space-y-4">
     {sections.map((section) => (
       <section
         class="card space-y-3"
@@ -80,65 +82,70 @@ const more = [
           </span>
           {section.heading}
         </h2>
-        {section.paragraphs?.map((paragraph) => (
-          <p>{paragraph}</p>
-        ))}
-        {section.steps && (
-          <ol class="guide-steps">
-            {section.steps.map((step) => (
-              <li>{step}</li>
+        <div
+          class:list={[
+            'gap-6',
+            section.figures ? 'grid lg:grid-cols-2 lg:items-start' : '',
+          ]}
+        >
+          <div class="space-y-3">
+            {section.paragraphs?.map((paragraph) => (
+              <p>{paragraph}</p>
             ))}
-          </ol>
-        )}
-        {section.items && (
-          <ul class="space-y-2">
-            {section.items.map((item) => (
-              <li class="flex items-start gap-3">
-                <span aria-hidden="true" class="text-xl leading-snug">
-                  {item.icon}
-                </span>
-                <span>{item.text}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {section.links && (
-          <ul class="space-y-2">
-            {section.links.map((link) => (
-              <li>
-                <a
-                  class="btn btn-outline w-full justify-start"
-                  href={link.url}
-                  rel="noopener"
-                >
-                  <span aria-hidden="true">{link.icon}</span>
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
+            {section.steps && (
+              <ol class="guide-steps">
+                {section.steps.map((step) => (
+                  <li>{step}</li>
+                ))}
+              </ol>
+            )}
+            {section.items && (
+              <ul class="space-y-2">
+                {section.items.map((item) => (
+                  <li class="flex items-start gap-3">
+                    <span aria-hidden="true" class="text-xl leading-snug">
+                      {item.icon}
+                    </span>
+                    <span>{item.text}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {section.links && (
+              <ul class="flex flex-wrap gap-2">
+                {section.links.map((link) => (
+                  <li>
+                    <a class="btn btn-outline" href={link.url} rel="noopener">
+                      <span aria-hidden="true">{link.icon}</span>
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          {section.figures && (
+            <div class="space-y-4">
+              {section.figures.map((figure) => (
+                <figure class="space-y-2">
+                  <img
+                    src={figureSrc(figure.id)}
+                    alt={figure.alt}
+                    width="640"
+                    height="360"
+                    loading="lazy"
+                    class="h-auto w-full rounded-2xl border border-stone"
+                  />
+                  <figcaption class="muted text-sm">
+                    {figure.caption}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
     ))}
-  </div>
-  <div class="max-w-3xl space-y-8">
-    <section class="space-y-2">
-      <p>{text('zoomHelpSource')}</p>
-      <ul class="space-y-1">
-        {more.map(([key, url]) => (
-          <li>
-            <a class="link" href={url} rel="noopener">
-              {text(key)}
-            </a>
-          </li>
-        ))}
-      </ul>
-      <p>
-        <a class="link" href={route(locale, 'classes')}>
-          {text('classesTitle')}
-        </a>
-      </p>
-    </section>
   </div>
   <FeedbackLink locale={locale} ctx="class" />
 </Shell>
