@@ -36,3 +36,14 @@ Drawn for Win Metta from basic shapes (a rounded square with one simple symbol; 
 | mini-apps/meditation-bell.svg        | Designed for Win Metta (basic shapes)                                                                                                                                          |
 | mini-apps/burmese-text-converter.svg | Designed for Win Metta (basic shapes and Burmese letters); ဇော်ဂျီ is outlined from Noto Sans Myanmar Bold (SIL OFL 1.1), a Burmese reader should check it                     |
 | mini-apps/pali-dictionary.svg        | Designed for Win Metta (basic shapes and Burmese words); the words ပါဠိ and အဘိဓာန် are outlined from Noto Sans Myanmar Bold (SIL OFL 1.1), a Burmese reader should check them |
+
+## Zoom help guides
+
+Drawn for Win Metta from basic shapes (simple phone and window outlines with numbered markers; no Zoom logo, screenshot or other person's name). The pictures carry only Zoom's own English button names, so the same file serves English and Burmese. They replace the screenshot pages on winmetta.org (2021). The example name "105 Maung Maung" is the yogi-number format, not a real person. The step-by-step guides in `src/content/zoom-help.json` are written for this site; Burmese needs a Burmese reader's review.
+
+| File                              | Source                                |
+| --------------------------------- | ------------------------------------- |
+| zoom-help/join-name.svg           | Designed for Win Metta (basic shapes) |
+| zoom-help/phone-toolbar.svg       | Designed for Win Metta (basic shapes) |
+| zoom-help/raise-hand-phone.svg    | Designed for Win Metta (basic shapes) |
+| zoom-help/raise-hand-computer.svg | Designed for Win Metta (basic shapes) |

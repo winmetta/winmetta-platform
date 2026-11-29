@@ -21,6 +21,16 @@
           "url": "https://zoom.us/download",
           "icon": "💻"
         }
+      ],
+      "items": [
+        {
+          "icon": "💻",
+          "text": "Windows: the download center offers 64-bit, 32-bit and ARM versions. Most computers need 64-bit; use 32-bit only for an old PC and ARM only for an ARM-based one."
+        },
+        {
+          "icon": "🍎",
+          "text": "Mac: choose the Intel or the Apple silicon (M1 and later) version. Apple menu, then About This Mac, shows which chip you have."
+        }
       ]
     },
     {
@@ -41,8 +51,19 @@
           "text": "For retreats, type your yogi number before your name."
         },
         {
+          "icon": "✏️",
+          "text": "If the host allows it, you can also rename yourself in the meeting: open Participants, find your name, choose More, then Rename."
+        },
+        {
           "icon": "🔁",
           "text": "Joined with the wrong name? Leave the meeting and join again with the right one."
+        }
+      ],
+      "figures": [
+        {
+          "id": "join-name",
+          "alt": "Zoom's join screen with the name box circled as step 1 and the Join button as step 2.",
+          "caption": "Type your name (and yogi number) in the name box, then tap Join."
         }
       ]
     },
@@ -79,6 +100,13 @@
           "icon": "👆",
           "text": "On a phone, tap the screen if the buttons are hidden."
         }
+      ],
+      "figures": [
+        {
+          "id": "phone-toolbar",
+          "alt": "A phone showing Zoom's bottom bar: the microphone button, the video button and More.",
+          "caption": "The buttons at the bottom of the screen. Tap the screen if they are hidden."
+        }
       ]
     },
     {
@@ -97,6 +125,18 @@
         {
           "icon": "👇",
           "text": "Lower your hand the same way when you finish."
+        }
+      ],
+      "figures": [
+        {
+          "id": "raise-hand-phone",
+          "alt": "Three phone screens: tap More, tap Raise Hand, then a yellow hand shows next to your name.",
+          "caption": "On a phone or tablet: More, then Raise Hand."
+        },
+        {
+          "id": "raise-hand-computer",
+          "alt": "A computer Zoom window with Reactions circled as step 1 and Raise Hand as step 2.",
+          "caption": "On a computer: Reactions, then Raise Hand."
         }
       ]
     },
@@ -143,6 +183,16 @@
           "url": "https://zoom.us/download",
           "icon": "💻"
         }
+      ],
+      "items": [
+        {
+          "icon": "💻",
+          "text": "Windows: Zoom download center တွင် 64-bit၊ 32-bit နှင့် ARM ဗားရှင်းများ ရှိပါသည်။ ကွန်ပျူတာအများစုသည် 64-bit ကို သုံးပါ။ ဟောင်းသော PC အတွက်သာ 32-bit၊ ARM chip ပါသော စက်အတွက်သာ ARM ကို ရွေးပါ။"
+        },
+        {
+          "icon": "🍎",
+          "text": "Mac: Intel ဗားရှင်း သို့မဟုတ် Apple silicon (M1 နှင့် အထက်) ဗားရှင်းကို ရွေးပါ။ မည်သည့် chip ဖြစ်သည်ကို Apple menu ထဲက About This Mac တွင် ကြည့်နိုင်ပါသည်။"
+        }
       ]
     },
     {
@@ -163,8 +213,19 @@
           "text": "တရားစခန်း ဝင်ရောက်သူဖြစ်ပါက မိမိအမည်၏ ရှေ့တွင် ယောဂီနံပါတ်ကို ထည့်သွင်းရိုက်နှိပ်ပါ။ (ဥပမာ - ၁၀၅ မောင်မောင်)"
         },
         {
+          "icon": "✏️",
+          "text": "Host က ခွင့်ပြုထားပါက အစည်းအဝေးထဲတွင်လည်း အမည်ပြောင်းနိုင်ပါသည်။ Participants ကိုဖွင့်ပြီး မိမိအမည်ကို ရှာကာ More ၊ ထို့နောက် Rename ကို နှိပ်ပါ။"
+        },
+        {
           "icon": "🔁",
           "text": "အမည်မှား၍ ဝင်မိပါက အစည်းအဝေးမှ ပြန်ထွက်ပြီး အမည်မှန်ဖြင့် ပြန်လည်ဝင်ရောက်ပါ။"
+        }
+      ],
+      "figures": [
+        {
+          "id": "join-name",
+          "alt": "Zoom ဝင်ရောက်သည့် မျက်နှာပြင်တွင် အမည်ကွက်ကို ၁ ဟု၊ Join ခလုတ်ကို ၂ ဟု ပြထားသည်။",
+          "caption": "အမည်ကွက်တွင် မိမိအမည် (ယောဂီနံပါတ်နှင့်တကွ) ကို ရိုက်ထည့်ပြီး Join ကို နှိပ်ပါ။"
         }
       ]
     },
@@ -201,6 +262,13 @@
           "icon": "👆",
           "text": "ဖုန်းဖြင့် တက်ရောက်သူများ ခလုတ်များ ပျောက်နေပါက ဖုန်းမျက်နှာပြင်ကို တစ်ချက်တို့လိုက်ပါ။"
         }
+      ],
+      "figures": [
+        {
+          "id": "phone-toolbar",
+          "alt": "ဖုန်းတစ်လုံး၏ အောက်ခြေဘားတွင် မိုက်ခလုတ်၊ ဗီဒီယိုခလုတ်နှင့် More တို့ကို ပြထားသည်။",
+          "caption": "မျက်နှာပြင်အောက်ခြေရှိ ခလုတ်များ။ မမြင်ရပါက မျက်နှာပြင်ကို တို့ပါ။"
+        }
       ]
     },
     {
@@ -219,6 +287,18 @@
         {
           "icon": "👇",
           "text": "မေးမြန်းဆွေးနွေးပြီးပါက ထိုခလုတ်အတိုင်း ပြန်နှိပ်၍ လက်ပြန်ချပါ (Lower Hand)။"
+        }
+      ],
+      "figures": [
+        {
+          "id": "raise-hand-phone",
+          "alt": "ဖုန်းမျက်နှာပြင် သုံးခု: More ကို နှိပ်ခြင်း၊ Raise Hand ကို နှိပ်ခြင်း၊ ထို့နောက် အမည်ဘေးတွင် အဝါရောင်လက် ပေါ်လာခြင်း။",
+          "caption": "ဖုန်း / တက်ဘလက်: More ပြီးနောက် Raise Hand။"
+        },
+        {
+          "id": "raise-hand-computer",
+          "alt": "ကွန်ပျူတာ Zoom ဝင်းဒိုးတွင် Reactions ကို ၁ ဟု၊ Raise Hand ကို ၂ ဟု ပြထားသည်။",
+          "caption": "ကွန်ပျူတာ: Reactions ပြီးနောက် Raise Hand။"
         }
       ]
     },

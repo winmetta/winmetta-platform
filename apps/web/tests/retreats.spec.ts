@@ -44,6 +44,23 @@ test('zoom help page has install links in both languages', async ({ page }) => {
   }
 });
 
+test('zoom help has drawn guides and no link to winmetta.org', async ({
+  page,
+}) => {
+  for (const code of ['en', 'my']) {
+    await page.goto(`/${code}/zoom-help/`);
+    const figures = page.locator('main figure img');
+    await expect(figures).toHaveCount(4);
+    for (const img of await figures.all()) {
+      await expect(img).toHaveAttribute('alt', /\S/);
+      expect(
+        await img.evaluate((el: HTMLImageElement) => el.naturalWidth),
+      ).toBeGreaterThan(0);
+    }
+    await expect(page.locator('main a[href*="winmetta.org/"]')).toHaveCount(0);
+  }
+});
+
 test('format and length filters narrow the archive and cards show a format icon', async ({
   page,
 }) => {
