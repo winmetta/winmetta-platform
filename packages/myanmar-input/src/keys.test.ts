@@ -118,7 +118,7 @@ describe('kinzi, cancel and off', () => {
   it('does nothing when stacking is off or in other methods', () => {
     for (const engine of [
       createKeyEngine('win-innwa', { stackKey: false }),
-      createKeyEngine('auto'),
+      createKeyEngine('auto-correct'),
       createKeyEngine('unicode'),
     ]) {
       expect(engine.handle(SHIFT_F)).toEqual({ type: 'pass' });
@@ -129,9 +129,9 @@ describe('kinzi, cancel and off', () => {
 
 describe('keyGroups', () => {
   it('inserts Unicode in Auto and As typed, glyph codes in Win Innwa', () => {
-    const stacked = (m: 'auto' | 'unicode' | 'win-innwa') =>
+    const stacked = (m: 'auto-correct' | 'unicode' | 'win-innwa') =>
       keyGroups(m)[0]!.keys[0]!;
-    expect(stacked('auto').insert).toBe('္က');
+    expect(stacked('auto-correct').insert).toBe('္က');
     expect(stacked('unicode').insert).toBe('္က');
     expect(stacked('win-innwa').insert).toBe('ú');
   });
@@ -150,7 +150,7 @@ describe('keyGroups', () => {
 
   it('counts kinds the analytics event allows', () => {
     const kinds = new Set(
-      keyGroups('auto').flatMap((g) => g.keys.map((k) => k.kind)),
+      keyGroups('auto-correct').flatMap((g) => g.keys.map((k) => k.kind)),
     );
     expect([...kinds].sort()).toEqual(['kinzi', 'letter', 'ligature', 'stack']);
   });

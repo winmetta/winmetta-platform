@@ -70,7 +70,7 @@ const last = (page: Page) =>
     return changes[changes.length - 1]?.unicode;
   });
 
-test('Auto converts Zawgyi and says so', async ({ page }) => {
+test('Auto-correct converts Zawgyi and says so', async ({ page }) => {
   await open(page);
   await page.locator('#field').fill('ျမန္မာ');
   await expect.poll(() => last(page)).toBe('မြန်မာ');
@@ -81,13 +81,13 @@ test('Auto converts Zawgyi and says so', async ({ page }) => {
   await expect(page.locator('[data-using]')).toContainText('မြန်မာ');
 });
 
-test('Auto leaves Pāḷi stacks alone and is not sure', async ({ page }) => {
+test('Auto-correct leaves Pāḷi stacks alone and says nothing', async ({
+  page,
+}) => {
   await open(page);
   await page.locator('#field').fill('ဓမ္မ');
   await expect.poll(() => last(page)).toBe('ဓမ္မ');
-  await expect(
-    page.getByText(/Not sure if this is Unicode or Zawgyi/),
-  ).toBeVisible();
+  await expect(page.getByText(/Not sure if this is Unicode/)).toHaveCount(0);
 });
 
 test('Win Innwa: Shift+F stacks, and the app gets Unicode', async ({
@@ -114,7 +114,7 @@ test('the picker changes the setting and converts what is in the box', async ({
   expect(
     await page.evaluate(() => localStorage.getItem('winmetta.input')),
   ).toBe('{"method":"win-innwa","stackKey":true}');
-  await page.getByRole('button', { name: 'As typed' }).click();
+  await page.getByRole('button', { name: 'Unicode', exact: true }).click();
   await expect(page.locator('#field')).toHaveValue('ဓမ္မ');
 });
 
@@ -138,7 +138,7 @@ test('only fixed labels reach the tracker, never the text', async ({
   await page.keyboard.type('"r');
   await page.getByText('Pāḷi keys').click();
   await page.getByRole('button', { name: '◌္က' }).click();
-  await page.getByRole('button', { name: 'Auto' }).click();
+  await page.getByRole('button', { name: 'Auto-correct' }).click();
   const events = (await sent(page)) as {
     name: string;
     data: Record<string, unknown>;
@@ -148,8 +148,66 @@ test('only fixed labels reach the tracker, never the text', async ({
     'input_method_change',
   ]);
   expect(events[0]?.data).toEqual({ app: 'test-app', kind: 'stack' });
-  expect(events[1]?.data).toEqual({ method: 'auto', via: 'field' });
+  expect(events[1]?.data).toEqual({ method: 'auto-correct', via: 'field' });
   const everything = JSON.stringify(events);
   for (const text of ['"r', 'ဓ', 'မ', 'က'])
     expect(everything).not.toContain(text);
+});
+
+test('the info button explains the three choices', async ({ page }) => {
+  await open(page);
+  const info = page.getByRole('button', { name: 'About the typing choices' });
+  await expect(info).toHaveAttribute('aria-expanded', 'false');
+  await info.click();
+  await expect(info).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText('typed in the wrong order')).toBeVisible();
+  await expect(page.getByText('exactly as typed')).toBeVisible();
+  await expect(
+    page.getByText('English keyboard with a Win Innwa'),
+  ).toBeVisible();
+  await info.click();
+  await expect(page.getByText('exactly as typed')).toBeHidden();
+});
+
+test('Auto-correct fixes a leading vowel in Unicode and in Zawgyi', async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator('#field').fill('ေတ');
+  await expect.poll(() => last(page)).toBe('တေ');
+});
+
+test('says "Shown in Win Innwa" only in Win Innwa', async ({ page }) => {
+  await open(page);
+  await expect(page.getByText(/^Shown in/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Win Innwa' }).click();
+  await expect(page.getByText('Shown in "Win Innwa" font')).toBeVisible();
+});
+
+test('the on-screen keyboard types the Windows layout and fixes ေ order', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByText('Myanmar keyboard', { exact: true }).click();
+  // Windows Visual order: ေ is typed before its consonant.
+  await page.getByRole('button', { name: '◌ေ' }).click();
+  await page.getByRole('button', { name: 'တ', exact: true }).click();
+  await expect(page.locator('#field')).toHaveValue('တေ');
+  await expect(page.locator('#field')).toBeFocused();
+  // Shift gives the second character of a key, once.
+  await page.getByRole('button', { name: 'Shift', exact: true }).click();
+  await page.getByRole('button', { name: 'ဈ' }).click();
+  await expect(page.locator('#field')).toHaveValue('တေဈ');
+  await page.getByRole('button', { name: 'ဆ', exact: true }).click();
+  await expect(page.locator('#field')).toHaveValue('တေဈဆ');
+  await page.getByRole('button', { name: 'Backspace' }).click();
+  await expect(page.locator('#field')).toHaveValue('တေဈ');
+  await expect.poll(() => last(page)).toBe('တေဈ');
+});
+
+test('the on-screen keyboard is hidden in Win Innwa', async ({ page }) => {
+  await open(page, { method: 'win-innwa', stackKey: true });
+  await expect(page.getByText('Myanmar keyboard', { exact: true })).toHaveCount(
+    0,
+  );
 });

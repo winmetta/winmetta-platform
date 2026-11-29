@@ -349,6 +349,10 @@ textarea.mini-field {
   line-height: 1.5;
 }
 
+.mini-help--small {
+  font-size: 0.8125rem;
+}
+
 .mini-help a {
   color: var(--mini-accent);
   text-decoration: underline;
@@ -412,6 +416,7 @@ textarea.mini-field {
   color: var(--mini-ink);
   font-size: 0.8125rem;
   font-weight: 650;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -448,7 +453,32 @@ textarea.mini-field {
   color: var(--mini-accent);
   font-size: 0.8125rem;
   font-weight: 650;
+  gap: 0.5rem;
+  list-style: none;
   cursor: pointer;
+}
+
+.mini-keys > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A chevron that says whether the section is shown: pointing right when hidden, down when shown. */
+.mini-keys > summary::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.mini-keys[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+[dir='rtl'] .mini-keys > summary::before {
+  transform: rotate(135deg);
 }
 
 .mini-keys-row {
@@ -478,4 +508,84 @@ textarea.mini-field {
   .mini-key:hover {
     background: color-mix(in srgb, var(--mini-selected) 45%, var(--mini-tile));
   }
+}
+
+/* The small "i" after a label that opens a short explanation (the typing choices of the shared field).
+   The panel lists each choice with what it does. */
+.mini-info {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--mini-control-line);
+  border-radius: 999px;
+  background: var(--mini-tile);
+  color: var(--mini-accent);
+  font-size: 0.75rem;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mini-info[aria-expanded='true'] {
+  background: var(--mini-selected);
+}
+
+.mini-info:focus-visible {
+  outline: 3px solid var(--mini-accent);
+  outline-offset: 2px;
+}
+
+.mini-info-panel {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--mini-control-line);
+  border-radius: 11px;
+  background: var(--mini-tile);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.mini-info-panel dt {
+  font-weight: 650;
+}
+
+.mini-info-panel dd {
+  margin: 0;
+  color: var(--mini-quiet);
+}
+
+/* The on-screen Myanmar keyboard of the shared Burmese field: rows of equal keys that share the width,
+   so it fits a phone. */
+.mini-vkeys {
+  display: grid;
+  gap: 4px;
+}
+
+.mini-vrow {
+  display: grid;
+  gap: 4px;
+}
+
+.mini-vkey {
+  min-width: 0;
+  min-height: 40px;
+  padding-inline: 0;
+  border-radius: 8px;
+  font-size: 1.0625rem;
+}
+
+.mini-vkey--wide {
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.mini-vkey[aria-pressed='true'] {
+  background: var(--mini-selected);
+  color: var(--mini-accent);
 }

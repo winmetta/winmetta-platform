@@ -50,6 +50,28 @@ export function insertAtCaret(
   return true;
 }
 
+/**
+ * Deletes the selection, or the character before the caret, and tells the page with an `input` event.
+ * The on-screen keyboard's Backspace uses this. Returns false for a field that has no caret.
+ */
+export function deleteBeforeCaret(field: TextField): boolean {
+  const { selectionStart, selectionEnd } = field;
+  if (selectionStart === null || selectionEnd === null) return false;
+  const start =
+    selectionStart === selectionEnd
+      ? Math.max(0, selectionStart - 1)
+      : selectionStart;
+  if (start === selectionEnd) return true;
+  field.setRangeText('', start, selectionEnd, 'end');
+  field.dispatchEvent(
+    new InputEvent('input', {
+      bubbles: true,
+      inputType: 'deleteContentBackward',
+    }),
+  );
+  return true;
+}
+
 export function attachInput(
   field: TextField,
   initial: AttachOptions,

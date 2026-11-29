@@ -24,3 +24,5 @@ export type {
 } from './methods.ts';
 export { resolveInput, switchMethod } from './resolve.ts';
 export type { ResolveOptions, ResolvedInput } from './resolve.ts';
+export { WINDOWS_LAYOUT, typeVirtual } from './layout.ts';
+export type { LayoutKey } from './layout.ts';

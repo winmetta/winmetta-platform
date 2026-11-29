@@ -20,6 +20,7 @@ createRoot(document.getElementById('root')!).render(
     label="Burmese text"
     labels={labels}
     app="test-app"
+    keyboard
     showKeys
     placeholder="ဓမ္မ"
     settleMs={50}

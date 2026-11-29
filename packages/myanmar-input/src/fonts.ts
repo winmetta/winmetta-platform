@@ -7,6 +7,6 @@ export function fontFor(
   result?: Pick<ResolvedInput, 'source'>,
 ): FontKind {
   if (method === 'win-innwa') return 'win-innwa';
-  if (method === 'auto' && result?.source === 'zawgyi') return 'zawgyi';
+  if (method === 'auto-correct' && result?.source === 'zawgyi') return 'zawgyi';
   return 'unicode';
 }

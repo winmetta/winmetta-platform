@@ -5,13 +5,30 @@ import type { MessageKey } from '../i18n/messages';
 
 export interface InputLabels {
   method: string;
-  auto: string;
+  autoCorrect: string;
   unicode: string;
+  /** The explanation behind the info button, one line per method, and the button's name. */
+  help: {
+    button: string;
+    /** The word before the Burmese example. */
+    example: string;
+    autoCorrect: string;
+    unicode: string;
+    winInnwa: string;
+  };
   winInnwa: string;
   /** Has a {font} placeholder. */
   shownIn: string;
   /** Has a {text} placeholder. */
   using: string;
+  keyboard: {
+    title: string;
+    note: string;
+    shift: string;
+    backspace: string;
+    space: string;
+    enter: string;
+  };
   keysTitle: string;
   keysStacked: string;
   keysLetters: string;
@@ -20,7 +37,6 @@ export interface InputLabels {
   keysPunctuation: string;
   stackHint: string;
   fixes: Record<Fix, string>;
-  noteUnsure: string;
   noteSuggestWinInnwa: string;
   /** Has a {chars} placeholder. */
   noteUnmapped: string;
@@ -29,11 +45,26 @@ export interface InputLabels {
 export function inputLabels(text: (key: MessageKey) => string): InputLabels {
   return {
     method: text('inputMethodLabel'),
-    auto: text('inputMethodAuto'),
+    autoCorrect: text('inputMethodAutoCorrect'),
     unicode: text('inputMethodUnicode'),
     winInnwa: text('inputMethodWinInnwa'),
+    help: {
+      button: text('inputHelpButton'),
+      example: text('inputHelpExample'),
+      autoCorrect: text('inputHelpAutoCorrect'),
+      unicode: text('inputHelpUnicode'),
+      winInnwa: text('inputHelpWinInnwa'),
+    },
     shownIn: text('inputShownIn'),
     using: text('inputUsing'),
+    keyboard: {
+      title: text('inputKeyboardTitle'),
+      note: text('inputKeyboardNote'),
+      shift: text('inputKeyboardShift'),
+      backspace: text('inputKeyboardBackspace'),
+      space: text('inputKeyboardSpace'),
+      enter: text('inputKeyboardEnter'),
+    },
     keysTitle: text('inputKeysTitle'),
     keysStacked: text('inputKeysStacked'),
     keysLetters: text('inputKeysLetters'),
@@ -50,21 +81,19 @@ export function inputLabels(text: (key: MessageKey) => string): InputLabels {
       'removed-duplicate-marks': text('inputFixRemovedDuplicateMarks'),
       'zawgyi-converted': text('inputFixZawgyiConverted'),
     },
-    noteUnsure: text('inputNoteUnsure'),
     noteSuggestWinInnwa: text('inputNoteSuggestWinInnwa'),
     noteUnmapped: text('inputNoteUnmapped'),
   };
 }
 
-/** One sentence for a note, or nothing for a note the field does not show. */
+/** One sentence for a note, or nothing for a note the field does not show (`unsure` is silent, decided 2026-11-28). */
 export function noteText(note: Note, labels: InputLabels): string | null {
   switch (note.code) {
-    case 'unsure':
-      return labels.noteUnsure;
     case 'suggest-win-innwa':
       return labels.noteSuggestWinInnwa;
     case 'unmapped':
       return labels.noteUnmapped.replace('{chars}', note.chars.join(' '));
+    case 'unsure':
     case 'latin-in-win-innwa':
       return null;
   }

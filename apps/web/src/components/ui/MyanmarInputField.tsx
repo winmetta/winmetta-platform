@@ -5,15 +5,18 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
+  type ReactNode,
 } from 'react';
 import { convert } from '@winmetta/myanmar-convert';
 import {
   fontFor,
   keyGroups,
+  typeVirtual,
   resolveInput,
   switchMethod,
   type FontKind,
@@ -24,10 +27,12 @@ import {
 } from '@winmetta/myanmar-input';
 import {
   attachInput,
+  deleteBeforeCaret,
   insertAtCaret,
   type InputHandle,
   type TextField,
 } from '@winmetta/myanmar-input/dom';
+import MyanmarKeyboard from './MyanmarKeyboard';
 import { track } from '../../lib/analytics';
 import {
   defaultInput,
@@ -60,6 +65,8 @@ export interface MyanmarInputFieldProps {
   onChange: (change: InputChange) => void;
   /** Which methods the picker offers. Default all three. */
   methods?: readonly InputMethod[];
+  /** Show the on-screen Myanmar keyboard (Windows layout) before the Pāḷi keys. */
+  keyboard?: boolean;
   /** Show the "Pāḷi keys" tray. */
   showKeys?: boolean;
   multiline?: boolean;
@@ -72,6 +79,8 @@ export interface MyanmarInputFieldProps {
    * in Win Innwa, Unicode otherwise. A new `seq` fills again, even with the same text.
    */
   fill?: { raw: string; seq: number } | null;
+  /** Buttons shown on the same line as the box, after it (for example Look up and Clear). */
+  actions?: ReactNode;
   /** How long after the last key the font and the notices follow the text. Default 400. */
   settleMs?: number;
 }
@@ -87,7 +96,19 @@ const FONT_CLASS: Record<FontKind, string> = {
   'win-innwa': 'font-win-innwa',
 };
 const USING_MAX = 80;
-const ALL_METHODS: readonly InputMethod[] = ['auto', 'unicode', 'win-innwa'];
+const ALL_METHODS: readonly InputMethod[] = [
+  'auto-correct',
+  'unicode',
+  'win-innwa',
+];
+
+/**
+ * Puts the caret back in the box after an on-screen key, unless a keyboard user is on a key: then the
+ * focus stays there so they can press the next one.
+ */
+function keepCaret(field: TextField): void {
+  if (!(document.activeElement instanceof HTMLButtonElement)) field.focus();
+}
 
 const send = (event: events.InputEvent) => track(event.name, event.data);
 
@@ -109,7 +130,7 @@ function usingLine(
   template: string,
 ): { before: string; text: string; after: string } | null {
   const shown =
-    method === 'win-innwa' || (method === 'auto' && unicode !== raw);
+    method === 'win-innwa' || (method === 'auto-correct' && unicode !== raw);
   if (!shown || unicode === '') return null;
   const text =
     unicode.length > USING_MAX ? `${unicode.slice(0, USING_MAX)}…` : unicode;
@@ -135,11 +156,13 @@ export default function MyanmarInputField({
   onChange,
   methods = ALL_METHODS,
   showKeys = false,
+  keyboard = false,
   multiline = false,
   maxLength,
   placeholder,
   defaultValue = '',
   fill = null,
+  actions,
   settleMs = 400,
 }: MyanmarInputFieldProps) {
   const setting = useSyncExternalStore(
@@ -225,12 +248,42 @@ export default function MyanmarInputField({
       if (!field) return;
       send(events.keysUse(app, kind));
       if (!insertAtCaret(field, text)) setRaw((value) => value + text);
-      field.focus();
+      keepCaret(field);
     },
     [app],
   );
 
+  const keyboardUsed = useRef(false);
+  const typeKey = useCallback(
+    (char: string) => {
+      const field = fieldRef.current;
+      if (!field) return;
+      if (!keyboardUsed.current) {
+        keyboardUsed.current = true;
+        send(events.keysUse(app, 'keyboard'));
+      }
+      const { selectionStart, selectionEnd } = field;
+      const caretOnly =
+        selectionStart !== null && selectionStart === selectionEnd;
+      const { text, replace } = typeVirtual(
+        caretOnly ? field.value.slice(0, selectionStart) : '',
+        char,
+      );
+      if (!insertAtCaret(field, text, replace)) setRaw((value) => value + text);
+      keepCaret(field);
+    },
+    [app],
+  );
+  const backspaceKey = useCallback(() => {
+    const field = fieldRef.current;
+    if (!field) return;
+    if (!deleteBeforeCaret(field)) setRaw((value) => value.slice(0, -1));
+    keepCaret(field);
+  }, []);
+
   const captionId = `${id}-caption`;
+  // Only Win Innwa needs saying: its glyph codes look like Latin text outside the Win Innwa font.
+  const showCaption = font === 'win-innwa';
   const using = usingLine(setting.method, raw, result.unicode, labels.using);
 
   const fieldProps = {
@@ -242,7 +295,7 @@ export default function MyanmarInputField({
     spellCheck: false,
     autoComplete: 'off',
     translate: 'no' as const,
-    'aria-describedby': captionId,
+    'aria-describedby': showCaption ? captionId : undefined,
     onChange: (event: { target: { value: string } }) => {
       setExtraNotes([]);
       setRaw(event.target.value);
@@ -262,27 +315,34 @@ export default function MyanmarInputField({
           onChoose={choose}
         />
       )}
-      {multiline ? (
-        <textarea
-          {...fieldProps}
-          ref={(element) => {
-            fieldRef.current = element;
-          }}
-        />
-      ) : (
-        <input
-          {...fieldProps}
-          type="text"
-          ref={(element) => {
-            fieldRef.current = element;
-          }}
-        />
+      <div className="flex flex-wrap items-start gap-2">
+        <div className="min-w-[8rem] flex-1">
+          {multiline ? (
+            <textarea
+              {...fieldProps}
+              ref={(element) => {
+                fieldRef.current = element;
+              }}
+            />
+          ) : (
+            <input
+              {...fieldProps}
+              type="text"
+              ref={(element) => {
+                fieldRef.current = element;
+              }}
+            />
+          )}
+        </div>
+        {actions}
+      </div>
+      {showCaption && (
+        <p className="mini-help mini-help--small" id={captionId}>
+          {labels.shownIn.replace('{font}', FONT_NAME[font])}
+        </p>
       )}
-      <p className="mini-help" id={captionId}>
-        {labels.shownIn.replace('{font}', FONT_NAME[font])}
-      </p>
       {setting.method === 'win-innwa' && setting.stackKey && (
-        <p className="mini-help">{labels.stackHint}</p>
+        <p className="mini-help mini-help--small">{labels.stackHint}</p>
       )}
       <div role="status" aria-live="polite" className="grid gap-2">
         {using && (
@@ -300,6 +360,21 @@ export default function MyanmarInputField({
           </p>
         ))}
       </div>
+      {keyboard && setting.method !== 'win-innwa' && (
+        <details className="mini-keys">
+          <summary>{labels.keyboard.title}</summary>
+          <div className="grid gap-2 pt-2">
+            <p className="mini-help mini-help--small">{labels.keyboard.note}</p>
+            <MyanmarKeyboard
+              labels={labels}
+              multiline={multiline}
+              onType={typeKey}
+              onBackspace={backspaceKey}
+              onEnter={() => typeKey('\n')}
+            />
+          </div>
+        </details>
+      )}
       {showKeys && (
         <KeysTray method={setting.method} labels={labels} onKey={insertKey} />
       )}
@@ -320,26 +395,68 @@ function MethodChoice({
   onChoose: (method: InputMethod) => void;
 }) {
   const names: Record<InputMethod, string> = {
-    auto: labels.auto,
+    'auto-correct': labels.autoCorrect,
     unicode: labels.unicode,
     'win-innwa': labels.winInnwa,
   };
+  const helps: Record<InputMethod, string> = {
+    'auto-correct': labels.help.autoCorrect,
+    unicode: labels.help.unicode,
+    'win-innwa': labels.help.winInnwa,
+  };
+  const [open, setOpen] = useState(false);
+  const helpId = useId();
   return (
-    <div className="flex items-center gap-3">
-      <span className="mini-help shrink-0">{labels.method}</span>
-      <div className="mini-choices" role="group" aria-label={labels.method}>
-        {methods.map((method) => (
+    <div className="grid gap-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span className="mini-help flex shrink-0 items-center gap-1">
+          {labels.method}
           <button
-            key={method}
             type="button"
-            className="mini-choice"
-            aria-pressed={value === method}
-            onClick={() => onChoose(method)}
+            className="mini-info"
+            aria-label={labels.help.button}
+            aria-expanded={open}
+            aria-controls={helpId}
+            onClick={() => setOpen((value) => !value)}
           >
-            {names[method]}
+            i
           </button>
-        ))}
+        </span>
+        <div className="mini-choices" role="group" aria-label={labels.method}>
+          {methods.map((method) => (
+            <button
+              key={method}
+              type="button"
+              className="mini-choice"
+              aria-pressed={value === method}
+              onClick={() => onChoose(method)}
+            >
+              {names[method]}
+            </button>
+          ))}
+        </div>
       </div>
+      {open && (
+        <dl className="mini-info-panel" id={helpId}>
+          {methods.map((method) => (
+            <div key={method}>
+              <dt>{names[method]}</dt>
+              <dd>
+                {helps[method]}
+                {method === 'auto-correct' && (
+                  <>
+                    {' '}
+                    {labels.help.example}{' '}
+                    <span lang="my" translate="no">
+                      ေတ → တေ
+                    </span>
+                  </>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   );
 }

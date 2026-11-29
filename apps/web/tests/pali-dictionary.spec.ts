@@ -105,7 +105,7 @@ test('counts use without sending the word', async ({ page }) => {
   expect(names).toContain('pali_example');
   expect(names).toContain('pali_lookup');
   expect(sent.find((event) => event.name === 'pali_lookup')?.data).toEqual({
-    method: 'auto',
+    method: 'auto-correct',
     length: '1-5',
     match: 'exact',
     results: '2-3',
@@ -131,7 +131,9 @@ test('is translated in Burmese and listed in the privacy page', async ({
 }) => {
   await open(page, '/my/mini-apps/pali-dictionary/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'my');
-  await expect(page.getByRole('button', { name: 'ရှာမည်' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'ရှာ', exact: true }),
+  ).toBeVisible();
   await page.goto('/en/privacy/');
   await expect(page.getByText(/Pāḷi Dictionary feature use/)).toBeVisible();
 });

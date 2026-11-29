@@ -1,5 +1,5 @@
 // The site-wide Burmese typing setting (docs/myanmar-input.md §6): one key, `winmetta.input`, holding
-// the method and the Shift+F switch. Missing, invalid or unreadable means Auto with stacking on.
+// the method and the Shift+F switch. Missing, invalid or unreadable means Auto-correct with stacking on.
 // Kept free of the input package itself (only its types), so the Settings page loads no converter.
 import { z } from 'zod';
 import type { InputMethod } from '@winmetta/myanmar-input';
@@ -7,14 +7,23 @@ import type { InputMethod } from '@winmetta/myanmar-input';
 export const inputKey = 'winmetta.input';
 
 const schema = z.object({
-  method: z.enum(['auto', 'unicode', 'win-innwa']).default('auto'),
+  // `auto` is the name before Auto-correct (2026-11-28); a saved one still means Auto-correct.
+  method: z
+    .enum(['auto-correct', 'auto', 'unicode', 'win-innwa'])
+    .transform((method): InputMethod =>
+      method === 'auto' ? 'auto-correct' : method,
+    )
+    .default('auto-correct'),
   stackKey: z.boolean().default(true),
 });
 export type InputSetting = {
   method: InputMethod;
   stackKey: boolean;
 };
-export const defaultInput: InputSetting = { method: 'auto', stackKey: true };
+export const defaultInput: InputSetting = {
+  method: 'auto-correct',
+  stackKey: true,
+};
 
 /** Anything that is not a valid saved setting is the default. */
 export function parseInputSetting(raw: string | null): InputSetting {

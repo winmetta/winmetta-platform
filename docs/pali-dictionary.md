@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | Scope for now | **Pāḷi terms in Burmese script → Burmese meanings** | No English, no Roman (IAST) typing, no Burmese → Pāḷi yet. The data has them (`u-hoke-sein-mep`, `headword_iast`); the page does not. |
 | Name | **Pāḷi Dictionary** (Title Case); slug `pali-dictionary`; message key `miniAppPaliDictionaryName` | The Burmese name (for example ပါဠိ-မြန်မာ အဘိဓာန်) needs a reader's review. |
-| Typing | **The shared field** from [myanmar-input.md](myanmar-input.md): Auto, As typed, Win Innwa, site-wide setting, optional Pāḷi keys tray | The page asks for Unicode and applies its own search key to it. |
+| Typing | **The shared field** from [myanmar-input.md](myanmar-input.md): Auto-correct, Unicode, Win Innwa, site-wide setting, optional Pāḷi keys tray | The page asks for Unicode and applies its own search key to it. |
 | First version of the data | **A mock** behind one `lookup()` function | Same request and response as the real service, so only that function changes later. |
 | Real backend | **Static files on the CDN first, an API as fallback** (proposed, not decided) | Section 6. |
 | Provenance | **One card per dictionary, never merged** | Rule from the dataset's `AGENTS.md`: every definition keeps its `source_id`, volume and page. |
@@ -35,7 +35,7 @@ Mobile first, designed at 375 px, then wider ([design-guide.md](design-guide.md)
 - the shared field with its method choice, the caption ("Shown in Win Innwa · keys `"r®`") and the "Using ဓမ္မ (Unicode)" line; the Pāḷi keys tray is on;
 - the main button **Look up** (`.mini-button--primary`, one per panel) and a small **Clear** (`.mini-button--small .mini-button--danger`, disabled when empty);
 - with an empty box, three **example words** as small buttons that fill the box in the current method's encoding (so a Win Innwa typist sees Win Innwa glyph codes);
-- notices (Auto fixes, "unsure", a query that is too long) in one `role="status"` area under the method choice.
+- notices (Auto-correct fixes, a query that is too long) in one `role="status"` area under the method choice.
 
 **Results view** (same page, below the field on a phone, beside it from 900 px with `wide`):
 
@@ -72,9 +72,9 @@ Settled in [myanmar-input.md](myanmar-input.md). What this app decides:
 
 - it offers all three methods and shows the Pāḷi keys tray (a feedback box would not);
 - it sends **only** the `unicode` value to `lookup()`;
-- when Auto is `unsure` it shows the notice and a **Search as Zawgyi** small button, which resolves that one query as Zawgyi;
+- when Auto-correct cannot tell Unicode from Zawgyi it says nothing and uses Unicode (decided 2026-11-28; the **Search as Zawgyi** button was removed);
 - when a lookup finds nothing, it tries the other reading of the same input once and, if that finds entries, offers "Did you mean …?" instead of showing nothing;
-- if the box holds Latin letters in Auto or As typed, it suggests Win Innwa mode.
+- if the box holds Latin letters in Auto-correct or Unicode, it suggests Win Innwa mode.
 
 ---
 
@@ -182,9 +182,9 @@ Added to [analytics.md](analytics.md) §3 and §3.1 (questions 39–46) on 2026-
 
 | Event | Properties | Question it answers |
 | --- | --- | --- |
-| `pali_lookup` | `method` (`auto`, `unicode`, `win-innwa`), `length` bucket (1–5, 6–15, 16+ characters), `match` (`exact`, `loose`, `prefix`, `none`), `results` bucket (0, 1, 2–3, 4+ dictionaries), `via` (`cdn`, `api`, `mock`) | Is the dictionary used, how often is nothing found, which typing methods are used |
+| `pali_lookup` | `method` (`auto-correct`, `unicode`, `win-innwa`), `length` bucket (1–5, 6–15, 16+ characters), `match` (`exact`, `loose`, `prefix`, `none`), `results` bucket (0, 1, 2–3, 4+ dictionaries), `via` (`cdn`, `api`, `mock`) | Is the dictionary used, how often is nothing found, which typing methods are used |
 | `pali_example` | none | Do the example words help new visitors |
-| `pali_retry` | `kind` (`other-reading`, `search-as-zawgyi`) | Do the recovery offers rescue searches |
+| `pali_retry` | `kind` (`other-reading`) | Do the recovery offers rescue searches |
 | `pali_related` | none | Are the "Also matches" words used |
 | `pali_filter` | `scope` (`all`, `one`) | Is the by-dictionary filter used |
 | `pali_share` | none | Do people share a word |

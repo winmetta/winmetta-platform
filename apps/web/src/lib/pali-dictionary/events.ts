@@ -49,9 +49,10 @@ export const example = (): DictionaryEvent => ({
   data: {},
 });
 
-export const retry = (
-  kind: 'other-reading' | 'search-as-zawgyi',
-): DictionaryEvent => ({ name: 'pali_retry', data: { kind } });
+export const retry = (kind: 'other-reading'): DictionaryEvent => ({
+  name: 'pali_retry',
+  data: { kind },
+});
 
 export const related = (): DictionaryEvent => ({
   name: 'pali_related',

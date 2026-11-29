@@ -5,7 +5,7 @@ Turns what a person typed in a Burmese field into clean Unicode, and says what i
 ```ts
 import { resolveInput, switchMethod, createKeyEngine, keyGroups, fontFor } from '@winmetta/myanmar-input';
 
-const result = resolveInput(raw, { method: 'auto' });
+const result = resolveInput(raw, { method: 'auto-correct' });
 result.unicode; // the only value an app should store or send
 result.source; // 'unicode' | 'zawgyi' | 'win-innwa'
 result.fixes; // codes such as 'moved-e', 'zawgyi-converted'
@@ -25,7 +25,7 @@ result.notes; // codes such as { code: 'unsure' }
 - **Latin letters and Western digits cannot be typed in Win Innwa mode.** Its keys are glyph codes, so letters and digits type Burmese. Do not use the package for email, URL or number fields.
 - **Shift+F is the dead key**: press it, then a consonant key to stack it. Kinzi is `f` `f` (a single `f` is asat). Pressing Shift+F twice drops the dead key and types `F`. A key outside the table cancels the dead key and types normally.
 - **Roman Pāḷi (IAST)** is not typed or converted here; that is `@winmetta/pali-text`.
-- **Zawgyi vs Unicode** in Auto: a Zawgyi-only pattern decides on short text; long text (40 or more Burmese characters) also trusts the detector score. Pāḷi stacks alone are never converted: they get the note `unsure`.
+- **Zawgyi vs Unicode** in Auto-correct: a Zawgyi-only pattern decides on short text; long text (40 or more Burmese characters) also trusts the detector score. Pāḷi stacks alone are never converted: they get the note `unsure`.
 
 ## Regenerating the golden vectors
 
@@ -40,3 +40,7 @@ npm run test:browser --workspace @winmetta/myanmar-input
 ```
 
 `test:browser` bundles the adapter with Vite, loads it into a blank Chromium page with Playwright (dead key, ligatures, kinzi, selection, paste, composition) and needs `npx playwright install chromium` once.
+
+## On-screen keyboard
+
+`WINDOWS_LAYOUT` is the key table of Windows' Myanmar (Visual order) keyboard (plain and Shift characters, four rows). `typeVirtual(before, key)` says what to type for a key: a consonant typed after a leading ေ or ြ goes in front of it, so visual-order typing gives valid Unicode. `deleteBeforeCaret(field)` in `./dom` is the Backspace key. The package draws nothing; the web app's `MyanmarKeyboard` does.

@@ -48,8 +48,15 @@ describe('parseInputSetting', () => {
     ['{"method":"zawgyi"}'],
     ['{"method":"auto","stackKey":"yes"}'],
     ['[]'],
-  ])('is Auto with stacking on for %s', (raw) => {
+  ])('is Auto-correct with stacking on for %s', (raw) => {
     expect(parseInputSetting(raw)).toEqual(defaultInput);
+  });
+
+  it('reads the old name Auto as Auto-correct', () => {
+    expect(parseInputSetting('{"method":"auto","stackKey":false}')).toEqual({
+      method: 'auto-correct',
+      stackKey: false,
+    });
   });
 
   it('reads a valid value and fills a missing field', () => {
@@ -86,7 +93,7 @@ describe('the store', () => {
     expect(readInputSetting()).toBe(first);
     writeInputSetting({ method: 'unicode' });
     expect(readInputSetting()).toBe(first);
-    writeInputSetting({ method: 'auto' });
+    writeInputSetting({ method: 'auto-correct' });
     expect(readInputSetting()).not.toBe(first);
   });
 
@@ -100,7 +107,7 @@ describe('the store', () => {
     expect(readInputSetting()).toEqual(defaultInput);
     expect(listener).toHaveBeenCalledTimes(2);
     stop();
-    writeInputSetting({ method: 'auto' });
+    writeInputSetting({ method: 'auto-correct' });
     expect(listener).toHaveBeenCalledTimes(2);
   });
 
