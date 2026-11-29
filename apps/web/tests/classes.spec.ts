@@ -179,7 +179,7 @@ test('Study Groups sit under Classes in the menu and are linked from the Classes
   );
 });
 
-test('the menu order is Library, Mini Apps, Classes, Donate; Posts sit under the Library', async ({
+test('the menu order is Mini Apps, Library, Classes, Donate; Posts sit under the Library', async ({
   page,
 }) => {
   await page.goto('/en/');
@@ -189,13 +189,15 @@ test('the menu order is Library, Mini Apps, Classes, Donate; Posts sit under the
     )
     .evaluateAll((links) => links.map((a) => a.getAttribute('href')));
   const order = [
-    '/en/dhamma-library/',
     '/en/mini-apps/',
+    '/en/dhamma-library/',
     '/en/classes/',
     '/en/donate/',
   ];
   expect(tops).toEqual(order.filter((href) => tops.includes(href)));
-  expect(tops.slice(0, 1)).toEqual(['/en/dhamma-library/']);
+  expect(tops[0]).toBe(
+    tops.includes('/en/mini-apps/') ? '/en/mini-apps/' : '/en/dhamma-library/',
+  );
   await expect(
     page.locator(
       '.nav-group:has(> .nav-link[href="/en/dhamma-library/"]) .nav-sublink[href="/en/dhamma-posts/"]',

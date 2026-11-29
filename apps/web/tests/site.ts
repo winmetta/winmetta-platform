@@ -9,10 +9,14 @@ export const siteOrigin = (
     : (process.env.SITE_URL ?? 'http://localhost:4321')
 ).replace(/\/$/, '');
 
-// Switches the interface language from the site header. Below 48 rem the language links sit in
-// a dropdown behind the globe button, so open it first when the button is showing.
+// Switches the interface language. Below 48 rem the language links are the last item of the Menu,
+// so open the menu first when its button is showing.
 export async function chooseLanguage(page: Page, code: 'en' | 'my') {
-  const globe = page.locator('[data-lang-button]');
-  if (await globe.isVisible()) await globe.click();
-  await page.locator(`a[data-locale="${code}"]`).click();
+  const menu = page.locator('[data-menu]');
+  if (
+    (await menu.isVisible()) &&
+    (await menu.getAttribute('aria-expanded')) !== 'true'
+  )
+    await menu.click();
+  await page.locator(`a[data-locale="${code}"]:visible`).click();
 }

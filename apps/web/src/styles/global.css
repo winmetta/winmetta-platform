@@ -205,6 +205,13 @@
   .nav-icon {
     @apply block size-5 shrink-0;
   }
+  /* Home page titles: the menu icon before the words. */
+  .title-link {
+    @apply inline-flex items-center gap-2.5;
+  }
+  h2.title-link {
+    @apply flex;
+  }
   .nav-link,
   .nav-sublink {
     @apply gap-2.5;
@@ -269,52 +276,35 @@
     @apply inline-flex shrink-0 items-center gap-1;
   }
   /* The compact pill at every width, so the header stays low. */
-  .header-tools .segmented {
+  .header-tools .segmented,
+  .nav-lang .segmented {
     @apply gap-0.5 p-0.5;
   }
-  .header-tools .segmented a {
+  .header-tools .segmented a,
+  .nav-lang .segmented a {
     @apply min-h-10 px-2.5 text-sm;
   }
-  /* Wide screens and no JavaScript: the pill alone. Phones with JavaScript (where the Menu button shows):
-     a globe button that opens the two languages as a dropdown, like the mini apps. */
+  /* Wide screens and no JavaScript: the pill in the header. Phones with JavaScript (where the Menu
+     button shows): the header pill is hidden and the normal switcher is the last item of the menu. */
   .lang-switcher {
     @apply relative inline-flex;
   }
-  .lang-menu-button {
-    @apply hidden size-11 items-center justify-center rounded-full border-0 bg-transparent p-0 text-brand transition-colors hover:bg-sky hover:text-brand-strong;
-  }
-  .lang-menu-button svg {
-    @apply size-6;
+  .nav-lang {
+    @apply hidden;
   }
   @media (width < 48rem) {
-    html.js .lang-menu-button {
-      @apply inline-flex cursor-pointer;
-    }
-    /* Logo, name, Beta, Menu and the globe stay on one row on a 375 px phone, also in Burmese. */
+    /* Logo, name, Beta and Menu stay on one row on a 375 px phone, also in Burmese. */
     html.js .site-header__inner {
       @apply gap-x-2;
     }
     html.js .brand {
       @apply gap-2 pe-1;
     }
-    html.js .lang-switcher[data-open] .lang-menu-button {
-      @apply bg-sky;
-    }
-    html.js .lang-switcher--menu .segmented {
-      @apply absolute end-0 top-full z-50 mt-1 min-w-36 flex-col items-stretch gap-0 rounded-xl border border-stone bg-white p-1;
-      box-shadow: var(--shadow);
-    }
-    html.js .lang-switcher--menu:not([data-open]) .segmented {
+    html.js .header-tools .lang-switcher {
       @apply hidden;
     }
-    html.js .lang-switcher--menu .segmented a {
-      @apply min-h-11 rounded-lg px-3 text-base;
-    }
-    html.js .lang-switcher--menu .segmented a[aria-current] {
-      @apply bg-sky shadow-none;
-    }
-    html.js .header-tools .lang-switcher--menu .segmented a {
-      @apply min-h-11 px-3 text-base;
+    html.js .nav-lang {
+      @apply flex justify-start px-1 pt-2;
     }
   }
   .header-icon {

@@ -54,11 +54,11 @@ Out of scope: accounts or sync between devices, uploading your own bell sounds, 
 
 ### 2.1 Icons (designed in Canva)
 
-- **One set for all mini apps:** a rounded square, one flat background colour from the site palette per app, and one simple white or dark symbol in the middle (a bell for the meditation bell, Burmese letters for the text converter). No gradients, shadows, text or tiny detail, so it reads at 32 px.
+- **One set for all mini apps:** a rounded square with one simple, clean symbol in the middle (a bell for the meditation bell, Burmese letters for the text converter). Icons do not have to follow the site or brand palette (decided 2026-11-28): use colour, depth, shade or a soft gradient where it describes the app better, but keep the look simple and clean: few colours, subtle depth, no text or tiny detail, no black background, so it reads at 32 px.
 - **Made in Canva** through the Canva connector, from basic shapes and lines drawn for this icon, not from Canva's stock elements, photos or illustrations, whose licence limits their use in logos and app icons (check Canva's current content licence when the icons are made). Win Metta's own artwork may be used.
 - **Sizes:** designed on a 1024 × 1024 canvas so the same art can later be an installable-app, desktop or mobile app icon; exported as SVG for the site (and PNG at 1024 px for later app stores).
 - **In the repo:** the cleaned SVG in `apps/web/src/assets/mini-apps/<id>.svg` (no embedded fonts or raster images, small enough to inline), named in the registry, and a line in `apps/web/src/assets/SOURCES.md` saying it was designed for Win Metta in Canva. The link to the Canva design is kept in the private repository, not here.
-- **Checked** at 64 px and 32 px, on the light palette next to the other tiles; a Burmese speaker checks any Burmese letters in an icon.
+- **Checked** at 64 px and 32 px, on the light page next to the other tiles; a Burmese speaker checks any Burmese letters in an icon.
 
 **Feature flag.** Like the Dāna page ([donations.md](donations.md)), the listing page and the bell are always built but stay unlinked, `noindex` and out of the sitemap until `PUBLIC_MINI_APPS=true`; the flag adds the menu link.
 
