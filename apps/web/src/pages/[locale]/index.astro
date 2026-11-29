@@ -1,5 +1,7 @@
 ---
 import Shell from '../../layouts/Shell.astro';
+import InlineLinks from '../../components/InlineLinks.astro';
+import NavIcon from '../../components/NavIcon.astro';
 import MiniAppIcon from '../../components/MiniAppIcon.astro';
 import { localeCodes, type Locale } from '../../i18n/locales';
 import { miniAppRoute, postRoute, route } from '../../i18n/routes';
@@ -20,26 +22,64 @@ interface Props {
 }
 const { locale } = Astro.props;
 const text = (key: Parameters<typeof t>[1]) => t(locale, key);
+// Mini Apps is linked only while it is on (PUBLIC_MINI_APPS); otherwise its words stay plain text.
+const intro = miniAppsEnabled
+  ? text('homeIntro')
+  : text('homeIntro').replace(/\[([^\]]+)\]\(miniApps\)/, '$1');
 // Same order as the header menu. Never link to an unbuilt or unapproved page: Mini Apps and Donate
 // appear only while they are on (PUBLIC_MINI_APPS, PUBLIC_DONATE).
 const paths = [
-  { page: 'library', title: 'libraryTitle', text: 'homeLibraryText' },
-  { page: 'studyApps', title: 'studyAppsTitle', text: 'studyAppsIntro' },
-  { page: 'posts', title: 'postsTitle', text: 'homePostsText' },
   ...(miniAppsEnabled
     ? ([
-        { page: 'miniApps', title: 'miniAppsTitle', text: 'homeMiniAppsText' },
+        {
+          page: 'miniApps',
+          icon: 'miniApps',
+          title: 'miniAppsTitle',
+          text: 'homeMiniAppsText',
+        },
       ] as const)
     : []),
-  { page: 'classes', title: 'classesTitle', text: 'classesIntro' },
-  { page: 'retreats', title: 'retreatsTitle', text: 'retreatsIntro' },
-  { page: 'studyGroups', title: 'navStudyGroups', text: 'studyGroupsIntro' },
+  {
+    page: 'library',
+    icon: 'library',
+    title: 'libraryTitle',
+    text: 'homeLibraryText',
+  },
+  {
+    page: 'studyApps',
+    icon: 'studyApps',
+    title: 'studyAppsTitle',
+    text: 'studyAppsIntro',
+  },
+  { page: 'posts', icon: 'posts', title: 'postsTitle', text: 'homePostsText' },
+  {
+    page: 'classes',
+    icon: 'classes',
+    title: 'classesTitle',
+    text: 'classesIntro',
+  },
+  {
+    page: 'retreats',
+    icon: 'retreats',
+    title: 'retreatsTitle',
+    text: 'retreatsIntro',
+  },
+  {
+    page: 'studyGroups',
+    icon: 'studyGroups',
+    title: 'navStudyGroups',
+    text: 'studyGroupsIntro',
+  },
   ...(donateEnabled
     ? ([
-        { page: 'donate', title: 'navDonate', text: 'homeDonateText' },
+        {
+          page: 'donate',
+          icon: 'donate',
+          title: 'navDonate',
+          text: 'homeDonateText',
+        },
       ] as const)
     : []),
-  { page: 'about', title: 'aboutTitle', text: 'homeAboutText' },
 ] as const;
 // The home page names recent posts in the interface language only.
 const latest = recentPosts(await loadPosts(), 3).flatMap((post) => {
@@ -54,12 +94,11 @@ const latest = recentPosts(await loadPosts(), 3).flatMap((post) => {
   <section class="hero">
     <div class="space-y-5">
       <h1 class="text-3xl font-bold sm:text-4xl">{text('homeTitle')}</h1>
-      <p class="lead">{text('homeIntro')}</p>
-      <p class="flex flex-wrap gap-3">
-        <a class="btn btn-primary" href={route(locale, 'library')}>
-          {text('libraryTitle')}
-        </a>
-        <a class="btn btn-outline" href={route(locale, 'about')}>
+      <p class="lead">
+        <InlineLinks locale={locale} text={intro} />
+      </p>
+      <p>
+        <a class="btn btn-primary" href={route(locale, 'about')}>
           {text('aboutTitle')}
         </a>
       </p>
@@ -79,7 +118,8 @@ const latest = recentPosts(await loadPosts(), 3).flatMap((post) => {
     <ul class="grid gap-4 sm:grid-cols-2">
       {paths.map((item) => (
         <li class="card card-link space-y-2">
-          <a class="link text-lg" href={route(locale, item.page)}>
+          <a class="link title-link text-lg" href={route(locale, item.page)}>
+            <NavIcon name={item.icon} />
             {text(item.title)}
           </a>
           <p class="muted">{text(item.text)}</p>
@@ -89,7 +129,8 @@ const latest = recentPosts(await loadPosts(), 3).flatMap((post) => {
   </section>
   {miniAppsEnabled && (
     <section class="space-y-4" aria-labelledby="home-mini-apps">
-      <h2 id="home-mini-apps" class="text-2xl font-bold">
+      <h2 id="home-mini-apps" class="title-link text-2xl font-bold">
+        <NavIcon name="miniApps" />
         {text('miniAppsTitle')}
       </h2>
       <p class="muted">{text('homeMiniAppsIntro')}</p>
@@ -132,7 +173,8 @@ const latest = recentPosts(await loadPosts(), 3).flatMap((post) => {
     </section>
   )}
   <section class="space-y-4" aria-labelledby="recent-posts">
-    <h2 id="recent-posts" class="text-2xl font-bold">
+    <h2 id="recent-posts" class="title-link text-2xl font-bold">
+      <NavIcon name="posts" />
       {text('postsRecent')}
     </h2>
     <ul class="grid gap-3">

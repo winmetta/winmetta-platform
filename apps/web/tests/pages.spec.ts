@@ -22,10 +22,10 @@ for (const l of locales) {
       await page.goto(`/${l.code}/`);
       await expect(page.locator('h1')).toHaveText(l.home);
       const start = page.locator('section[aria-labelledby="start"]');
-      // Library, Study Apps, Posts, Classes, Retreats, Study Groups and About, plus Mini Apps and Donate
+      // Library, Study Apps, Posts, Classes, Retreats and Study Groups, plus Mini Apps and Donate
       // while those are on.
       await expect(start.getByRole('link')).toHaveCount(
-        7 +
+        6 +
           Number(process.env.PUBLIC_MINI_APPS === 'true') +
           Number(process.env.PUBLIC_DONATE === 'true'),
       );
