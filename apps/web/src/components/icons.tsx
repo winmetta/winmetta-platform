@@ -24,6 +24,15 @@ export const CopyIcon = () => (
     <path d="M5 15V6a2 2 0 0 1 2-2h9" />
   </Svg>
 );
+/** Three joined dots: share (here, copy a link to a word). */
+export const ShareIcon = () => (
+  <Svg>
+    <circle cx="18" cy="5" r="3" />
+    <circle cx="6" cy="12" r="3" />
+    <circle cx="18" cy="19" r="3" />
+    <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
+  </Svg>
+);
 export const CheckIcon = () => (
   <Svg>
     <path d="m5 12 5 5L20 7" />

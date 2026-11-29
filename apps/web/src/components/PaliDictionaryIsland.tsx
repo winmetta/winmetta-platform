@@ -1,6 +1,7 @@
 // The Pāḷi Dictionary page (docs/pali-dictionary.md §2). The typed word goes only to the lookup,
 // never to the analytics tracker; events carry fixed values (lib/pali-dictionary/events.ts).
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { CheckIcon, ShareIcon } from './icons';
 import MyanmarInputField, { type InputChange } from './ui/MyanmarInputField';
 import { track } from '../lib/analytics';
 import { copyText } from '../lib/clipboard';
@@ -430,6 +431,7 @@ function Results({
           aria-label={labels.shareLabel}
           onClick={onShare}
         >
+          {copied ? <CheckIcon /> : <ShareIcon />}
           {copied ? labels.shared : labels.share}
         </button>
       </div>
