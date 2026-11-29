@@ -53,9 +53,10 @@ test('zoom help has drawn guides and no link to winmetta.org', async ({
     await expect(figures).toHaveCount(4);
     for (const img of await figures.all()) {
       await expect(img).toHaveAttribute('alt', /\S/);
-      expect(
-        await img.evaluate((el: HTMLImageElement) => el.naturalWidth),
-      ).toBeGreaterThan(0);
+      await img.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
+        .toBeGreaterThan(0);
     }
     await expect(page.locator('main a[href*="winmetta.org/"]')).toHaveCount(0);
   }
