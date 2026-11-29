@@ -47,6 +47,21 @@ const text = (key: Parameters<typeof t>[1]) => t(locale, key);
       </h2>
       <p>{text('aboutFree')}</p>
     </section>
+    <section class="card space-y-3 md:col-span-2" aria-labelledby="legal">
+      <h2 id="legal" class="text-xl font-bold">
+        {text('aboutLegalTitle')}
+      </h2>
+      <dl class="grid max-w-prose gap-x-6 gap-y-3 sm:grid-cols-[max-content_1fr]">
+        <dt class="font-semibold">{text('aboutLegalNameLabel')}</dt>
+        <dd>{text('aboutLegalName')}</dd>
+        <dt class="font-semibold">{text('aboutLegalTypeLabel')}</dt>
+        <dd>{text('aboutLegalType')}</dd>
+        <dt class="font-semibold">{text('aboutLegalTaxLabel')}</dt>
+        <dd>{text('aboutLegalTax')}</dd>
+        <dt class="font-semibold">{text('aboutLegalEinLabel')}</dt>
+        <dd>42-2837605</dd>
+      </dl>
+    </section>
     {donateEnabled && (
       <section class="card space-y-3 md:col-span-2" aria-labelledby="dana">
         <h2 id="dana" class="text-xl font-bold">
@@ -74,19 +89,10 @@ const text = (key: Parameters<typeof t>[1]) => t(locale, key);
     )}
   </div>
 
-  <p class="flex flex-wrap items-center gap-x-6 gap-y-2">
-    <a
-      class="btn btn-outline"
-      href="https://winmetta.org/about/"
-      rel="noopener"
-    >
-      {text('aboutMore')}
+  <p>
+    {text('contactPrompt')}{' '}
+    <a class="link" href="mailto:hello@winmetta.org">
+      hello@winmetta.org
     </a>
-    <span>
-      {text('contactPrompt')}{' '}
-      <a class="link" href="mailto:hello@winmetta.org">
-        hello@winmetta.org
-      </a>
-    </span>
   </p>
 </Shell>

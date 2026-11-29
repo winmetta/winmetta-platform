@@ -77,11 +77,12 @@ for (const l of locales) {
   });
 }
 
-test('About links to winmetta.org for more', async ({ page }) => {
+test('About is self-contained: legal facts, no link to winmetta.org', async ({
+  page,
+}) => {
   await page.goto('/en/about/');
-  await expect(
-    page.locator('main a[href="https://winmetta.org/about/"]'),
-  ).toBeVisible();
+  await expect(page.locator('main')).toContainText('42-2837605');
+  await expect(page.locator('main a[href*="winmetta.org/"]')).toHaveCount(0);
 });
 
 test('Privacy states what the site does and shows a Latin-digit date', async ({
