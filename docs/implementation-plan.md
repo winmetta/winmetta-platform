@@ -409,7 +409,7 @@ One reviewed PR each, in this order.
 
 ## 5E. Mini apps and the meditation bell (planned 2026-11-25)
 
-**Goal:** add a listing of small self-contained tools at `/<locale>/mini-apps/`, and as the first one a meditation bell: a countdown timer, an alarm at a clock time, a manual bell and a weekly schedule with CSV import and export, all stored in the browser. Design, decisions and open questions: [meditation-bell.md](meditation-bell.md). It replaces, on this site, the bell from the archived `winmetta-retreat-web` repository.
+**Goal:** add a listing of small self-contained tools at `/<locale>/mini-apps/`, and as the first one a meditation bell: a countdown timer, an alarm at a clock time, a manual bell and a weekly schedule with CSV import and export, all stored in the browser. Design, decisions and open questions: [meditation-bell.md](meditation-bell.md). It replaces, on this site, the bell from the archived `winmetta-retreat-web` repository, and since 2026-11-29 `retreat.winmetta.org` redirects to it.
 
 ### Decisions (2026-11-25)
 
