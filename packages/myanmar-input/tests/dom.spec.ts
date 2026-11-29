@@ -140,7 +140,7 @@ test.describe('Win Innwa dead key', () => {
 });
 
 test.describe('other methods, settings and detach', () => {
-  for (const method of ['auto', 'unicode']) {
+  for (const method of ['auto-correct', 'unicode']) {
     test(`${method} types Shift+F as F`, async ({ page }) => {
       await open(page, method);
       await page.keyboard.press('Shift+F');
@@ -162,7 +162,7 @@ test.describe('other methods, settings and detach', () => {
     await page.keyboard.press('r');
     expect(await value(page)).toBe('F®');
     await page.evaluate(() =>
-      (window as unknown as Win).handle.update({ method: 'auto' }),
+      (window as unknown as Win).handle.update({ method: 'auto-correct' }),
     );
     await page.keyboard.press('Shift+F');
     expect(await value(page)).toBe('F®F');
@@ -201,8 +201,8 @@ test.describe('paste', () => {
     expect(await value(page)).toBe('"r®');
   });
 
-  test('leaves paste alone in Auto and As typed', async ({ page }) => {
-    await open(page, 'auto');
+  test('leaves paste alone in Auto-correct and Unicode', async ({ page }) => {
+    await open(page, 'auto-correct');
     expect(await paste(page, 'ဓမ္မ')).toBe(false);
   });
 });

@@ -1,8 +1,8 @@
-/** How a reader types Burmese. `zawgyi` is reserved: Zawgyi typing is covered by `auto`. */
-export type InputMethod = 'auto' | 'unicode' | 'win-innwa';
+/** How a reader types Burmese. `zawgyi` is reserved: Zawgyi typing is covered by `auto-correct`. */
+export type InputMethod = 'auto-correct' | 'unicode' | 'win-innwa';
 
 export const INPUT_METHODS: readonly InputMethod[] = [
-  'auto',
+  'auto-correct',
   'unicode',
   'win-innwa',
 ];
@@ -10,7 +10,7 @@ export const INPUT_METHODS: readonly InputMethod[] = [
 /** What the text was, as far as the package could tell. */
 export type InputSource = 'unicode' | 'zawgyi' | 'win-innwa';
 
-/** How sure Auto was: an impossible-in-Unicode pattern, the detector alone (long text), or neither. */
+/** How sure Auto-correct was: an impossible-in-Unicode pattern, the detector alone (long text), or neither. */
 export type Evidence = 'marker' | 'score' | 'none';
 
 /** Something the package changed. Codes, not sentences, so the page can say it in the reader's language. */

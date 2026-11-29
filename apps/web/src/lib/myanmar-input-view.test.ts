@@ -6,7 +6,7 @@ const en = inputLabels((key) => t('en', key));
 const my = inputLabels((key) => t('my', key));
 
 describe('noticeLines', () => {
-  it('says each fix, then the notes', () => {
+  it('says each fix, then the notes, and stays quiet when unsure', () => {
     expect(
       noticeLines(
         {
@@ -18,7 +18,6 @@ describe('noticeLines', () => {
     ).toEqual([
       'Moved ေ after the consonant.',
       'Converted from Zawgyi to Unicode.',
-      'Not sure if this is Unicode or Zawgyi. Using Unicode.',
     ]);
   });
 

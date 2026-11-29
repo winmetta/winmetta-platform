@@ -20,7 +20,7 @@ describe('typing events', () => {
   });
 
   it('sends one event per fix in Auto, in a fixed order', () => {
-    const events = autoFixEvents('pali-dictionary', 'auto', {
+    const events = autoFixEvents('pali-dictionary', 'auto-correct', {
       fixes: ['reordered-marks', 'moved-e', 'zawgyi-converted'],
       notes: [{ code: 'unsure' }, { code: 'suggest-win-innwa' }],
     });
@@ -40,6 +40,8 @@ describe('typing events', () => {
     const fixed = { fixes: ['moved-e' as const], notes: [] };
     expect(autoFixEvents('x', 'unicode', fixed)).toEqual([]);
     expect(autoFixEvents('x', 'win-innwa', fixed)).toEqual([]);
-    expect(autoFixEvents('x', 'auto', { fixes: [], notes: [] })).toEqual([]);
+    expect(
+      autoFixEvents('x', 'auto-correct', { fixes: [], notes: [] }),
+    ).toEqual([]);
   });
 });

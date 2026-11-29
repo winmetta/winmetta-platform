@@ -29,7 +29,7 @@ export function otherReading(
 ): string | null {
   if (method === 'win-innwa') return null;
   const candidate =
-    method === 'auto' && result.source === 'zawgyi'
+    method === 'auto-correct' && result.source === 'zawgyi'
       ? canonicalize(raw).text
       : asZawgyi(raw);
   return candidate !== result.unicode && candidate.trim() !== ''

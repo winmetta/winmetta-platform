@@ -142,6 +142,41 @@ test('the footer Feedback button opens the dialog with the mini app filled in', 
   );
 });
 
+test('the feedback box lets a reader show love, once, sending only a count', async ({
+  page,
+}) => {
+  test.skip(!feedback, 'needs PUBLIC_FEEDBACK');
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    w.sent = [];
+    w.umami = {
+      track: (name: string, data: unknown) =>
+        (w.sent as unknown[]).push({ name, data }),
+    };
+  });
+  await page.goto('/en/mini-apps/meditation-bell/');
+  await page.locator('.mini-footer a[data-feedback="general"]').click();
+  const love = page.getByRole('button', { name: 'I find this app useful' });
+  await love.click();
+  await expect(page.getByText('Thank you for the love!')).toBeVisible();
+  await expect(love).toBeHidden();
+  const events = (await page.evaluate(
+    () => (window as unknown as { sent: { name: string }[] }).sent,
+  )) as { name: string; data?: unknown }[];
+  expect(events.filter((e) => e.name === 'mini_app_love')).toEqual([
+    { name: 'mini_app_love', data: { app: 'mini-apps/meditation-bell/' } },
+  ]);
+});
+
+test('the site footer feedback box has no love button', async ({ page }) => {
+  test.skip(!feedback, 'needs PUBLIC_FEEDBACK');
+  await page.goto('/en/');
+  await page.locator('a[data-feedback="general"]').first().click();
+  await expect(
+    page.getByRole('button', { name: 'I find this app useful' }),
+  ).toBeHidden();
+});
+
 test('the footer has no Feedback button when feedback is off', async ({
   page,
 }) => {

@@ -114,6 +114,7 @@ const customHeader = Astro.slots.has('app-header');
           data-feedback="general"
           data-feedback-page={page}
           data-feedback-item={title}
+          data-feedback-love={path}
           aria-label={t(locale, 'feedbackLink')}
         >
           <svg
@@ -129,7 +130,7 @@ const customHeader = Astro.slots.has('app-header');
           >
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
-          <span class="max-sm:sr-only">{t(locale, 'miniAppFeedback')}</span>
+          <span>{t(locale, 'miniAppFeedback')}</span>
         </a>
       )}
     </footer>

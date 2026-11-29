@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fontFor, resolveInput, switchMethod } from './index.ts';
 
 const zawgyi = (unicode: string) => convert(unicode, 'unicode', 'zawgyi').text;
-const auto = (raw: string) => resolveInput(raw, { method: 'auto' });
+const auto = (raw: string) => resolveInput(raw, { method: 'auto-correct' });
 
 describe('Auto', () => {
   it.each([['ဗုဒ္ဓ'], ['မြန်မာ'], ['ဓမ္မ သင်္ဃ'], ['ပဉှာ'], ['ကျွန်တော်']])(
@@ -80,14 +80,15 @@ describe('Auto', () => {
 
   it('skips canonicalizing when asked', () => {
     expect(
-      resolveInput('ဥာဏ်', { method: 'auto', canonicalize: false }),
+      resolveInput('ဥာဏ်', { method: 'auto-correct', canonicalize: false }),
     ).toMatchObject({ unicode: 'ဥာဏ်', fixes: [] });
   });
 
   it('turns line breaks into spaces unless multiline', () => {
     expect(auto('ဓမ္မ\nသင်္ဃ').unicode).toBe('ဓမ္မ သင်္ဃ');
     expect(
-      resolveInput('ဓမ္မ\nသင်္ဃ', { method: 'auto', multiline: true }).unicode,
+      resolveInput('ဓမ္မ\nသင်္ဃ', { method: 'auto-correct', multiline: true })
+        .unicode,
     ).toBe('ဓမ္မ\nသင်္ဃ');
   });
 });
@@ -149,13 +150,13 @@ describe('switching method', () => {
   });
 
   it('Auto to As typed converts what Auto would have read as Zawgyi', () => {
-    expect(switchMethod(zawgyi('မြန်မာ'), 'auto', 'unicode').raw).toBe(
+    expect(switchMethod(zawgyi('မြန်မာ'), 'auto-correct', 'unicode').raw).toBe(
       'မြန်မာ',
     );
   });
 
   it('Unicode and Auto share a form, and the same method is a no-op', () => {
-    expect(switchMethod('ဓမ္မ', 'unicode', 'auto')).toEqual({
+    expect(switchMethod('ဓမ္မ', 'unicode', 'auto-correct')).toEqual({
       raw: 'ဓမ္မ',
       notes: [],
     });
@@ -170,8 +171,8 @@ describe('fontFor', () => {
   it('follows the method, and Auto follows the last result', () => {
     expect(fontFor('win-innwa')).toBe('win-innwa');
     expect(fontFor('unicode', { source: 'zawgyi' })).toBe('unicode');
-    expect(fontFor('auto')).toBe('unicode');
-    expect(fontFor('auto', { source: 'zawgyi' })).toBe('zawgyi');
-    expect(fontFor('auto', { source: 'unicode' })).toBe('unicode');
+    expect(fontFor('auto-correct')).toBe('unicode');
+    expect(fontFor('auto-correct', { source: 'zawgyi' })).toBe('zawgyi');
+    expect(fontFor('auto-correct', { source: 'unicode' })).toBe('unicode');
   });
 });

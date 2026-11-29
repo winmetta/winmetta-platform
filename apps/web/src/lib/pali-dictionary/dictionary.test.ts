@@ -178,25 +178,27 @@ describe('state', () => {
 });
 
 describe('readings', () => {
-  const resolve = (raw: string, method: 'auto' | 'unicode' | 'win-innwa') =>
-    resolveInput(raw, { method });
+  const resolve = (
+    raw: string,
+    method: 'auto-correct' | 'unicode' | 'win-innwa',
+  ) => resolveInput(raw, { method });
 
   it('gives Win Innwa typists glyph codes for the examples', () => {
     expect(exampleRaw('ဓမ္မ', 'win-innwa')).toBe('"r®');
-    expect(exampleRaw('ဓမ္မ', 'auto')).toBe('ဓမ္မ');
+    expect(exampleRaw('ဓမ္မ', 'auto-correct')).toBe('ဓမ္မ');
     expect(EXAMPLES).toHaveLength(3);
   });
 
   it('offers the other reading in Auto', () => {
     // Unicode that Auto kept: the Zawgyi reading is the other one, when it differs.
     const zawgyiTyped = convert('မြန်မာ', 'unicode', 'zawgyi').text;
-    expect(otherReading('ဓမ္မ', 'auto', resolve('ဓမ္မ', 'auto'))).toBe(
-      asZawgyi('ဓမ္မ'),
-    );
+    expect(
+      otherReading('ဓမ္မ', 'auto-correct', resolve('ဓမ္မ', 'auto-correct')),
+    ).toBe(asZawgyi('ဓမ္မ'));
     // Zawgyi that Auto converted: the other reading is the text as Unicode.
-    const converted = resolve(zawgyiTyped, 'auto');
+    const converted = resolve(zawgyiTyped, 'auto-correct');
     expect(converted.source).toBe('zawgyi');
-    expect(otherReading(zawgyiTyped, 'auto', converted)).not.toBe(
+    expect(otherReading(zawgyiTyped, 'auto-correct', converted)).not.toBe(
       converted.unicode,
     );
   });
@@ -253,8 +255,8 @@ describe('events', () => {
       },
     });
     expect(JSON.stringify(event)).not.toMatch(/sample|ဓ/);
-    expect(events.retry('search-as-zawgyi').data).toEqual({
-      kind: 'search-as-zawgyi',
+    expect(events.retry('other-reading').data).toEqual({
+      kind: 'other-reading',
     });
     expect(events.filter('one').data).toEqual({ scope: 'one' });
     expect(events.issue('key-mismatch').data).toEqual({ kind: 'key-mismatch' });

@@ -107,8 +107,8 @@ Defined in Pulumi (TypeScript) as a component `infra/pulumi/feedback.ts`, behind
 ## 6. Privacy and analytics
 
 - **Nothing is stored on the server**, apart from the email and a Lambda log without the request. The Lambda does not read the IP address or user agent. No cookie or storage key is added, and nothing is sent until the reporter presses Send.
-- **The Privacy page** (English and Burmese), changed in the same PR that ships the dialog: reports are emailed to the Win Metta team; the optional reply address is used only to answer; the message may include what the reporter types, so please leave out personal details; the Sādhu button counts clicks anonymously.
-- **Analytics events** ([analytics.md](analytics.md) §3, added there first): `feedback_open` (`ctx`), `feedback_submit` (`ctx`, `type`, `ok`) and `post_reaction` (`post`, `kind`). Never the message, the address or the page text. The form page is not tracked separately: the dialog has no URL.
+- **The Privacy page** (English and Burmese), changed in the same PR that ships the dialog: reports are emailed to the Win Metta team; the optional reply address is used only to answer; the message may include what the reporter types, so please leave out personal details; the Sādhu button and a mini app's "I find this app useful" button count clicks anonymously.
+- **Analytics events** ([analytics.md](analytics.md) §3, added there first): `feedback_open` (`ctx`), `feedback_submit` (`ctx`, `type`, `ok`), `post_reaction` (`post`, `kind`) and `mini_app_love` (`app`, mini apps only, section 7). Never the message, the address or the page text. The form page is not tracked separately: the dialog has no URL.
 - **Public repo:** no mailbox names or subscriber lists in this repository. Routing and operational steps live in `winmetta-platform-private`.
 
 ---
@@ -163,3 +163,7 @@ AWS references checked during implementation: [Lambda runtimes](https://docs.aws
 [SNS Publish subject constraints](https://docs.aws.amazon.com/sns/latest/api/API_Publish.html),
 and [CloudFront OAC payload-hash requirements](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-lambda.html).
 These documentation checks do not replace the pending AWS integration tests.
+
+## 7. Show love in a mini app (decided 2026-11-28)
+
+A mini app's footer Feedback link also offers **"I find this app useful"**, a heart button at the top of the dialog, so a reader can say the app helps without writing a report. One tap sends the analytics event `mini_app_love` with `app` (the mini app's path) and nothing else, once per app per page view; the button is then replaced by a thank-you. It stores nothing and is not an email. It shows only where the link carries `data-feedback-love`, which `MiniAppShell` sets; the site footer's general link and the other contexts do not show it. The Burmese words need a Burmese reader's check.

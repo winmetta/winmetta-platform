@@ -93,8 +93,11 @@ export function switchMethod(
 
   let unicode: string;
   if (from === 'win-innwa') unicode = convert(raw, 'win-innwa', 'unicode').text;
-  else if (from === 'auto') {
-    const resolved = resolveInput(raw, { method: 'auto', multiline: true });
+  else if (from === 'auto-correct') {
+    const resolved = resolveInput(raw, {
+      method: 'auto-correct',
+      multiline: true,
+    });
     unicode = resolved.unicode;
     notes.push(...resolved.notes);
   } else unicode = raw;

@@ -14,10 +14,9 @@ test('the rows follow the choice, save it and are covered by Reset', async ({
   await page.goto('/en/settings/');
   const method = page.getByRole('group', { name: 'Burmese typing' });
   const stack = page.getByRole('group', { name: 'Stack with Shift+F' });
-  await expect(method.getByRole('button', { name: 'Auto' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await expect(
+    method.getByRole('button', { name: 'Auto-correct' }),
+  ).toHaveAttribute('aria-pressed', 'true');
   // Stacking is only for Win Innwa: disabled, with a note, until then.
   await expect(stack.getByRole('button', { name: 'Off' })).toBeDisabled();
   await expect(
@@ -41,7 +40,7 @@ test('the rows follow the choice, save it and are covered by Reset', async ({
   await expect(
     method.getByRole('button', { name: 'Win Innwa' }),
   ).toHaveAttribute('aria-pressed', 'true');
-  await method.getByRole('button', { name: 'As typed' }).click();
+  await method.getByRole('button', { name: 'Unicode', exact: true }).click();
   await expect(stack.getByRole('button', { name: 'Off' })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -50,10 +49,9 @@ test('the rows follow the choice, save it and are covered by Reset', async ({
 
   await page.getByRole('button', { name: 'Reset' }).click();
   expect(await saved(page)).toBeNull();
-  await expect(method.getByRole('button', { name: 'Auto' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await expect(
+    method.getByRole('button', { name: 'Auto-correct' }),
+  ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'Reset' })).toBeDisabled();
 });
 

@@ -48,6 +48,31 @@ export function initFeedback(dialog: HTMLDialogElement): void {
   let opener: HTMLAnchorElement | null = null;
   let pending = false;
   let readyTimer: ReturnType<typeof setTimeout>;
+  // "Show love" (a mini app's Feedback link only): one count per page view and app, never any text.
+  const loveBlock = dialog.querySelector<HTMLElement>(
+    '[data-feedback-love-block]',
+  )!;
+  const loveButton = loveBlock.querySelector<HTMLButtonElement>(
+    '[data-feedback-love]',
+  )!;
+  const loveHint = loveBlock.querySelector<HTMLElement>(
+    '[data-feedback-love-hint]',
+  )!;
+  const loveStatus = loveBlock.querySelector<HTMLElement>(
+    '[data-feedback-love-status]',
+  )!;
+  const loved = new Set<string>();
+  let loveApp = '';
+
+  function showLove(app: string): void {
+    loveApp = app;
+    loveBlock.hidden = app === '';
+    const done = loved.has(app);
+    loveButton.hidden = done;
+    loveHint.hidden = done;
+    loveStatus.textContent = done ? (dialog.dataset.loveThanks ?? '') : '';
+    loveStatus.hidden = !done;
+  }
 
   function open(link: HTMLAnchorElement): boolean {
     const context = link.dataset.feedback ?? '';
@@ -59,6 +84,7 @@ export function initFeedback(dialog: HTMLDialogElement): void {
     item = link.dataset.feedbackItem ?? '';
     lang = link.dataset.feedbackLang ?? '';
     opener = link;
+    showLove(link.dataset.feedbackLove ?? '');
     clearTimeout(readyTimer);
     form.reset();
     form.hidden = false;
@@ -105,6 +131,13 @@ export function initFeedback(dialog: HTMLDialogElement): void {
   dialog
     .querySelector('[data-feedback-close]')!
     .addEventListener('click', () => dialog.close());
+  loveButton.addEventListener('click', () => {
+    if (loveApp === '' || loved.has(loveApp)) return;
+    loved.add(loveApp);
+    track('mini_app_love', { app: loveApp });
+    showLove(loveApp);
+    loveStatus.focus();
+  });
   dialog.addEventListener('close', () => opener?.focus());
   dialog.addEventListener('keydown', (event) => containFocus(dialog, event));
 

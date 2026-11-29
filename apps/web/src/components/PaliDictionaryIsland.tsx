@@ -1,6 +1,7 @@
 // The Pāḷi Dictionary page (docs/pali-dictionary.md §2). The typed word goes only to the lookup,
 // never to the analytics tracker; events carry fixed values (lib/pali-dictionary/events.ts).
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { CheckIcon, ShareIcon } from './icons';
 import MyanmarInputField, { type InputChange } from './ui/MyanmarInputField';
 import { track } from '../lib/analytics';
 import { copyText } from '../lib/clipboard';
@@ -14,7 +15,6 @@ import { lookup } from '../lib/pali-dictionary/client';
 import * as events from '../lib/pali-dictionary/events';
 import {
   EXAMPLES,
-  asZawgyi,
   exampleRaw,
   otherReading,
 } from '../lib/pali-dictionary/readings';
@@ -61,7 +61,6 @@ export interface Labels {
   none: string;
   /** Has a {word} placeholder. */
   didYouMean: string;
-  searchZawgyi: string;
   error: string;
   retry: string;
   tooLong: string;
@@ -153,13 +152,6 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
     }
   };
 
-  const unsure = change?.notes.some((note) => note.code === 'unsure') ?? false;
-  const searchAsZawgyi = () => {
-    send(events.retry('search-as-zawgyi'));
-    const query = asZawgyi(change?.raw ?? '');
-    if (query) void run(query, change?.raw ?? '', null);
-  };
-
   const response = state.response;
   const groups = visibleGroups(state);
   const busy = isBusy(state);
@@ -181,37 +173,31 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
           label={labels.fieldLabel}
           labels={labels.input}
           app="pali-dictionary"
+          keyboard
           showKeys
           fill={fill}
           onChange={setChange}
+          actions={
+            <div className="grid shrink-0 auto-cols-fr grid-flow-col items-start gap-2">
+              <button
+                type="submit"
+                className="mini-button mini-button--primary"
+                disabled={busy || (change?.unicode.trim() ?? '') === ''}
+                aria-busy={busy}
+              >
+                {busy ? labels.loading : labels.lookup}
+              </button>
+              <button
+                type="button"
+                className="mini-button mini-button--danger"
+                disabled={(change?.raw ?? '') === '' && state.phase === 'empty'}
+                onClick={clear}
+              >
+                {labels.clear}
+              </button>
+            </div>
+          }
         />
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="submit"
-            className="mini-button mini-button--primary"
-            disabled={busy || (change?.unicode.trim() ?? '') === ''}
-            aria-busy={busy}
-          >
-            {busy ? labels.loading : labels.lookup}
-          </button>
-          <button
-            type="button"
-            className="mini-button mini-button--small mini-button--danger"
-            disabled={(change?.raw ?? '') === '' && state.phase === 'empty'}
-            onClick={clear}
-          >
-            {labels.clear}
-          </button>
-          {unsure && (
-            <button
-              type="button"
-              className="mini-button mini-button--small"
-              onClick={searchAsZawgyi}
-            >
-              {labels.searchZawgyi}
-            </button>
-          )}
-        </div>
         {(change?.raw ?? '') === '' && state.phase === 'empty' && (
           <div className="flex flex-wrap items-center gap-2">
             <span className="mini-help">{labels.examples}</span>
@@ -445,6 +431,7 @@ function Results({
           aria-label={labels.shareLabel}
           onClick={onShare}
         >
+          {copied ? <CheckIcon /> : <ShareIcon />}
           {copied ? labels.shared : labels.share}
         </button>
       </div>

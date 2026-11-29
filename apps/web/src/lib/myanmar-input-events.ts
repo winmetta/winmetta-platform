@@ -30,7 +30,10 @@ export const stackKeyChange = (on: boolean): InputEvent => ({
 });
 
 /** `app` is the mini app's registry id (lib/mini-apps.ts). */
-export const keysUse = (app: string, kind: KeyKind): InputEvent => ({
+export const keysUse = (
+  app: string,
+  kind: KeyKind | 'keyboard',
+): InputEvent => ({
   name: 'input_keys_use',
   data: { app, kind },
 });
@@ -61,7 +64,7 @@ export function autoFixEvents(
   method: InputMethod,
   result: Pick<ResolvedInput, 'fixes' | 'notes'>,
 ): InputEvent[] {
-  if (method !== 'auto') return [];
+  if (method !== 'auto-correct') return [];
   const codes = new Set<string>([
     ...result.fixes,
     ...result.notes.map((note) => note.code),
