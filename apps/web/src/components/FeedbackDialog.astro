@@ -45,10 +45,18 @@ const { locale } = Astro.props;
         </svg>
       </button>
     </div>
-    <div class="space-y-1" data-feedback-love-block hidden>
-      <button type="button" class="btn btn-outline" data-feedback-love>
+    <div
+      class="grid gap-3 border-b border-stone pb-4"
+      data-feedback-love-block
+      hidden
+    >
+      <button
+        type="button"
+        class="btn btn-primary min-h-9 justify-self-start px-4 py-1 text-sm"
+        data-feedback-love
+      >
         <svg
-          class="size-5 shrink-0"
+          class="size-4 shrink-0"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -70,6 +78,7 @@ const { locale } = Astro.props;
         aria-live="polite"
         class="font-semibold text-brand"
         tabindex="-1"
+        hidden
         data-feedback-love-status
       ></p>
     </div>

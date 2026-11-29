@@ -71,6 +71,7 @@ export function initFeedback(dialog: HTMLDialogElement): void {
     loveButton.hidden = done;
     loveHint.hidden = done;
     loveStatus.textContent = done ? (dialog.dataset.loveThanks ?? '') : '';
+    loveStatus.hidden = !done;
   }
 
   function open(link: HTMLAnchorElement): boolean {
