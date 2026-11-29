@@ -40,7 +40,7 @@ const RANK: Readonly<Record<string, number>> = {
 // (and its stack and medials). The same pattern marks Zawgyi text (zawgyi.ts).
 const LEADING_E =
   // eslint-disable-next-line no-misleading-character-class -- marks are matched as plain code points
-  /(?<![\u1000-\u1021\u103B-\u103E\u1039])\u1031([\u1000-\u1021](?:\u1039[\u1000-\u1021\u1050-\u1055])*[\u103B-\u103E]*)/g;
+  /(?<![\u1000-\u1021\u103B-\u103F\u1039])\u1031([\u1000-\u1021\u103F](?:\u1039[\u1000-\u1021\u1050-\u1055])*[\u103B-\u103E]*)/g;
 
 // ဥ before ါ ာ ေ ္ ် ှ is a glyph confusion for ဉ.
 const MISUSED_U =
