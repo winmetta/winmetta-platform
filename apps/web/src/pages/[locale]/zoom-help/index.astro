@@ -3,7 +3,6 @@ import FeedbackLink from '../../../components/FeedbackLink.astro';
 import Shell from '../../../layouts/Shell.astro';
 import { localeCodes, type Locale } from '../../../i18n/locales';
 import { t, type MessageKey } from '../../../i18n/messages';
-import { route } from '../../../i18n/routes';
 import BrandIcon from '../../../components/BrandIcon.astro';
 import guide from '../../../content/zoom-help.json';
 export function getStaticPaths() {
@@ -148,10 +147,5 @@ const figureSrc = (id: string) => {
       </section>
     ))}
   </div>
-  <p>
-    <a class="link" href={route(locale, 'classes')}>
-      {text('classesTitle')}
-    </a>
-  </p>
   <FeedbackLink locale={locale} ctx="class" />
 </Shell>
