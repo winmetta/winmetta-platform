@@ -32,10 +32,15 @@ install:
 
 # ---------------------------------------------------------------- Develop
 
-# Start the web dev server at http://localhost:4321 with local stubs for feedback and Search inside PDFs (the newest built index). Options: --no-feedback, --no-book-search, --force (replace a running server).
+# Start the web dev server at http://localhost:4321 with local stubs for feedback and Search inside PDFs (the newest built index). With a dictionary cache (just dictionary-build), the Pāḷi Dictionary does real lookups. Options: --no-feedback, --no-book-search, --no-dictionary, --force (replace a running server).
 [group('develop')]
 dev *args:
     npm run dev -- {{ args }}
+
+# Build the local Pāḷi dictionary lookup cache that `just dev` serves (downloads the release shards, checks them; optional TAG, --force rebuilds). Nothing is uploaded.
+[group('develop')]
+dictionary-build *args:
+    ./scripts/build-dictionary-cache.sh {{ args }}
 
 # Stop the running dev server.
 [group('develop')]

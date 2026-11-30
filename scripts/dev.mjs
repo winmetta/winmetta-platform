@@ -2,6 +2,8 @@
 // `npm run dev` (and `just dev`): start the web app's dev server with the local stand-ins for
 // the two small services the site talks to, so the whole site works offline:
 //   - the feedback endpoint (scripts/feedback-stub.mjs: the real handler, prints each report)
+//   - the Pāḷi dictionary lookup, from the cache `just dictionary-build` makes in
+//     .cache/pali-dictionary (without it the page shows its sample entries)
 //   - the book-search API (the real handler on your newest built index in
 //     .cache/book-search/dist, see docs/book-search.md; a small one is built on the first run)
 // and say plainly if a dev server is already running (Astro allows one per project, and its own
@@ -9,6 +11,7 @@
 //   npm run dev                       start with both features on
 //   npm run dev -- --no-feedback      no feedback stub, feedback feature off
 //   npm run dev -- --no-book-search   no book-search stub, Search inside PDFs off
+//   npm run dev -- --no-dictionary    no dictionary stub, the page shows its sample entries
 //   npm run dev -- --force            replace a running dev server
 //   npm run dev:stop                  stop the running dev server (the stubs stop with it)
 // Anything else after `--` goes to the Astro dev server unchanged.
@@ -20,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { devBookIds, ensureBookSearchIndex } from './dev-setup.mjs';
 import {
   BOOK_SEARCH_PORT,
+  DICTIONARY_PORT,
   FEEDBACK_PORT,
   devEnv,
   parseDevArgs,
@@ -30,6 +34,7 @@ const web = fileURLToPath(new URL('../apps/web/', import.meta.url));
 const {
   feedback,
   bookSearch,
+  dictionary,
   rest: args,
 } = parseDevArgs(process.argv.slice(2));
 
@@ -76,7 +81,22 @@ if (!args.includes('--force')) {
 const ports = {
   feedback: Number(process.env.FEEDBACK_STUB_PORT ?? FEEDBACK_PORT),
   bookSearch: Number(process.env.BOOK_SEARCH_STUB_PORT ?? BOOK_SEARCH_PORT),
+  dictionary: Number(process.env.DICTIONARY_STUB_PORT ?? DICTIONARY_PORT),
 };
+
+/** The built dictionary cache (`just dictionary-build`): its release tag and folder, or null. */
+function dictionaryCache() {
+  const base = path.join(root, '.cache', 'pali-dictionary');
+  try {
+    const tag = readFileSync(path.join(base, 'current'), 'utf8').trim();
+    const dir = path.join(base, tag);
+    if (tag && existsSync(path.join(dir, 'index.json'))) return { tag, dir };
+  } catch {
+    /* no cache built */
+  }
+  return null;
+}
+const dictionaryBuilt = dictionary ? dictionaryCache() : null;
 
 /** Whether a built book-search index exists (the same folder `book-search:serve` reads). */
 function hasBookSearchIndex() {
@@ -172,6 +192,18 @@ if (bookSearch && hasIndex)
     ports.bookSearch,
   );
 
+if (dictionaryBuilt)
+  startStub(
+    'dictionary',
+    process.execPath,
+    ['scripts/dictionary-stub.mjs', dictionaryBuilt.dir],
+    ports.dictionary,
+  );
+else if (dictionary)
+  console.log(
+    'Pāḷi dictionary: no local cache, so the page shows sample entries. Run `just dictionary-build` once for real lookups.',
+  );
+
 const child = spawn(
   'npx',
   ['turbo', 'run', 'dev', ...(args.length ? ['--', ...args] : [])],
@@ -181,7 +213,13 @@ const child = spawn(
       ...process.env,
       // The Turborepo "update available" box adds noise to every start.
       TURBO_NO_UPDATE_NOTIFIER: '1',
-      ...devEnv({ feedback, bookSearch, hasIndex, ports }),
+      ...devEnv({
+        feedback,
+        bookSearch,
+        hasIndex,
+        dictionaryTag: dictionaryBuilt?.tag ?? '',
+        ports,
+      }),
     },
   },
 );
