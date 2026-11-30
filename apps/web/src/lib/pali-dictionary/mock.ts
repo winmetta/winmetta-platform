@@ -1,7 +1,10 @@
 // The mock lookup (docs/pali-dictionary.md §4.1): answers like the real service from the sample data,
 // after a short delay. It returns the raw answer so the page parses it with the same parser as the
 // real service. `scenario` forces a failure or a slow answer for tests.
-import { HEADWORD_KEY_VERSION, headwordKey } from './key';
+import {
+  HEADWORD_KEY_VERSION,
+  toHeadwordNorm as headwordKey,
+} from '@winmetta/pali-text';
 import type { LookupRequest } from './contract';
 import { sources, words, type SampleWord } from './fixtures';
 

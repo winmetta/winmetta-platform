@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { headwordKey } from './key';
+import { toHeadwordNorm as headwordKey } from '@winmetta/pali-text';
 import vectors from './key.vectors.json';
 
 describe('headwordKey', () => {
-  // Generated with to_headword_norm in winmetta/pali-myanmar-dictionaries. When @winmetta/pali-text
-  // replaces key.ts, these are the acceptance test.
+  // Generated with to_headword_norm in winmetta/pali-myanmar-dictionaries. They are the
+  // acceptance test for @winmetta/pali-text, which answers the key here and in the dataset.
   it.each(vectors)('$input', ({ input, key }) => {
     expect(headwordKey(input)).toBe(key);
   });
