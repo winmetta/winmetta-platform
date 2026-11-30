@@ -51,6 +51,34 @@ test('an example word fills the box and finds three dictionaries', async ({
   await expect(page.getByText('Volume 1 · page 11')).toBeVisible();
 });
 
+test('recent words come back after a reload and clearing them asks first', async ({
+  page,
+}) => {
+  test.skip(live, SAMPLES);
+  await open(page);
+  await page.getByRole('button', { name: 'ဓမ္မ', exact: true }).click();
+  await lookUp(page);
+  await expect(page.getByText('3 dictionaries')).toBeVisible();
+  await page.reload();
+  const recent = page.getByRole('group', { name: 'Recent:' });
+  await expect(recent).toBeVisible();
+  await recent.getByRole('button', { name: 'ဓမ္မ', exact: true }).click();
+  await expect(page.locator('#dictionary-input')).toHaveValue('ဓမ္မ');
+  await expect(page.getByText('3 dictionaries')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear history' }).click();
+  await expect(
+    page.getByRole('group', { name: 'Clear your recent words?' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(recent).toBeVisible();
+  await page.getByRole('button', { name: 'Clear history' }).click();
+  await page
+    .getByRole('group', { name: 'Clear your recent words?' })
+    .getByRole('button', { name: 'Clear' })
+    .click();
+  await expect(recent).toBeHidden();
+});
+
 test('Win Innwa typing: Shift+F stacks, and the word is found', async ({
   page,
 }) => {

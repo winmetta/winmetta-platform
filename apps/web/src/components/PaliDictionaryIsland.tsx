@@ -14,6 +14,11 @@ import {
 import { lookup } from '../lib/pali-dictionary/client';
 import * as events from '../lib/pali-dictionary/events';
 import {
+  addToHistory,
+  readHistory,
+  writeHistory,
+} from '../lib/pali-dictionary/history';
+import {
   EXAMPLES,
   exampleRaw,
   otherReading,
@@ -63,6 +68,11 @@ export interface Labels {
   page: string;
   ocr: string;
   also: string;
+  recent: string;
+  clearHistory: string;
+  clearHistoryAsk: string;
+  clearHistoryYes: string;
+  clearHistoryNo: string;
   share: string;
   shareLabel: string;
   shared: string;
@@ -86,6 +96,15 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const [copied, setCopied] = useState(false);
+  // Read after mount, so the server-rendered page and the first client render match.
+  const [history, setHistory] = useState<string[]>([]);
+  const [confirmingClear, setConfirmingClear] = useState(false);
+  const cancelClear = useRef<HTMLButtonElement>(null);
+  // The safe answer takes focus, so Enter cannot clear the list by accident.
+  useEffect(() => {
+    if (confirmingClear) cancelClear.current?.focus();
+  }, [confirmingClear]);
+  useEffect(() => setHistory(readHistory()), []);
   const latest = useRef(0);
   const lastQuery = useRef('');
 
@@ -94,6 +113,12 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
       raw: exampleRaw(unicode, readInputSetting().method),
       seq: (previous?.seq ?? 0) + 1,
     }));
+  }, []);
+
+  const remember = useCallback((word: string) => {
+    const next = addToHistory(readHistory(), word);
+    writeHistory(next);
+    setHistory(next);
   }, []);
 
   const run = useCallback(
@@ -115,6 +140,7 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
         }
         if (id !== latest.current) return;
         send(events.lookup(method, query.length, response));
+        if (response.groups.length > 0) remember(query);
         dispatch({ type: 'success', response, alternate });
       } catch (error) {
         if (id !== latest.current) return;
@@ -123,7 +149,7 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
         dispatch({ type: 'failure', kind });
       }
     },
-    [],
+    [remember],
   );
 
   const search = () => {
@@ -143,6 +169,12 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
     latest.current++;
     dispatch({ type: 'clear' });
     setFill((previous) => ({ raw: '', seq: (previous?.seq ?? 0) + 1 }));
+  };
+
+  const forgetHistory = () => {
+    writeHistory([]);
+    setHistory([]);
+    setConfirmingClear(false);
   };
 
   const useWord = (word: string, kind: 'related' | 'alternate') => {
@@ -226,6 +258,65 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
                 {word}
               </button>
             ))}
+          </div>
+        )}
+        {history.length > 0 && (
+          <div
+            className="mini-history grid gap-2"
+            role="group"
+            aria-label={labels.recent}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="mini-help">{labels.recent}</span>
+              {confirmingClear ? (
+                <span
+                  className="flex flex-wrap items-center gap-2"
+                  role="group"
+                  aria-label={labels.clearHistoryAsk}
+                >
+                  <button
+                    type="button"
+                    className="mini-button mini-button--small mini-button--danger"
+                    onClick={forgetHistory}
+                  >
+                    {labels.clearHistoryYes}
+                  </button>
+                  <button
+                    type="button"
+                    className="mini-button mini-button--small"
+                    ref={cancelClear}
+                    onClick={() => setConfirmingClear(false)}
+                  >
+                    {labels.clearHistoryNo}
+                  </button>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  className="mini-button mini-button--small mini-button--quiet"
+                  onClick={() => setConfirmingClear(true)}
+                >
+                  {labels.clearHistory}
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {history.map((word) => (
+                <button
+                  key={word}
+                  type="button"
+                  className="mini-button mini-button--small mini-button--chip"
+                  lang="my"
+                  translate="no"
+                  onClick={() => {
+                    fillBox(word);
+                    void run(word, word, null);
+                  }}
+                >
+                  {word}
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </form>

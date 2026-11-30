@@ -238,6 +238,20 @@
   color: var(--mini-accent);
 }
 
+.mini-button--quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--mini-quiet);
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+.mini-history {
+  padding: 10px 12px;
+  border: 1px solid var(--mini-line);
+  border-radius: 13px;
+}
+
 .mini-actions-row {
   padding-top: 12px;
   border-top: 1px solid var(--mini-line);
