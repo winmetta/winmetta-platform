@@ -23,7 +23,7 @@ const entrySchema = z.object({
   definitionText: z.string(),
   volumeCode: z.string().optional(),
   printedPage: z.number().int().positive().optional(),
-  quality: z.enum(['proofed', 'ocr']),
+  quality: z.enum(['proofed', 'ocr', 'incomplete']),
   licenseId: z.string().min(1),
 });
 
