@@ -114,6 +114,21 @@ test('credits the font source and links to the legacy fonts collection', async (
   );
 });
 
+test("links to the Text basics guide in the reader's language", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(page.getByRole('link', { name: 'Text basics' })).toHaveAttribute(
+    'href',
+    'https://github.com/winmetta/mlr/blob/main/docs/text-basics.md',
+  );
+  await open(page, '/my/mini-apps/burmese-text-converter/');
+  await expect(page.getByRole('link', { name: 'စာသားအခြေခံ' })).toHaveAttribute(
+    'href',
+    'https://github.com/winmetta/mlr/blob/main/docs/my/text-basics.md',
+  );
+});
+
 test('refuses text over the size limit', async ({ page }) => {
   await open(page);
   // Setting the value directly: typing 200,001 characters one by one would take minutes.
