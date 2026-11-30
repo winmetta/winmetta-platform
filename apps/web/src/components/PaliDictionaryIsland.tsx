@@ -29,6 +29,17 @@ import {
 import '../styles/mini-app.css';
 import '../styles/burmese-fonts.css';
 
+/** Internal licence ids that mean nothing to a reader: never shown. */
+const HIDDEN_LICENSES = new Set(['winmetta-pd-decision']);
+
+function visibleLicense(licenseId: string): string {
+  const shown = licenseId
+    .split(',')
+    .map((id) => id.trim())
+    .filter((id) => id && !HIDDEN_LICENSES.has(id));
+  return shown.length > 0 ? ` · ${shown.join(', ')}` : '';
+}
+
 export interface Labels {
   input: InputLabels;
   fieldLabel: string;
@@ -37,7 +48,6 @@ export interface Labels {
   examples: string;
   sample: string;
   loading: string;
-  exact: string;
   loose: string;
   prefix: string;
   countOne: string;
@@ -327,7 +337,7 @@ function Results({
   onShare: () => void;
 }) {
   const matchLabel = {
-    exact: labels.exact,
+    exact: '', // an exact match is the expected case; saying so is noise
     loose: labels.loose,
     prefix: labels.prefix,
     none: '',
@@ -349,17 +359,17 @@ function Results({
     <div className="grid gap-3">
       {response.mock && <p className="mini-notice">{labels.sample}</p>}
       <div className="grid gap-1">
-        <p className="mini-help">{matchLabel}</p>
-        <p className="mini-help">
+        {matchLabel && <p className="mini-help">{matchLabel}</p>}
+        <p className="mini-help text-end">
           {count === 1
             ? labels.countOne
             : labels.countMany.replace('{count}', String(count))}
         </p>
         {showFilter(response) && (
           <label className="mini-help flex items-center gap-2">
-            {labels.filter}
+            <span className="shrink-0 whitespace-nowrap">{labels.filter}</span>
             <select
-              className="mini-field mini-field--small"
+              className="mini-field mini-field--small min-w-0 flex-1"
               value={filter ?? ''}
               onChange={(event) => onFilter(event.target.value || null)}
             >
@@ -414,7 +424,7 @@ function Results({
             <button
               key={word}
               type="button"
-              className="mini-button mini-button--small"
+              className="mini-button mini-button--small mini-button--chip"
               lang="my"
               translate="no"
               onClick={() => onRelated(word)}
@@ -424,10 +434,10 @@ function Results({
           ))}
         </div>
       )}
-      <div>
+      <div className="mini-actions-row">
         <button
           type="button"
-          className="mini-button mini-button--small"
+          className="mini-button mini-button--small mini-button--accent"
           aria-label={labels.shareLabel}
           onClick={onShare}
         >
@@ -442,7 +452,8 @@ function Results({
             <li key={source.sourceId} className="mini-help">
               {source.title}
               {source.author ? `, ${source.author}` : ''}
-              {source.year ? `, ${source.year}` : ''} · {source.licenseId}
+              {source.year ? `, ${source.year}` : ''}
+              {visibleLicense(source.licenseId)}
               {source.attribution ? ` · ${source.attribution}` : ''}
             </li>
           ))}

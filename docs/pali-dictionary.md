@@ -219,3 +219,7 @@ The shared field's own events, `input_method_change`, `input_stack_key_change`, 
 6. **Burmese name, icon and messages** need a reader's review.
 7. ~~When the key is frozen~~ **Settled:** key version 1, `@winmetta/pali-text` 0.1.0 (dataset release v0.2.0). A later key change raises `HEADWORD_KEY_VERSION`, and the page's mismatch error covers it.
 8. **Real fixture data:** moot once stage 5 serves the real shards; keep a few fixtures only for tests.
+
+## Local lookup in `just dev`
+
+`just dictionary-build` downloads the pinned release's lookup shards (the release named in `apps/web/package.json`, or a tag you give), checks them against `SHA256SUMS` and unpacks them into `.cache/pali-dictionary/<tag>/` (git-ignored; `--force` rebuilds). It uploads nothing and needs no cloud account, only `gh` and `zstd`. When that cache exists, `just dev` also starts `scripts/dictionary-stub.mjs` (port 4324, read-only, CORS open) and sets `PUBLIC_PALI_DATA_URL` to it, so the page does real lookups offline. Without the cache the page keeps its sample entries and `just dev` says so; `just dev --no-dictionary` forces the samples. Restart `just dev` after building the cache.

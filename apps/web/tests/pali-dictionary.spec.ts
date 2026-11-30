@@ -44,7 +44,8 @@ test('an example word fills the box and finds three dictionaries', async ({
     page.getByRole('heading', { name: 'ဓမ္မ', level: 2, exact: true }),
   ).toBeVisible();
   await expect(page.getByText('Sample entries.')).toBeVisible();
-  await expect(page.getByText('Exact match')).toBeVisible();
+  // An exact match says nothing: only a loose or prefix match gets a note.
+  await expect(page.getByText('Exact match')).toHaveCount(0);
   await expect(page.getByText('3 dictionaries')).toBeVisible();
   await expect(page.getByText('Read by OCR', { exact: true })).toBeVisible();
   await expect(page.getByText('Volume 1 · page 11')).toBeVisible();
@@ -156,7 +157,8 @@ test('the live site answers from the real dictionary', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'ဓမ္မ', level: 2, exact: true }),
   ).toBeVisible();
-  await expect(page.getByText('Exact match')).toBeVisible();
+  // An exact match says nothing: only a loose or prefix match gets a note.
+  await expect(page.getByText('Exact match')).toHaveCount(0);
   await expect(page.getByText(/\d+ dictionaries/)).toBeVisible();
   await expect(page.getByText('Sample entries.')).toHaveCount(0);
   const sent = (await page.evaluate(
