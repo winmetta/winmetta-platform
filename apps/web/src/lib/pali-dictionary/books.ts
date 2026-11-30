@@ -15,10 +15,20 @@ interface Book {
 // Only volumes whose offset was read off the scan at two places (printed pages 200 and 500 found at the
 // expected PDF pages, 2026-11-30) are listed. The rest are in the library but left out until checked: their
 // offset shifts by about two pages inside the volume (4b, 18, 20), could not be read (3, 7, 8, 15, 16, 17,
-// 21) or their PDF is missing (14b, 14c and 22 to 25). Guide volumes 1 and 2 restart their numbering inside
-// the volume.
+// 21) or their PDF is missing (14b, 14c and 22 to 25). Guide volumes 1 and 2 were read on 2026-11-30 at
+// about 30 and 20 places from the first to the last numbered page: one steady offset each (20 and 14).
 const BOOKS: Record<string, Record<string, Book>> = {
   'pitaka-lamnyun': {
+    '01': {
+      key: '၁၂။ ပိဋကလမ်းညွှန်/ပိဋကလမ်းညွှန် ၁.pdf',
+      offset: 20,
+      pages: 779,
+    },
+    '02': {
+      key: '၁၂။ ပိဋကလမ်းညွှန်/ပိဋကလမ်းညွှန် ၂.pdf',
+      offset: 14,
+      pages: 738,
+    },
     '03': {
       key: '၁၂။ ပိဋကလမ်းညွှန်/ပိဋကလမ်းညွှန် ၃.pdf',
       offset: 0,
