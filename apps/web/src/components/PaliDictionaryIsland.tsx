@@ -48,7 +48,6 @@ export interface Labels {
   examples: string;
   sample: string;
   loading: string;
-  exact: string;
   loose: string;
   prefix: string;
   countOne: string;
@@ -338,7 +337,7 @@ function Results({
   onShare: () => void;
 }) {
   const matchLabel = {
-    exact: labels.exact,
+    exact: '', // an exact match is the expected case; saying so is noise
     loose: labels.loose,
     prefix: labels.prefix,
     none: '',
@@ -360,17 +359,17 @@ function Results({
     <div className="grid gap-3">
       {response.mock && <p className="mini-notice">{labels.sample}</p>}
       <div className="grid gap-1">
-        <p className="mini-help">{matchLabel}</p>
-        <p className="mini-help">
+        {matchLabel && <p className="mini-help">{matchLabel}</p>}
+        <p className="mini-help text-end">
           {count === 1
             ? labels.countOne
             : labels.countMany.replace('{count}', String(count))}
         </p>
         {showFilter(response) && (
           <label className="mini-help flex items-center gap-2">
-            {labels.filter}
+            <span className="shrink-0 whitespace-nowrap">{labels.filter}</span>
             <select
-              className="mini-field mini-field--small"
+              className="mini-field mini-field--small min-w-0 flex-1"
               value={filter ?? ''}
               onChange={(event) => onFilter(event.target.value || null)}
             >

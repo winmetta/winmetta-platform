@@ -664,7 +664,6 @@
   "paliDictExamples": "Try a word:",
   "paliDictSample": "Sample entries. The real dictionary is not connected yet.",
   "paliDictLoading": "Looking up…",
-  "paliDictExact": "Exact match",
   "paliDictLoose": "Matches ignoring spelling differences",
   "paliDictPrefix": "Words that start like this",
   "paliDictCountOne": "1 dictionary",
