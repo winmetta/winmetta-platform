@@ -224,6 +224,25 @@
   height: 16px;
 }
 
+/* A related-word chip: a quiet pill, so it reads as a suggestion, not an action. */
+.mini-button--chip {
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 500;
+}
+
+/* An action on the whole answer (Share): brand-coloured outline, set apart by a rule. */
+.mini-button--accent {
+  border-color: var(--mini-accent);
+  background: transparent;
+  color: var(--mini-accent);
+}
+
+.mini-actions-row {
+  padding-top: 12px;
+  border-top: 1px solid var(--mini-line);
+}
+
 .mini-button:disabled,
 .mini-field:disabled {
   opacity: 0.68;

@@ -29,6 +29,17 @@ import {
 import '../styles/mini-app.css';
 import '../styles/burmese-fonts.css';
 
+/** Internal licence ids that mean nothing to a reader: never shown. */
+const HIDDEN_LICENSES = new Set(['winmetta-pd-decision']);
+
+function visibleLicense(licenseId: string): string {
+  const shown = licenseId
+    .split(',')
+    .map((id) => id.trim())
+    .filter((id) => id && !HIDDEN_LICENSES.has(id));
+  return shown.length > 0 ? ` · ${shown.join(', ')}` : '';
+}
+
 export interface Labels {
   input: InputLabels;
   fieldLabel: string;
@@ -414,7 +425,7 @@ function Results({
             <button
               key={word}
               type="button"
-              className="mini-button mini-button--small"
+              className="mini-button mini-button--small mini-button--chip"
               lang="my"
               translate="no"
               onClick={() => onRelated(word)}
@@ -424,10 +435,10 @@ function Results({
           ))}
         </div>
       )}
-      <div>
+      <div className="mini-actions-row">
         <button
           type="button"
-          className="mini-button mini-button--small"
+          className="mini-button mini-button--small mini-button--accent"
           aria-label={labels.shareLabel}
           onClick={onShare}
         >
@@ -442,7 +453,8 @@ function Results({
             <li key={source.sourceId} className="mini-help">
               {source.title}
               {source.author ? `, ${source.author}` : ''}
-              {source.year ? `, ${source.year}` : ''} · {source.licenseId}
+              {source.year ? `, ${source.year}` : ''}
+              {visibleLicense(source.licenseId)}
               {source.attribution ? ` · ${source.attribution}` : ''}
             </li>
           ))}
