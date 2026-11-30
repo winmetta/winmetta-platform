@@ -2,7 +2,8 @@
 // Layout for a mini app page (docs/meditation-bell.md §2): the whole screen for the app, with no
 // site header, navigation, logo or footer. Keeps what every page needs (styles, lang, title,
 // canonical and hreflang, analytics). Top bar: a real link back to the listing and the language
-// switch. Footer: only the Feedback button.
+// switch. Footer: the Win Metta logo on the left (a link to the home page in the reader's language)
+// and the Feedback button on the right.
 import '../styles/global.css';
 import Analytics from '../components/Analytics.astro';
 import FeedbackDialog from '../components/FeedbackDialog.astro';
@@ -103,6 +104,13 @@ const customHeader = Astro.slots.has('app-header');
       <slot />
     </main>
     <footer class="mini-footer">
+      <a
+        class="mini-footer-logo no-print"
+        href={route(locale)}
+        aria-label={t(locale, 'miniAppHome')}
+      >
+        <img src="/logo-96.png" width="40" height="40" alt="" />
+      </a>
       {feedbackEnabled && (
         <a
           class={

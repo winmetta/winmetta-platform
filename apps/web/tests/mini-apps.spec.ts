@@ -182,7 +182,7 @@ test('the footer has no Feedback button when feedback is off', async ({
 }) => {
   test.skip(feedback, 'feedback is on');
   await page.goto('/en/mini-apps/meditation-bell/');
-  await expect(page.locator('.mini-footer a')).toHaveCount(0);
+  await expect(page.locator('.mini-footer a[data-feedback]')).toHaveCount(0);
 });
 
 test('the home page presents the mini apps only when they are on', async ({
@@ -198,5 +198,17 @@ test('the home page presents the mini apps only when they are on', async ({
     await expect(
       section.locator(`a[href="/${code}/mini-apps/meditation-bell/"]`),
     ).toBeVisible();
+  }
+});
+
+test('the footer has the Win Metta logo, linking to the home page in the reader’s language', async ({
+  page,
+}) => {
+  for (const code of ['en', 'my']) {
+    await page.goto(`/${code}/mini-apps/meditation-bell/`);
+    const logo = page.locator('.mini-footer a.mini-footer-logo');
+    await expect(logo).toHaveAttribute('href', `/${code}/`);
+    await expect(logo).toHaveAccessibleName(/Win Metta/);
+    await expect(logo.locator('img')).toBeVisible();
   }
 });
