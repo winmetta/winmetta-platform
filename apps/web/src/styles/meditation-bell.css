@@ -711,18 +711,39 @@ select.bell-field {
   gap: 6px;
   display: grid;
 }
+.bell-schedule-files {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 44px;
+}
 .bell-schedule-files button {
   padding-inline: 4px;
   font-size: 1rem;
 }
-.bell-schedule-shortcuts {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+/* On the narrowest phones the three buttons and the help icon share 320 px: tighten them to fit. */
+@media (max-width: 22.5rem) {
+  .bell-schedule-files {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 40px;
+    gap: 4px;
+  }
+  .bell-schedule-files button {
+    gap: 3px;
+    padding-inline: 2px;
+    font-size: 0.9375rem;
+  }
+  .bell-schedule-files .bell-help-icon {
+    width: 40px;
+  }
 }
 .bell-schedule-form fieldset {
   min-width: 0;
 }
 .bell-schedule-form legend {
   padding-block-end: 5px;
+}
+/* Field names are bold so they stand apart from the values and the help text. */
+.bell-schedule-form legend,
+.bell-schedule-form .bell-input-row > label,
+.bell-schedule-form .bell-row > label {
+  font-weight: 650;
 }
 .bell-wake {
   align-items: center;
@@ -755,6 +776,9 @@ select.bell-field {
 .bell-help-note > p {
   margin: 0;
   padding-inline-end: 40px;
+}
+.bell-help-note > p + p {
+  margin-top: 8px;
 }
 @media (hover: hover) {
   .bell-help-icon:hover {
@@ -861,18 +885,24 @@ select.bell-field {
 .bell-next {
   background: var(--bell-tile);
   border-radius: 12px;
-  gap: 2px;
-  padding: 10px 12px;
+  gap: 6px;
+  padding: 12px 14px;
   display: grid;
 }
 .bell-next--off {
   color: var(--bell-quiet);
 }
+/* Running: a small accent pill, so the state reads before the details. */
 .bell-running {
   color: var(--bell-accent);
+  background: color-mix(in srgb, var(--bell-accent) 12%, transparent);
+  border-radius: 999px;
   align-items: center;
+  justify-self: start;
   gap: 8px;
   margin: 0;
+  padding: 2px 10px;
+  font-size: 0.875rem;
   font-weight: 650;
   display: flex;
 }
@@ -880,12 +910,33 @@ select.bell-field {
 .bell-next-in {
   margin: 0;
 }
+/* Next bell: a quiet caption, then the time large and bold, then the label in regular weight. */
+.bell-next-line {
+  line-height: 1.3;
+}
+.bell-next-line > span:first-child {
+  color: var(--bell-quiet);
+  font-size: 0.8125rem;
+  display: block;
+}
 .bell-next-line strong {
   font-variant-numeric: tabular-nums;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+/* The description sits on its own line; the dot only separates it when styles are off. */
+.bell-next-label {
+  color: var(--bell-quiet);
+  overflow-wrap: anywhere;
+  display: block;
+}
+.bell-next-sep {
+  display: none;
 }
 .bell-next-in {
-  color: var(--bell-quiet);
+  color: var(--bell-accent);
   font-size: 0.9375rem;
+  font-weight: 650;
 }
 .bell-entry-text {
   align-items: center;
@@ -1002,4 +1053,9 @@ html[data-mini-app-input='pointer'] .bell-choice:focus-visible {
     transform: none;
     opacity: 0.5;
   }
+}
+/* Three shortcuts share one row; keep each name on one line at 320 px. */
+.bell-schedule-shortcuts .bell-button {
+  padding-inline: 6px;
+  white-space: nowrap;
 }

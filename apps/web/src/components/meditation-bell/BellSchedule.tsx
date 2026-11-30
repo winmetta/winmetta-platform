@@ -6,7 +6,13 @@ import {
   formatUntil,
   summarizeDays,
 } from '../../lib/meditation-bell/format';
-import { days, weekdays, type Day } from '../../lib/meditation-bell/days';
+import {
+  dayOfWeekday,
+  days,
+  weekdays,
+  weekend,
+  type Day,
+} from '../../lib/meditation-bell/days';
 import {
   addBell,
   daysLikeBell,
@@ -242,6 +248,13 @@ function BellEditor({
             >
               {labels.bellScheduleWeekdays}
             </button>
+            <button
+              type="button"
+              className="bell-button"
+              onClick={() => chooseDays([...weekend])}
+            >
+              {labels.bellScheduleWeekend}
+            </button>
           </div>
           {showError('days')}
         </fieldset>
@@ -325,6 +338,7 @@ function daysText(selected: readonly Day[], labels: Labels): string {
   const summary = summarizeDays(selected);
   if (summary.kind === 'every') return labels.bellScheduleEveryDay ?? '';
   if (summary.kind === 'weekdays') return labels.bellScheduleWeekdays ?? '';
+  if (summary.kind === 'weekend') return labels.bellScheduleWeekend ?? '';
   return summary.text;
 }
 
@@ -333,6 +347,73 @@ interface KeepAwakeDialogProps {
   open: boolean;
   confirm: () => void;
   cancel: () => void;
+}
+
+/** The (?) icon that opens a help note. The note has its own cross, and closing returns focus here. */
+function HelpToggle({
+  id,
+  label,
+  open,
+  toggle,
+}: {
+  id: string;
+  label: string | undefined;
+  open: boolean;
+  toggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      id={`${id}-toggle`}
+      className="bell-help-icon"
+      aria-label={label}
+      aria-expanded={open}
+      aria-controls={id}
+      onClick={toggle}
+    >
+      <HelpIcon />
+    </button>
+  );
+}
+
+// Help text may mark a word with **double asterisks**: it is shown in bold.
+function boldMarked(text: string | undefined) {
+  return text
+    ?.split('**')
+    .map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part));
+}
+
+function HelpNote({
+  id,
+  paragraphs,
+  closeLabel,
+  close,
+}: {
+  id: string;
+  paragraphs: (string | undefined)[];
+  closeLabel: string | undefined;
+  close: () => void;
+}) {
+  return (
+    <div className="bell-panel bell-help-note" id={id}>
+      {paragraphs.map((text) => (
+        <p key={text} className="bell-schedule-hint">
+          {boldMarked(text)}
+        </p>
+      ))}
+      <button
+        type="button"
+        className="bell-panel-close"
+        aria-label={closeLabel}
+        onClick={() => {
+          close();
+          document.getElementById(`${id}-toggle`)?.focus();
+        }}
+      >
+        <ClearIcon />
+      </button>
+    </div>
+  );
 }
 
 /** Explains the cost of keeping the screen on before the switch is turned on. */
@@ -416,7 +497,15 @@ function NextBellCard({ labels, on, next, now }: NextBellCardProps) {
             <strong>
               {when} {format12Hour(next.bell.time)}
             </strong>
-            {next.bell.label && <span> · {next.bell.label}</span>}
+            {next.bell.label && (
+              <span className="bell-next-label">
+                <span className="bell-next-sep" aria-hidden="true">
+                  {' '}
+                  ·{' '}
+                </span>
+                {next.bell.label}
+              </span>
+            )}
           </p>
           <p className="bell-next-in">
             {fill(labels.bellNextIn ?? '', {
@@ -460,9 +549,12 @@ export default function BellSchedule({
   onSubscreen,
 }: Props) {
   const [day, setDay] = useState<Day>('Mon');
+  // Start on today. Not in the initial state: the server render has no clock, so that would not hydrate.
+  useEffect(() => setDay(dayOfWeekday(DateTime.now().weekday)), []);
   const [screen, setScreen] = useState<Screen>({ kind: 'list' });
   const [askWake, setAskWake] = useState(false);
   const [wakeHelp, setWakeHelp] = useState(false);
+  const [filesHelp, setFilesHelp] = useState(false);
   const requestedStorage = useRef(false);
   const { week, on } = bell.schedule;
   const [now, setNow] = useState(() => Date.now());
@@ -649,7 +741,26 @@ export default function BellSchedule({
           <DownloadIcon />
           {labels.bellCsvExport}
         </button>
+        <HelpToggle
+          id="bell-files-help"
+          label={labels.bellFilesHelpLabel}
+          open={filesHelp}
+          toggle={() => setFilesHelp((open) => !open)}
+        />
       </div>
+      {filesHelp && (
+        <HelpNote
+          id="bell-files-help"
+          closeLabel={labels.bellCloseSettings}
+          paragraphs={[
+            labels.bellFilesHelpAdd,
+            labels.bellFilesHelpEdit,
+            labels.bellFilesHelpImport,
+            labels.bellFilesHelpExport,
+          ]}
+          close={() => setFilesHelp(false)}
+        />
+      )}
       <div className="bell-wake">
         <button
           type="button"
@@ -664,37 +775,25 @@ export default function BellSchedule({
           {keepAwake ? labels.bellScheduleOn : labels.bellOff}
         </button>
         <span id="bell-wake-label">{labels.bellScheduleWake}</span>
-        <button
-          type="button"
-          id="bell-wake-help-toggle"
-          className="bell-help-icon"
-          aria-label={labels.bellWakeHelpLabel}
-          aria-expanded={wakeHelp}
-          aria-controls="bell-wake-help"
-          onClick={() => setWakeHelp((open) => !open)}
-        >
-          <HelpIcon />
-        </button>
+        <HelpToggle
+          id="bell-wake-help"
+          label={labels.bellWakeHelpLabel}
+          open={wakeHelp}
+          toggle={() => setWakeHelp((open) => !open)}
+        />
       </div>
       {wakeHelp && (
-        <div className="bell-panel bell-help-note">
-          <p className="bell-schedule-hint" id="bell-wake-help">
-            {labels.bellWakeHelp}
-          </p>
-          <button
-            type="button"
-            className="bell-panel-close"
-            aria-label={labels.bellCloseSettings}
-            onClick={() => {
-              setWakeHelp(false);
-              document.getElementById('bell-wake-help-toggle')?.focus();
-            }}
-          >
-            <ClearIcon />
-          </button>
-        </div>
+        <HelpNote
+          id="bell-wake-help"
+          closeLabel={labels.bellCloseSettings}
+          paragraphs={[
+            labels.bellWakeHelp,
+            labels.bellWakeHelpOn,
+            labels.bellWakeHelpLeave,
+          ]}
+          close={() => setWakeHelp(false)}
+        />
       )}
-      <p className="bell-schedule-hint">{labels.bellScheduleBackup}</p>
       <KeepAwakeDialog
         labels={labels}
         open={askWake}

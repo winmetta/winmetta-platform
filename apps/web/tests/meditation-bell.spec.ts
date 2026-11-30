@@ -447,6 +447,11 @@ test('weekly bells can be added on multiple days, moved, and deleted', async ({
 }) => {
   await open(page);
   await page.getByRole('button', { name: /^Schedule/ }).click();
+  // The day tab starts on today (Wednesday on the test clock); these steps start from Monday.
+  await expect(
+    page.getByRole('button', { name: /^Wednesday/ }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Monday', exact: true }).click();
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveText('Choose a time.');
@@ -520,6 +525,7 @@ test('CSV previews skipped rows and fallback sounds, adds or replaces, and downl
 }) => {
   await open(page);
   await page.getByRole('button', { name: /^Schedule/ }).click();
+  await page.getByRole('button', { name: 'Monday', exact: true }).click();
   const choose = async (contents: string) => {
     await page.getByRole('button', { name: 'Import', exact: true }).click();
     await page.getByLabel('Choose CSV file').setInputFiles({
@@ -822,4 +828,55 @@ test('the help icon beside Keep screen on explains it, and closes again', async 
   await help.click();
   await help.click();
   await expect(page.locator('#bell-wake-help')).toHaveCount(0);
+});
+
+test('the help icon beside Export explains Add, Edit, Import and Export', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: /^Schedule/ }).click();
+  await expect(page.getByText('Export a CSV to back up')).toHaveCount(0);
+  const help = page.getByRole('button', {
+    name: 'About Add, Edit, Import and Export',
+  });
+  await help.click();
+  await expect(help).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#bell-files-help p')).toHaveCount(4);
+  await expect(page.locator('#bell-files-help')).toContainText(
+    'never uploaded',
+  );
+  await page
+    .locator('.bell-help-note')
+    .getByRole('button', { name: 'Close' })
+    .click();
+  await expect(page.locator('#bell-files-help')).toHaveCount(0);
+  await expect(help).toBeFocused();
+});
+
+test('the Weekend shortcut picks Saturday and Sunday, and field names are bold', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: /^Schedule/ }).click();
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Weekend', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Saturday', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByRole('button', { name: 'Sunday', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByRole('button', { name: 'Wednesday', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
+  await page.getByLabel('Time', { exact: true }).fill('07:00');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Saturday/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Saturday/ }).click();
+  await expect(page.locator('.bell-schedule-entry')).toContainText('Weekend');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByText('Time', { exact: true })).toHaveCSS(
+    'font-weight',
+    '650',
+  );
 });

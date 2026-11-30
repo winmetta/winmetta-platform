@@ -1,5 +1,5 @@
 // Display helpers (docs/meditation-bell.md §3.1, §7.2). Western digits in both locales.
-import { days as allDays, weekdays, type Day } from './days';
+import { days as allDays, weekdays, weekend, type Day } from './days';
 
 /** Minutes and seconds, with up to three minute digits and optional millisecond precision. */
 export function formatCountdown(ms: number, milliseconds = false): string {
@@ -53,9 +53,12 @@ export function formatUntil(ms: number): string {
 }
 
 export type DaySummary =
-  { kind: 'every' } | { kind: 'weekdays' } | { kind: 'list'; text: string };
+  | { kind: 'every' }
+  | { kind: 'weekdays' }
+  | { kind: 'weekend' }
+  | { kind: 'list'; text: string };
 
-/** The days a bell runs on: every day, weekdays, or runs like `Mon–Wed, Sat`. */
+/** The days a bell runs on: every day, weekdays, the weekend, or runs like `Mon–Wed, Sat`. */
 export function summarizeDays(selected: readonly Day[]): DaySummary {
   const chosen = allDays.filter((day) => selected.includes(day));
   if (chosen.length === allDays.length) return { kind: 'every' };
@@ -64,6 +67,11 @@ export function summarizeDays(selected: readonly Day[]): DaySummary {
     weekdays.every((day) => chosen.includes(day))
   )
     return { kind: 'weekdays' };
+  if (
+    chosen.length === weekend.length &&
+    weekend.every((day) => chosen.includes(day))
+  )
+    return { kind: 'weekend' };
   const parts: string[] = [];
   for (let i = 0; i < chosen.length;) {
     let end = i;
