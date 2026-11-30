@@ -1,5 +1,6 @@
-// The one `lookup()` the page imports (docs/pali-dictionary.md §4 and §6). Today a mock answers; later
-// a router tries the CDN, then the API when it is switched on. Every answer is parsed with the same
+// The one `lookup()` the page imports (docs/pali-dictionary.md §4 and §6). The CDN answers when
+// PUBLIC_PALI_DATA_URL names the folder of the dataset's shard files; otherwise a mock does. Later
+// the router can add the API as a fallback. Every answer is parsed with the same
 // parser, so the page never sees an unchecked shape, and a key version that differs from the one this
 // page was built for is an error, not "no result".
 import {
@@ -10,6 +11,7 @@ import {
   type LookupResponse,
 } from './contract';
 import { HEADWORD_KEY_VERSION } from '@winmetta/pali-text';
+import { cdnBackend } from './cdn';
 import { mockLookup, SCENARIOS, type Scenario } from './mock';
 
 export type Backend = (request: LookupRequest) => Promise<unknown>;
@@ -49,6 +51,9 @@ export function scenarioFromSearch(search: string, allowed: boolean): Scenario {
 const scenariosAllowed =
   import.meta.env.DEV || import.meta.env.PUBLIC_PALI_MOCK_SCENARIOS === 'true';
 
+const dataUrl: string = import.meta.env.PUBLIC_PALI_DATA_URL ?? '';
+const cdn = dataUrl ? cdnBackend(dataUrl) : null;
+
 export async function lookup(
   request: LookupRequest,
   backends?: readonly Backend[],
@@ -58,5 +63,6 @@ export async function lookup(
     typeof location === 'undefined' ? '' : location.search,
     scenariosAllowed,
   );
-  return route(backends ?? [(r) => mockLookup(r, { scenario })], request);
+  const defaults: Backend[] = [cdn ?? ((r) => mockLookup(r, { scenario }))];
+  return route(backends ?? defaults, request);
 }
