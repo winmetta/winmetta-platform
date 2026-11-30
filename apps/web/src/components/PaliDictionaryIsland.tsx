@@ -79,6 +79,7 @@ export interface Labels {
   also: string;
   selectHint: string;
   addToBox: string;
+  replaceBox: string;
   selectionBar: string;
   recent: string;
   clearHistory: string;
@@ -191,9 +192,14 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
     void run(word, word, null);
   };
 
-  // A word picked in an answer: look it up now, or add it to the box and carry on typing.
+  // A word picked in an answer: look it up now, or put it in the box (after or in place of what is there) and carry on typing.
   const addToBox = (word: string) => {
     fillBox(appendWord(change?.unicode ?? '', word));
+    document.getElementById('dictionary-input')?.focus();
+  };
+
+  const replaceBox = (word: string) => {
+    fillBox(word);
     document.getElementById('dictionary-input')?.focus();
   };
 
@@ -321,6 +327,7 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
         labels={{
           lookup: labels.lookup,
           addToBox: labels.addToBox,
+          replaceBox: labels.replaceBox,
           barLabel: labels.selectionBar,
         }}
         onLookup={(word) => {
@@ -328,6 +335,7 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
           void run(word, word, null);
         }}
         onAdd={addToBox}
+        onReplace={replaceBox}
       />
     </div>
   );
@@ -566,7 +574,12 @@ function Results({
       </div>
       {groups.map((group) => (
         <section key={group.headword} className="grid gap-2">
-          <h2 className="text-2xl font-semibold" lang="my" translate="no">
+          <h2
+            // A long phrase headword (some sources list whole phrases) gets a smaller size than a single word.
+            className={`${[...group.headword].length > 16 ? 'text-lg' : 'text-xl'} font-semibold leading-snug`}
+            lang="my"
+            translate="no"
+          >
             {group.headword}
           </h2>
           {group.headwordIast && (

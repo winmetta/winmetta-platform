@@ -1,12 +1,14 @@
-// A small bar that appears under a word the reader selects in an answer, with two actions: look it up
-// right away, or add it to the search box (to combine with other words or edit first). It sits below the
-// selection so the phone's own copy menu, which opens above it, stays clear. Nothing is sent anywhere.
+// A small bar that appears under a word the reader selects in an answer, with three actions: look it up
+// right away, add it to the search box after what is there, or put it there in place of it (to combine or
+// edit before looking up). It sits below the selection so the phone's own copy menu, which opens above it,
+// stays clear. Nothing is sent anywhere.
 import { useEffect, useRef, useState } from 'react';
 import { selectedWord } from '../lib/pali-dictionary/selection';
 
 export interface SelectionLabels {
   lookup: string;
   addToBox: string;
+  replaceBox: string;
   /** Names the bar for screen readers; has a {word} placeholder. */
   barLabel: string;
 }
@@ -17,19 +19,21 @@ interface Picked {
   left: number;
 }
 
-const BAR_WIDTH = 280;
+const BAR_WIDTH = 330;
 
 export default function PaliSelectionBar({
   area,
   labels,
   onLookup,
   onAdd,
+  onReplace,
 }: {
   /** The answers: only a selection inside this element counts. */
   area: React.RefObject<HTMLElement | null>;
   labels: SelectionLabels;
   onLookup: (word: string) => void;
   onAdd: (word: string) => void;
+  onReplace: (word: string) => void;
 }) {
   const [picked, setPicked] = useState<Picked | null>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -95,6 +99,13 @@ export default function PaliSelectionBar({
         onClick={done(onAdd)}
       >
         {labels.addToBox}
+      </button>
+      <button
+        type="button"
+        className="mini-button mini-button--small"
+        onClick={done(onReplace)}
+      >
+        {labels.replaceBox}
       </button>
     </div>
   );

@@ -60,7 +60,7 @@ Mobile first, designed at 375 px, then wider ([design-guide.md](design-guide.md)
 | Found     | The results view above.                                                                                                                           |
 | No result | "No entry for ဓမ္မာ…" with what to try: check the spelling, switch method, or the "Did you mean …?" offer when the other reading finds something. |
 | Error     | A message with **Try again**; earlier results are kept ([design-guide.md](design-guide.md) §5).                                                   |
-| Too long  | A query over about 64 characters is refused with a message; a word, not a text, is expected.                                                      |
+| Too long  | A query over 256 characters is refused with a message; a word, not a text, is expected.                                                           |
 
 Searching runs on the button or Enter. There is no search as you type, so a real backend is not asked on every key.
 
@@ -214,7 +214,7 @@ The shared field's own events, `input_method_change`, `input_stack_key_change`, 
 1. ~~Where do the shard files live?~~ **Settled 2026-11-29:** the site's S3 bucket and CloudFront distribution, under `dict-data/<release tag>/`, uploaded by a script planned for stage 5, no infrastructure change. Whether an API fallback is built at all is still open.
 2. **Is searching inside definitions a v1 feature?** If yes, the API is needed from the start.
 3. **The by-dictionary filter in v1,** or later once more dictionaries are in the data?
-4. **Query length limit** (about 64 characters) and whether to allow several words.
+4. **Query length limit** (256 characters, enough for the longest headword in the data, 213) and whether to allow several words.
 5. **Fully translated or English labels** like the bell? Proposed: fully translated.
 6. **Burmese name, icon and messages** need a reader's review.
 7. ~~When the key is frozen~~ **Settled:** key version 1, `@winmetta/pali-text` 0.1.0 (dataset release v0.2.0). A later key change raises `HEADWORD_KEY_VERSION`, and the page's mismatch error covers it.
@@ -230,4 +230,4 @@ The page keeps the last 100 words, three lines at first with a button to show th
 
 ## Picking a word in an answer
 
-A reader can select any word in an answer (Burmese-script text only, at most 64 characters, punctuation at the ends trimmed: `lib/pali-dictionary/selection.ts`). A small bar (`PaliSelectionBar.tsx`) appears just under the selection, below it so a phone's own copy menu above it stays clear, with the word and two buttons: **Look up** (fills the box and looks it up) and **Add to box** (adds the word to the end of what is in the box and focuses it, to combine words or edit before looking up). It closes after either, when the selection is cleared or when it leaves the answers. A line under each answer says how. Nothing is sent anywhere and no analytics event is added. The Burmese labels need a reader's review.
+A reader can select any word in an answer (Burmese-script text only, at most 256 characters, punctuation at the ends trimmed: `lib/pali-dictionary/selection.ts`). A small bar (`PaliSelectionBar.tsx`) appears just under the selection, below it so a phone's own copy menu above it stays clear, with the word and three buttons: **Look up** (fills the box and looks it up) and **Add to box** (adds the word right after what is in the box and focuses it, to combine words) and **Replace** (puts the word in the box in place of what is there and focuses it, to edit before looking up). It closes after either, when the selection is cleared or when it leaves the answers. A line under each answer says how. Nothing is sent anywhere and no analytics event is added. The Burmese labels need a reader's review.

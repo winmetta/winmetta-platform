@@ -107,7 +107,7 @@ test('a long history shows three lines and can be expanded and folded', async ({
   expect(await height()).toBeLessThanOrEqual(124);
 });
 
-test('selecting a word in an answer offers to look it up or add it to the box', async ({
+test('selecting a word in an answer offers to look it up or put it in the box', async ({
   page,
 }) => {
   test.skip(live, SAMPLES);
@@ -124,11 +124,18 @@ test('selecting a word in an answer offers to look it up or add it to the box', 
       selection.removeAllRanges();
       selection.addRange(range);
     });
+  await page.locator('#dictionary-input').fill('ဗုဒ္ဓ');
   await select();
   const bar = page.getByRole('toolbar');
   await expect(bar).toBeVisible();
-  await bar.getByRole('button', { name: 'Add to box' }).click();
+  await bar.getByRole('button', { name: 'Replace' }).click();
   await expect(bar).toBeHidden();
+  await expect(page.locator('#dictionary-input')).toHaveValue('ဓမ္မ');
+  await select();
+  await page
+    .getByRole('toolbar')
+    .getByRole('button', { name: 'Add to box' })
+    .click();
   await expect(page.locator('#dictionary-input')).toHaveValue('ဓမ္မဓမ္မ');
   await select();
   await page
@@ -183,7 +190,7 @@ test('a shared link looks the word up', async ({ page }) => {
 
 test('refuses a word that is too long', async ({ page }) => {
   await open(page);
-  await page.locator('#dictionary-input').fill('ဓ'.repeat(70));
+  await page.locator('#dictionary-input').fill('ဓ'.repeat(300));
   await lookUp(page);
   await expect(page.getByText(/too long for one word/)).toBeVisible();
 });

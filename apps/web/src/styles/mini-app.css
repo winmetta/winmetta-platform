@@ -267,6 +267,7 @@
   position: fixed;
   z-index: 40;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   max-width: calc(100vw - 16px);
@@ -279,7 +280,7 @@
 
 .mini-selection-bar__word {
   min-width: 0;
-  flex: 1;
+  flex: 1 0 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
