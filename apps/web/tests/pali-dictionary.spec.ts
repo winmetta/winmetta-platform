@@ -4,6 +4,11 @@ import { expect, test, type Page } from '@playwright/test';
 // work only in a build made with PUBLIC_PALI_MOCK_SCENARIOS=true.
 const PATH = '/en/mini-apps/pali-dictionary/';
 const scenarios = process.env.PUBLIC_PALI_MOCK_SCENARIOS === 'true';
+// The post-deploy run (BASE_URL) meets the live site, which answers from the real dictionary shards, not
+// the sample entries the other tests are written for.
+const live = Boolean(process.env.BASE_URL);
+const SAMPLES =
+  'the live site answers from the real dictionary; see the real-data test';
 
 // Typing before the page has hydrated would be lost, so wait for it.
 async function open(page: Page, path = PATH, method?: string) {
@@ -30,6 +35,7 @@ const lookUp = (page: Page) =>
 test('an example word fills the box and finds three dictionaries', async ({
   page,
 }) => {
+  test.skip(live, SAMPLES);
   await open(page);
   await page.getByRole('button', { name: 'ဓမ္မ', exact: true }).click();
   await expect(page.locator('#dictionary-input')).toHaveValue('ဓမ္မ');
@@ -47,6 +53,7 @@ test('an example word fills the box and finds three dictionaries', async ({
 test('Win Innwa typing: Shift+F stacks, and the word is found', async ({
   page,
 }) => {
+  test.skip(live, SAMPLES);
   await open(page, PATH, 'win-innwa');
   await page.locator('#dictionary-input').focus();
   await page.keyboard.type('"r');
@@ -59,6 +66,7 @@ test('Win Innwa typing: Shift+F stacks, and the word is found', async ({
 });
 
 test('a word with no entry says so', async ({ page }) => {
+  test.skip(live, SAMPLES);
   await open(page);
   await page.locator('#dictionary-input').fill('ဘောဇ');
   await lookUp(page);
@@ -66,6 +74,7 @@ test('a word with no entry says so', async ({ page }) => {
 });
 
 test('"Also matches" looks the near word up', async ({ page }) => {
+  test.skip(live, SAMPLES);
   await open(page);
   await page.locator('#dictionary-input').fill('ဓမ္မ');
   await lookUp(page);
@@ -92,6 +101,7 @@ test('refuses a word that is too long', async ({ page }) => {
 });
 
 test('counts use without sending the word', async ({ page }) => {
+  test.skip(live, SAMPLES);
   await open(page);
   await page.getByRole('button', { name: 'ဓမ္မ', exact: true }).click();
   await lookUp(page);
@@ -136,4 +146,24 @@ test('is translated in Burmese and listed in the privacy page', async ({
   ).toBeVisible();
   await page.goto('/en/privacy/');
   await expect(page.getByText(/Pāḷi Dictionary feature use/)).toBeVisible();
+});
+
+test('the live site answers from the real dictionary', async ({ page }) => {
+  test.skip(!live, 'checked on the deployed site only');
+  await open(page);
+  await page.locator('#dictionary-input').fill('ဓမ္မ');
+  await lookUp(page);
+  await expect(
+    page.getByRole('heading', { name: 'ဓမ္မ', level: 2, exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText('Exact match')).toBeVisible();
+  await expect(page.getByText(/\d+ dictionaries/)).toBeVisible();
+  await expect(page.getByText('Sample entries.')).toHaveCount(0);
+  const sent = (await page.evaluate(
+    () => (window as unknown as { sent: unknown[] }).sent,
+  )) as { name: string; data: Record<string, string> }[];
+  expect(sent.find((event) => event.name === 'pali_lookup')?.data.via).toBe(
+    'cdn',
+  );
+  expect(JSON.stringify(sent)).not.toMatch(/[က-႟]/u);
 });
