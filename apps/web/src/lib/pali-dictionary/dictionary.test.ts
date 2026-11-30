@@ -5,7 +5,7 @@ import { LookupError, MAX_QUERY_CHARS, parseLookupResponse } from './contract';
 import { lookup, route, scenarioFromSearch, type Backend } from './client';
 import * as events from './events';
 import { sources, words } from './fixtures';
-import { headwordKey } from './key';
+import { toHeadwordNorm as headwordKey } from '@winmetta/pali-text';
 import { mockLookup } from './mock';
 import { EXAMPLES, asZawgyi, exampleRaw, otherReading } from './readings';
 import { initialState, reduce, showFilter, visibleGroups } from './state';

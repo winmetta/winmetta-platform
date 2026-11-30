@@ -9,7 +9,7 @@ import {
   type LookupRequest,
   type LookupResponse,
 } from './contract';
-import { HEADWORD_KEY_VERSION } from './key';
+import { HEADWORD_KEY_VERSION } from '@winmetta/pali-text';
 import { mockLookup, SCENARIOS, type Scenario } from './mock';
 
 export type Backend = (request: LookupRequest) => Promise<unknown>;

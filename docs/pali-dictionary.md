@@ -1,6 +1,6 @@
 # Pāḷi Dictionary (mini app)
 
-**Status:** proposed 2026-11-27. Stages 2 and 3 of the plan (section 10) are built: contract, mock, client, key and the pure logic under `apps/web/src/lib/pali-dictionary/`, and the page (`PaliDictionaryIsland.tsx`, `beta`, answered by the mock). This is the design for a Pāḷi → Burmese dictionary mini app that starts with a **mock lookup**, so the interface can be settled before the data and the service exist. The data comes from [`winmetta/pali-myanmar-dictionaries`](https://github.com/winmetta/pali-myanmar-dictionaries) (its [implementation plan](https://github.com/winmetta/pali-myanmar-dictionaries/blob/main/docs/implementation-plan.md) is at Stage 2 of 7). Typing is handled by the generic input package in [myanmar-input.md](myanmar-input.md). It follows the mini-app rules in [design-guide.md](design-guide.md) §9 and the foundation in [meditation-bell.md](meditation-bell.md) §2.
+**Status:** proposed 2026-11-27. Stages 2, 3 and 4 of the plan (section 10) are built (stage 4 swapped the key for `@winmetta/pali-text`, not the canonicalizer): contract, mock, client, key and the pure logic under `apps/web/src/lib/pali-dictionary/`, and the page (`PaliDictionaryIsland.tsx`, `beta`, answered by the mock). This is the design for a Pāḷi → Burmese dictionary mini app that starts with a **mock lookup**, so the interface can be settled before the data and the service exist. The data comes from [`winmetta/pali-myanmar-dictionaries`](https://github.com/winmetta/pali-myanmar-dictionaries) (its [implementation plan](https://github.com/winmetta/pali-myanmar-dictionaries/blob/main/docs/implementation-plan.md) is complete: **release [v0.2.0](https://github.com/winmetta/pali-myanmar-dictionaries/releases/tag/v0.2.0), published 2026-11-29**, carries the databases, the lookup shards and the `@winmetta/pali-text` package; the page itself is still answered by the mock). Typing is handled by the generic input package in [myanmar-input.md](myanmar-input.md). It follows the mini-app rules in [design-guide.md](design-guide.md) §9 and the foundation in [meditation-bell.md](meditation-bell.md) §2.
 
 **Why:** learners and teachers meet Pāḷi words in Burmese script (ဓမ္မ, သတ္တ, ပါဠိ) and want the meaning in Burmese from the standard printed dictionaries, with the book, volume and page each meaning comes from. Today that means a PDF or an app with an English keyboard that cannot type stacked letters. A free lookup that accepts Unicode, Zawgyi or Win Innwa typing, and always says which dictionary an answer comes from, serves the monastic community and costs little to host.
 
@@ -119,6 +119,7 @@ interface Entry {
 ```
 
 - **Field names follow the dataset's `entries` and `sources` tables** (dictionary plan §3), so real rows can be returned unchanged. The schema's `senses`, `citations` and `extra` are not shown yet.
+- **The shard files use short names** (`s`, `d`, `t`, `e`, `v`, `g`, `q`, `l` for source, definition, part of speech, etymology, volume, printed page, quality and licence; see the dataset's `docs/shards.md`). The real client maps them to the fields above. Two differences to settle in stage 5: the dataset's `quality` also has `incomplete` (the contract has only `proofed` and `ocr`), and an entry's licence is present only when it differs from its dictionary's.
 - **The key stays on the lookup side.** The client sends Unicode; whoever answers applies the headword key (`@winmetta/pali-text`). This keeps the key rules out of the page and lets one key version serve all clients. The page still checks `keyVersion` against the version it was built for and shows a clear error on a mismatch instead of "no result".
 - **Matching tiers**, in order: exact headword, then loose key match (`headword_norm`), then prefix suggestions for two or more syllables. Inflected forms wait for the lemmatizer (Stage 6).
 - **Ordering:** groups by relevance, entries inside a group by the dataset's `priority_rank`; entries from different dictionaries are never combined.
@@ -128,18 +129,18 @@ interface Entry {
 
 - Lives in `apps/web/src/lib/pali-dictionary/` (`contract.ts`, `fixtures.ts`, `mock.ts`, `client.ts`, `events.ts`), with `client.ts` exporting the one `lookup()` the page imports.
 - About 12 sample headwords covering one source, several sources, a loose match, a prefix match, no match, an OCR row, an error and a slow answer, plus a delay of 300–600 ms. A dev-only switch (for example `?mock=error`) forces a scenario for browser tests; it is absent from the production build.
-- The key: until `@winmetta/pali-text` has a pinned release, the mock calls an interim key function in the shared `interim.ts` pattern ([myanmar-input.md](myanmar-input.md) §7), checked against golden vectors generated from the Python `to_headword_norm`. One import changes later.
+- The key: the mock and the client use `toHeadwordNorm` and `HEADWORD_KEY_VERSION` from `@winmetta/pali-text` (0.1.0, key version 1, from dataset release v0.2.0), so the page and the data share one key. The golden vectors generated from the Python `to_headword_norm` (`key.vectors.json`) are the acceptance test. The canonicalizer in `@winmetta/myanmar-input` is still its own interim file ([myanmar-input.md](myanmar-input.md) §7).
 - **Definition text.** Doctrinal and dictionary content must come from the sources, not from us. Until real, reviewed entries exist, fixture definitions are visibly placeholder text under the "Sample entries" notice. Once the dictionary's Stage 2 output is reviewed, the fixtures become real excerpts from the sources the dictionary treats as publishable, with their attribution.
 
 ---
 
 ## 5. Data and licences
 
-The page ships only datasets the dictionary repository marks publishable. Its manifest currently marks the `pm3` enrichment as "unverified; do not publish without resolving upstream rights", and OCR rows carry CC BY-SA 4.0 attribution duties. Real data does not go live until those are cleared in that repository, and the "About these sources" line shows each row's licence. The `pndaza` digitizations are treated as public domain by a documented Win Metta decision (2026-11-26) and credited as the dataset says.
+The page ships only datasets the dictionary repository marks publishable. Its `pm3` enrichment, whose upstream rights are unverified, is left out of the default `u-hoke-sein` and of both master databases in v0.2.0. Two masters exist: `pali-myanmar-master-pd.db` (public-domain decision and CC0 only, 387,137 entries) and `pali-myanmar-master.db` (adds 39,243 OCR rows under CC BY-SA 4.0). The shards in v0.2.0 are built from the **full** master, so they include those OCR rows (`l: "CC-BY-SA-4.0"`). A page that shows them must show the attribution text in the shards' `sources.json` and the share-alike terms. **Decided 2026-11-29: ship the full set with the CC BY-SA 4.0 attribution.** The page shows the attribution text from `sources.json` and the share-alike terms wherever it shows an OCR row, and a row's licence in the "About these sources" line. The `pndaza` digitizations are treated as public domain by a documented Win Metta decision (2026-11-26) and credited as the dataset says.
 
 ---
 
-## 6. Where lookup runs (proposed, not decided)
+## 6. Where lookup runs (CDN files built; hosting not decided)
 
 The whole dictionary (about 350,000 entries) is far too large to load in a browser, especially on a phone. Two realistic options, behind the same `lookup()`:
 
@@ -152,8 +153,10 @@ The whole dictionary (about 350,000 entries) is far too large to load in a brows
 
 **Proposal:** start with the CDN for headword lookup and add the API later as a fallback for what files cannot do. A router behind `lookup()` tries the CDN first and asks the API, if switched on, when the CDN returns nothing or fails. Both return the same `LookupResponse`, with `via` saying which answered. "Search inside definitions" would be a separate action after the first lookup, hidden behind a flag until the API exists, so the common case stays fast and API cost stays predictable. Constraints:
 
-- shards are keyed by the **loose key**, so ဓမ္မ, ဓမမ and ဓမ္မာ share a file; the scheme is chosen and the key frozen before shards are built (dictionary plan §4.1, key version);
-- **shard sizes are not measured.** Common starting syllables (ဓမ္မ, သ, ပ) may give uneven files; measure on the compiled master database first;
+- shards are keyed by the **loose key**, so ဓမ္မ, ဓမမ and ဓမ္မာ share a file. The key is frozen at version 1 and the shards exist: the first three key characters pick a file, and five crowded prefixes (ပဋိ, ပရိ, ဝိသ, အနု, အဘိ) are split by one more character;
+- **shard sizes are now measured** (v0.2.0): 8,844 files, about 148 MB as JSON and 16 MB compressed; the largest file is 0.96 MB (about 170 KB gzipped), small enough for a phone. Reverse-dictionary rows (`myanmar_term`) are not in the shards;
+- the client finds a file by the rule in the dataset's `docs/shards.md` (`startPrefix`, `split`, exact-key files ending `_`); a missing file means no entry;
+- the shards ship as one archive release asset, so they must be **unpacked and hosted as individual files** on a CDN we run (a release asset cannot serve one file at a time). they go under `dict-data/<tag>/` in the site bucket (decided 2026-11-29);
 - the browser client must refuse a dataset whose `keyVersion` differs from the one it was built for.
 
 Downloading the whole SQLite file into the browser was considered and rejected (hundreds of megabytes).
@@ -202,17 +205,17 @@ The shared field's own events, `input_method_change`, `input_stack_key_change`, 
 1. **`@winmetta/myanmar-input` core** and its tests ([myanmar-input.md](myanmar-input.md) §8, stage 1).
 2. **Contract, mock and `client.ts`** with the interim key and vectors; pure state, event and reading builders with their tests. **Done.** `?mock=error|slow|key-mismatch` is honoured only in dev builds or when `PUBLIC_PALI_MOCK_SCENARIOS=true` (set it for the Playwright preview build, never in production). `@winmetta/myanmar-input` exports `canonicalize`, so `canonical.ts` stays the one seam to replace in stage 4.
 3. **DOM adapter, shared field and Settings rows**, then **the page**, the registry entry, icon, messages and Privacy paragraph; browser tests. **Done.** The icon is a first draft to replace with the Canva design, and the Burmese messages need a reader's review. CI sets `PUBLIC_PALI_MOCK_SCENARIOS` for its analytics build, where the `?mock=error` test runs.
-4. **Swap the interim key and canonicalizer for `@winmetta/pali-text`** once it has a pinned release; delete the interim file.
-5. **Real data, behind a flag:** CDN shards (or the API) from a compiled dataset whose licences are cleared (section 5); remove the "Sample entries" notice only then.
+4. **Swap the interim key for `@winmetta/pali-text`.** **Done (2026-11-29).** `apps/web` depends on the package by its release URL (dataset release v0.2.0, `winmetta-pali-text-0.1.0.tgz`), and the lockfile pins the integrity hash from the release's `manifest.json`. `key.ts` is deleted; the client and the mock use `toHeadwordNorm` and `HEADWORD_KEY_VERSION` from the package, and the golden vectors pass unchanged. **Not swapped:** the canonicalizer in `@winmetta/myanmar-input` ([myanmar-input.md](myanmar-input.md) §7). `pali-text` exports only `canonicalizeMyanmarSyllables`, which returns text and no list of fixes, so it cannot replace `canonicalize` until it reports fixes (requirement R3 in the dictionary plan).
+5. **Real data, behind a flag:** unpack the v0.2.0 shards onto the CDN, write the real `lookup()` (shard finder, field mapping, `keyVersion` check) behind the same interface, with the licence decision of section 5 (full set); remove the "Sample entries" notice only then. The shard files go under `dict-data/<tag>/` in the site bucket (decided 2026-11-29).
 6. **Go live as Beta** with `PUBLIC_MINI_APPS`, after a Burmese reader has reviewed the interface text and a Pāḷi-literate reader has checked sample lookups.
 
 ## 11. Open questions
 
-1. **CDN first with an API fallback?** Proposed in section 6; shard sizes unmeasured. Decide before the dictionary's Stage 6 release format is final.
+1. ~~Where do the shard files live?~~ **Settled 2026-11-29:** the site's S3 bucket and CloudFront distribution, under `dict-data/<release tag>/`, uploaded by a script planned for stage 5, no infrastructure change. Whether an API fallback is built at all is still open.
 2. **Is searching inside definitions a v1 feature?** If yes, the API is needed from the start.
 3. **The by-dictionary filter in v1,** or later once more dictionaries are in the data?
 4. **Query length limit** (about 64 characters) and whether to allow several words.
 5. **Fully translated or English labels** like the bell? Proposed: fully translated.
 6. **Burmese name, icon and messages** need a reader's review.
-7. **When the key is frozen** and which `pali-text` release the page first depends on.
-8. **Real fixture data:** which reviewed entries, once Stage 2 output exists.
+7. ~~When the key is frozen~~ **Settled:** key version 1, `@winmetta/pali-text` 0.1.0 (dataset release v0.2.0). A later key change raises `HEADWORD_KEY_VERSION`, and the page's mismatch error covers it.
+8. **Real fixture data:** moot once stage 5 serves the real shards; keep a few fixtures only for tests.
