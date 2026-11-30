@@ -217,3 +217,20 @@ test('the input placeholder is written in the encoding of the shown font', async
   await expect(input).toHaveAttribute('placeholder', /ေနရာ/);
   await expect(input).toHaveAttribute('placeholder', /\u106B/);
 });
+
+test('credits the wrapper code and the libraries it is built with', async ({
+  page,
+}) => {
+  await open(page);
+  await expect(
+    page.getByText(/wrapper code, which is built with/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'myanmar-convert' }),
+  ).toHaveAttribute(
+    'href',
+    'https://github.com/winmetta/winmetta-platform/blob/main/packages/myanmar-convert/README.md',
+  );
+  for (const name of ['myanmar-tools', 'knayi-myscript', 'python-myanmar'])
+    await expect(page.getByRole('link', { name })).toBeVisible();
+});

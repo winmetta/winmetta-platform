@@ -54,6 +54,9 @@ const text = (key: Parameters<typeof t>[1]) => t(locale, key);
           ))}
         </div>
       </div>
+      <InputSetting {locale} />
+      <BellDataSetting {locale} />
+      {/* Reset to default is always the last row: add a new setting above it. */}
       <div class="settings-row">
         <div class="settings-text">
           <h2 id="settingsResetTitle">{text('settingsResetTitle')}</h2>
@@ -66,8 +69,6 @@ const text = (key: Parameters<typeof t>[1]) => t(locale, key);
           <span role="status" class="settings-done" data-reset-status></span>
         </div>
       </div>
-      <InputSetting {locale} />
-      <BellDataSetting {locale} />
     </div>
     <p role="status" class="settings-done" data-status></p>
     <template data-saved>{text('settingsSaved')}</template>

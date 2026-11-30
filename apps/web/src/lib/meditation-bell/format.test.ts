@@ -65,6 +65,7 @@ describe('summarizeDays', () => {
     expect(summarizeDays(['Fri', 'Mon', 'Tue', 'Wed', 'Thu'])).toEqual({
       kind: 'weekdays',
     });
+    expect(summarizeDays(['Sun', 'Sat'])).toEqual({ kind: 'weekend' });
     expect(summarizeDays(['Thu'])).toEqual({ kind: 'list', text: 'Thu' });
     expect(summarizeDays(['Mon', 'Tue'])).toEqual({
       kind: 'list',

@@ -26,9 +26,10 @@
   }
 }
 
+/* Above the Set alarm button (z-index 1, later in the page), so the language menu is not covered by it. */
 .bell-header {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
@@ -187,12 +188,43 @@
   justify-content: flex-end;
 }
 
+/*
+ * On a normal phone width the Set alarm / Countdown button sits in the empty top corner beside the
+ * ring instead of in a row of its own, so the ring rises by about 40px without getting smaller.
+ * On narrower screens the ring has no room beside it: the button keeps its own row.
+ */
+@media (min-width: 23rem) {
+  .bell-timer-view {
+    position: relative;
+  }
+
+  .bell-top {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: 1;
+  }
+
+  .bell-top .bell-button {
+    min-height: 40px;
+  }
+
+  .bell-timer-view .bell-display {
+    margin-top: 8px;
+  }
+}
+
 /* Sound settings sit at the end of the page, under the help text, on the start side. */
 .bell-settings {
   display: grid;
   justify-items: start;
   gap: 8px;
   margin-block-start: 16px;
+}
+
+.bell-settings {
+  /* Room under the toggle when opening the panel scrolls it into view. */
+  scroll-margin-block-end: 16px;
 }
 
 .bell-settings .bell-panel {
@@ -293,10 +325,38 @@
 }
 
 .bell-panel {
+  position: relative;
   padding: 12px;
   border: 1px solid var(--bell-line);
   border-radius: 13px;
   background: var(--bell-tile);
+}
+
+.bell-panel-close {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--bell-quiet);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .bell-panel-close:hover {
+    background: var(--bell-selected);
+    color: var(--bell-accent);
+  }
+}
+
+/* Keep the first title clear of the close button. */
+.bell-panel > .bell-row:first-of-type > label {
+  padding-inline-end: 40px;
 }
 
 .bell-row {
@@ -454,6 +514,12 @@ select.bell-field {
   gap: 6px;
 }
 
+.bell-custom-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+
 .bell-presets .bell-choice {
   font-size: 1.25rem;
   font-variant-numeric: tabular-nums;
@@ -465,6 +531,10 @@ select.bell-field {
 .bell-actions .bell-button {
   min-height: 49px;
   padding-inline: 14px;
+}
+/* Set the Save row apart from the Sound and Rings fields above it. */
+.bell-schedule-actions {
+  margin-top: 16px;
 }
 .bell-actions .bell-button--start,
 .bell-actions .bell-button--start:hover {
@@ -642,18 +712,39 @@ select.bell-field {
   gap: 6px;
   display: grid;
 }
+.bell-schedule-files {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 44px;
+}
 .bell-schedule-files button {
   padding-inline: 4px;
   font-size: 1rem;
 }
-.bell-schedule-shortcuts {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+/* On the narrowest phones the three buttons and the help icon share 320 px: tighten them to fit. */
+@media (max-width: 22.5rem) {
+  .bell-schedule-files {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 40px;
+    gap: 4px;
+  }
+  .bell-schedule-files button {
+    gap: 3px;
+    padding-inline: 2px;
+    font-size: 0.9375rem;
+  }
+  .bell-schedule-files .bell-help-icon {
+    width: 40px;
+  }
 }
 .bell-schedule-form fieldset {
   min-width: 0;
 }
 .bell-schedule-form legend {
   padding-block-end: 5px;
+}
+/* Field names are bold so they stand apart from the values and the help text. */
+.bell-schedule-form legend,
+.bell-schedule-form .bell-input-row > label,
+.bell-schedule-form .bell-row > label {
+  font-weight: 650;
 }
 .bell-wake {
   align-items: center;
@@ -663,6 +754,37 @@ select.bell-field {
 }
 .bell-wake > span {
   min-width: 0;
+}
+/* A help toggle: only the symbol, no frame, so it does not look like an action button. */
+.bell-help-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-inline-start: auto;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--bell-quiet);
+  cursor: pointer;
+}
+.bell-help-icon[aria-expanded='true'] {
+  background: var(--bell-selected);
+  color: var(--bell-accent);
+}
+/* The note has its own cross, like Bells Settings, and keeps its text clear of it. */
+.bell-help-note > p {
+  margin: 0;
+  padding-inline-end: 40px;
+}
+.bell-help-note > p + p {
+  margin-top: 8px;
+}
+@media (hover: hover) {
+  .bell-help-icon:hover {
+    color: var(--bell-accent);
+  }
 }
 .bell-button--danger,
 .bell-button--danger:not(:disabled):hover {
@@ -764,18 +886,24 @@ select.bell-field {
 .bell-next {
   background: var(--bell-tile);
   border-radius: 12px;
-  gap: 2px;
-  padding: 10px 12px;
+  gap: 6px;
+  padding: 12px 14px;
   display: grid;
 }
 .bell-next--off {
   color: var(--bell-quiet);
 }
+/* Running: a small accent pill, so the state reads before the details. */
 .bell-running {
   color: var(--bell-accent);
+  background: color-mix(in srgb, var(--bell-accent) 12%, transparent);
+  border-radius: 999px;
   align-items: center;
+  justify-self: start;
   gap: 8px;
   margin: 0;
+  padding: 2px 10px;
+  font-size: 0.875rem;
   font-weight: 650;
   display: flex;
 }
@@ -783,12 +911,33 @@ select.bell-field {
 .bell-next-in {
   margin: 0;
 }
+/* Next bell: a quiet caption, then the time large and bold, then the label in regular weight. */
+.bell-next-line {
+  line-height: 1.3;
+}
+.bell-next-line > span:first-child {
+  color: var(--bell-quiet);
+  font-size: 0.8125rem;
+  display: block;
+}
 .bell-next-line strong {
   font-variant-numeric: tabular-nums;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+/* The description sits on its own line; the dot only separates it when styles are off. */
+.bell-next-label {
+  color: var(--bell-quiet);
+  overflow-wrap: anywhere;
+  display: block;
+}
+.bell-next-sep {
+  display: none;
 }
 .bell-next-in {
-  color: var(--bell-quiet);
+  color: var(--bell-accent);
   font-size: 0.9375rem;
+  font-weight: 650;
 }
 .bell-entry-text {
   align-items: center;
@@ -905,4 +1054,9 @@ html[data-mini-app-input='pointer'] .bell-choice:focus-visible {
     transform: none;
     opacity: 0.5;
   }
+}
+/* Three shortcuts share one row; keep each name on one line at 320 px. */
+.bell-schedule-shortcuts .bell-button {
+  padding-inline: 6px;
+  white-space: nowrap;
 }

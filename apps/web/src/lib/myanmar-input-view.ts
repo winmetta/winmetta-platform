@@ -10,6 +10,8 @@ export interface InputLabels {
   /** The explanation behind the info button, one line per method, and the button's name. */
   help: {
     button: string;
+    /** The name of the cross that closes the explanation. */
+    close: string;
     /** The word before the Burmese example. */
     example: string;
     autoCorrect: string;
@@ -50,6 +52,7 @@ export function inputLabels(text: (key: MessageKey) => string): InputLabels {
     winInnwa: text('inputMethodWinInnwa'),
     help: {
       button: text('inputHelpButton'),
+      close: text('inputHelpClose'),
       example: text('inputHelpExample'),
       autoCorrect: text('inputHelpAutoCorrect'),
       unicode: text('inputHelpUnicode'),

@@ -10,3 +10,4 @@ export const isDay = (value: string): value is Day =>
 export const dayOfWeekday = (weekday: number): Day => days[weekday - 1] as Day;
 
 export const weekdays: readonly Day[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+export const weekend: readonly Day[] = ['Sat', 'Sun'];

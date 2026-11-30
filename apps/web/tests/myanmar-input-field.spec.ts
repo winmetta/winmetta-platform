@@ -167,6 +167,11 @@ test('the info button explains the three choices', async ({ page }) => {
   ).toBeVisible();
   await info.click();
   await expect(page.getByText('exactly as typed')).toBeHidden();
+  // The explanation also has its own cross, and focus returns to the info button.
+  await info.click();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.getByText('exactly as typed')).toBeHidden();
+  await expect(info).toBeFocused();
 });
 
 test('Auto-correct fixes a leading vowel in Unicode and in Zawgyi', async ({

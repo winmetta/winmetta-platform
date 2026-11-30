@@ -155,6 +155,14 @@ test('root opens the saved language and Settings resets it', async ({
   ).toBeNull();
 });
 
+test('Settings keeps Reset to default as the last row', async ({ page }) => {
+  await page.goto('/en/settings/');
+  const lastRow = page.locator('.settings-list > .settings-row').last();
+  await expect(
+    lastRow.getByRole('button', { name: 'Reset my settings' }),
+  ).toBeVisible();
+});
+
 test('Settings Reset is disabled until something is saved', async ({
   page,
 }) => {

@@ -50,40 +50,56 @@ function loadBuffer(ctx: Ctx, id: string): Promise<AudioBuffer | undefined> {
  * A plain struck-bell tone made in the browser, for the built-in chimes and, until their files
  * exist, the Win Metta sounds (§8.1): a strike with inharmonic partials that fade out.
  */
+const bellPartials: [number, number][] = [
+  [1, 1],
+  [2.01, 0.5],
+  [2.76, 0.35],
+  [5.4, 0.18],
+  [8.93, 0.08],
+];
+
 function synthesize(
   ctx: Ctx,
-  { base, decay, shimmer = 0 }: Synth,
+  {
+    base,
+    decay,
+    shimmer = 0,
+    partials = bellPartials,
+    attack,
+    notes = [1],
+    noteGap = 0.4,
+  }: Synth,
   at: number,
   out: AudioNode,
 ): void {
-  const partials: [number, number][] = [
-    [1, 1],
-    [2.01, 0.5],
-    [2.76, 0.35],
-    [5.4, 0.18],
-    [8.93, 0.08],
-  ];
   const master = ctx.createGain();
   master.gain.value = 0.4;
   master.connect(out);
   // A twin of each partial a little off pitch makes the slow beating ("shimmer") of a large bell.
   const twins = shimmer > 0 ? [0, shimmer] : [0];
-  for (const [ratio, level] of partials) {
-    for (const detune of twins) {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = base * ratio + detune * ratio;
-      gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(
-        level / twins.length,
-        at + (shimmer > 0 ? 0.03 : 0.01),
-      );
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + decay / ratio ** 0.5);
-      osc.connect(gain).connect(master);
-      osc.start(at);
-      osc.stop(at + decay + 0.1);
+  const swell = attack ?? (shimmer > 0 ? 0.03 : 0.01);
+  notes.forEach((multiple, i) => {
+    const start = at + i * noteGap;
+    for (const [ratio, level] of partials) {
+      for (const detune of twins) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = base * multiple * ratio + detune * ratio;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(
+          level / twins.length,
+          start + swell,
+        );
+        gain.gain.exponentialRampToValueAtTime(
+          0.0001,
+          start + decay / ratio ** 0.5,
+        );
+        osc.connect(gain).connect(master);
+        osc.start(start);
+        osc.stop(start + decay + 0.1);
+      }
     }
-  }
+  });
 }
 
 let previewOut: GainNode | undefined;
@@ -108,9 +124,37 @@ export function stopPreview(): void {
   for (const listener of previewEndListeners) listener();
 }
 
+/** Quieter than this fraction of a sound's peak counts as silence (about -30 dB). */
+const audibleFloor = 0.03;
+const audibleTails = new WeakMap<AudioBuffer, number>();
+
+/** Seconds from the start of `buffer` until it falls silent: files often end in a long quiet tail. */
+function audibleSeconds(buffer: AudioBuffer): number {
+  const cached = audibleTails.get(buffer);
+  if (cached !== undefined) return cached;
+  let peak = 0;
+  for (let c = 0; c < buffer.numberOfChannels; c++)
+    for (const x of buffer.getChannelData(c))
+      peak = Math.max(peak, Math.abs(x));
+  let last = 0;
+  const floor = peak * audibleFloor;
+  for (let c = 0; c < buffer.numberOfChannels; c++) {
+    const data = buffer.getChannelData(c);
+    for (let i = data.length - 1; i > last; i--) {
+      if (Math.abs(data[i] ?? 0) > floor) {
+        last = i;
+        break;
+      }
+    }
+  }
+  const seconds = Math.max(last / buffer.sampleRate, 0.1);
+  audibleTails.set(buffer, seconds);
+  return seconds;
+}
+
 /**
  * Ring `sound` `times` times, the strikes `ringSpacingSeconds` apart. Resolves with the seconds
- * until it ends. A `preview` ring can be cut short with `stopPreview()`.
+ * until it can no longer be heard (not the silent tail). A `preview` ring can be cut short with `stopPreview()`.
  */
 export async function ring(
   sound: string,
@@ -131,7 +175,11 @@ export async function ring(
   const start = ctx.currentTime + 0.05;
   const offsets = ringOffsets(times);
   const tone: Synth = soundById(sound)?.synth ?? { base: 294, decay: 2.2 };
-  const tail = buffer ? buffer.duration : tone.decay + 0.1;
+  // The synth's strongest partial fades to about -30 dB under half way (45%) through its decay.
+  const tail = buffer
+    ? audibleSeconds(buffer)
+    : tone.decay * 0.45 +
+      ((tone.notes?.length ?? 1) - 1) * (tone.noteGap ?? 0.4);
   for (const offset of offsets) {
     if (!buffer) {
       synthesize(ctx, tone, start + offset, out);

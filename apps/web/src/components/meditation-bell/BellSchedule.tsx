@@ -6,7 +6,13 @@ import {
   formatUntil,
   summarizeDays,
 } from '../../lib/meditation-bell/format';
-import { days, weekdays, type Day } from '../../lib/meditation-bell/days';
+import {
+  dayOfWeekday,
+  days,
+  weekdays,
+  weekend,
+  type Day,
+} from '../../lib/meditation-bell/days';
 import {
   addBell,
   daysLikeBell,
@@ -32,12 +38,15 @@ import { sounds } from '../../lib/meditation-bell/sounds';
 import { fill, type Labels } from './labels';
 import {
   BackIcon,
+  ClearIcon,
   DownloadIcon,
   PlusIcon,
   UploadIcon,
+  HelpIcon,
   StopIcon,
   VolumeIcon,
 } from './icons';
+import { PlayProgress } from './PlayProgress';
 import { usePreview } from './use-preview';
 
 export interface ScheduleConfirmation {
@@ -239,12 +248,22 @@ function BellEditor({
             >
               {labels.bellScheduleWeekdays}
             </button>
+            <button
+              type="button"
+              className="bell-button"
+              onClick={() => chooseDays([...weekend])}
+            >
+              {labels.bellScheduleWeekend}
+            </button>
           </div>
           {showError('days')}
         </fieldset>
-        <label className="bell-input-row">
-          {labels.bellScheduleSound}
+        <div className="bell-row">
+          <label htmlFor="bell-schedule-sound">
+            {labels.bellScheduleSound}
+          </label>
           <select
+            id="bell-schedule-sound"
             className="bell-field"
             value={draft.sound}
             onChange={(event) => update({ sound: event.target.value })}
@@ -255,16 +274,27 @@ function BellEditor({
               </option>
             ))}
           </select>
-        </label>
+          <button
+            type="button"
+            className="bell-button"
+            aria-label={`${playing ? labels.bellStop : labels.bellPlay}: ${labels.bellScheduleSound}`}
+            onClick={() =>
+              playing ? stop() : preview('test', draft.sound, draft.rings)
+            }
+          >
+            {playing ? <StopIcon /> : <VolumeIcon />}
+            <span>{playing ? labels.bellStop : labels.bellPlay}</span>
+            {playing && <PlayProgress seconds={playing.seconds} />}
+          </button>
+        </div>
         <div className="bell-input-row">
-          <span id="bell-schedule-rings-label">{labels.bellRings}</span>
           <p className="bell-row-help" id="bell-schedule-rings-help">
             {labels.bellScheduleRingsHelp}
           </p>
           <div
             className="bell-choices"
             role="group"
-            aria-labelledby="bell-schedule-rings-label"
+            aria-label={labels.bellRings}
             aria-describedby="bell-schedule-rings-help"
             data-invalid={error?.field === 'rings' || undefined}
           >
@@ -282,17 +312,7 @@ function BellEditor({
           </div>
           {showError('rings')}
         </div>
-        <button
-          type="button"
-          className="bell-button"
-          onClick={() =>
-            playing ? stop() : preview('test', draft.sound, draft.rings)
-          }
-        >
-          {playing ? <StopIcon /> : <VolumeIcon />}{' '}
-          {playing ? labels.bellStop : labels.bellScheduleTest}
-        </button>
-        <div className="bell-actions">
+        <div className="bell-actions bell-schedule-actions">
           <button type="submit" className="bell-button bell-button--start">
             {labels.bellScheduleSave}
           </button>
@@ -318,6 +338,7 @@ function daysText(selected: readonly Day[], labels: Labels): string {
   const summary = summarizeDays(selected);
   if (summary.kind === 'every') return labels.bellScheduleEveryDay ?? '';
   if (summary.kind === 'weekdays') return labels.bellScheduleWeekdays ?? '';
+  if (summary.kind === 'weekend') return labels.bellScheduleWeekend ?? '';
   return summary.text;
 }
 
@@ -326,6 +347,73 @@ interface KeepAwakeDialogProps {
   open: boolean;
   confirm: () => void;
   cancel: () => void;
+}
+
+/** The (?) icon that opens a help note. The note has its own cross, and closing returns focus here. */
+function HelpToggle({
+  id,
+  label,
+  open,
+  toggle,
+}: {
+  id: string;
+  label: string | undefined;
+  open: boolean;
+  toggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      id={`${id}-toggle`}
+      className="bell-help-icon"
+      aria-label={label}
+      aria-expanded={open}
+      aria-controls={id}
+      onClick={toggle}
+    >
+      <HelpIcon />
+    </button>
+  );
+}
+
+// Help text may mark a word with **double asterisks**: it is shown in bold.
+function boldMarked(text: string | undefined) {
+  return text
+    ?.split('**')
+    .map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part));
+}
+
+function HelpNote({
+  id,
+  paragraphs,
+  closeLabel,
+  close,
+}: {
+  id: string;
+  paragraphs: (string | undefined)[];
+  closeLabel: string | undefined;
+  close: () => void;
+}) {
+  return (
+    <div className="bell-panel bell-help-note" id={id}>
+      {paragraphs.map((text) => (
+        <p key={text} className="bell-schedule-hint">
+          {boldMarked(text)}
+        </p>
+      ))}
+      <button
+        type="button"
+        className="bell-panel-close"
+        aria-label={closeLabel}
+        onClick={() => {
+          close();
+          document.getElementById(`${id}-toggle`)?.focus();
+        }}
+      >
+        <ClearIcon />
+      </button>
+    </div>
+  );
 }
 
 /** Explains the cost of keeping the screen on before the switch is turned on. */
@@ -409,7 +497,15 @@ function NextBellCard({ labels, on, next, now }: NextBellCardProps) {
             <strong>
               {when} {format12Hour(next.bell.time)}
             </strong>
-            {next.bell.label && <span> · {next.bell.label}</span>}
+            {next.bell.label && (
+              <span className="bell-next-label">
+                <span className="bell-next-sep" aria-hidden="true">
+                  {' '}
+                  ·{' '}
+                </span>
+                {next.bell.label}
+              </span>
+            )}
           </p>
           <p className="bell-next-in">
             {fill(labels.bellNextIn ?? '', {
@@ -453,8 +549,12 @@ export default function BellSchedule({
   onSubscreen,
 }: Props) {
   const [day, setDay] = useState<Day>('Mon');
+  // Start on today. Not in the initial state: the server render has no clock, so that would not hydrate.
+  useEffect(() => setDay(dayOfWeekday(DateTime.now().weekday)), []);
   const [screen, setScreen] = useState<Screen>({ kind: 'list' });
   const [askWake, setAskWake] = useState(false);
+  const [wakeHelp, setWakeHelp] = useState(false);
+  const [filesHelp, setFilesHelp] = useState(false);
   const requestedStorage = useRef(false);
   const { week, on } = bell.schedule;
   const [now, setNow] = useState(() => Date.now());
@@ -641,13 +741,31 @@ export default function BellSchedule({
           <DownloadIcon />
           {labels.bellCsvExport}
         </button>
+        <HelpToggle
+          id="bell-files-help"
+          label={labels.bellFilesHelpLabel}
+          open={filesHelp}
+          toggle={() => setFilesHelp((open) => !open)}
+        />
       </div>
+      {filesHelp && (
+        <HelpNote
+          id="bell-files-help"
+          closeLabel={labels.bellCloseSettings}
+          paragraphs={[
+            labels.bellFilesHelpAdd,
+            labels.bellFilesHelpEdit,
+            labels.bellFilesHelpImport,
+            labels.bellFilesHelpExport,
+          ]}
+          close={() => setFilesHelp(false)}
+        />
+      )}
       <div className="bell-wake">
         <button
           type="button"
           role="switch"
           aria-labelledby="bell-wake-label"
-          aria-describedby={on ? undefined : 'bell-wake-needs-schedule'}
           aria-checked={keepAwake}
           disabled={!on && !keepAwake}
           className="bell-button bell-switch"
@@ -657,13 +775,25 @@ export default function BellSchedule({
           {keepAwake ? labels.bellScheduleOn : labels.bellOff}
         </button>
         <span id="bell-wake-label">{labels.bellScheduleWake}</span>
+        <HelpToggle
+          id="bell-wake-help"
+          label={labels.bellWakeHelpLabel}
+          open={wakeHelp}
+          toggle={() => setWakeHelp((open) => !open)}
+        />
       </div>
-      {!on && (
-        <p className="bell-schedule-hint" id="bell-wake-needs-schedule">
-          {labels.bellWakeNeedsSchedule}
-        </p>
+      {wakeHelp && (
+        <HelpNote
+          id="bell-wake-help"
+          closeLabel={labels.bellCloseSettings}
+          paragraphs={[
+            labels.bellWakeHelp,
+            labels.bellWakeHelpOn,
+            labels.bellWakeHelpLeave,
+          ]}
+          close={() => setWakeHelp(false)}
+        />
       )}
-      <p className="bell-schedule-hint">{labels.bellScheduleBackup}</p>
       <KeepAwakeDialog
         labels={labels}
         open={askWake}

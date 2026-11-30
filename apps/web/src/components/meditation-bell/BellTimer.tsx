@@ -40,6 +40,7 @@ import { fill, type Labels } from './labels';
 import { useWeeklyBells } from './use-weekly-bells';
 import { checkpointChange, loadState, saveState } from './storage';
 import { audioIsUnlocked, keepScreenOn, ring, unlockAudio } from './web-player';
+import { PlayProgress } from './PlayProgress';
 import { usePreview, type Playing, type PreviewRole } from './use-preview';
 
 interface Props {
@@ -48,7 +49,7 @@ interface Props {
   soundNames: Record<string, string>;
 }
 
-const presets = [3, 5, 10, 15, 30, 60, 90, 120] as const;
+const presets = [3, 5, 10, 15, 20, 30, 45, 60] as const;
 const defaultMinutes = 20;
 
 interface Notice {
@@ -68,23 +69,15 @@ interface PanelProps {
   preview: (role: PreviewRole, sound: string, rings?: number) => void;
   stop: () => void;
   playing: Playing | undefined;
+  /** The Start button bell only applies to the Timer: the Schedule page leaves it out. */
+  showStart: boolean;
+  close: () => void;
   change: (
     next: Partial<SoundSettings>,
     role: 'start' | 'end',
     sound: string,
     rings?: number,
   ) => void;
-}
-
-/** A thin bar that fills while a preview sound plays (decorative: the button is disabled meanwhile). */
-function PlayProgress({ seconds }: { seconds: number }) {
-  return (
-    <span
-      className="bell-play-progress"
-      aria-hidden="true"
-      style={{ animationDuration: `${seconds}s` }}
-    />
-  );
 }
 
 function SettingsPanel({
@@ -94,57 +87,69 @@ function SettingsPanel({
   preview,
   stop,
   playing,
+  showStart,
+  close,
   change,
 }: PanelProps) {
   return (
     <div id="bell-panel" className="bell-panel">
-      <div className="bell-row">
-        <label htmlFor="bell-start-sound" className="font-semibold">
-          {labels.bellStartBell}
-        </label>
-        <p className="bell-row-help" id="bell-start-help">
-          {labels.bellStartBellHelp}
-        </p>
-        <select
-          id="bell-start-sound"
-          aria-describedby="bell-start-help"
-          className="bell-field"
-          value={bell.startBell.sound}
-          onChange={(e) =>
-            change(
-              { startBell: { sound: e.target.value } },
-              'start',
-              e.target.value,
-            )
-          }
-        >
-          <option value="off">{labels.bellOff}</option>
-          {sounds.map((s) => (
-            <option key={s.id} value={s.id}>
-              {soundNames[s.id]}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          className="bell-button"
-          disabled={bell.startBell.sound === 'off'}
-          aria-label={`${playing?.role === 'start' ? labels.bellStop : labels.bellPlay}: ${labels.bellStartBell}`}
-          onClick={() =>
-            playing?.role === 'start'
-              ? stop()
-              : preview('start', bell.startBell.sound)
-          }
-        >
-          {playing?.role === 'start' ? <StopIcon /> : <VolumeIcon />}
-          <span>
-            {playing?.role === 'start' ? labels.bellStop : labels.bellPlay}
-          </span>
-          {playing?.role === 'start' && (
-            <PlayProgress seconds={playing.seconds} />
-          )}
-        </button>
-      </div>
+      <button
+        type="button"
+        className="bell-panel-close"
+        aria-label={labels.bellCloseSettings}
+        onClick={close}
+      >
+        <ClearIcon />
+      </button>
+      {showStart && (
+        <div className="bell-row">
+          <label htmlFor="bell-start-sound" className="font-semibold">
+            {labels.bellStartBell}
+          </label>
+          <p className="bell-row-help" id="bell-start-help">
+            {labels.bellStartBellHelp}
+          </p>
+          <select
+            id="bell-start-sound"
+            aria-describedby="bell-start-help"
+            className="bell-field"
+            value={bell.startBell.sound}
+            onChange={(e) =>
+              change(
+                { startBell: { sound: e.target.value } },
+                'start',
+                e.target.value,
+              )
+            }
+          >
+            <option value="off">{labels.bellOff}</option>
+            {sounds.map((s) => (
+              <option key={s.id} value={s.id}>
+                {soundNames[s.id]}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="bell-button"
+            disabled={bell.startBell.sound === 'off'}
+            aria-label={`${playing?.role === 'start' ? labels.bellStop : labels.bellPlay}: ${labels.bellStartBell}`}
+            onClick={() =>
+              playing?.role === 'start'
+                ? stop()
+                : preview('start', bell.startBell.sound)
+            }
+          >
+            {playing?.role === 'start' ? <StopIcon /> : <VolumeIcon />}
+            <span>
+              {playing?.role === 'start' ? labels.bellStop : labels.bellPlay}
+            </span>
+            {playing?.role === 'start' && (
+              <PlayProgress seconds={playing.seconds} />
+            )}
+          </button>
+        </div>
+      )}
       <div className="bell-row">
         <label htmlFor="bell-end-sound" className="font-semibold">
           {labels.bellEndBell}
@@ -389,7 +394,9 @@ interface PresetsProps {
 function Presets({ labels, alarm, selected, choose }: PresetsProps) {
   return (
     <div className="bell-preset-group">
-      <p>{alarm ? labels.bellAlarmPresets : labels.bellPresets}</p>
+      <p className="font-semibold">
+        {alarm ? labels.bellAlarmPresets : labels.bellPresets}
+      </p>
       <div className="bell-presets">
         {presets.map((minutes) => (
           <button
@@ -418,9 +425,11 @@ interface FieldProps {
   mode: timers.TimerMode;
   active: boolean;
   minutesText: string;
+  customOn: boolean;
   alarmText: string;
   error: { field: 'minutes' | 'alarm'; text: string } | undefined;
   onMinutes: (text: string) => void;
+  onUseCustom: () => void;
   onAlarm: (text: string) => void;
 }
 
@@ -430,9 +439,11 @@ function TimeField({
   mode,
   active,
   minutesText,
+  customOn,
   alarmText,
   error,
   onMinutes,
+  onUseCustom,
   onAlarm,
 }: FieldProps) {
   return mode === 'countdown' ? (
@@ -440,17 +451,33 @@ function TimeField({
       <label htmlFor="bell-minutes" className="font-semibold">
         {labels.bellCustomMinutes}
       </label>
-      <input
-        id="bell-minutes"
-        className="bell-field"
-        inputMode="numeric"
-        autoComplete="off"
-        value={minutesText}
-        disabled={active}
-        aria-invalid={error?.field === 'minutes'}
-        aria-describedby={error?.field === 'minutes' ? 'bell-error' : undefined}
-        onChange={(e) => onMinutes(e.target.value)}
-      />
+      <div className="bell-custom-row">
+        <button
+          type="button"
+          role="switch"
+          aria-label={labels.bellUseCustomMinutes}
+          aria-checked={customOn}
+          className="bell-button bell-switch"
+          disabled={active}
+          onClick={onUseCustom}
+        >
+          <span className="bell-switch-track" aria-hidden="true" />
+          {customOn ? labels.bellScheduleOn : labels.bellOff}
+        </button>
+        <input
+          id="bell-minutes"
+          className="bell-field"
+          inputMode="numeric"
+          autoComplete="off"
+          value={minutesText}
+          disabled={active}
+          aria-invalid={error?.field === 'minutes'}
+          aria-describedby={
+            error?.field === 'minutes' ? 'bell-error' : undefined
+          }
+          onChange={(e) => onMinutes(e.target.value)}
+        />
+      </div>
       {error?.field === 'minutes' && (
         <p id="bell-error" className="bell-error" role="alert">
           {error.text}
@@ -525,6 +552,18 @@ function BellTimerSession({
   const [now, setNow] = useState(() => Date.now());
   const [notices, setNotices] = useState<Notice[]>([]);
   const [panel, setPanel] = useState(false);
+  const settings = useRef<HTMLDivElement>(null);
+  // The panel opens above the toggle and pushes it down: scroll so every setting is in view.
+  useEffect(() => {
+    if (!panel) return;
+    const reduce = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    settings.current?.scrollIntoView({
+      block: 'end',
+      behavior: reduce ? 'auto' : 'smooth',
+    });
+  }, [panel]);
   const [view, setView] = useState<'timer' | 'schedule'>('timer');
   const [subscreen, setSubscreen] = useState(false);
   const [audioReady, setAudioReady] = useState(audioIsUnlocked);
@@ -594,6 +633,28 @@ function BellTimerSession({
     [updateBell],
   );
 
+  /** Keep a choice for next time: the countdown choice (whole minutes, 1 to 960) or the open tab. */
+  const remember = useCallback(
+    (
+      choice: Partial<
+        Pick<
+          BellState,
+          'presetMinutes' | 'customMinutes' | 'customActive' | 'view'
+        >
+      >,
+    ) => {
+      const now = bellRef.current;
+      if (
+        (Object.keys(choice) as (keyof typeof choice)[]).every(
+          (key) => now[key] === choice[key],
+        )
+      )
+        return;
+      updateBell((current) => ({ ...current, ...choice }));
+    },
+    [updateBell],
+  );
+
   const unlock = useCallback(async () => {
     const ready = await unlockAudio();
     setAudioReady(ready);
@@ -659,6 +720,18 @@ function BellTimerSession({
   useEffect(() => {
     const result = loadState();
     lastRead.current = result.raw;
+    const saved = result.state.timer;
+    const { presetMinutes, customMinutes, customActive } = result.state;
+    // An idle timer shows the length chosen last time, not the default.
+    const length = customActive ? customMinutes : presetMinutes;
+    if (
+      length &&
+      (!saved || (saved.mode === 'countdown' && saved.status === 'idle'))
+    )
+      result.state.timer = timers.createTimer(
+        'countdown',
+        timers.minutesToMs(length),
+      );
     bellRef.current = result.state;
     setBell(result.state);
     if (result.problem === 'broken') notify(labels.bellNoticeBroken ?? '');
@@ -667,15 +740,11 @@ function BellTimerSession({
       notify(labels.bellNoticeBlocked ?? '');
     }
 
-    const saved = result.state.timer;
-    if (saved) {
-      if (saved.mode === 'countdown')
-        setMinutesText(
-          String(Math.max(1, Math.round(saved.lengthMs / 60_000))),
-        );
-      if (saved.mode === 'alarm' && saved.endAt !== null)
-        setAlarmText(clockOf(saved.endAt));
-    }
+    if (result.state.view) setView(result.state.view);
+    if (customMinutes) setMinutesText(String(customMinutes));
+    if (customActive) setCountdownSource('custom');
+    if (saved?.mode === 'alarm' && saved.endAt !== null)
+      setAlarmText(clockOf(saved.endAt));
     setLoaded(true);
 
     const sync = (event: StorageEvent) => {
@@ -780,7 +849,10 @@ function BellTimerSession({
     if (next === 'alarm') {
       setTimer(timers.createTimer('alarm', timers.minutesToMs(defaultMinutes)));
     } else {
-      const minutes = timers.parseMinutes(minutesText);
+      const minutes =
+        countdownSource === 'custom'
+          ? timers.parseMinutes(minutesText)
+          : bellRef.current.presetMinutes;
       setTimer(
         timers.createTimer(
           'countdown',
@@ -800,9 +872,41 @@ function BellTimerSession({
       setTimer(timers.createTimer('alarm', timers.minutesToMs(minutes)));
     } else {
       setCountdownSource('preset');
-      setMinutesText(String(minutes));
+      remember({ presetMinutes: minutes, customActive: false });
       setTimer(timers.createTimer('countdown', timers.minutesToMs(minutes)));
     }
+  };
+
+  /** The switch before the custom box: count down the custom number (on) or the last preset (off). */
+  const switchCustom = () => {
+    if (countdownSource === 'custom') {
+      const minutes = bellRef.current.presetMinutes ?? defaultMinutes;
+      setError(undefined);
+      setCountdownSource('preset');
+      remember({ customActive: false });
+      setTimer(timers.createTimer('countdown', timers.minutesToMs(minutes)));
+      return;
+    }
+    const minutes = timers.parseMinutes(minutesText);
+    if (minutes === undefined) {
+      return setError({ field: 'minutes', text: labels.bellErrMinutes ?? '' });
+    }
+    void unlock();
+    endedBy('reset');
+    setError(undefined);
+    setCountdownSource('custom');
+    remember({ customMinutes: minutes, customActive: true });
+    setTimer(timers.createTimer('countdown', timers.minutesToMs(minutes)));
+  };
+
+  const changeCustom = (text: string) => {
+    setMinutesText(text);
+    setError(undefined);
+    const minutes = timers.parseMinutes(text);
+    if (minutes === undefined) return;
+    remember({ customMinutes: minutes });
+    if (countdownSource !== 'custom') return;
+    setTimer(timers.createTimer('countdown', timers.minutesToMs(minutes)));
   };
 
   const begin = () => {
@@ -810,7 +914,10 @@ function BellTimerSession({
     const at = Date.now();
     let lengthMs: number;
     if (mode === 'countdown') {
-      const minutes = timers.parseMinutes(minutesText);
+      const minutes =
+        countdownSource === 'custom'
+          ? timers.parseMinutes(minutesText)
+          : Math.max(1, Math.round(timer.lengthMs / 60_000));
       if (minutes === undefined) {
         return setError({
           field: 'minutes',
@@ -966,7 +1073,10 @@ function BellTimerSession({
           className="bell-button"
           aria-controls="bell-timer-view"
           aria-pressed={view === 'timer'}
-          onClick={() => setView('timer')}
+          onClick={() => {
+            setView('timer');
+            remember({ view: 'timer' });
+          }}
         >
           <CountdownIcon />
           {labels.bellTimerHeading}
@@ -981,7 +1091,10 @@ function BellTimerSession({
               ? `${labels.bellScheduleHeading}, ${labels.bellRunning}`
               : undefined
           }
-          onClick={() => setView('schedule')}
+          onClick={() => {
+            setView('schedule');
+            remember({ view: 'schedule' });
+          }}
         >
           <CalendarIcon />
           {labels.bellScheduleHeading}
@@ -1085,13 +1198,11 @@ function BellTimerSession({
           mode={mode}
           active={active}
           minutesText={minutesText}
+          customOn={countdownSource === 'custom'}
           alarmText={alarmText}
           error={error}
-          onMinutes={(text) => {
-            setMinutesText(text);
-            setCountdownSource('custom');
-            setError(undefined);
-          }}
+          onMinutes={changeCustom}
+          onUseCustom={switchCustom}
           onAlarm={(text) => {
             setAlarmText(text);
             setAlarmPreset(undefined);
@@ -1179,7 +1290,7 @@ function BellTimerSession({
             )}
           </button>
           <p className="bell-help">{labels.bellHelp}</p>
-          <div className="bell-settings">
+          <div className="bell-settings" ref={settings}>
             {panel && (
               <SettingsPanel
                 labels={labels}
@@ -1189,10 +1300,16 @@ function BellTimerSession({
                 preview={preview}
                 stop={stop}
                 playing={playing}
+                showStart={view !== 'schedule'}
+                close={() => {
+                  setPanel(false);
+                  document.getElementById('bell-settings-toggle')?.focus();
+                }}
               />
             )}
             <button
               type="button"
+              id="bell-settings-toggle"
               className="bell-button"
               aria-expanded={panel}
               aria-controls={panel ? 'bell-panel' : undefined}

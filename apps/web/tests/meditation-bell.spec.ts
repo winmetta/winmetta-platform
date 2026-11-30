@@ -57,30 +57,73 @@ test('a preset sets the length and a 5 minute countdown rings at the end', async
   await expect(time(page)).toHaveText('00:00.000');
 });
 
+const customField = (page: Page) => page.locator('#bell-minutes');
+const useCustom = (page: Page) =>
+  page.getByRole('switch', { name: 'Use custom minutes', exact: true });
+
 test('custom minutes accept 1 to 960 and anything else shows an error and starts nothing', async ({
   page,
 }) => {
   await open(page);
-  const field = page.getByLabel('Custom minutes');
   for (const bad of ['0', '961', '1.5', 'abc', '']) {
-    await field.fill(bad);
-    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await customField(page).fill(bad);
+    await useCustom(page).click();
     await expect(page.locator('#bell-error')).toHaveText(
       'Enter whole minutes from 1 to 960.',
     );
-    await expect(status(page)).toHaveText('Ready');
+    await expect(useCustom(page)).toHaveAttribute('aria-checked', 'false');
+    await expect(time(page)).toHaveText('20:00.000');
   }
-  await field.fill('960');
+  await customField(page).fill('960');
+  await useCustom(page).click();
+  await expect(page.locator('#bell-error')).toHaveCount(0);
+  await expect(time(page)).toHaveText('960:00.000');
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(time(page)).toHaveText(/^(959:59|960:00)\.\d{3}$/);
-  await expect(page.locator('#bell-error')).toHaveCount(0);
 });
 
 test('the Burmese error message is translated', async ({ page }) => {
   await open(page, '/my/mini-apps/meditation-bell/');
-  await page.getByLabel('Custom minutes').fill('0');
-  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await customField(page).fill('0');
+  await useCustom(page).click();
   await expect(page.locator('#bell-error')).toContainText('မိနစ်');
+});
+
+test('presets leave the custom minutes alone, and the switch turns custom on and off', async ({
+  page,
+}) => {
+  await open(page);
+  const field = customField(page);
+  await field.fill('25');
+  // Typing alone does not change the countdown: the preset is still in use.
+  await expect(time(page)).toHaveText('20:00.000');
+  await expect(useCustom(page)).toHaveAttribute('aria-checked', 'false');
+  await useCustom(page).click();
+  await expect(useCustom(page)).toHaveAttribute('aria-checked', 'true');
+  await expect(time(page)).toHaveText('25:00.000');
+  // Changing the number while the switch is on changes the countdown.
+  await field.fill('30');
+  await expect(time(page)).toHaveText('30:00.000');
+  // A preset turns the switch off and keeps the custom number.
+  await page.getByRole('button', { name: '10 min', exact: true }).click();
+  await expect(useCustom(page)).toHaveAttribute('aria-checked', 'false');
+  await expect(field).toHaveValue('30');
+  await expect(time(page)).toHaveText('10:00.000');
+  await field.fill('45');
+  await expect(time(page)).toHaveText('10:00.000');
+  await useCustom(page).click();
+  await expect(time(page)).toHaveText('45:00.000');
+  await expect(
+    page.getByRole('button', { name: '10 min', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
+  // Turning the switch off goes back to the last preset and keeps the number.
+  await useCustom(page).click();
+  await expect(useCustom(page)).toHaveAttribute('aria-checked', 'false');
+  await expect(time(page)).toHaveText('10:00.000');
+  await expect(field).toHaveValue('45');
+  await expect(
+    page.getByRole('button', { name: '10 min', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('pause keeps the time left and resume carries on', async ({ page }) => {
@@ -354,7 +397,7 @@ test('the bell controls fit at 320 px and leave space above Ring now', async ({
   await open(page);
   const ring = page.getByRole('button', { name: 'Ring now', exact: true });
   await expect(
-    page.getByRole('button', { name: '120 min', exact: true }),
+    page.getByRole('button', { name: '60 min', exact: true }),
   ).toHaveCSS('font-size', '20px');
   await expect(ring).toHaveCSS('min-height', '56px');
   await expect(ring).toHaveCSS('margin-top', '24px');
@@ -404,6 +447,11 @@ test('weekly bells can be added on multiple days, moved, and deleted', async ({
 }) => {
   await open(page);
   await page.getByRole('button', { name: /^Schedule/ }).click();
+  // The day tab starts on today (Wednesday on the test clock); these steps start from Monday.
+  await expect(
+    page.getByRole('button', { name: /^Wednesday/ }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Monday', exact: true }).click();
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveText('Choose a time.');
@@ -477,6 +525,7 @@ test('CSV previews skipped rows and fallback sounds, adds or replaces, and downl
 }) => {
   await open(page);
   await page.getByRole('button', { name: /^Schedule/ }).click();
+  await page.getByRole('button', { name: 'Monday', exact: true }).click();
   const choose = async (contents: string) => {
     await page.getByRole('button', { name: 'Import', exact: true }).click();
     await page.getByLabel('Choose CSV file').setInputFiles({
@@ -639,10 +688,8 @@ test('Keep screen on is disabled while the schedule is off, explains its cost, a
       name: 'Keep screen on so bells can ring',
     });
     await expect(wake).toBeDisabled();
-    await expect(page.locator('#bell-wake-needs-schedule')).toBeVisible();
     await page.getByRole('switch', { name: 'Weekly schedule' }).click();
     await expect(wake).toBeEnabled();
-    await expect(page.locator('#bell-wake-needs-schedule')).toHaveCount(0);
     await wake.click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
@@ -689,4 +736,162 @@ test('a sound preview turns Play into Stop, and Stop ends it', async ({
   ).toBeEnabled();
   await stopButton.click();
   await expect(play).toBeVisible();
+});
+
+test('the cross at the top right of Bells Settings closes it', async ({
+  page,
+}) => {
+  await open(page);
+  const toggle = page.getByRole('button', { name: 'Bells Settings' });
+  await toggle.click();
+  await expect(page.locator('#bell-panel')).toBeVisible();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.locator('#bell-panel')).toHaveCount(0);
+  await expect(toggle).toBeFocused();
+});
+
+test('opening Bells Settings scrolls so the whole panel and its toggle are in view', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Bells Settings' }).click();
+  await expect
+    .poll(async () =>
+      page.getByRole('button', { name: 'Bells Settings' }).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top >= 0 && r.bottom <= window.innerHeight;
+      }),
+    )
+    .toBe(true);
+});
+
+test('the countdown choice and the custom minutes are remembered for next time', async ({
+  page,
+}) => {
+  await open(page);
+  await customField(page).fill('25');
+  await useCustom(page).click();
+  await page.reload();
+  await expect(customField(page)).toHaveValue('25');
+  await expect(useCustom(page)).toHaveAttribute('aria-checked', 'true');
+  await expect(time(page)).toHaveText('25:00.000');
+  await page.getByRole('button', { name: '10 min', exact: true }).click();
+  await page.reload();
+  await expect(customField(page)).toHaveValue('25');
+  await expect(useCustom(page)).toHaveAttribute('aria-checked', 'false');
+  await expect(time(page)).toHaveText('10:00.000');
+  // A half-typed or invalid number is never remembered.
+  await customField(page).fill('0');
+  await page.reload();
+  await expect(customField(page)).toHaveValue('25');
+});
+
+test('the app reopens on the tab you left it on', async ({ page }) => {
+  await open(page);
+  await page
+    .getByRole('button', { name: 'Schedule', exact: true })
+    .first()
+    .click();
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: 'Schedule', exact: true }).first(),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page
+    .getByRole('button', { name: 'Timer', exact: true })
+    .first()
+    .click();
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: 'Timer', exact: true }).first(),
+  ).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the help icon beside Keep screen on explains it, and closes again', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: /^Schedule/ }).click();
+  const help = page.getByRole('button', { name: 'What is this?' });
+  await expect(help).toHaveAttribute('aria-expanded', 'false');
+  await help.click();
+  await expect(help).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#bell-wake-help')).toContainText(
+    'screen stays awake',
+  );
+  // The note has its own cross, and the icon can close it too.
+  await page
+    .locator('.bell-help-note')
+    .getByRole('button', { name: 'Close' })
+    .click();
+  await expect(page.locator('#bell-wake-help')).toHaveCount(0);
+  await expect(help).toBeFocused();
+  await help.click();
+  await help.click();
+  await expect(page.locator('#bell-wake-help')).toHaveCount(0);
+});
+
+test('the help icon beside Export explains Add, Edit, Import and Export', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: /^Schedule/ }).click();
+  await expect(page.getByText('Export a CSV to back up')).toHaveCount(0);
+  const help = page.getByRole('button', {
+    name: 'About Add, Edit, Import and Export',
+  });
+  await help.click();
+  await expect(help).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#bell-files-help p')).toHaveCount(4);
+  await expect(page.locator('#bell-files-help')).toContainText(
+    'never uploaded',
+  );
+  await page
+    .locator('.bell-help-note')
+    .getByRole('button', { name: 'Close' })
+    .click();
+  await expect(page.locator('#bell-files-help')).toHaveCount(0);
+  await expect(help).toBeFocused();
+});
+
+test('the Weekend shortcut picks Saturday and Sunday, and field names are bold', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: /^Schedule/ }).click();
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Weekend', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Saturday', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByRole('button', { name: 'Sunday', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByRole('button', { name: 'Wednesday', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
+  await page.getByLabel('Time', { exact: true }).fill('07:00');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Saturday/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Saturday/ }).click();
+  await expect(page.locator('.bell-schedule-entry')).toContainText('Weekend');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByText('Time', { exact: true })).toHaveCSS(
+    'font-weight',
+    '650',
+  );
+});
+
+test('the Schedule tab leaves the Start button bell out of Bells Settings', async ({
+  page,
+}) => {
+  await open(page);
+  await page
+    .getByRole('button', { name: 'Bells Settings', exact: true })
+    .click();
+  await expect(page.locator('#bell-start-sound')).toBeVisible();
+  await page.getByRole('button', { name: /^Schedule/ }).click();
+  await expect(page.locator('#bell-start-sound')).toHaveCount(0);
+  await expect(page.locator('#bell-end-sound')).toBeVisible();
+  await page.getByRole('button', { name: /^Timer/ }).click();
+  await expect(page.locator('#bell-start-sound')).toBeVisible();
 });
