@@ -65,7 +65,7 @@ describe('the mock and the contract', () => {
         word.headword,
       );
     }
-    expect(words.length).toBe(12);
+    expect(words.length).toBe(13);
     expect(words.some((w) => w.entries.some((e) => e.quality === 'ocr'))).toBe(
       true,
     );
@@ -217,7 +217,8 @@ describe('events', () => {
   const response = {
     matchKind: 'loose' as const,
     via: 'mock' as const,
-    sources,
+    // The three placeholder dictionaries (the fourth sample source is the index-only guide).
+    sources: sources.slice(0, 3),
   };
 
   it('buckets lengths and result counts at the boundaries', () => {

@@ -675,6 +675,8 @@
   "paliDictPage": "Page {page}",
   "paliDictOcr": "Read by OCR",
   "paliDictAlso": "Also matches",
+  "paliDictIndexOnly": "This book has no definition for this word. It lists where the topic is found.",
+  "paliDictOpenBook": "Open the book at page {page}",
   "paliDictSelectHint": "Select any word in an answer to look it up, add it to the box or replace the box with it.",
   "paliDictAddToBox": "Add to box",
   "paliDictReplaceBox": "Replace",

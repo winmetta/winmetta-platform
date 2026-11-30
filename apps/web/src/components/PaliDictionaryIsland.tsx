@@ -16,6 +16,7 @@ import { copyText } from '../lib/clipboard';
 import { readInputSetting } from '../lib/input-method';
 import type { InputLabels } from '../lib/myanmar-input-view';
 import {
+  type Entry,
   LookupError,
   type LookupResponse,
 } from '../lib/pali-dictionary/contract';
@@ -26,6 +27,7 @@ import {
   readHistory,
   writeHistory,
 } from '../lib/pali-dictionary/history';
+import { bookLink } from '../lib/pali-dictionary/books';
 import { appendWord } from '../lib/pali-dictionary/selection';
 import {
   EXAMPLES,
@@ -77,6 +79,9 @@ export interface Labels {
   page: string;
   ocr: string;
   also: string;
+  indexOnly: string;
+  /** Has a {page} placeholder. */
+  openBook: string;
   selectHint: string;
   addToBox: string;
   replaceBox: string;
@@ -104,7 +109,14 @@ export interface Labels {
 
 const send = (event: events.DictionaryEvent) => track(event.name, event.data);
 
-export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
+export default function PaliDictionaryIsland({
+  labels,
+  bookBase,
+}: {
+  labels: Labels;
+  /** The Dhamma Library's file address, for links to a book's page. */
+  bookBase: string;
+}) {
   const [state, dispatch] = useReducer(reduce, initialState);
   const [change, setChange] = useState<InputChange | null>(null);
   const [fill, setFill] = useState<{ raw: string; seq: number } | null>(null);
@@ -312,6 +324,7 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
             groups={groups}
             filter={state.filter}
             labels={labels}
+            bookBase={bookBase}
             copied={copied}
             onFilter={(sourceId) => {
               send(events.filter(sourceId ? 'one' : 'all'));
@@ -504,6 +517,40 @@ function Problem({
   );
 }
 
+/** An entry's text; or, for an index entry that has none, a note and a link to the book's page when it is in the library. */
+function EntryText({
+  entry,
+  labels,
+  bookBase,
+}: {
+  entry: Entry;
+  labels: Labels;
+  bookBase: string;
+}) {
+  if (entry.definitionText.trim()) return <p>{entry.definitionText}</p>;
+  const link = bookLink(
+    bookBase,
+    entry.sourceId,
+    entry.volumeCode,
+    entry.printedPage,
+  );
+  return (
+    <div className="grid gap-2">
+      <p className="mini-notice">{labels.indexOnly}</p>
+      {link && (
+        <a
+          className="mini-link justify-self-start"
+          href={link}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {labels.openBook.replace('{page}', String(entry.printedPage))}
+        </a>
+      )}
+    </div>
+  );
+}
+
 type Groups = ReturnType<typeof visibleGroups>;
 
 function Results({
@@ -511,6 +558,7 @@ function Results({
   groups,
   filter,
   labels,
+  bookBase,
   copied,
   onFilter,
   onRelated,
@@ -520,6 +568,7 @@ function Results({
   groups: Groups;
   filter: string | null;
   labels: Labels;
+  bookBase: string;
   copied: boolean;
   onFilter: (sourceId: string | null) => void;
   onRelated: (word: string) => void;
@@ -606,7 +655,7 @@ function Results({
               {entry.etymology && (
                 <p className="mini-help">{entry.etymology}</p>
               )}
-              <p>{entry.definitionText}</p>
+              <EntryText entry={entry} labels={labels} bookBase={bookBase} />
             </article>
           ))}
         </section>

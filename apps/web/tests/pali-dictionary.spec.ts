@@ -145,6 +145,21 @@ test('selecting a word in an answer offers to look it up or put it in the box', 
   await expect(page.getByRole('toolbar')).toBeHidden();
 });
 
+test('an index entry has a note and a link to the book at that page', async ({
+  page,
+}) => {
+  test.skip(live, SAMPLES);
+  await open(page);
+  await page.locator('#dictionary-input').fill('ပိဋက');
+  await lookUp(page);
+  await expect(
+    page.getByText('This book has no definition for this word.'),
+  ).toBeVisible();
+  const link = page.getByRole('link', { name: 'Open the book at page 374' });
+  await expect(link).toHaveAttribute('href', /\.pdf#page=374$/);
+  await expect(link).toHaveAttribute('target', '_blank');
+});
+
 test('Win Innwa typing: Shift+F stacks, and the word is found', async ({
   page,
 }) => {
