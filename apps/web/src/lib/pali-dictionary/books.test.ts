@@ -28,6 +28,17 @@ describe('bookLink', () => {
     ).toContain('၂.pdf#page=712');
   });
 
+  it('follows an offset that changes inside a volume and skips the pages around the change', () => {
+    // Volume 4b: offset 16 up to printed page 369, 14 from page 381; pages 370 to 380 are not linked.
+    const at = (page: number) =>
+      decodeURIComponent(
+        bookLink(BASE, 'tipitaka-abhidhana', '4b', page) ?? '',
+      );
+    expect(at(200)).toContain('#page=216');
+    expect(at(500)).toContain('#page=514');
+    expect(at(375)).toBe('');
+  });
+
   it('gives nothing for a page past the end of the PDF', () => {
     expect(bookLink(BASE, 'tipitaka-abhidhana', '11', 690)).toBeNull();
     expect(bookLink(BASE, 'tipitaka-abhidhana', '11', 689)).not.toBeNull();
@@ -37,7 +48,8 @@ describe('bookLink', () => {
     expect(bookLink(BASE, 'dhatuattha-pankone', '03', 374)).toBeNull();
     // A volume that is in the library but whose offset is not settled.
     expect(bookLink(BASE, 'tipitaka-abhidhana', '22', 5)).toBeNull();
-    expect(bookLink(BASE, 'tipitaka-abhidhana', '07', 5)).toBeNull();
+    expect(bookLink(BASE, 'tipitaka-abhidhana', '21', 900)).toBeNull();
+    expect(bookLink(BASE, 'tipitaka-abhidhana', '14b', 5)).toBeNull();
     expect(bookLink(BASE, 'pitaka-lamnyun', '09', 374)).toBeNull();
     expect(bookLink(BASE, 'pitaka-lamnyun', '03', undefined)).toBeNull();
     expect(bookLink(BASE, 'pitaka-lamnyun', undefined, 374)).toBeNull();

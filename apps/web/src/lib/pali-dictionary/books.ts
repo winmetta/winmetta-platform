@@ -7,16 +7,22 @@ interface Book {
   /** The library file. Checked against the library manifest in books.test.ts. */
   key: string;
   /** PDF page minus printed page: the scans have front matter before page 1. */
-  offset: number;
+  offset?: number;
+  /**
+   * For a volume whose offset changes inside it: [first printed page, last printed page, offset]. A printed
+   * page between two spans is not linked, because the change happened somewhere there.
+   */
+  spans?: [number, number, number][];
   /** The PDF's page count, so a link never points past its end. */
   pages: number;
 }
 
-// Only volumes whose offset was read off the scan at two places (printed pages 200 and 500 found at the
-// expected PDF pages, 2026-11-30) are listed. The rest are in the library but left out until checked: their
-// offset shifts by about two pages inside the volume (4b, 18, 20), could not be read (3, 7, 8, 15, 16, 17,
-// 21) or their PDF is missing (14b, 14c and 22 to 25). Guide volumes 1 and 2 were read on 2026-11-30 at
-// about 30 and 20 places from the first to the last numbered page: one steady offset each (20 and 14).
+// Offsets were read off the scans on 2026-11-30: the page number printed in the header was read (by OCR, then
+// checked by eye where printed pages 100, 200, 500 and so on fall) on about every second PDF page. A volume with
+// one steady offset has `offset`. In some volumes the offset changes by two pages once or a few times (the scan
+// has pages the numbering skips): `spans` lists the stretches, and the few printed pages around each change
+// have no link until they are pinned down. Volumes 14b, 14c and 22 to 25 have no PDF in the library. Volume 21's
+// PDF has fewer pages than the dictionary's last page for it, so its last pages have no link.
 const BOOKS: Record<string, Record<string, Book>> = {
   'pitaka-lamnyun': {
     '01': {
@@ -101,6 +107,80 @@ const BOOKS: Record<string, Record<string, Book>> = {
       offset: 17,
       pages: 976,
     },
+    '03': {
+      key: '၈။ ပါဠိမြန်မာ အဘိဓာန်/၀၃။ တိပိဋကပါဠိမြန်မာအဘိဓာန် ၃ (အဗျဂ္ဂ).pdf',
+      pages: 1177,
+      spans: [[7, 1167, 8]],
+    },
+    '4b': {
+      key: '၈။ ပါဠိမြန်မာ အဘိဓာန်/၀၅။ တိပိဋကပါဠိမြန်မာအဘိဓာန် ၄ (၂) (ဥဒ).pdf',
+      pages: 679,
+      spans: [
+        [3, 369, 16],
+        [381, 663, 14],
+      ],
+    },
+    '07': {
+      key: '၈။ ပါဠိမြန်မာ အဘိဓာန်/၀၉။ တိပိဋကပါဠိမြန်မာအဘိဓာန် ၇ (စ).pdf',
+      pages: 863,
+      spans: [
+        [5, 551, 60],
+        [555, 779, 62],
+      ],
+    },
+    '08': {
+      key: '၈။ ပါဠိမြန်မာ အဘိဓာန်/၁၀။ တိပိဋကပါဠိမြန်မာအဘိဓာန် ၈ (ဆိဒ္ဒ ).pdf',
+      pages: 850,
+      spans: [
+        [5, 206, 40],
+        [208, 775, 42],
+      ],
+    },
+    '15': {
+      key: '၈။ ပါဠိမြန်မာ အဘိဓာန်/၁၇။ တိပိဋကပါဠိမြန်မာအဘိဓာန် ၁၅ (ဖ).pdf',
+      pages: 853,
+      spans: [[5, 817, 28]],
+    },
+    '16': {
+      key: '၈။ ပါဠိမြန်မာ အဘိဓာန်/၁၈။ တိပိဋကပါဠိမြန်မာအဘိဓာန် ၁၆ (မ).pdf',
+      pages: 890,
+      spans: [[5, 855, 26]],
+    },
+    '17': {
+      key: '၈။ ပါဠိမြန်မာ အဘိဓာန်/၁၉။ တိပိဋကပါဠိမြန်မာအဘိဓာန် ၁၇ (ယ).pdf',
+      pages: 873,
+      spans: [
+        [5, 55, 22],
+        [61, 105, 20],
+        [115, 329, 18],
+        [341, 807, 16],
+      ],
+    },
+    '18': {
+      key: '၈။ ပါဠိမြန်မာ အဘိဓာန်/၂၀။ တိပိဋကပါဠိမြန်မာအဘိဓာန် ၁၈ (လ).pdf',
+      pages: 888,
+      spans: [
+        [9, 219, 18],
+        [225, 867, 16],
+      ],
+    },
+    '20': {
+      key: '၈။ ပါဠိမြန်မာ အဘိဓာန်/၂၂။ တိပိဋကပါဠိမြန်မာအဘိဓာန် ၂၀ (ဝိ).pdf',
+      pages: 943,
+      spans: [
+        [3, 307, 30],
+        [311, 913, 28],
+      ],
+    },
+    '21': {
+      key: '၈။ ပါဠိမြန်မာ အဘိဓာန်/၂၃။ တိပိဋကပါဠိမြန်မာအဘိဓာန် ၂၁ (သံသ).pdf',
+      pages: 923,
+      spans: [
+        [7, 41, 28],
+        [47, 285, 26],
+        [289, 895, 24],
+      ],
+    },
   },
 };
 
@@ -118,7 +198,11 @@ export function bookLink(
 ): string | null {
   const book = volumeCode ? BOOKS[sourceId]?.[volumeCode] : undefined;
   if (!book || !page || page < 1) return null;
-  const pdfPage = page + book.offset;
+  const offset =
+    book.spans?.find(([from, to]) => page >= from && page <= to)?.[2] ??
+    (book.spans ? undefined : book.offset);
+  if (offset === undefined) return null;
+  const pdfPage = page + offset;
   if (pdfPage > book.pages) return null;
   return `${fileUrl(base, book.key)}#page=${pdfPage}`;
 }
