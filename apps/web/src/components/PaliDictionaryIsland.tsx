@@ -1,7 +1,15 @@
 // The Pāḷi Dictionary page (docs/pali-dictionary.md §2). The typed word goes only to the lookup,
 // never to the analytics tracker; events carry fixed values (lib/pali-dictionary/events.ts).
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import { CheckIcon, ShareIcon } from './icons';
+import PaliSelectionBar from './PaliSelectionBar';
 import MyanmarInputField, { type InputChange } from './ui/MyanmarInputField';
 import { track } from '../lib/analytics';
 import { copyText } from '../lib/clipboard';
@@ -13,6 +21,12 @@ import {
 } from '../lib/pali-dictionary/contract';
 import { lookup } from '../lib/pali-dictionary/client';
 import * as events from '../lib/pali-dictionary/events';
+import {
+  addToHistory,
+  readHistory,
+  writeHistory,
+} from '../lib/pali-dictionary/history';
+import { appendWord } from '../lib/pali-dictionary/selection';
 import {
   EXAMPLES,
   exampleRaw,
@@ -63,6 +77,17 @@ export interface Labels {
   page: string;
   ocr: string;
   also: string;
+  selectHint: string;
+  addToBox: string;
+  replaceBox: string;
+  selectionBar: string;
+  recent: string;
+  clearHistory: string;
+  historyMore: string;
+  historyLess: string;
+  clearHistoryAsk: string;
+  clearHistoryYes: string;
+  clearHistoryNo: string;
   share: string;
   shareLabel: string;
   shared: string;
@@ -86,7 +111,11 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const [copied, setCopied] = useState(false);
+  // Read after mount, so the server-rendered page and the first client render match.
+  const [history, setHistory] = useState<string[]>([]);
+  useEffect(() => setHistory(readHistory()), []);
   const latest = useRef(0);
+  const answers = useRef<HTMLDivElement>(null);
   const lastQuery = useRef('');
 
   const fillBox = useCallback((unicode: string) => {
@@ -94,6 +123,12 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
       raw: exampleRaw(unicode, readInputSetting().method),
       seq: (previous?.seq ?? 0) + 1,
     }));
+  }, []);
+
+  const remember = useCallback((word: string) => {
+    const next = addToHistory(readHistory(), word);
+    writeHistory(next);
+    setHistory(next);
   }, []);
 
   const run = useCallback(
@@ -115,6 +150,7 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
         }
         if (id !== latest.current) return;
         send(events.lookup(method, query.length, response));
+        if (response.groups.length > 0) remember(query);
         dispatch({ type: 'success', response, alternate });
       } catch (error) {
         if (id !== latest.current) return;
@@ -123,7 +159,7 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
         dispatch({ type: 'failure', kind });
       }
     },
-    [],
+    [remember],
   );
 
   const search = () => {
@@ -145,10 +181,26 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
     setFill((previous) => ({ raw: '', seq: (previous?.seq ?? 0) + 1 }));
   };
 
+  const forgetHistory = () => {
+    writeHistory([]);
+    setHistory([]);
+  };
+
   const useWord = (word: string, kind: 'related' | 'alternate') => {
     send(kind === 'related' ? events.related() : events.retry('other-reading'));
     fillBox(word);
     void run(word, word, null);
+  };
+
+  // A word picked in an answer: look it up now, or put it in the box (after or in place of what is there) and carry on typing.
+  const addToBox = (word: string) => {
+    fillBox(appendWord(change?.unicode ?? '', word));
+    document.getElementById('dictionary-input')?.focus();
+  };
+
+  const replaceBox = (word: string) => {
+    fillBox(word);
+    document.getElementById('dictionary-input')?.focus();
   };
 
   const share = async () => {
@@ -208,29 +260,41 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
             </div>
           }
         />
-        {(change?.raw ?? '') === '' && state.phase === 'empty' && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mini-help">{labels.examples}</span>
-            {EXAMPLES.map((word) => (
-              <button
-                key={word}
-                type="button"
-                className="mini-button mini-button--small"
-                lang="my"
-                translate="no"
-                onClick={() => {
-                  send(events.example());
-                  fillBox(word);
-                }}
-              >
-                {word}
-              </button>
-            ))}
-          </div>
-        )}
+        {history.length === 0 &&
+          (change?.raw ?? '') === '' &&
+          state.phase === 'empty' && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mini-help">{labels.examples}</span>
+              {EXAMPLES.map((word) => (
+                <button
+                  key={word}
+                  type="button"
+                  className="mini-button mini-button--small"
+                  lang="my"
+                  translate="no"
+                  onClick={() => {
+                    send(events.example());
+                    fillBox(word);
+                  }}
+                >
+                  {word}
+                </button>
+              ))}
+            </div>
+          )}
+        <RecentWords
+          words={history}
+          labels={labels}
+          onPick={(word) => {
+            fillBox(word);
+            void run(word, word, null);
+          }}
+          onClear={forgetHistory}
+        />
       </form>
 
       <div
+        ref={answers}
         className="grid gap-3"
         role="status"
         aria-live="polite"
@@ -258,6 +322,131 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
           />
         )}
       </div>
+      <PaliSelectionBar
+        area={answers}
+        labels={{
+          lookup: labels.lookup,
+          addToBox: labels.addToBox,
+          replaceBox: labels.replaceBox,
+          barLabel: labels.selectionBar,
+        }}
+        onLookup={(word) => {
+          fillBox(word);
+          void run(word, word, null);
+        }}
+        onAdd={addToBox}
+        onReplace={replaceBox}
+      />
+    </div>
+  );
+}
+
+/** The words looked up before, in a box of their own: three lines at first, all of them on request. */
+function RecentWords({
+  words,
+  labels,
+  onPick,
+  onClear,
+}: {
+  words: string[];
+  labels: Labels;
+  onPick: (word: string) => void;
+  onClear: () => void;
+}) {
+  const [confirmingClear, setConfirmingClear] = useState(false);
+  const cancelClear = useRef<HTMLButtonElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [overflowing, setOverflowing] = useState(false);
+  const chipsRef = useRef<HTMLDivElement>(null);
+  const chipsId = useId();
+  useEffect(() => {
+    const measure = () => {
+      const box = chipsRef.current;
+      if (box && !expanded) setOverflowing(box.scrollHeight > box.clientHeight);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [words, expanded]);
+  // The safe answer takes focus, so Enter cannot clear the list by accident.
+  useEffect(() => {
+    if (confirmingClear) cancelClear.current?.focus();
+  }, [confirmingClear]);
+  if (words.length === 0) return null;
+  return (
+    <div
+      className="mini-history grid gap-2"
+      role="group"
+      aria-label={labels.recent}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="mini-help">{labels.recent}</span>
+        {confirmingClear ? (
+          <span
+            className="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label={labels.clearHistoryAsk}
+          >
+            <button
+              type="button"
+              className="mini-button mini-button--small mini-button--danger"
+              onClick={() => {
+                setConfirmingClear(false);
+                onClear();
+              }}
+            >
+              {labels.clearHistoryYes}
+            </button>
+            <button
+              type="button"
+              className="mini-button mini-button--small"
+              ref={cancelClear}
+              onClick={() => setConfirmingClear(false)}
+            >
+              {labels.clearHistoryNo}
+            </button>
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="mini-button mini-button--small mini-button--quiet"
+            onClick={() => setConfirmingClear(true)}
+          >
+            {labels.clearHistory}
+          </button>
+        )}
+      </div>
+      <div
+        id={chipsId}
+        ref={chipsRef}
+        className={`mini-history__words flex flex-wrap items-center gap-2${expanded ? ' mini-history__words--open' : ''}`}
+      >
+        {words.map((word) => (
+          <button
+            key={word}
+            type="button"
+            className="mini-button mini-button--small mini-button--chip"
+            lang="my"
+            translate="no"
+            onClick={() => onPick(word)}
+          >
+            {word}
+          </button>
+        ))}
+      </div>
+      {(overflowing || expanded) && (
+        <button
+          type="button"
+          className="mini-button mini-button--small mini-button--quiet justify-self-start"
+          aria-expanded={expanded}
+          aria-controls={chipsId}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded
+            ? labels.historyLess
+            : labels.historyMore.replace('{count}', String(words.length))}
+        </button>
+      )}
     </div>
   );
 }
@@ -385,7 +574,12 @@ function Results({
       </div>
       {groups.map((group) => (
         <section key={group.headword} className="grid gap-2">
-          <h2 className="text-2xl font-semibold" lang="my" translate="no">
+          <h2
+            // A long phrase headword (some sources list whole phrases) gets a smaller size than a single word.
+            className={`${[...group.headword].length > 16 ? 'text-lg' : 'text-xl'} font-semibold leading-snug`}
+            lang="my"
+            translate="no"
+          >
             {group.headword}
           </h2>
           {group.headwordIast && (
@@ -445,6 +639,7 @@ function Results({
           {copied ? labels.shared : labels.share}
         </button>
       </div>
+      <p className="mini-help">{labels.selectHint}</p>
       <details className="mini-panel">
         <summary>{labels.sources}</summary>
         <ul className="grid gap-2 pt-2">

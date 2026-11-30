@@ -8,17 +8,17 @@
 
 ## 1. Decisions (proposed 2026-11-27)
 
-| Decision | Choice | Notes |
-| --- | --- | --- |
-| Scope for now | **Pāḷi terms in Burmese script → Burmese meanings** | No English, no Roman (IAST) typing, no Burmese → Pāḷi yet. The data has them (`u-hoke-sein-mep`, `headword_iast`); the page does not. |
-| Name | **Pāḷi Dictionary** (Title Case); slug `pali-dictionary`; message key `miniAppPaliDictionaryName` | The Burmese name (for example ပါဠိ-မြန်မာ အဘိဓာန်) needs a reader's review. |
-| Typing | **The shared field** from [myanmar-input.md](myanmar-input.md): Auto-correct, Unicode, Win Innwa, site-wide setting, optional Pāḷi keys tray | The page asks for Unicode and applies its own search key to it. |
-| First version of the data | **A mock** behind one `lookup()` function | Same request and response as the real service, so only that function changes later. |
-| Real backend | **Static files on the CDN first, an API as fallback** (proposed, not decided) | Section 6. |
-| Provenance | **One card per dictionary, never merged** | Rule from the dataset's `AGENTS.md`: every definition keeps its `source_id`, volume and page. |
-| Content | **Shown exactly as stored** | No summarising, rewording or "improving": dictionary text comes from the books, as teachings come from the teachers ([AGENTS.md](../AGENTS.md) §7, "Content"). |
-| Language | **Fully translated** (`en`, `my`); Burmese flagged for review | Its readers are mostly Burmese readers. Confirm (section 11). |
-| Where it runs | **Browser plus the lookup backend** | The typed text goes only to the lookup, never to the analytics tracker (section 9). |
+| Decision                  | Choice                                                                                                                                       | Notes                                                                                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scope for now             | **Pāḷi terms in Burmese script → Burmese meanings**                                                                                          | No English, no Roman (IAST) typing, no Burmese → Pāḷi yet. The data has them (`u-hoke-sein-mep`, `headword_iast`); the page does not.                          |
+| Name                      | **Pāḷi Dictionary** (Title Case); slug `pali-dictionary`; message key `miniAppPaliDictionaryName`                                            | The Burmese name (for example ပါဠိ-မြန်မာ အဘိဓာန်) needs a reader's review.                                                                                    |
+| Typing                    | **The shared field** from [myanmar-input.md](myanmar-input.md): Auto-correct, Unicode, Win Innwa, site-wide setting, optional Pāḷi keys tray | The page asks for Unicode and applies its own search key to it.                                                                                                |
+| First version of the data | **A mock** behind one `lookup()` function                                                                                                    | Same request and response as the real service, so only that function changes later.                                                                            |
+| Real backend              | **Static files on the CDN first, an API as fallback** (proposed, not decided)                                                                | Section 6.                                                                                                                                                     |
+| Provenance                | **One card per dictionary, never merged**                                                                                                    | Rule from the dataset's `AGENTS.md`: every definition keeps its `source_id`, volume and page.                                                                  |
+| Content                   | **Shown exactly as stored**                                                                                                                  | No summarising, rewording or "improving": dictionary text comes from the books, as teachings come from the teachers ([AGENTS.md](../AGENTS.md) §7, "Content"). |
+| Language                  | **Fully translated** (`en`, `my`); Burmese flagged for review                                                                                | Its readers are mostly Burmese readers. Confirm (section 11).                                                                                                  |
+| Where it runs             | **Browser plus the lookup backend**                                                                                                          | The typed text goes only to the lookup, never to the analytics tracker (section 9).                                                                            |
 
 Out of scope for now: the reverse direction, English glosses, Roman Pāḷi lookup, inflected forms (the Stage 6 lemmatizer), searching inside definitions (section 6), accounts, saved words, history, "word of the day" and anything that counts or rewards use ([design-guide.md](design-guide.md) §7).
 
@@ -52,15 +52,15 @@ Mobile first, designed at 375 px, then wider ([design-guide.md](design-guide.md)
 
 ### 2.1 States (every control that waits has all of them)
 
-| State | What the reader sees |
-| --- | --- |
-| Empty | The examples, a one-line help, nothing else. |
-| Typing | The live "Using … (Unicode)" line updates on every change; no request is sent. |
-| Loading | The button shows busy; results already on screen stay until the new ones arrive. |
-| Found | The results view above. |
+| State     | What the reader sees                                                                                                                              |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty     | The examples, a one-line help, nothing else.                                                                                                      |
+| Typing    | The live "Using … (Unicode)" line updates on every change; no request is sent.                                                                    |
+| Loading   | The button shows busy; results already on screen stay until the new ones arrive.                                                                  |
+| Found     | The results view above.                                                                                                                           |
 | No result | "No entry for ဓမ္မာ…" with what to try: check the spelling, switch method, or the "Did you mean …?" offer when the other reading finds something. |
-| Error | A message with **Try again**; earlier results are kept ([design-guide.md](design-guide.md) §5). |
-| Too long | A query over about 64 characters is refused with a message; a word, not a text, is expected. |
+| Error     | A message with **Try again**; earlier results are kept ([design-guide.md](design-guide.md) §5).                                                   |
+| Too long  | A query over 256 characters is refused with a message; a word, not a text, is expected.                                                           |
 
 Searching runs on the button or Enter. There is no search as you type, so a real backend is not asked on every key.
 
@@ -84,8 +84,8 @@ The page calls one function. The mock and the real service return the same shape
 
 ```ts
 interface LookupRequest {
-  q: string;            // canonical Myanmar Unicode, from the input package
-  sources?: string[];   // restrict to some source_id values
+  q: string; // canonical Myanmar Unicode, from the input package
+  sources?: string[]; // restrict to some source_id values
   limit?: number;
   cursor?: string;
 }
@@ -93,7 +93,7 @@ interface LookupRequest {
 interface LookupResponse {
   v: 1;
   q: string;
-  keyVersion: number;                 // HEADWORD_KEY_VERSION of the data answering
+  keyVersion: number; // HEADWORD_KEY_VERSION of the data answering
   via: 'cdn' | 'api' | 'mock';
   matchKind: 'exact' | 'loose' | 'prefix' | 'none';
   groups: {
@@ -101,8 +101,8 @@ interface LookupResponse {
     headwordIast?: string;
     entries: Entry[];
   }[];
-  related: string[];                  // near words for "Also matches"
-  sources: SourceMeta[];              // for attribution and the filter
+  related: string[]; // near words for "Also matches"
+  sources: SourceMeta[]; // for attribution and the filter
   mock: boolean;
 }
 
@@ -144,12 +144,12 @@ The page ships only datasets the dictionary repository marks publishable. Its `p
 
 The whole dictionary (about 350,000 entries) is far too large to load in a browser, especially on a phone. Two realistic options, behind the same `lookup()`:
 
-| | CDN files | API |
-| --- | --- | --- |
-| How | The page computes the key, fetches the file for its prefix and finds the entries | A small service (a Lambda over SQLite, like [book search](book-search.md)) |
-| Server | None | A little to run and watch |
-| Cost | Lowest | Low, not zero |
-| Matching | Exact, loose, prefix; not inside definitions | Everything, including full-text and, later, inflected forms |
+|          | CDN files                                                                        | API                                                                        |
+| -------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| How      | The page computes the key, fetches the file for its prefix and finds the entries | A small service (a Lambda over SQLite, like [book search](book-search.md)) |
+| Server   | None                                                                             | A little to run and watch                                                  |
+| Cost     | Lowest                                                                           | Low, not zero                                                              |
+| Matching | Exact, loose, prefix; not inside definitions                                     | Everything, including full-text and, later, inflected forms                |
 
 **Proposal:** start with the CDN for headword lookup and add the API later as a fallback for what files cannot do. A router behind `lookup()` tries the CDN first and asks the API, if switched on, when the CDN returns nothing or fails. Both return the same `LookupResponse`, with `via` saying which answered. "Search inside definitions" would be a separate action after the first lookup, hidden behind a flag until the API exists, so the common case stays fast and API cost stays predictable. Constraints:
 
@@ -183,15 +183,15 @@ New: `apps/web/src/components/PaliDictionaryIsland.tsx`; `apps/web/src/lib/pali-
 
 Added to [analytics.md](analytics.md) §3 and §3.1 (questions 39–46) on 2026-11-27, ahead of any code. Every feature is counted without personal information ([AGENTS.md](../AGENTS.md), "New mini apps"). Properties are fixed words or buckets; never the typed text, the matched word, a definition, the sources an answer came from, an exact length, or the detector's verdict on a particular text. Events are built by pure functions in `lib/pali-dictionary/events.ts` and tested for fixed values only.
 
-| Event | Properties | Question it answers |
-| --- | --- | --- |
-| `pali_lookup` | `method` (`auto-correct`, `unicode`, `win-innwa`), `length` bucket (1–5, 6–15, 16+ characters), `match` (`exact`, `loose`, `prefix`, `none`), `results` bucket (0, 1, 2–3, 4+ dictionaries), `via` (`cdn`, `api`, `mock`) | Is the dictionary used, how often is nothing found, which typing methods are used |
-| `pali_example` | none | Do the example words help new visitors |
-| `pali_retry` | `kind` (`other-reading`) | Do the recovery offers rescue searches |
-| `pali_related` | none | Are the "Also matches" words used |
-| `pali_filter` | `scope` (`all`, `one`) | Is the by-dictionary filter used |
-| `pali_share` | none | Do people share a word |
-| `pali_issue` | `kind` (`error`, `too-long`, `key-mismatch`) | What goes wrong (a word with no entry is `pali_lookup` with `match=none`, not an issue) |
+| Event          | Properties                                                                                                                                                                                                                | Question it answers                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `pali_lookup`  | `method` (`auto-correct`, `unicode`, `win-innwa`), `length` bucket (1–5, 6–15, 16+ characters), `match` (`exact`, `loose`, `prefix`, `none`), `results` bucket (0, 1, 2–3, 4+ dictionaries), `via` (`cdn`, `api`, `mock`) | Is the dictionary used, how often is nothing found, which typing methods are used       |
+| `pali_example` | none                                                                                                                                                                                                                      | Do the example words help new visitors                                                  |
+| `pali_retry`   | `kind` (`other-reading`)                                                                                                                                                                                                  | Do the recovery offers rescue searches                                                  |
+| `pali_related` | none                                                                                                                                                                                                                      | Are the "Also matches" words used                                                       |
+| `pali_filter`  | `scope` (`all`, `one`)                                                                                                                                                                                                    | Is the by-dictionary filter used                                                        |
+| `pali_share`   | none                                                                                                                                                                                                                      | Do people share a word                                                                  |
+| `pali_issue`   | `kind` (`error`, `too-long`, `key-mismatch`)                                                                                                                                                                              | What goes wrong (a word with no entry is `pali_lookup` with `match=none`, not an issue) |
 
 The shared field's own events, `input_method_change`, `input_stack_key_change`, `input_keys_use` and `input_auto_fix` (each with the app's registry id where it applies), are described in [myanmar-input.md](myanmar-input.md) §10, so every app with a Burmese field counts them the same way.
 
@@ -214,7 +214,7 @@ The shared field's own events, `input_method_change`, `input_stack_key_change`, 
 1. ~~Where do the shard files live?~~ **Settled 2026-11-29:** the site's S3 bucket and CloudFront distribution, under `dict-data/<release tag>/`, uploaded by a script planned for stage 5, no infrastructure change. Whether an API fallback is built at all is still open.
 2. **Is searching inside definitions a v1 feature?** If yes, the API is needed from the start.
 3. **The by-dictionary filter in v1,** or later once more dictionaries are in the data?
-4. **Query length limit** (about 64 characters) and whether to allow several words.
+4. **Query length limit** (256 characters, enough for the longest headword in the data, 213) and whether to allow several words.
 5. **Fully translated or English labels** like the bell? Proposed: fully translated.
 6. **Burmese name, icon and messages** need a reader's review.
 7. ~~When the key is frozen~~ **Settled:** key version 1, `@winmetta/pali-text` 0.1.0 (dataset release v0.2.0). A later key change raises `HEADWORD_KEY_VERSION`, and the page's mismatch error covers it.
@@ -223,3 +223,11 @@ The shared field's own events, `input_method_change`, `input_stack_key_change`, 
 ## Local lookup in `just dev`
 
 `just dictionary-build` downloads the pinned release's lookup shards (the release named in `apps/web/package.json`, or a tag you give), checks them against `SHA256SUMS` and unpacks them into `.cache/pali-dictionary/<tag>/` (git-ignored; `--force` rebuilds). It uploads nothing and needs no cloud account, only `gh` and `zstd`. When that cache exists, `just dev` also starts `scripts/dictionary-stub.mjs` (port 4324, read-only, CORS open) and sets `PUBLIC_PALI_DATA_URL` to it, so the page does real lookups offline. Without the cache the page keeps its sample entries and `just dev` says so; `just dev --no-dictionary` forces the samples. Restart `just dev` after building the cache.
+
+## Recent lookups
+
+The page keeps the last 100 words, three lines at first with a button to show them all or fewer that found something, newest first, under the box as chips (`lib/pali-dictionary/history.ts`; key `winmetta.pali-dictionary.history`, a JSON list of strings in this browser's storage, never sent anywhere and never given to analytics). A chip fills the box and looks the word up again; "Clear history" empties the list. Blocked storage keeps the list for the page view only. The Privacy page paragraph (`privacyDictionaryAnalytics`) says the list stays on the device. The Burmese labels need a reader's review.
+
+## Picking a word in an answer
+
+A reader can select any word in an answer (Burmese-script text only, at most 256 characters, punctuation at the ends trimmed: `lib/pali-dictionary/selection.ts`). A small bar (`PaliSelectionBar.tsx`) appears just under the selection, below it so a phone's own copy menu above it stays clear, with the word and three buttons: **Look up** (fills the box and looks it up) and **Add to box** (adds the word right after what is in the box and focuses it, to combine words) and **Replace** (puts the word in the box in place of what is there and focuses it, to edit before looking up). It closes after either, when the selection is cleared or when it leaves the answers. A line under each answer says how. Nothing is sent anywhere and no analytics event is added. The Burmese labels need a reader's review.

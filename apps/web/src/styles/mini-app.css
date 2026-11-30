@@ -238,6 +238,55 @@
   color: var(--mini-accent);
 }
 
+.mini-button--quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--mini-quiet);
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+.mini-history {
+  padding: 10px 12px;
+  border: 1px solid var(--mini-line);
+  border-radius: 13px;
+}
+
+.mini-history__words {
+  /* Three lines of small buttons (36px each, 8px gaps), the rest behind the toggle. */
+  max-height: 124px;
+  overflow: hidden;
+}
+
+.mini-history__words--open {
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.mini-selection-bar {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 16px);
+  padding: 6px 8px;
+  border: 1px solid var(--mini-control-line);
+  border-radius: 13px;
+  background: var(--mini-surface);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
+}
+
+.mini-selection-bar__word {
+  min-width: 0;
+  flex: 1 0 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 650;
+}
+
 .mini-actions-row {
   padding-top: 12px;
   border-top: 1px solid var(--mini-line);

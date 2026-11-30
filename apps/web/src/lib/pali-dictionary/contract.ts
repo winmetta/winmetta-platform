@@ -5,7 +5,7 @@
 import { z } from 'zod';
 
 /** A word, not a text, is expected. */
-export const MAX_QUERY_CHARS = 64;
+export const MAX_QUERY_CHARS = 256;
 
 export interface LookupRequest {
   /** Canonical Myanmar Unicode, from the input package. The key is applied by whoever answers. */

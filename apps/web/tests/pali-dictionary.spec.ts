@@ -51,6 +51,100 @@ test('an example word fills the box and finds three dictionaries', async ({
   await expect(page.getByText('Volume 1 · page 11')).toBeVisible();
 });
 
+test('recent words come back after a reload and clearing them asks first', async ({
+  page,
+}) => {
+  test.skip(live, SAMPLES);
+  await open(page);
+  await page.getByRole('button', { name: 'ဓမ္မ', exact: true }).click();
+  await lookUp(page);
+  await expect(page.getByText('3 dictionaries')).toBeVisible();
+  await page.reload();
+  const recent = page.getByRole('group', { name: 'Recent:' });
+  await expect(recent).toBeVisible();
+  await recent.getByRole('button', { name: 'ဓမ္မ', exact: true }).click();
+  await expect(page.locator('#dictionary-input')).toHaveValue('ဓမ္မ');
+  await expect(page.getByText('3 dictionaries')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear history' }).click();
+  await expect(
+    page.getByRole('group', { name: 'Clear your recent words?' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(recent).toBeVisible();
+  await page.getByRole('button', { name: 'Clear history' }).click();
+  await page
+    .getByRole('group', { name: 'Clear your recent words?' })
+    .getByRole('button', { name: 'Clear' })
+    .click();
+  await expect(recent).toBeHidden();
+});
+
+test('a long history shows three lines and can be expanded and folded', async ({
+  page,
+}) => {
+  test.skip(live, SAMPLES);
+  const words = Array.from({ length: 60 }, (_, i) => `ဓမ္မ${i}`);
+  await page.addInitScript((list) => {
+    localStorage.setItem(
+      'winmetta.pali-dictionary.history',
+      JSON.stringify(list),
+    );
+  }, words);
+  await open(page);
+  const recent = page.getByRole('group', { name: 'Recent:' });
+  const more = recent.getByRole('button', { name: 'Show all 60' });
+  await expect(more).toHaveAttribute('aria-expanded', 'false');
+  const height = async () =>
+    (await recent.locator('.mini-history__words').boundingBox())!.height;
+  const folded = await height();
+  expect(folded).toBeLessThanOrEqual(124);
+  await more.click();
+  await expect(
+    recent.getByRole('button', { name: 'Show fewer' }),
+  ).toHaveAttribute('aria-expanded', 'true');
+  expect(await height()).toBeGreaterThan(folded);
+  await recent.getByRole('button', { name: 'Show fewer' }).click();
+  expect(await height()).toBeLessThanOrEqual(124);
+});
+
+test('selecting a word in an answer offers to look it up or put it in the box', async ({
+  page,
+}) => {
+  test.skip(live, SAMPLES);
+  await open(page);
+  await page.getByRole('button', { name: 'ဓမ္မ', exact: true }).click();
+  await lookUp(page);
+  // The sample definitions are Latin placeholders, so pick the Burmese-script headword.
+  const definition = page.getByRole('heading', { name: 'ဓမ္မ', level: 2 });
+  const select = () =>
+    definition.evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const selection = document.getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+    });
+  await page.locator('#dictionary-input').fill('ဗုဒ္ဓ');
+  await select();
+  const bar = page.getByRole('toolbar');
+  await expect(bar).toBeVisible();
+  await bar.getByRole('button', { name: 'Replace' }).click();
+  await expect(bar).toBeHidden();
+  await expect(page.locator('#dictionary-input')).toHaveValue('ဓမ္မ');
+  await select();
+  await page
+    .getByRole('toolbar')
+    .getByRole('button', { name: 'Add to box' })
+    .click();
+  await expect(page.locator('#dictionary-input')).toHaveValue('ဓမ္မဓမ္မ');
+  await select();
+  await page
+    .getByRole('toolbar')
+    .getByRole('button', { name: 'Look up' })
+    .click();
+  await expect(page.getByRole('toolbar')).toBeHidden();
+});
+
 test('Win Innwa typing: Shift+F stacks, and the word is found', async ({
   page,
 }) => {
@@ -96,7 +190,7 @@ test('a shared link looks the word up', async ({ page }) => {
 
 test('refuses a word that is too long', async ({ page }) => {
   await open(page);
-  await page.locator('#dictionary-input').fill('ဓ'.repeat(70));
+  await page.locator('#dictionary-input').fill('ဓ'.repeat(300));
   await lookUp(page);
   await expect(page.getByText(/too long for one word/)).toBeVisible();
 });
