@@ -50,40 +50,56 @@ function loadBuffer(ctx: Ctx, id: string): Promise<AudioBuffer | undefined> {
  * A plain struck-bell tone made in the browser, for the built-in chimes and, until their files
  * exist, the Win Metta sounds (§8.1): a strike with inharmonic partials that fade out.
  */
+const bellPartials: [number, number][] = [
+  [1, 1],
+  [2.01, 0.5],
+  [2.76, 0.35],
+  [5.4, 0.18],
+  [8.93, 0.08],
+];
+
 function synthesize(
   ctx: Ctx,
-  { base, decay, shimmer = 0 }: Synth,
+  {
+    base,
+    decay,
+    shimmer = 0,
+    partials = bellPartials,
+    attack,
+    notes = [1],
+    noteGap = 0.4,
+  }: Synth,
   at: number,
   out: AudioNode,
 ): void {
-  const partials: [number, number][] = [
-    [1, 1],
-    [2.01, 0.5],
-    [2.76, 0.35],
-    [5.4, 0.18],
-    [8.93, 0.08],
-  ];
   const master = ctx.createGain();
   master.gain.value = 0.4;
   master.connect(out);
   // A twin of each partial a little off pitch makes the slow beating ("shimmer") of a large bell.
   const twins = shimmer > 0 ? [0, shimmer] : [0];
-  for (const [ratio, level] of partials) {
-    for (const detune of twins) {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.value = base * ratio + detune * ratio;
-      gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(
-        level / twins.length,
-        at + (shimmer > 0 ? 0.03 : 0.01),
-      );
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + decay / ratio ** 0.5);
-      osc.connect(gain).connect(master);
-      osc.start(at);
-      osc.stop(at + decay + 0.1);
+  const swell = attack ?? (shimmer > 0 ? 0.03 : 0.01);
+  notes.forEach((multiple, i) => {
+    const start = at + i * noteGap;
+    for (const [ratio, level] of partials) {
+      for (const detune of twins) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = base * multiple * ratio + detune * ratio;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(
+          level / twins.length,
+          start + swell,
+        );
+        gain.gain.exponentialRampToValueAtTime(
+          0.0001,
+          start + decay / ratio ** 0.5,
+        );
+        osc.connect(gain).connect(master);
+        osc.start(start);
+        osc.stop(start + decay + 0.1);
+      }
     }
-  }
+  });
 }
 
 let previewOut: GainNode | undefined;
@@ -160,7 +176,10 @@ export async function ring(
   const offsets = ringOffsets(times);
   const tone: Synth = soundById(sound)?.synth ?? { base: 294, decay: 2.2 };
   // The synth's strongest partial fades to about -30 dB under half way (45%) through its decay.
-  const tail = buffer ? audibleSeconds(buffer) : tone.decay * 0.45;
+  const tail = buffer
+    ? audibleSeconds(buffer)
+    : tone.decay * 0.45 +
+      ((tone.notes?.length ?? 1) - 1) * (tone.noteGap ?? 0.4);
   for (const offset of offsets) {
     if (!buffer) {
       synthesize(ctx, tone, start + offset, out);

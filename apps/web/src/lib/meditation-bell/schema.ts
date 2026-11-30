@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { maxLabelLength, maxRings, minRings, emptyWeek } from './schedule';
 import { defaultEndRings, defaultEndSound, defaultStartSound } from './sounds';
-import { maxMinutes } from './timer';
+import { maxMinutes, minMinutes } from './timer';
 
 export const storageKey = 'winmetta.meditationBell';
 /** An unreadable value is moved here, not deleted. */
@@ -55,6 +55,12 @@ export const stateSchema = z.object({
     keepAwake: z.boolean().optional(),
   }),
   timer: timerSchema.nullable(),
+  /** The preset (3, 5, 10 ...) used last, for when the custom switch is off. */
+  presetMinutes: z.number().int().min(minMinutes).max(maxMinutes).optional(),
+  /** The number in the Custom minutes box, kept apart from the presets. */
+  customMinutes: z.number().int().min(minMinutes).max(maxMinutes).optional(),
+  /** Whether the countdown uses the custom minutes (the switch before the box is on). */
+  customActive: z.boolean().optional(),
 });
 export type BellState = z.infer<typeof stateSchema>;
 

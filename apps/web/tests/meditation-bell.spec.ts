@@ -57,30 +57,73 @@ test('a preset sets the length and a 5 minute countdown rings at the end', async
   await expect(time(page)).toHaveText('00:00.000');
 });
 
+const customField = (page: Page) => page.locator('#bell-minutes');
+const useCustom = (page: Page) =>
+  page.getByRole('switch', { name: 'Use custom minutes', exact: true });
+
 test('custom minutes accept 1 to 960 and anything else shows an error and starts nothing', async ({
   page,
 }) => {
   await open(page);
-  const field = page.getByLabel('Custom minutes');
   for (const bad of ['0', '961', '1.5', 'abc', '']) {
-    await field.fill(bad);
-    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await customField(page).fill(bad);
+    await useCustom(page).click();
     await expect(page.locator('#bell-error')).toHaveText(
       'Enter whole minutes from 1 to 960.',
     );
-    await expect(status(page)).toHaveText('Ready');
+    await expect(useCustom(page)).toHaveAttribute('aria-checked', 'false');
+    await expect(time(page)).toHaveText('20:00.000');
   }
-  await field.fill('960');
+  await customField(page).fill('960');
+  await useCustom(page).click();
+  await expect(page.locator('#bell-error')).toHaveCount(0);
+  await expect(time(page)).toHaveText('960:00.000');
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(time(page)).toHaveText(/^(959:59|960:00)\.\d{3}$/);
-  await expect(page.locator('#bell-error')).toHaveCount(0);
 });
 
 test('the Burmese error message is translated', async ({ page }) => {
   await open(page, '/my/mini-apps/meditation-bell/');
-  await page.getByLabel('Custom minutes').fill('0');
-  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await customField(page).fill('0');
+  await useCustom(page).click();
   await expect(page.locator('#bell-error')).toContainText('မိနစ်');
+});
+
+test('presets leave the custom minutes alone, and the switch turns custom on and off', async ({
+  page,
+}) => {
+  await open(page);
+  const field = customField(page);
+  await field.fill('25');
+  // Typing alone does not change the countdown: the preset is still in use.
+  await expect(time(page)).toHaveText('20:00.000');
+  await expect(useCustom(page)).toHaveAttribute('aria-checked', 'false');
+  await useCustom(page).click();
+  await expect(useCustom(page)).toHaveAttribute('aria-checked', 'true');
+  await expect(time(page)).toHaveText('25:00.000');
+  // Changing the number while the switch is on changes the countdown.
+  await field.fill('30');
+  await expect(time(page)).toHaveText('30:00.000');
+  // A preset turns the switch off and keeps the custom number.
+  await page.getByRole('button', { name: '10 min', exact: true }).click();
+  await expect(useCustom(page)).toHaveAttribute('aria-checked', 'false');
+  await expect(field).toHaveValue('30');
+  await expect(time(page)).toHaveText('10:00.000');
+  await field.fill('45');
+  await expect(time(page)).toHaveText('10:00.000');
+  await useCustom(page).click();
+  await expect(time(page)).toHaveText('45:00.000');
+  await expect(
+    page.getByRole('button', { name: '10 min', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
+  // Turning the switch off goes back to the last preset and keeps the number.
+  await useCustom(page).click();
+  await expect(useCustom(page)).toHaveAttribute('aria-checked', 'false');
+  await expect(time(page)).toHaveText('10:00.000');
+  await expect(field).toHaveValue('45');
+  await expect(
+    page.getByRole('button', { name: '10 min', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('pause keeps the time left and resume carries on', async ({ page }) => {
@@ -354,7 +397,7 @@ test('the bell controls fit at 320 px and leave space above Ring now', async ({
   await open(page);
   const ring = page.getByRole('button', { name: 'Ring now', exact: true });
   await expect(
-    page.getByRole('button', { name: '120 min', exact: true }),
+    page.getByRole('button', { name: '60 min', exact: true }),
   ).toHaveCSS('font-size', '20px');
   await expect(ring).toHaveCSS('min-height', '56px');
   await expect(ring).toHaveCSS('margin-top', '24px');
@@ -716,4 +759,25 @@ test('opening Bells Settings scrolls so the whole panel and its toggle are in vi
       }),
     )
     .toBe(true);
+});
+
+test('the countdown choice and the custom minutes are remembered for next time', async ({
+  page,
+}) => {
+  await open(page);
+  await customField(page).fill('25');
+  await useCustom(page).click();
+  await page.reload();
+  await expect(customField(page)).toHaveValue('25');
+  await expect(useCustom(page)).toHaveAttribute('aria-checked', 'true');
+  await expect(time(page)).toHaveText('25:00.000');
+  await page.getByRole('button', { name: '10 min', exact: true }).click();
+  await page.reload();
+  await expect(customField(page)).toHaveValue('25');
+  await expect(useCustom(page)).toHaveAttribute('aria-checked', 'false');
+  await expect(time(page)).toHaveText('10:00.000');
+  // A half-typed or invalid number is never remembered.
+  await customField(page).fill('0');
+  await page.reload();
+  await expect(customField(page)).toHaveValue('25');
 });

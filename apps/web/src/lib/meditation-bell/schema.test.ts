@@ -22,4 +22,18 @@ describe('stored state', () => {
     const bad = { ...state, endBell: { sound: 'x', rings: 9 } };
     expect(readState(JSON.stringify(bad)).status).toBe('broken');
   });
+  it('keeps the remembered countdown length, and older saves without it still load', () => {
+    const state = {
+      ...defaultState(),
+      presetMinutes: 25,
+      customMinutes: 40,
+      customActive: true,
+    };
+    expect(readState(writeState(state))).toEqual({ status: 'ok', state });
+    expect(readState(writeState(defaultState())).status).toBe('ok');
+    for (const customMinutes of [0, 961, 1.5]) {
+      const bad = { ...defaultState(), customMinutes };
+      expect(readState(JSON.stringify(bad)).status).toBe('broken');
+    }
+  });
 });

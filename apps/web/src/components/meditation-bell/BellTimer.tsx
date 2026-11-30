@@ -49,7 +49,7 @@ interface Props {
   soundNames: Record<string, string>;
 }
 
-const presets = [3, 5, 10, 15, 30, 60, 90, 120] as const;
+const presets = [3, 5, 10, 15, 20, 30, 45, 60] as const;
 const defaultMinutes = 20;
 
 interface Notice {
@@ -389,7 +389,9 @@ interface PresetsProps {
 function Presets({ labels, alarm, selected, choose }: PresetsProps) {
   return (
     <div className="bell-preset-group">
-      <p>{alarm ? labels.bellAlarmPresets : labels.bellPresets}</p>
+      <p className="font-semibold">
+        {alarm ? labels.bellAlarmPresets : labels.bellPresets}
+      </p>
       <div className="bell-presets">
         {presets.map((minutes) => (
           <button
@@ -418,9 +420,11 @@ interface FieldProps {
   mode: timers.TimerMode;
   active: boolean;
   minutesText: string;
+  customOn: boolean;
   alarmText: string;
   error: { field: 'minutes' | 'alarm'; text: string } | undefined;
   onMinutes: (text: string) => void;
+  onUseCustom: () => void;
   onAlarm: (text: string) => void;
 }
 
@@ -430,9 +434,11 @@ function TimeField({
   mode,
   active,
   minutesText,
+  customOn,
   alarmText,
   error,
   onMinutes,
+  onUseCustom,
   onAlarm,
 }: FieldProps) {
   return mode === 'countdown' ? (
@@ -440,17 +446,33 @@ function TimeField({
       <label htmlFor="bell-minutes" className="font-semibold">
         {labels.bellCustomMinutes}
       </label>
-      <input
-        id="bell-minutes"
-        className="bell-field"
-        inputMode="numeric"
-        autoComplete="off"
-        value={minutesText}
-        disabled={active}
-        aria-invalid={error?.field === 'minutes'}
-        aria-describedby={error?.field === 'minutes' ? 'bell-error' : undefined}
-        onChange={(e) => onMinutes(e.target.value)}
-      />
+      <div className="bell-custom-row">
+        <button
+          type="button"
+          role="switch"
+          aria-label={labels.bellUseCustomMinutes}
+          aria-checked={customOn}
+          className="bell-button bell-switch"
+          disabled={active}
+          onClick={onUseCustom}
+        >
+          <span className="bell-switch-track" aria-hidden="true" />
+          {customOn ? labels.bellScheduleOn : labels.bellOff}
+        </button>
+        <input
+          id="bell-minutes"
+          className="bell-field"
+          inputMode="numeric"
+          autoComplete="off"
+          value={minutesText}
+          disabled={active}
+          aria-invalid={error?.field === 'minutes'}
+          aria-describedby={
+            error?.field === 'minutes' ? 'bell-error' : undefined
+          }
+          onChange={(e) => onMinutes(e.target.value)}
+        />
+      </div>
       {error?.field === 'minutes' && (
         <p id="bell-error" className="bell-error" role="alert">
           {error.text}
@@ -606,6 +628,25 @@ function BellTimerSession({
     [updateBell],
   );
 
+  /** Keep the countdown choice for next time (lengths are whole minutes, 1 to 960). */
+  const remember = useCallback(
+    (
+      choice: Partial<
+        Pick<BellState, 'presetMinutes' | 'customMinutes' | 'customActive'>
+      >,
+    ) => {
+      const now = bellRef.current;
+      if (
+        (Object.keys(choice) as (keyof typeof choice)[]).every(
+          (key) => now[key] === choice[key],
+        )
+      )
+        return;
+      updateBell((current) => ({ ...current, ...choice }));
+    },
+    [updateBell],
+  );
+
   const unlock = useCallback(async () => {
     const ready = await unlockAudio();
     setAudioReady(ready);
@@ -671,6 +712,18 @@ function BellTimerSession({
   useEffect(() => {
     const result = loadState();
     lastRead.current = result.raw;
+    const saved = result.state.timer;
+    const { presetMinutes, customMinutes, customActive } = result.state;
+    // An idle timer shows the length chosen last time, not the default.
+    const length = customActive ? customMinutes : presetMinutes;
+    if (
+      length &&
+      (!saved || (saved.mode === 'countdown' && saved.status === 'idle'))
+    )
+      result.state.timer = timers.createTimer(
+        'countdown',
+        timers.minutesToMs(length),
+      );
     bellRef.current = result.state;
     setBell(result.state);
     if (result.problem === 'broken') notify(labels.bellNoticeBroken ?? '');
@@ -679,15 +732,10 @@ function BellTimerSession({
       notify(labels.bellNoticeBlocked ?? '');
     }
 
-    const saved = result.state.timer;
-    if (saved) {
-      if (saved.mode === 'countdown')
-        setMinutesText(
-          String(Math.max(1, Math.round(saved.lengthMs / 60_000))),
-        );
-      if (saved.mode === 'alarm' && saved.endAt !== null)
-        setAlarmText(clockOf(saved.endAt));
-    }
+    if (customMinutes) setMinutesText(String(customMinutes));
+    if (customActive) setCountdownSource('custom');
+    if (saved?.mode === 'alarm' && saved.endAt !== null)
+      setAlarmText(clockOf(saved.endAt));
     setLoaded(true);
 
     const sync = (event: StorageEvent) => {
@@ -792,7 +840,10 @@ function BellTimerSession({
     if (next === 'alarm') {
       setTimer(timers.createTimer('alarm', timers.minutesToMs(defaultMinutes)));
     } else {
-      const minutes = timers.parseMinutes(minutesText);
+      const minutes =
+        countdownSource === 'custom'
+          ? timers.parseMinutes(minutesText)
+          : bellRef.current.presetMinutes;
       setTimer(
         timers.createTimer(
           'countdown',
@@ -812,9 +863,41 @@ function BellTimerSession({
       setTimer(timers.createTimer('alarm', timers.minutesToMs(minutes)));
     } else {
       setCountdownSource('preset');
-      setMinutesText(String(minutes));
+      remember({ presetMinutes: minutes, customActive: false });
       setTimer(timers.createTimer('countdown', timers.minutesToMs(minutes)));
     }
+  };
+
+  /** The switch before the custom box: count down the custom number (on) or the last preset (off). */
+  const switchCustom = () => {
+    if (countdownSource === 'custom') {
+      const minutes = bellRef.current.presetMinutes ?? defaultMinutes;
+      setError(undefined);
+      setCountdownSource('preset');
+      remember({ customActive: false });
+      setTimer(timers.createTimer('countdown', timers.minutesToMs(minutes)));
+      return;
+    }
+    const minutes = timers.parseMinutes(minutesText);
+    if (minutes === undefined) {
+      return setError({ field: 'minutes', text: labels.bellErrMinutes ?? '' });
+    }
+    void unlock();
+    endedBy('reset');
+    setError(undefined);
+    setCountdownSource('custom');
+    remember({ customMinutes: minutes, customActive: true });
+    setTimer(timers.createTimer('countdown', timers.minutesToMs(minutes)));
+  };
+
+  const changeCustom = (text: string) => {
+    setMinutesText(text);
+    setError(undefined);
+    const minutes = timers.parseMinutes(text);
+    if (minutes === undefined) return;
+    remember({ customMinutes: minutes });
+    if (countdownSource !== 'custom') return;
+    setTimer(timers.createTimer('countdown', timers.minutesToMs(minutes)));
   };
 
   const begin = () => {
@@ -822,7 +905,10 @@ function BellTimerSession({
     const at = Date.now();
     let lengthMs: number;
     if (mode === 'countdown') {
-      const minutes = timers.parseMinutes(minutesText);
+      const minutes =
+        countdownSource === 'custom'
+          ? timers.parseMinutes(minutesText)
+          : Math.max(1, Math.round(timer.lengthMs / 60_000));
       if (minutes === undefined) {
         return setError({
           field: 'minutes',
@@ -1097,13 +1183,11 @@ function BellTimerSession({
           mode={mode}
           active={active}
           minutesText={minutesText}
+          customOn={countdownSource === 'custom'}
           alarmText={alarmText}
           error={error}
-          onMinutes={(text) => {
-            setMinutesText(text);
-            setCountdownSource('custom');
-            setError(undefined);
-          }}
+          onMinutes={changeCustom}
+          onUseCustom={switchCustom}
           onAlarm={(text) => {
             setAlarmText(text);
             setAlarmPreset(undefined);

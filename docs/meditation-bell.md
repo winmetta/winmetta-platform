@@ -23,7 +23,7 @@ This adds two things:
 | Turning off          | **Off never deletes.** A schedule that is turned off keeps its bells                                                                                                                     | The user turns it back on by hand; it does not come back by itself after a timer.                                                                                                                   |
 | Storage              | **The browser only** (`localStorage`), versioned                                                                                                                                         | No account, no server, no sync. CSV export is the backup. Section 6.                                                                                                                                |
 | Interface language   | **English buttons and labels in both locales; Burmese only for alerts, notices and error messages**                                                                                      | Western digits (0–9) for every time, date and number, in both locales. A deliberate exception to the site's fully translated pages; section 7.                                                      |
-| Bell sounds          | **Soft chime (synth)**, **Deep chime (synth)** and **Long chime (synth)**, made in the browser; Win Metta's own recording and **public-domain (CC0) bells** are added as each is cleared | The Alarm bell defaults to Long chime, rung 3 times (1x to 6x); the Start button bell is Off by default and can ring once on Start. Each schedule bell has its own sound and ring count. Section 8. |
+| Bell sounds          | ten tones made in the browser (Soft, Deep, Long, Crystal bell, Singing bowl, Temple gong, Soft ding, Two-note, Rising and Wind chimes); Win Metta's own recording and **public-domain (CC0) bells** are added as each is cleared | The Alarm bell defaults to Long chime, rung 3 times (1x to 6x); the Start button bell is Off by default and can ring once on Start. Each schedule bell has its own sound and ring count. Section 8. |
 | Native apps          | **Later, not in this plan.** Bell logic is written so a desktop or mobile app can reuse it                                                                                               | A browser cannot ring reliably with the tab closed or the phone locked. Section 9.                                                                                                                  |
 | Analytics            | **Cookieless usage events for the timer and the schedule**, through the site's existing Umami setup                                                                                      | To learn which features are used. Bucketed counts only, never labels, times or schedule contents. Section 11 and [analytics.md](analytics.md) §3.                                                   |
 | Feedback             | **A feedback button in the footer of every mini app**                                                                                                                                    | Opens the site's existing feedback dialog. Section 2.                                                                                                                                               |
@@ -66,13 +66,13 @@ Out of scope: accounts or sync between devices, uploading your own bell sounds, 
 
 ## 3. Timer mode
 
-The app starts with a **Timer / Schedule** switch. In Timer, the toolbar below it has one button on the right: **Set alarm** in Countdown, **Countdown** in Alarm. Schedule omits it. Below the toolbar are the time display, presets and time field, and the timer actions. **Ring now** is a shared manual action below the active view, and under its help line, on the start side, sits the **Bells Settings** button that opens the Start button bell and Alarm bell settings (in both views, since the Alarm bell is also the default for new schedule bells). Ring now, its help line and Bells Settings are hidden on the schedule's Add/Edit and Import screens, which have their own Save, Cancel and Back controls. The Add/Edit form picks Rings (1x to 6x) with a full-width joined choice control and a help line, like Bells Settings.
+The app starts with a **Timer / Schedule** switch. In Timer, the toolbar below it has one button on the right: **Set alarm** in Countdown, **Countdown** in Alarm. Schedule omits it. On phones at least 368 px wide the button sits in the empty top corner beside the ring, so the ring rises without getting smaller; on narrower screens it keeps its own row. Below the toolbar are the time display, presets and time field, and the timer actions. **Ring now** is a shared manual action below the active view, and under its help line, on the start side, sits the **Bells Settings** button that opens the Start button bell and Alarm bell settings (in both views, since the Alarm bell is also the default for new schedule bells). Ring now, its help line and Bells Settings are hidden on the schedule's Add/Edit and Import screens, which have their own Save, Cancel and Back controls. The Add/Edit form picks Rings (1x to 6x) with a full-width joined choice control and a help line, like Bells Settings.
 
 ### 3.1 Countdown
 
 - **Display:** a progress ring with the time left as `mm:ss.SSS`, or `mmm:ss.SSS` at 100 minutes or longer (for example `09:00.000` or `120:00.000`), and a status line (Ready, Paused, Bell rang; nothing while the timer runs, since the ring itself shows it).
-- **Presets:** 3, 5, 10, 15 (first row) and 30, 60, 90, 120 minutes (second row).
-- **Custom minutes:** whole minutes from 1 to **960** (16 hours). Anything else shows an error under the field and changes nothing.
+- **Presets:** 3, 5, 10, 15 (first row) and 20, 30, 45, 60 minutes (second row). The Alarm view uses the same numbers as "+N minutes from now".
+- **Custom minutes:** whole minutes from 1 to **960** (16 hours), typed in a box with an **On/Off switch** before it. The presets and the custom number are separate: a preset never changes the number in the box and turns the switch off; the number counts down only while the switch is on, and turning it off goes back to the last preset. While the switch is on, changing the number changes the countdown. Turning it on with anything else than a whole number from 1 to 960 shows an error under the field and changes nothing.
 - **Start / Pause / Resume** and **Reset** (back to the chosen length). Choosing a preset stops a running timer and sets the new length.
 
 ### 3.2 Alarm
@@ -88,7 +88,7 @@ Alarm uses an alarm-clock icon and a large wall-clock time. An unset alarm shows
 
 - **Bell settings button** (bottom left, "🔔 Bells Settings ▾"): opens a small panel with two rows, each sound with a play button to preview it:
   - **Start button bell:** Off, or a sound (default: Off, so nothing rings on Start until the person chooses a sound; rung once). It rings when Start is pressed (not on Resume).
-  - **Alarm bell:** a sound and 1x to 6x (default: Long chime (synth), 3x). It rings when the countdown or alarm ends.
+  - **Alarm bell:** a sound and 1x to 6x (default: Long chime, 3x). It rings when the countdown or alarm ends.
     Choosing a sound or a ring count only saves it and shows a notice; nothing plays except from a **Play** button (the Alarm bell's Play rings the chosen count). While a preview plays, that button becomes **Stop** (same place, still enabled) with a thin progress bar along its bottom edge; Stop ends the sound at once with a very short fade, and the preview also ends when the sound finishes, when the choice changes or when the panel closes. Each row has a short help line (linked with `aria-describedby`). The alarm bell is also the default for new schedule bells and for Ring now.
 - **Ring now:** rings the Alarm bell's sound and ring count (1x to 6x) immediately, in either view. While it rings the button becomes **Stop** (same place, still enabled, with the same thin progress bar), and Stop ends the sound at once. Give this frequent manual action a full-width button at least 56 px high and a 24 px gap above it.
 
@@ -152,7 +152,7 @@ Notices appear **at the top of the app, just under the Timer/Schedule switch**, 
 
 ### 6.1 Browser storage
 
-One `localStorage` key, `winmetta.meditationBell`, holds a JSON object with a `version` field, validated with a Zod schema on read. An unknown or broken value is not deleted: the app starts empty, keeps the old value under a backup key and shows a notice. Contents: the Start button bell and Alarm bell settings, the weekly schedule (bells per day) and whether it is on, and the running or paused timer or alarm (mode, end moment or time left, length).
+One `localStorage` key, `winmetta.meditationBell`, holds a JSON object with a `version` field, validated with a Zod schema on read. An unknown or broken value is not deleted: the app starts empty, keeps the old value under a backup key and shows a notice. Contents: the Start button bell and Alarm bell settings, the preset used last (`presetMinutes`), the number in the Custom minutes box (`customMinutes`) and whether its switch is on (`customActive`), all optional so older saves still load, and used to show the same choice on the next visit, the weekly schedule (bells per day) and whether it is on, and the running or paused timer or alarm (mode, end moment or time left, length).
 
 - **No IndexedDB:** the data is a few kilobytes. IndexedDB becomes worth it only if users can store their own sounds, which is out of scope.
 - **Storage can be wiped:** Safari may delete a site's storage after about seven days without a visit, and private windows forget it. Export is the backup, and the help on the schedule page says so. The app also calls `navigator.storage.persist()` when the schedule is first saved, where supported.
@@ -205,17 +205,24 @@ Meditation Bell uses a compact, mobile-first control layout and its own styles. 
 
 Decided 2026-11-25: the sounds come from **Win Metta's own bell recording** (section 8.1a) and from **public-domain (CC0) recordings** (section 8.3), all prepared the same way (section 8.2). Canva is not used for sounds: its connector makes designs, not audio, and its audio library is licensed for use inside Canva designs, not as files given away on their own.
 
-### 8.1 Built-in sounds: Soft, Deep and Long chimes (synth)
+### 8.1 Built-in sounds: ten generated tones
 
-These need no recording: the app makes them in the browser with Web Audio (`synthesize()` in `web-player.ts`), so they are the same on every ring. They are the only sounds offered for now: two for the defaults and a longer one to choose.
+These need no recording: the app makes them in the browser with Web Audio (`synthesize()` in `web-player.ts`), so they are the same on every ring. They are the only sounds offered for now: struck-bell tones, soft notification-style tones and a few deeper bell sounds to choose from. Well-known phone and app notification sounds are copyrighted, so none is copied; these are plain tones of the same kind.
 
 | Id           | Name               | What it is                                                        | Default use              |
 | ------------ | ------------------ | ----------------------------------------------------------------- | ------------------------ |
-| `soft-chime` | Soft chime (synth) | A higher struck-bell tone, about 2 s                              | none                     |
-| `deep-chime` | Deep chime (synth) | A lower struck-bell tone, about 4.5 s                             | none                     |
-| `long-chime` | Long chime (synth) | A low, large-bell tone that rings about 10 s, with a slow shimmer | Alarm bell, rung 3 times |
+| `soft-chime` | Soft chime | A higher struck-bell tone, about 2 s                              | none                     |
+| `deep-chime` | Deep chime | A lower struck-bell tone, about 4.5 s                             | none                     |
+| `long-chime` | Long chime | A low, large-bell tone that rings about 10 s, with a slow shimmer | Alarm bell, rung 3 times |
+| `soft-ding` | Soft ding | A short, mellow single note, about 1.4 s | none |
+| `two-note-chime` | Two-note chime | Two rising mellow notes | none |
+| `rising-chime` | Rising chime | Three rising mellow notes | none |
+| `wind-chime` | Wind chime | Four quick, light, high notes | none |
+| `crystal-bell` | Crystal bell | A bright, high bell with a light shimmer, about 3.5 s | none |
+| `singing-bowl` | Singing bowl | A mid-low bowl tone that swells in and rings about 8 s | none |
+| `temple-gong` | Temple gong | A deep gong that rings about 9 s | none |
 
-Each registry entry carries its pitch and decay (`synth`); the long chime also has a `shimmer`, a twin of each partial a little off pitch, which gives the slow beating of a large bell. Licence: none needed. They stay in the list after recorded sounds are added, so people can choose a plain tone.
+Each registry entry carries its pitch and decay (`synth`), and optionally its `partials` (the tone's colour), `attack` (how fast it swells in) and `notes` (a short run of notes, for the notification-style sounds); the long chime also has a `shimmer`, a twin of each partial a little off pitch, which gives the slow beating of a large bell. Licence: none needed. They stay in the list after recorded sounds are added, so people can choose a plain tone.
 
 Several rings are **not** a separate file: a bell set to 2x to 6x plays one strike that many times, each strike starting about 5 seconds after the one before (long enough to hear each, short enough to feel like one bell), so every sound works with every ring count.
 
@@ -243,7 +250,7 @@ To give more choice (a singing bowl, a deeper temple bell, a lighter chime), rec
 ### 8.4 Loading and playing
 
 - The built-in chimes are generated in the browser and download nothing. A recorded sound (when one is added) loads when the user first presses Start, Ring now or Play, or turns the schedule on, not on page load, so opening the app downloads no audio. Only the sounds in use are loaded.
-- The app ships with the three built-in chimes; the WinMetta recording (section 8.1a) and CC0 sounds join the list as each one is cleared, with no change to the app beyond the registry.
+- The app ships with the ten built-in generated tones (section 8.1); the WinMetta recording (section 8.1a) and CC0 sounds join the list as each one is cleared, with no change to the app beyond the registry.
 
 ---
 

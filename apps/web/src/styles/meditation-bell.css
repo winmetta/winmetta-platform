@@ -187,6 +187,32 @@
   justify-content: flex-end;
 }
 
+/*
+ * On a normal phone width the Set alarm / Countdown button sits in the empty top corner beside the
+ * ring instead of in a row of its own, so the ring rises by about 40px without getting smaller.
+ * On narrower screens the ring has no room beside it: the button keeps its own row.
+ */
+@media (min-width: 23rem) {
+  .bell-timer-view {
+    position: relative;
+  }
+
+  .bell-top {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: 1;
+  }
+
+  .bell-top .bell-button {
+    min-height: 40px;
+  }
+
+  .bell-timer-view .bell-display {
+    margin-top: 8px;
+  }
+}
+
 /* Sound settings sit at the end of the page, under the help text, on the start side. */
 .bell-settings {
   display: grid;
@@ -485,6 +511,12 @@ select.bell-field {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
+}
+
+.bell-custom-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
 }
 
 .bell-presets .bell-choice {

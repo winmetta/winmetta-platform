@@ -49,6 +49,7 @@ Please check meaning, spelling, politeness level and whether a reader who knows 
 | `bellPresetMinutes` | Countdown preset button, for example "10 min" | {n} min | {n} min | English by design | AI, #74 |  |
 | `bellPresetPlus` | Alarm preset button, for example "+30 min" | +{n} min | +{n} min | English by design | AI, #74 |  |
 | `bellCustomMinutes` | Label of the custom minutes box | Custom minutes | Custom minutes | English by design | AI, #74 |  |
+| `bellUseCustomMinutes` | Name of the On/Off switch before the custom minutes box | Use custom minutes | Use custom minutes | English by design | AI |  |
 | `bellRingAt` | Label of the alarm time picker | Ring at | Ring at | English by design | AI, #74 |  |
 | `bellAlarmPrompt` | Hint under the alarm time picker before a time is chosen | Pick a time or a preset | အချိန်တစ်ခု သို့မဟုတ် ကြိုတင်သတ်မှတ်ထားသော မိနစ်ကို ရွေးပါ။ | Translated | AI, #76 |  |
 | `bellTimeLeft` | Not read by the code (the countdown ring uses `bellRingAria`) | Time left | Time left | English by design | AI, #74 |  |
@@ -86,9 +87,16 @@ Please check meaning, spelling, politeness level and whether a reader who knows 
 | `bellPlay` | Play button to hear the chosen sound | Play | Play | English by design | AI, #74 |  |
 | `bellCloseSettings` | Close button (cross) at the top right of Bells Settings | Close | Close | English by design | AI |  |
 | `bellStop` | Stop button (also on the Schedule tab) | Stop | Stop | English by design | AI, #76 |  |
-| `bellSoundSoftChime` | Sound name in the sound lists | Soft chime (synth) | Soft chime (synth) | English by design | AI, #76 |  |
-| `bellSoundDeepChime` | Sound name in the sound lists | Deep chime (synth) | Deep chime (synth) | English by design | AI, #76 |  |
-| `bellSoundLongChime` | Sound name in the sound lists | Long chime (synth) | Long chime (synth) | English by design | AI, #76 |  |
+| `bellSoundSoftChime` | Sound name in the sound lists | Soft chime | Soft chime | English by design | AI, #76 |  |
+| `bellSoundDeepChime` | Sound name in the sound lists | Deep chime | Deep chime | English by design | AI, #76 |  |
+| `bellSoundLongChime` | Sound name in the sound lists | Long chime | Long chime | English by design | AI, #76 |  |
+| `bellSoundSoftDing` | Sound name in the sound lists | Soft ding | Soft ding | English by design | AI |  |
+| `bellSoundTwoNoteChime` | Sound name in the sound lists | Two-note chime | Two-note chime | English by design | AI |  |
+| `bellSoundRisingChime` | Sound name in the sound lists | Rising chime | Rising chime | English by design | AI |  |
+| `bellSoundWindChime` | Sound name in the sound lists | Wind chime | Wind chime | English by design | AI |  |
+| `bellSoundCrystalBell` | Sound name in the sound lists | Crystal bell | Crystal bell | English by design | AI |  |
+| `bellSoundSingingBowl` | Sound name in the sound lists | Singing bowl | Singing bowl | English by design | AI |  |
+| `bellSoundTempleGong` | Sound name in the sound lists | Temple gong | Temple gong | English by design | AI |  |
 | `bellNoticeSaved` | Notice after Bells Settings are saved | Bell settings saved. | ခေါင်းလောင်း သတ်မှတ်ချက်ကို သိမ်းပြီးပါပြီ။ | Translated | AI, #74 |  |
 
 ## 5. Dialogs and conflict prompts
