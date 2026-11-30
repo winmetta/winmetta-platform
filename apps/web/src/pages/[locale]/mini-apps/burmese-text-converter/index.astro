@@ -65,6 +65,12 @@ const libraries = [
   ['knayi-myscript', 'https://github.com/greenlikeorange/knayi-myscript'],
   ['python-myanmar', 'https://github.com/trhura/python-myanmar'],
 ] as const;
+const wrapperRepo =
+  'https://github.com/winmetta/winmetta-platform/blob/main/packages/myanmar-convert/README.md';
+// The message has {wrapper} and {libraries} placeholders where the links go.
+const builtParts = text('converterBuiltWith').split(
+  /(\{wrapper\}|\{libraries\})/,
+);
 const fontsRepo = 'https://github.com/winmetta/myanmar-burmese-legacy-fonts';
 // The message has a {link} placeholder where the repository's name goes.
 const [fontsBefore = '', fontsAfter = ''] = text('converterFontsSource').split(
@@ -89,19 +95,27 @@ const [fontsBefore = '', fontsAfter = ''] = text('converterFontsSource').split(
       <TextConverterIsland client:load labels={labels} />
     </div>
     <p class="mini-help">
-      {text('converterBuiltWith')}{' '}
-      {libraries.map(([library, href], index) => (
-        <>
-          {index > 0 && ', '}
-          <a href={href} rel="noopener">
-            {library}
+      {builtParts.map((part) =>
+        part === '{wrapper}' ? (
+          <a href={wrapperRepo} rel="noopener">
+            myanmar-convert
           </a>
-        </>
-      ))}
-      . {text('converterFontsNote')}
+        ) : part === '{libraries}' ? (
+          libraries.map(([library, href], index) => (
+            <>
+              {index > 0 && ', '}
+              <a href={href} rel="noopener">
+                {library}
+              </a>
+            </>
+          ))
+        ) : (
+          part
+        ),
+      )}
     </p>
     <p class="mini-help">
-      {fontsBefore}
+      {text('converterFontsNote')} {fontsBefore}
       <a href={fontsRepo} rel="noopener">
         myanmar-burmese-legacy-fonts
       </a>

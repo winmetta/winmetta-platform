@@ -880,3 +880,18 @@ test('the Weekend shortcut picks Saturday and Sunday, and field names are bold',
     '650',
   );
 });
+
+test('the Schedule tab leaves the Start button bell out of Bells Settings', async ({
+  page,
+}) => {
+  await open(page);
+  await page
+    .getByRole('button', { name: 'Bells Settings', exact: true })
+    .click();
+  await expect(page.locator('#bell-start-sound')).toBeVisible();
+  await page.getByRole('button', { name: /^Schedule/ }).click();
+  await expect(page.locator('#bell-start-sound')).toHaveCount(0);
+  await expect(page.locator('#bell-end-sound')).toBeVisible();
+  await page.getByRole('button', { name: /^Timer/ }).click();
+  await expect(page.locator('#bell-start-sound')).toBeVisible();
+});

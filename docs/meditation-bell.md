@@ -86,7 +86,7 @@ Alarm uses an alarm-clock icon and a large wall-clock time. An unset alarm shows
 
 ### 3.3 Sound and the manual bell
 
-- **Bell settings button** (bottom left, "🔔 Bells Settings ▾"): opens a small panel with two rows, each sound with a play button to preview it:
+- **Bell settings button** (bottom left, "🔔 Bells Settings ▾"): opens a small panel with two rows, each sound with a play button to preview it. On the Schedule tab the panel leaves out the Start button bell, which only applies to the Timer:
   - **Start button bell:** Off, or a sound (default: Off, so nothing rings on Start until the person chooses a sound; rung once). It rings when Start is pressed (not on Resume).
   - **Alarm bell:** a sound and 1x to 6x (default: Long chime, 3x). It rings when the countdown or alarm ends.
     Choosing a sound or a ring count only saves it and shows a notice; nothing plays except from a **Play** button (the Alarm bell's Play rings the chosen count). While a preview plays, that button becomes **Stop** (same place, still enabled) with a thin progress bar along its bottom edge; Stop ends the sound at once with a very short fade, and the preview also ends when the sound finishes, when the choice changes or when the panel closes. Each row has a short help line (linked with `aria-describedby`). The alarm bell is also the default for new schedule bells and for Ring now.

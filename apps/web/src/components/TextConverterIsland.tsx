@@ -132,7 +132,7 @@ function FontChoice({
     ['win-innwa', labels.winInnwa],
   ];
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span className="mini-help shrink-0" id={id}>
         {labels.fontLabel}
       </span>
@@ -365,86 +365,88 @@ export default function TextConverterIsland({ labels }: { labels: Labels }) {
         )}
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 md:grid-rows-[auto_auto_1fr_auto_auto] md:gap-x-4 md:gap-y-2">
-        <div className="grid content-start gap-2 md:row-span-5 md:grid-rows-subgrid">
-          <label className="mini-label" htmlFor="converter-input">
-            {labels.input}
-          </label>
-          <FontChoice
-            id="converter-preview-font"
-            label={labels.previewAs}
-            value={inputFont}
-            onChange={(font) => {
-              send(events.fontChange(font));
-              setPreviewFont(font);
-            }}
-            labels={labels}
-          />
-          <textarea
-            id="converter-input"
-            className={`mini-field break-all ${FONT_CLASS[inputFont]}`}
-            value={input}
-            placeholder={placeholder}
-            spellCheck={false}
-            autoComplete="off"
-            translate="no"
-            onChange={(event) => setInput(event.target.value)}
-          />
-          <p className="mini-help">{shownIn(labels, inputFont)}</p>
-          <div className="flex items-center gap-2">
-            <MiniButton
-              small
-              icon={copiedInput ? <CheckIcon /> : <CopyIcon />}
-              aria-label={copiedInput ? labels.copied : labels.copyInputLabel}
-              onClick={copyInput}
-              disabled={input.length === 0}
-            >
-              {copiedInput ? labels.copied : labels.copy}
-            </MiniButton>
-            <MiniButton
-              small
-              danger
-              icon={<CloseIcon />}
-              onClick={() => {
-                send(events.clear());
-                setInput('');
-                setText('');
+      {/* Two boxes side by side only when each column is wide enough for the three font choices: this follows the space the app has, not the screen width. */}
+      <div className="@container">
+        <div className="grid gap-4 @min-[50rem]:grid-cols-2 @min-[50rem]:grid-rows-[auto_auto_1fr_auto_auto] @min-[50rem]:gap-x-4 @min-[50rem]:gap-y-2">
+          <div className="grid content-start gap-2 @min-[50rem]:row-span-5 @min-[50rem]:grid-rows-subgrid">
+            <label className="mini-label" htmlFor="converter-input">
+              {labels.input}
+            </label>
+            <div className="flex items-center gap-2">
+              <MiniButton
+                small
+                icon={copiedInput ? <CheckIcon /> : <CopyIcon />}
+                aria-label={copiedInput ? labels.copied : labels.copyInputLabel}
+                onClick={copyInput}
+                disabled={input.length === 0}
+              >
+                {copiedInput ? labels.copied : labels.copy}
+              </MiniButton>
+              <MiniButton
+                small
+                danger
+                icon={<CloseIcon />}
+                onClick={() => {
+                  send(events.clear());
+                  setInput('');
+                  setText('');
+                }}
+                disabled={input.length === 0}
+              >
+                {labels.clear}
+              </MiniButton>
+              <span className="mini-help ms-auto!" aria-hidden="true">
+                {input.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}
+              </span>
+            </div>
+            <textarea
+              id="converter-input"
+              className={`mini-field break-all ${FONT_CLASS[inputFont]}`}
+              value={input}
+              placeholder={placeholder}
+              spellCheck={false}
+              autoComplete="off"
+              translate="no"
+              onChange={(event) => setInput(event.target.value)}
+            />
+            <p className="mini-help">{shownIn(labels, inputFont)}</p>
+            <FontChoice
+              id="converter-preview-font"
+              label={labels.previewAs}
+              value={inputFont}
+              onChange={(font) => {
+                send(events.fontChange(font));
+                setPreviewFont(font);
               }}
-              disabled={input.length === 0}
-            >
-              {labels.clear}
-            </MiniButton>
-            <span className="mini-help ms-auto" aria-hidden="true">
-              {input.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}
-            </span>
+              labels={labels}
+            />
           </div>
-        </div>
-        <div className="grid content-start gap-2 md:row-span-5 md:grid-rows-subgrid">
-          <label
-            className="mini-label md:self-center"
-            htmlFor="converter-output"
-          >
-            {labels.output}
-          </label>
-          <textarea
-            id="converter-output"
-            className={`mini-field break-all md:row-start-3 ${FONT_CLASS[to]}`}
-            value={view?.output ?? ''}
-            readOnly
-            translate="no"
-            spellCheck={false}
-          />
-          <p className="mini-help md:row-start-4">{shownIn(labels, to)}</p>
-          <div className="flex items-center md:row-start-5">
-            <MiniButton
-              small
-              icon={copied ? <CheckIcon /> : <CopyIcon />}
-              aria-label={copied ? labels.copied : labels.copyLabel}
-              onClick={copy}
-              disabled={!view?.output}
-            >
-              {copied ? labels.copied : labels.copy}
-            </MiniButton>
+          <div className="grid content-start gap-2 @min-[50rem]:row-span-5 @min-[50rem]:grid-rows-subgrid">
+            <label className="mini-label" htmlFor="converter-output">
+              {labels.output}
+            </label>
+            <div className="flex items-center">
+              <MiniButton
+                small
+                icon={copied ? <CheckIcon /> : <CopyIcon />}
+                aria-label={copied ? labels.copied : labels.copyLabel}
+                onClick={copy}
+                disabled={!view?.output}
+              >
+                {copied ? labels.copied : labels.copy}
+              </MiniButton>
+            </div>
+            <textarea
+              id="converter-output"
+              className={`mini-field break-all ${FONT_CLASS[to]}`}
+              value={view?.output ?? ''}
+              readOnly
+              translate="no"
+              spellCheck={false}
+            />
+            <p className="mini-help @min-[50rem]:row-start-4">
+              {shownIn(labels, to)}
+            </p>
           </div>
         </div>
       </div>

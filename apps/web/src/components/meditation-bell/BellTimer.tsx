@@ -69,6 +69,8 @@ interface PanelProps {
   preview: (role: PreviewRole, sound: string, rings?: number) => void;
   stop: () => void;
   playing: Playing | undefined;
+  /** The Start button bell only applies to the Timer: the Schedule page leaves it out. */
+  showStart: boolean;
   close: () => void;
   change: (
     next: Partial<SoundSettings>,
@@ -85,6 +87,7 @@ function SettingsPanel({
   preview,
   stop,
   playing,
+  showStart,
   close,
   change,
 }: PanelProps) {
@@ -98,53 +101,55 @@ function SettingsPanel({
       >
         <ClearIcon />
       </button>
-      <div className="bell-row">
-        <label htmlFor="bell-start-sound" className="font-semibold">
-          {labels.bellStartBell}
-        </label>
-        <p className="bell-row-help" id="bell-start-help">
-          {labels.bellStartBellHelp}
-        </p>
-        <select
-          id="bell-start-sound"
-          aria-describedby="bell-start-help"
-          className="bell-field"
-          value={bell.startBell.sound}
-          onChange={(e) =>
-            change(
-              { startBell: { sound: e.target.value } },
-              'start',
-              e.target.value,
-            )
-          }
-        >
-          <option value="off">{labels.bellOff}</option>
-          {sounds.map((s) => (
-            <option key={s.id} value={s.id}>
-              {soundNames[s.id]}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          className="bell-button"
-          disabled={bell.startBell.sound === 'off'}
-          aria-label={`${playing?.role === 'start' ? labels.bellStop : labels.bellPlay}: ${labels.bellStartBell}`}
-          onClick={() =>
-            playing?.role === 'start'
-              ? stop()
-              : preview('start', bell.startBell.sound)
-          }
-        >
-          {playing?.role === 'start' ? <StopIcon /> : <VolumeIcon />}
-          <span>
-            {playing?.role === 'start' ? labels.bellStop : labels.bellPlay}
-          </span>
-          {playing?.role === 'start' && (
-            <PlayProgress seconds={playing.seconds} />
-          )}
-        </button>
-      </div>
+      {showStart && (
+        <div className="bell-row">
+          <label htmlFor="bell-start-sound" className="font-semibold">
+            {labels.bellStartBell}
+          </label>
+          <p className="bell-row-help" id="bell-start-help">
+            {labels.bellStartBellHelp}
+          </p>
+          <select
+            id="bell-start-sound"
+            aria-describedby="bell-start-help"
+            className="bell-field"
+            value={bell.startBell.sound}
+            onChange={(e) =>
+              change(
+                { startBell: { sound: e.target.value } },
+                'start',
+                e.target.value,
+              )
+            }
+          >
+            <option value="off">{labels.bellOff}</option>
+            {sounds.map((s) => (
+              <option key={s.id} value={s.id}>
+                {soundNames[s.id]}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="bell-button"
+            disabled={bell.startBell.sound === 'off'}
+            aria-label={`${playing?.role === 'start' ? labels.bellStop : labels.bellPlay}: ${labels.bellStartBell}`}
+            onClick={() =>
+              playing?.role === 'start'
+                ? stop()
+                : preview('start', bell.startBell.sound)
+            }
+          >
+            {playing?.role === 'start' ? <StopIcon /> : <VolumeIcon />}
+            <span>
+              {playing?.role === 'start' ? labels.bellStop : labels.bellPlay}
+            </span>
+            {playing?.role === 'start' && (
+              <PlayProgress seconds={playing.seconds} />
+            )}
+          </button>
+        </div>
+      )}
       <div className="bell-row">
         <label htmlFor="bell-end-sound" className="font-semibold">
           {labels.bellEndBell}
@@ -1295,6 +1300,7 @@ function BellTimerSession({
                 preview={preview}
                 stop={stop}
                 playing={playing}
+                showStart={view !== 'schedule'}
                 close={() => {
                   setPanel(false);
                   document.getElementById('bell-settings-toggle')?.focus();
