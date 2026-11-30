@@ -463,7 +463,6 @@
   "bellScheduleOn": "On",
   "bellScheduleWake": "Keep screen on so bells can ring",
   "bellWakeWarning": "The screen will not dim or lock while this page is open, which uses more battery. This is needed for bells to ring on schedule.",
-  "bellWakeNeedsSchedule": "Turn the schedule on to use this.",
   "bellWakeConfirm": "Keep screen on",
   "bellScheduleEnableSound": "Enable sound",
   "bellConflictStartAction": "Turn off and start",

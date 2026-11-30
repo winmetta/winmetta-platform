@@ -61,6 +61,8 @@ export const stateSchema = z.object({
   customMinutes: z.number().int().min(minMinutes).max(maxMinutes).optional(),
   /** Whether the countdown uses the custom minutes (the switch before the box is on). */
   customActive: z.boolean().optional(),
+  /** The tab left open last time (Timer or Schedule), so the app returns to it. */
+  view: z.enum(['timer', 'schedule']).optional(),
 });
 export type BellState = z.infer<typeof stateSchema>;
 

@@ -682,10 +682,8 @@ test('Keep screen on is disabled while the schedule is off, explains its cost, a
       name: 'Keep screen on so bells can ring',
     });
     await expect(wake).toBeDisabled();
-    await expect(page.locator('#bell-wake-needs-schedule')).toBeVisible();
     await page.getByRole('switch', { name: 'Weekly schedule' }).click();
     await expect(wake).toBeEnabled();
-    await expect(page.locator('#bell-wake-needs-schedule')).toHaveCount(0);
     await wake.click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
@@ -780,4 +778,24 @@ test('the countdown choice and the custom minutes are remembered for next time',
   await customField(page).fill('0');
   await page.reload();
   await expect(customField(page)).toHaveValue('25');
+});
+
+test('the app reopens on the tab you left it on', async ({ page }) => {
+  await open(page);
+  await page
+    .getByRole('button', { name: 'Schedule', exact: true })
+    .first()
+    .click();
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: 'Schedule', exact: true }).first(),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page
+    .getByRole('button', { name: 'Timer', exact: true })
+    .first()
+    .click();
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: 'Timer', exact: true }).first(),
+  ).toHaveAttribute('aria-pressed', 'true');
 });

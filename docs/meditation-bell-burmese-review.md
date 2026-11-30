@@ -139,7 +139,7 @@ Please check meaning, spelling, politeness level and whether a reader who knows 
 | `bellNextTag` | Small "Next" tag on the next bell row | Next | Next | English by design | AI, #76 |  |
 | `bellScheduleEmpty` | Empty day list | No bells on {day}. | {day} နေ့အတွက် ခေါင်းလောင်း မရှိပါ။ | Translated | AI, #76 |  |
 | `bellScheduleMissed` | Notice when a scheduled bell was missed (uses the full day name) | Your {day} {time} bell was missed. | {day} နေ့ {time} ခေါင်းလောင်း မမြည်လိုက်ပါ။ | Translated | AI, #76 |  |
-| `bellScheduleBackup` | Help line near Import / Export | Export a CSV to back up or share this schedule. | အချိန်ဇယားကို မိတ္တူသိမ်းရန် သို့မဟုတ် မျှဝေရန် CSV ဖိုင် ထုတ်ယူပါ။ | Translated | AI, #76 |  |
+| `bellScheduleBackup` | Help line near Import / Export | Export a CSV to back up or share this schedule. | အချိန်ဇယားကို မိတ္တူသိမ်းရန် သို့မဟုတ် မျှဝေရန် CSV ဖိုင် export ထုတ်ယူပါ။ | Translated | AI, #76 |  |
 | `bellScheduleAdd` | Add bell button / form heading | Add bell | Add bell | English by design | AI, #76 |  |
 | `bellScheduleAddShort` | Short Add button on narrow screens | Add | Add | English by design | AI, #76 |  |
 | `bellScheduleEdit` | Form heading when editing a bell | Edit bell | Edit bell | English by design | AI, #76 |  |
@@ -172,7 +172,6 @@ Please check meaning, spelling, politeness level and whether a reader who knows 
 | --- | --- | --- | --- | --- | --- | --- |
 | `bellScheduleWake` | Label of the keep-screen-on switch | Keep screen on so bells can ring | Keep screen on so bells can ring | English by design | AI, #76 |  |
 | `bellWakeWarning` | Disclaimer shown before turning it on (battery use) | The screen will not dim or lock while this page is open, which uses more battery. This is needed for bells to ring on schedule. | ဤစာမျက်နှာကို ဖွင့်ထားစဉ် ဖန်သားပြင် မမှိန်ဘဲ မလော့ခ်ကျဘဲ ရှိနေမည်ဖြစ်ပြီး ဘက်ထရီ ပိုမိုကုန်ခမ်းစေပါသည်။ သို့သော် ခေါင်းလောင်းများ အချိန်ဇယားအတိုင်း မြည်နိုင်ရန်အတွက် ၎င်းလိုအပ်ပါသည်။ | Translated | AI, #76 |  |
-| `bellWakeNeedsSchedule` | Note when it is used while the schedule is off | Turn the schedule on to use this. | ဤအချက်ကို အသုံးပြုရန် အချိန်ဇယားကို ဖွင့်ပါ။ | Translated | AI, #76 |  |
 | `bellWakeConfirm` | Button that confirms keeping the screen on | Keep screen on | Keep screen on | English by design | AI, #76 |  |
 
 ## 10. CSV import and export

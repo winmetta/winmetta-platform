@@ -652,7 +652,6 @@ export default function BellSchedule({
           type="button"
           role="switch"
           aria-labelledby="bell-wake-label"
-          aria-describedby={on ? undefined : 'bell-wake-needs-schedule'}
           aria-checked={keepAwake}
           disabled={!on && !keepAwake}
           className="bell-button bell-switch"
@@ -663,11 +662,6 @@ export default function BellSchedule({
         </button>
         <span id="bell-wake-label">{labels.bellScheduleWake}</span>
       </div>
-      {!on && (
-        <p className="bell-schedule-hint" id="bell-wake-needs-schedule">
-          {labels.bellWakeNeedsSchedule}
-        </p>
-      )}
       <p className="bell-schedule-hint">{labels.bellScheduleBackup}</p>
       <KeepAwakeDialog
         labels={labels}

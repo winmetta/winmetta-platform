@@ -28,9 +28,13 @@ describe('stored state', () => {
       presetMinutes: 25,
       customMinutes: 40,
       customActive: true,
+      view: 'schedule' as const,
     };
     expect(readState(writeState(state))).toEqual({ status: 'ok', state });
     expect(readState(writeState(defaultState())).status).toBe('ok');
+    expect(
+      readState(JSON.stringify({ ...defaultState(), view: 'other' })).status,
+    ).toBe('broken');
     for (const customMinutes of [0, 961, 1.5]) {
       const bad = { ...defaultState(), customMinutes };
       expect(readState(JSON.stringify(bad)).status).toBe('broken');

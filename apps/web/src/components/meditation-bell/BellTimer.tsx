@@ -628,11 +628,14 @@ function BellTimerSession({
     [updateBell],
   );
 
-  /** Keep the countdown choice for next time (lengths are whole minutes, 1 to 960). */
+  /** Keep a choice for next time: the countdown choice (whole minutes, 1 to 960) or the open tab. */
   const remember = useCallback(
     (
       choice: Partial<
-        Pick<BellState, 'presetMinutes' | 'customMinutes' | 'customActive'>
+        Pick<
+          BellState,
+          'presetMinutes' | 'customMinutes' | 'customActive' | 'view'
+        >
       >,
     ) => {
       const now = bellRef.current;
@@ -732,6 +735,7 @@ function BellTimerSession({
       notify(labels.bellNoticeBlocked ?? '');
     }
 
+    if (result.state.view) setView(result.state.view);
     if (customMinutes) setMinutesText(String(customMinutes));
     if (customActive) setCountdownSource('custom');
     if (saved?.mode === 'alarm' && saved.endAt !== null)
@@ -1064,7 +1068,10 @@ function BellTimerSession({
           className="bell-button"
           aria-controls="bell-timer-view"
           aria-pressed={view === 'timer'}
-          onClick={() => setView('timer')}
+          onClick={() => {
+            setView('timer');
+            remember({ view: 'timer' });
+          }}
         >
           <CountdownIcon />
           {labels.bellTimerHeading}
@@ -1079,7 +1086,10 @@ function BellTimerSession({
               ? `${labels.bellScheduleHeading}, ${labels.bellRunning}`
               : undefined
           }
-          onClick={() => setView('schedule')}
+          onClick={() => {
+            setView('schedule');
+            remember({ view: 'schedule' });
+          }}
         >
           <CalendarIcon />
           {labels.bellScheduleHeading}
