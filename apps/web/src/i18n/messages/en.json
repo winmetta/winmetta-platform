@@ -610,6 +610,8 @@
   "converterBuiltWith": "The conversion uses our {wrapper} wrapper code, which is built with {libraries}.",
   "converterFontsNote": "Zawgyi text is shown in the Zawgyi-One font and Win Innwa text in the Win Innwa font.",
   "converterFontsSource": "The Zawgyi-One and Win Innwa fonts come from the dafontfree.net folder of {link}, a collection of legacy Burmese fonts that Win Metta keeps. You can find more fonts there.",
+  "converterLearnMore": "New to Unicode and Zawgyi? Read {link}, a plain-language guide to ASCII, Unicode and encoding.",
+  "converterLearnMoreLink": "Text basics",
   "inputMethodLabel": "Burmese typing",
   "inputMethodAutoCorrect": "Auto-correct",
   "inputMethodUnicode": "Unicode",

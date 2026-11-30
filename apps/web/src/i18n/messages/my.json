@@ -610,6 +610,8 @@
   "converterBuiltWith": "ပြောင်းလဲမှုတွင် ကျွန်ုပ်တို့၏ {wrapper} wrapper code ကို အသုံးပြုထားပြီး ၎င်းကို {libraries} တို့ဖြင့် တည်ဆောက်ထားပါသည်။",
   "converterFontsNote": "Zawgyi စာသားကို Zawgyi-One ဖောင့်ဖြင့်လည်းကောင်း၊ Win Innwa စာသားကို Win Innwa ဖောင့်ဖြင့်လည်းကောင်း ပြပါသည်။",
   "converterFontsSource": "Zawgyi-One နှင့် Win Innwa ဖောင့်များကို Win Metta ထိန်းသိမ်းထားသော ရှေးမြန်မာဖောင့်စုစည်းမှု {link} ၏ dafontfree.net ဖိုလ်ဒါမှ ရယူထားပါသည်။ ထိုနေရာတွင် အခြားဖောင့်များကိုလည်း ရှာဖွေနိုင်ပါသည်။",
+  "converterLearnMore": "Unicode နှင့် Zawgyi ကို မသိသေးပါသလား။ ASCII၊ Unicode နှင့် ကုဒ်ပြောင်းခြင်းကို လွယ်လွယ်ရှင်းပြထားသော {link} ကို ဖတ်ကြည့်ပါ။",
+  "converterLearnMoreLink": "စာသားအခြေခံ",
   "inputMethodLabel": "မြန်မာစာ ရိုက်နည်း",
   "inputMethodAutoCorrect": "Auto-correct",
   "inputMethodUnicode": "Unicode",

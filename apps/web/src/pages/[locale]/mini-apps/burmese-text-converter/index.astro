@@ -76,6 +76,13 @@ const fontsRepo = 'https://github.com/winmetta/myanmar-burmese-legacy-fonts';
 const [fontsBefore = '', fontsAfter = ''] = text('converterFontsSource').split(
   '{link}',
 );
+// The plain-language guide to ASCII, Unicode and encoding lives in the public mlr repository, in both
+// languages. The message has a {link} placeholder where the link's label goes.
+const textBasicsRepo = 'https://github.com/winmetta/mlr/blob/main/docs/';
+const textBasicsHref =
+  textBasicsRepo + (locale === 'my' ? 'my/text-basics.md' : 'text-basics.md');
+const [learnBefore = '', learnAfter = ''] =
+  text('converterLearnMore').split('{link}');
 ---
 
 <MiniAppShell
@@ -94,6 +101,13 @@ const [fontsBefore = '', fontsAfter = ''] = text('converterFontsSource').split(
     <div>
       <TextConverterIsland client:load labels={labels} />
     </div>
+    <p class="mini-help">
+      {learnBefore}
+      <a href={textBasicsHref} rel="noopener">
+        {text('converterLearnMoreLink')}
+      </a>
+      {learnAfter}
+    </p>
     <p class="mini-help">
       {builtParts.map((part) =>
         part === '{wrapper}' ? (
