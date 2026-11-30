@@ -733,6 +733,34 @@ select.bell-field {
 .bell-wake > span {
   min-width: 0;
 }
+/* A help toggle: only the symbol, no frame, so it does not look like an action button. */
+.bell-help-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-inline-start: auto;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--bell-quiet);
+  cursor: pointer;
+}
+.bell-help-icon[aria-expanded='true'] {
+  background: var(--bell-selected);
+  color: var(--bell-accent);
+}
+/* The note has its own cross, like Bells Settings, and keeps its text clear of it. */
+.bell-help-note > p {
+  margin: 0;
+  padding-inline-end: 40px;
+}
+@media (hover: hover) {
+  .bell-help-icon:hover {
+    color: var(--bell-accent);
+  }
+}
 .bell-button--danger,
 .bell-button--danger:not(:disabled):hover {
   color: var(--danger);

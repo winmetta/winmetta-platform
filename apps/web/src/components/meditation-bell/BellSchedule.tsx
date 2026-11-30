@@ -32,9 +32,11 @@ import { sounds } from '../../lib/meditation-bell/sounds';
 import { fill, type Labels } from './labels';
 import {
   BackIcon,
+  ClearIcon,
   DownloadIcon,
   PlusIcon,
   UploadIcon,
+  HelpIcon,
   StopIcon,
   VolumeIcon,
 } from './icons';
@@ -460,6 +462,7 @@ export default function BellSchedule({
   const [day, setDay] = useState<Day>('Mon');
   const [screen, setScreen] = useState<Screen>({ kind: 'list' });
   const [askWake, setAskWake] = useState(false);
+  const [wakeHelp, setWakeHelp] = useState(false);
   const requestedStorage = useRef(false);
   const { week, on } = bell.schedule;
   const [now, setNow] = useState(() => Date.now());
@@ -661,7 +664,36 @@ export default function BellSchedule({
           {keepAwake ? labels.bellScheduleOn : labels.bellOff}
         </button>
         <span id="bell-wake-label">{labels.bellScheduleWake}</span>
+        <button
+          type="button"
+          id="bell-wake-help-toggle"
+          className="bell-help-icon"
+          aria-label={labels.bellWakeHelpLabel}
+          aria-expanded={wakeHelp}
+          aria-controls="bell-wake-help"
+          onClick={() => setWakeHelp((open) => !open)}
+        >
+          <HelpIcon />
+        </button>
       </div>
+      {wakeHelp && (
+        <div className="bell-panel bell-help-note">
+          <p className="bell-schedule-hint" id="bell-wake-help">
+            {labels.bellWakeHelp}
+          </p>
+          <button
+            type="button"
+            className="bell-panel-close"
+            aria-label={labels.bellCloseSettings}
+            onClick={() => {
+              setWakeHelp(false);
+              document.getElementById('bell-wake-help-toggle')?.focus();
+            }}
+          >
+            <ClearIcon />
+          </button>
+        </div>
+      )}
       <p className="bell-schedule-hint">{labels.bellScheduleBackup}</p>
       <KeepAwakeDialog
         labels={labels}

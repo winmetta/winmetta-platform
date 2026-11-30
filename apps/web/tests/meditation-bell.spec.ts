@@ -799,3 +799,27 @@ test('the app reopens on the tab you left it on', async ({ page }) => {
     page.getByRole('button', { name: 'Timer', exact: true }).first(),
   ).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('the help icon beside Keep screen on explains it, and closes again', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: /^Schedule/ }).click();
+  const help = page.getByRole('button', { name: 'What is this?' });
+  await expect(help).toHaveAttribute('aria-expanded', 'false');
+  await help.click();
+  await expect(help).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#bell-wake-help')).toContainText(
+    'screen stays awake',
+  );
+  // The note has its own cross, and the icon can close it too.
+  await page
+    .locator('.bell-help-note')
+    .getByRole('button', { name: 'Close' })
+    .click();
+  await expect(page.locator('#bell-wake-help')).toHaveCount(0);
+  await expect(help).toBeFocused();
+  await help.click();
+  await help.click();
+  await expect(page.locator('#bell-wake-help')).toHaveCount(0);
+});

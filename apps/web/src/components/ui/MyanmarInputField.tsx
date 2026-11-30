@@ -2,6 +2,7 @@
 // Zawgyi or Win Innwa keys, shows what it did, and hands the app Unicode. The typing method is the
 // site-wide setting (lib/input-method.ts), so a Win Innwa typist chooses once. Nothing typed is
 // sent anywhere; only fixed event labels reach the tracker (lib/myanmar-input-events.ts).
+import { CloseIcon } from '../icons';
 import {
   useCallback,
   useEffect,
@@ -414,12 +415,14 @@ function MethodChoice({
   };
   const [open, setOpen] = useState(false);
   const helpId = useId();
+  const infoButton = useRef<HTMLButtonElement>(null);
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="mini-help flex shrink-0 items-center gap-1">
           {labels.method}
           <button
+            ref={infoButton}
             type="button"
             className="mini-info"
             aria-label={labels.help.button}
@@ -445,32 +448,45 @@ function MethodChoice({
         </div>
       </div>
       {open && (
-        <dl className="mini-info-panel" id={helpId}>
-          {methods.map((method) => (
-            <div key={method}>
-              <dt>{names[method]}</dt>
-              <dd>
-                {helps[method]}
-                {/* Each letter in its own box: the typed order shows even where a font would hide a lone ေ. */}
-                {method === 'auto-correct' && (
-                  <>
-                    {' '}
-                    {labels.help.example}{' '}
-                    <span
-                      lang="my"
-                      translate="no"
-                      className="whitespace-nowrap"
-                    >
-                      <span className="inline-block">{'\u1031'}</span> +{' '}
-                      <span className="inline-block">{'\u1010'}</span> →{' '}
-                      <span className="inline-block">{'\u1010\u1031'}</span>
-                    </span>
-                  </>
-                )}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <div className="mini-info-panel">
+          <button
+            type="button"
+            className="mini-info-close"
+            aria-label={labels.help.close}
+            onClick={() => {
+              setOpen(false);
+              infoButton.current?.focus();
+            }}
+          >
+            <CloseIcon />
+          </button>
+          <dl id={helpId}>
+            {methods.map((method) => (
+              <div key={method}>
+                <dt>{names[method]}</dt>
+                <dd>
+                  {helps[method]}
+                  {/* Each letter in its own box: the typed order shows even where a font would hide a lone ေ. */}
+                  {method === 'auto-correct' && (
+                    <>
+                      {' '}
+                      {labels.help.example}{' '}
+                      <span
+                        lang="my"
+                        translate="no"
+                        className="whitespace-nowrap"
+                      >
+                        <span className="inline-block">{'\u1031'}</span> +{' '}
+                        <span className="inline-block">{'\u1010'}</span> →{' '}
+                        <span className="inline-block">{'\u1010\u1031'}</span>
+                      </span>
+                    </>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       )}
     </div>
   );
