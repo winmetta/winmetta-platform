@@ -18,9 +18,15 @@ const port = Number(process.env.DICTIONARY_STUB_PORT ?? DICTIONARY_PORT);
 
 createServer(async (req, res) => {
   const headers = { 'Access-Control-Allow-Origin': '*' };
-  const requested = path.normalize(
-    decodeURIComponent(new URL(req.url, 'http://x').pathname),
-  );
+  let requested;
+  try {
+    requested = path.normalize(
+      decodeURIComponent(new URL(req.url, 'http://x').pathname),
+    );
+  } catch {
+    res.writeHead(400, headers).end();
+    return;
+  }
   const file = path.join(root, requested);
   if (file !== root && !file.startsWith(root + path.sep)) {
     res.writeHead(403, headers).end();
