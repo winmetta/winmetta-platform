@@ -79,6 +79,34 @@ test('recent words come back after a reload and clearing them asks first', async
   await expect(recent).toBeHidden();
 });
 
+test('a long history shows three lines and can be expanded and folded', async ({
+  page,
+}) => {
+  test.skip(live, SAMPLES);
+  const words = Array.from({ length: 60 }, (_, i) => `ဓမ္မ${i}`);
+  await page.addInitScript((list) => {
+    localStorage.setItem(
+      'winmetta.pali-dictionary.history',
+      JSON.stringify(list),
+    );
+  }, words);
+  await open(page);
+  const recent = page.getByRole('group', { name: 'Recent:' });
+  const more = recent.getByRole('button', { name: 'Show all 60' });
+  await expect(more).toHaveAttribute('aria-expanded', 'false');
+  const height = async () =>
+    (await recent.locator('.mini-history__words').boundingBox())!.height;
+  const folded = await height();
+  expect(folded).toBeLessThanOrEqual(124);
+  await more.click();
+  await expect(
+    recent.getByRole('button', { name: 'Show fewer' }),
+  ).toHaveAttribute('aria-expanded', 'true');
+  expect(await height()).toBeGreaterThan(folded);
+  await recent.getByRole('button', { name: 'Show fewer' }).click();
+  expect(await height()).toBeLessThanOrEqual(124);
+});
+
 test('Win Innwa typing: Shift+F stacks, and the word is found', async ({
   page,
 }) => {

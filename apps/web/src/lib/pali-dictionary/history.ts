@@ -3,7 +3,7 @@
 import { z } from 'zod';
 
 export const historyKey = 'winmetta.pali-dictionary.history';
-export const HISTORY_LIMIT = 12;
+export const HISTORY_LIMIT = 100;
 
 const schema = z.array(z.string());
 

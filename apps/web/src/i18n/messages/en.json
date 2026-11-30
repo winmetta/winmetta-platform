@@ -677,6 +677,8 @@
   "paliDictAlso": "Also matches",
   "paliDictRecent": "Recent:",
   "paliDictClearHistory": "Clear history",
+  "paliDictHistoryMore": "Show all {count}",
+  "paliDictHistoryLess": "Show fewer",
   "paliDictClearHistoryAsk": "Clear your recent words?",
   "paliDictClearHistoryYes": "Clear",
   "paliDictClearHistoryNo": "Cancel",

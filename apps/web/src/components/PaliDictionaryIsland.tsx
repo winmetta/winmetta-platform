@@ -1,6 +1,13 @@
 // The Pāḷi Dictionary page (docs/pali-dictionary.md §2). The typed word goes only to the lookup,
 // never to the analytics tracker; events carry fixed values (lib/pali-dictionary/events.ts).
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import { CheckIcon, ShareIcon } from './icons';
 import MyanmarInputField, { type InputChange } from './ui/MyanmarInputField';
 import { track } from '../lib/analytics';
@@ -70,6 +77,8 @@ export interface Labels {
   also: string;
   recent: string;
   clearHistory: string;
+  historyMore: string;
+  historyLess: string;
   clearHistoryAsk: string;
   clearHistoryYes: string;
   clearHistoryNo: string;
@@ -98,12 +107,6 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
   const [copied, setCopied] = useState(false);
   // Read after mount, so the server-rendered page and the first client render match.
   const [history, setHistory] = useState<string[]>([]);
-  const [confirmingClear, setConfirmingClear] = useState(false);
-  const cancelClear = useRef<HTMLButtonElement>(null);
-  // The safe answer takes focus, so Enter cannot clear the list by accident.
-  useEffect(() => {
-    if (confirmingClear) cancelClear.current?.focus();
-  }, [confirmingClear]);
   useEffect(() => setHistory(readHistory()), []);
   const latest = useRef(0);
   const lastQuery = useRef('');
@@ -174,7 +177,6 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
   const forgetHistory = () => {
     writeHistory([]);
     setHistory([]);
-    setConfirmingClear(false);
   };
 
   const useWord = (word: string, kind: 'related' | 'alternate') => {
@@ -240,85 +242,37 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
             </div>
           }
         />
-        {(change?.raw ?? '') === '' && state.phase === 'empty' && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mini-help">{labels.examples}</span>
-            {EXAMPLES.map((word) => (
-              <button
-                key={word}
-                type="button"
-                className="mini-button mini-button--small"
-                lang="my"
-                translate="no"
-                onClick={() => {
-                  send(events.example());
-                  fillBox(word);
-                }}
-              >
-                {word}
-              </button>
-            ))}
-          </div>
-        )}
-        {history.length > 0 && (
-          <div
-            className="mini-history grid gap-2"
-            role="group"
-            aria-label={labels.recent}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="mini-help">{labels.recent}</span>
-              {confirmingClear ? (
-                <span
-                  className="flex flex-wrap items-center gap-2"
-                  role="group"
-                  aria-label={labels.clearHistoryAsk}
-                >
-                  <button
-                    type="button"
-                    className="mini-button mini-button--small mini-button--danger"
-                    onClick={forgetHistory}
-                  >
-                    {labels.clearHistoryYes}
-                  </button>
-                  <button
-                    type="button"
-                    className="mini-button mini-button--small"
-                    ref={cancelClear}
-                    onClick={() => setConfirmingClear(false)}
-                  >
-                    {labels.clearHistoryNo}
-                  </button>
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  className="mini-button mini-button--small mini-button--quiet"
-                  onClick={() => setConfirmingClear(true)}
-                >
-                  {labels.clearHistory}
-                </button>
-              )}
-            </div>
+        {history.length === 0 &&
+          (change?.raw ?? '') === '' &&
+          state.phase === 'empty' && (
             <div className="flex flex-wrap items-center gap-2">
-              {history.map((word) => (
+              <span className="mini-help">{labels.examples}</span>
+              {EXAMPLES.map((word) => (
                 <button
                   key={word}
                   type="button"
-                  className="mini-button mini-button--small mini-button--chip"
+                  className="mini-button mini-button--small"
                   lang="my"
                   translate="no"
                   onClick={() => {
+                    send(events.example());
                     fillBox(word);
-                    void run(word, word, null);
                   }}
                 >
                   {word}
                 </button>
               ))}
             </div>
-          </div>
-        )}
+          )}
+        <RecentWords
+          words={history}
+          labels={labels}
+          onPick={(word) => {
+            fillBox(word);
+            void run(word, word, null);
+          }}
+          onClear={forgetHistory}
+        />
       </form>
 
       <div
@@ -349,6 +303,116 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
           />
         )}
       </div>
+    </div>
+  );
+}
+
+/** The words looked up before, in a box of their own: three lines at first, all of them on request. */
+function RecentWords({
+  words,
+  labels,
+  onPick,
+  onClear,
+}: {
+  words: string[];
+  labels: Labels;
+  onPick: (word: string) => void;
+  onClear: () => void;
+}) {
+  const [confirmingClear, setConfirmingClear] = useState(false);
+  const cancelClear = useRef<HTMLButtonElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [overflowing, setOverflowing] = useState(false);
+  const chipsRef = useRef<HTMLDivElement>(null);
+  const chipsId = useId();
+  useEffect(() => {
+    const measure = () => {
+      const box = chipsRef.current;
+      if (box && !expanded) setOverflowing(box.scrollHeight > box.clientHeight);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [words, expanded]);
+  // The safe answer takes focus, so Enter cannot clear the list by accident.
+  useEffect(() => {
+    if (confirmingClear) cancelClear.current?.focus();
+  }, [confirmingClear]);
+  if (words.length === 0) return null;
+  return (
+    <div
+      className="mini-history grid gap-2"
+      role="group"
+      aria-label={labels.recent}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="mini-help">{labels.recent}</span>
+        {confirmingClear ? (
+          <span
+            className="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label={labels.clearHistoryAsk}
+          >
+            <button
+              type="button"
+              className="mini-button mini-button--small mini-button--danger"
+              onClick={() => {
+                setConfirmingClear(false);
+                onClear();
+              }}
+            >
+              {labels.clearHistoryYes}
+            </button>
+            <button
+              type="button"
+              className="mini-button mini-button--small"
+              ref={cancelClear}
+              onClick={() => setConfirmingClear(false)}
+            >
+              {labels.clearHistoryNo}
+            </button>
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="mini-button mini-button--small mini-button--quiet"
+            onClick={() => setConfirmingClear(true)}
+          >
+            {labels.clearHistory}
+          </button>
+        )}
+      </div>
+      <div
+        id={chipsId}
+        ref={chipsRef}
+        className={`mini-history__words flex flex-wrap items-center gap-2${expanded ? ' mini-history__words--open' : ''}`}
+      >
+        {words.map((word) => (
+          <button
+            key={word}
+            type="button"
+            className="mini-button mini-button--small mini-button--chip"
+            lang="my"
+            translate="no"
+            onClick={() => onPick(word)}
+          >
+            {word}
+          </button>
+        ))}
+      </div>
+      {(overflowing || expanded) && (
+        <button
+          type="button"
+          className="mini-button mini-button--small mini-button--quiet justify-self-start"
+          aria-expanded={expanded}
+          aria-controls={chipsId}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded
+            ? labels.historyLess
+            : labels.historyMore.replace('{count}', String(words.length))}
+        </button>
+      )}
     </div>
   );
 }

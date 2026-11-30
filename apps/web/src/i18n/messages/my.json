@@ -677,6 +677,8 @@
   "paliDictAlso": "ဤစကားလုံးများလည်း ကိုက်ညီသည်",
   "paliDictRecent": "မကြာသေးမီက ရှာထားသည် -",
   "paliDictClearHistory": "မှတ်တမ်းဖျက်မည်",
+  "paliDictHistoryMore": "အားလုံးပြမည် ({count})",
+  "paliDictHistoryLess": "လျှော့ပြမည်",
   "paliDictClearHistoryAsk": "မကြာသေးမီက ရှာထားသည်များကို ဖျက်မလား။",
   "paliDictClearHistoryYes": "ဖျက်မည်",
   "paliDictClearHistoryNo": "မဖျက်တော့ပါ",
