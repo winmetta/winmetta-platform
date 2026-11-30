@@ -18,6 +18,16 @@ describe('bookLink', () => {
     expect(decodeURIComponent(link)).toContain('၁၁ (ဓ).pdf#page=123');
   });
 
+  it('opens the guide at the right page for volumes 1 and 2', () => {
+    // Printed page 130 of volume 1 is PDF page 150; printed page 698 of volume 2 is PDF page 712.
+    expect(
+      decodeURIComponent(bookLink(BASE, 'pitaka-lamnyun', '01', 130)!),
+    ).toContain('၁.pdf#page=150');
+    expect(
+      decodeURIComponent(bookLink(BASE, 'pitaka-lamnyun', '02', 698)!),
+    ).toContain('၂.pdf#page=712');
+  });
+
   it('gives nothing for a page past the end of the PDF', () => {
     expect(bookLink(BASE, 'tipitaka-abhidhana', '11', 690)).toBeNull();
     expect(bookLink(BASE, 'tipitaka-abhidhana', '11', 689)).not.toBeNull();
@@ -29,8 +39,6 @@ describe('bookLink', () => {
     expect(bookLink(BASE, 'tipitaka-abhidhana', '22', 5)).toBeNull();
     expect(bookLink(BASE, 'tipitaka-abhidhana', '07', 5)).toBeNull();
     expect(bookLink(BASE, 'pitaka-lamnyun', '09', 374)).toBeNull();
-    // Volumes 1 and 2 wait until their page offset is checked.
-    expect(bookLink(BASE, 'pitaka-lamnyun', '01', 10)).toBeNull();
     expect(bookLink(BASE, 'pitaka-lamnyun', '03', undefined)).toBeNull();
     expect(bookLink(BASE, 'pitaka-lamnyun', undefined, 374)).toBeNull();
   });
