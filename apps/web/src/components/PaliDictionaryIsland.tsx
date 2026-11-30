@@ -16,6 +16,7 @@ import { copyText } from '../lib/clipboard';
 import { readInputSetting } from '../lib/input-method';
 import type { InputLabels } from '../lib/myanmar-input-view';
 import {
+  type Entry,
   LookupError,
   type LookupResponse,
 } from '../lib/pali-dictionary/contract';
@@ -26,6 +27,8 @@ import {
   readHistory,
   writeHistory,
 } from '../lib/pali-dictionary/history';
+import { bookLink } from '../lib/pali-dictionary/books';
+import { queryOf, withQuery } from '../lib/pali-dictionary/url';
 import { appendWord } from '../lib/pali-dictionary/selection';
 import {
   EXAMPLES,
@@ -77,6 +80,9 @@ export interface Labels {
   page: string;
   ocr: string;
   also: string;
+  indexOnly: string;
+  /** Has a {page} placeholder. */
+  openBook: string;
   selectHint: string;
   addToBox: string;
   replaceBox: string;
@@ -104,7 +110,14 @@ export interface Labels {
 
 const send = (event: events.DictionaryEvent) => track(event.name, event.data);
 
-export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
+export default function PaliDictionaryIsland({
+  labels,
+  bookBase,
+}: {
+  labels: Labels;
+  /** The Dhamma Library's file address, for links to a book's page. */
+  bookBase: string;
+}) {
   const [state, dispatch] = useReducer(reduce, initialState);
   const [change, setChange] = useState<InputChange | null>(null);
   const [fill, setFill] = useState<{ raw: string; seq: number } | null>(null);
@@ -135,6 +148,9 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
     async (query: string, raw: string, result: InputChange | null) => {
       const id = ++latest.current;
       lastQuery.current = query;
+      // The word goes into the address, so a refresh or a bookmark opens this answer.
+      const next = withQuery(location.href, query);
+      if (next) window.history.pushState(null, '', next);
       dispatch({ type: 'start', query });
       const method = readInputSetting().method;
       try {
@@ -167,18 +183,30 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
     if (query) void run(query, change?.raw ?? '', change);
   };
 
-  // A shared link: /…/pali-dictionary/?q=ဓမ္မ fills the box and looks the word up.
-  useEffect(() => {
-    const q = new URLSearchParams(location.search).get('q')?.trim();
-    if (!q) return;
-    fillBox(q);
-    void run(q, q, null);
-  }, [fillBox, run]);
-
-  const clear = () => {
+  const reset = useCallback(() => {
     latest.current++;
     dispatch({ type: 'clear' });
     setFill((previous) => ({ raw: '', seq: (previous?.seq ?? 0) + 1 }));
+  }, []);
+
+  // The address decides what is shown: /…/pali-dictionary/?q=ဓမ္မ fills the box and looks the word up, on
+  // arrival and again when the reader goes back or forward through earlier lookups.
+  useEffect(() => {
+    const show = () => {
+      const q = queryOf(location.search);
+      if (!q) return reset();
+      fillBox(q);
+      void run(q, q, null);
+    };
+    if (queryOf(location.search)) show();
+    window.addEventListener('popstate', show);
+    return () => window.removeEventListener('popstate', show);
+  }, [fillBox, run, reset]);
+
+  const clear = () => {
+    reset();
+    const next = withQuery(location.href, '');
+    if (next) window.history.replaceState(null, '', next);
   };
 
   const forgetHistory = () => {
@@ -312,6 +340,7 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
             groups={groups}
             filter={state.filter}
             labels={labels}
+            bookBase={bookBase}
             copied={copied}
             onFilter={(sourceId) => {
               send(events.filter(sourceId ? 'one' : 'all'));
@@ -447,6 +476,7 @@ function RecentWords({
             : labels.historyMore.replace('{count}', String(words.length))}
         </button>
       )}
+      <p className="mini-help">{labels.selectHint}</p>
     </div>
   );
 }
@@ -504,6 +534,55 @@ function Problem({
   );
 }
 
+/** An entry's text; or, for an index entry that has none, a note and a link to the book's page when it is in the library. */
+function EntryText({
+  entry,
+  labels,
+  bookBase,
+}: {
+  entry: Entry;
+  labels: Labels;
+  bookBase: string;
+}) {
+  if (entry.definitionText.trim()) return <p>{entry.definitionText}</p>;
+  const link = bookLink(
+    bookBase,
+    entry.sourceId,
+    entry.volumeCode,
+    entry.printedPage,
+  );
+  return (
+    <div className="mini-notice grid gap-1">
+      <p>{labels.indexOnly}</p>
+      {link && (
+        <a
+          className="mini-link justify-self-start"
+          href={link}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {labels.openBook.replace('{page}', String(entry.printedPage))}
+        </a>
+      )}
+    </div>
+  );
+}
+
+/** "Volume 03 · page 374", a link to the book at that page when the book is in the library. */
+function PlaceText({ text, href }: { text: string; href: string | null }) {
+  if (!href) return <>{text}</>;
+  return (
+    <a
+      className="underline"
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {text}
+    </a>
+  );
+}
+
 type Groups = ReturnType<typeof visibleGroups>;
 
 function Results({
@@ -511,6 +590,7 @@ function Results({
   groups,
   filter,
   labels,
+  bookBase,
   copied,
   onFilter,
   onRelated,
@@ -520,6 +600,7 @@ function Results({
   groups: Groups;
   filter: string | null;
   labels: Labels;
+  bookBase: string;
   copied: boolean;
   onFilter: (sourceId: string | null) => void;
   onRelated: (word: string) => void;
@@ -594,7 +675,15 @@ function Results({
             >
               <h3 className="font-semibold">{title(entry.sourceId)}</h3>
               <p className="mini-help">
-                {place(entry.volumeCode, entry.printedPage)}
+                <PlaceText
+                  text={place(entry.volumeCode, entry.printedPage)}
+                  href={bookLink(
+                    bookBase,
+                    entry.sourceId,
+                    entry.volumeCode,
+                    entry.printedPage,
+                  )}
+                />
                 {entry.quality === 'ocr' && (
                   <>
                     {' '}
@@ -606,7 +695,7 @@ function Results({
               {entry.etymology && (
                 <p className="mini-help">{entry.etymology}</p>
               )}
-              <p>{entry.definitionText}</p>
+              <EntryText entry={entry} labels={labels} bookBase={bookBase} />
             </article>
           ))}
         </section>
@@ -639,7 +728,6 @@ function Results({
           {copied ? labels.shared : labels.share}
         </button>
       </div>
-      <p className="mini-help">{labels.selectHint}</p>
       <details className="mini-panel">
         <summary>{labels.sources}</summary>
         <ul className="grid gap-2 pt-2">

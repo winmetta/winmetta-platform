@@ -12,6 +12,7 @@ import { localeCodes, type Locale } from '../../../../i18n/locales';
 import { t, type MessageKey } from '../../../../i18n/messages';
 import { inputLabels } from '../../../../lib/myanmar-input-view';
 import { miniAppBySlug } from '../../../../lib/mini-apps';
+import { libraryCdnBase } from '../../../../lib/site';
 export function getStaticPaths() {
   return localeCodes.map((locale) => ({
     params: { locale },
@@ -44,6 +45,8 @@ const labels: Labels = {
   page: text('paliDictPage'),
   ocr: text('paliDictOcr'),
   also: text('paliDictAlso'),
+  indexOnly: text('paliDictIndexOnly'),
+  openBook: text('paliDictOpenBook'),
   selectHint: text('paliDictSelectHint'),
   addToBox: text('paliDictAddToBox'),
   replaceBox: text('paliDictReplaceBox'),
@@ -82,7 +85,11 @@ const labels: Labels = {
     </noscript>
     {/* An island renders as `display: contents`: a wrapper gives it the page's vertical spacing. */}
     <div>
-      <PaliDictionaryIsland client:load labels={labels} />
+      <PaliDictionaryIsland
+        client:load
+        labels={labels}
+        bookBase={libraryCdnBase}
+      />
     </div>
   </div>
 </MiniAppShell>

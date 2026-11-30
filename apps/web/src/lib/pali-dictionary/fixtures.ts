@@ -13,6 +13,12 @@ export const sources: readonly SourceMeta[] = [
     licenseId: 'sample',
     attribution: 'Placeholder attribution for a licence that needs one.',
   },
+  // The real id of an index-only source, so the sample shows the note and the link to the book's page.
+  {
+    sourceId: 'pitaka-lamnyun',
+    title: 'Sample guide (index only)',
+    licenseId: 'sample',
+  },
 ];
 
 const text = (n: number) =>
@@ -48,7 +54,7 @@ export interface SampleWord {
   entries: Entry[];
 }
 
-/** Twelve headwords: one source, several sources, an OCR row, near words for prefix matches. */
+/** Thirteen headwords: one source, several sources, an OCR row, an index-only entry, near words for prefix matches. */
 export const words: readonly SampleWord[] = [
   {
     headword: 'ဓမ္မ',
@@ -69,5 +75,18 @@ export const words: readonly SampleWord[] = [
   { headword: 'ဥပါဒါန', headwordIast: 'upādāna', entries: [a(15)] },
   { headword: 'ကမ္မ', headwordIast: 'kamma', entries: [a(16), b(17), c(18)] },
   { headword: 'သီလ', headwordIast: 'sīla', entries: [a(19)] },
+  {
+    headword: 'ပိဋက',
+    headwordIast: 'piṭaka',
+    entries: [
+      {
+        ...a(22),
+        sourceId: 'pitaka-lamnyun',
+        definitionText: '',
+        volumeCode: '03',
+        printedPage: 374,
+      },
+    ],
+  },
   { headword: 'နိဗ္ဗာန', headwordIast: 'nibbāna', entries: [a(20), b(21)] },
 ];

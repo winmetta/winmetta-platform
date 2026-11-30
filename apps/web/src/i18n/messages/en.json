@@ -675,6 +675,8 @@
   "paliDictPage": "Page {page}",
   "paliDictOcr": "Read by OCR",
   "paliDictAlso": "Also matches",
+  "paliDictIndexOnly": "This book has no definition for this word. It lists where the topic is found.",
+  "paliDictOpenBook": "Open the book at page {page}",
   "paliDictSelectHint": "Select any word in an answer to look it up, add it to the box or replace the box with it.",
   "paliDictAddToBox": "Add to box",
   "paliDictReplaceBox": "Replace",
@@ -696,5 +698,5 @@
   "paliDictRetry": "Try again",
   "paliDictTooLong": "That is too long for one word. Type a single word.",
   "paliDictKeyMismatch": "The dictionary data does not match this page. Please try again later.",
-  "privacyDictionaryAnalytics": "The word you look up in the Pāḷi Dictionary is sent to the dictionary to find its meaning, and is not stored. The typing method you choose and your recent Pāḷi Dictionary words are saved on this device only; you can clear the words from the page. When analytics is enabled, we count Pāḷi Dictionary feature use, such as that a word was looked up, whether anything was found and how many dictionaries answered. Word length is grouped into ranges. Analytics never receives the word you type, what was found or which dictionaries answered."
+  "privacyDictionaryAnalytics": "The word you look up in the Pāḷi Dictionary is sent to the dictionary to find its meaning, and is not stored there. The page address also carries the word (?q=), so your browser history and any link you copy or bookmark contain it. The typing method you choose and your recent Pāḷi Dictionary words are saved on this device only; you can clear the words from the page. When analytics is enabled, we count Pāḷi Dictionary feature use, such as that a word was looked up, whether anything was found and how many dictionaries answered. Word length is grouped into ranges. Analytics never receives the word you type, what was found or which dictionaries answered."
 }

@@ -287,6 +287,15 @@
   font-weight: 650;
 }
 
+.mini-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--mini-accent);
+  font-weight: 650;
+  text-decoration: underline;
+}
+
 .mini-actions-row {
   padding-top: 12px;
   border-top: 1px solid var(--mini-line);

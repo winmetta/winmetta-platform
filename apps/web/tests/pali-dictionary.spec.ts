@@ -145,6 +145,54 @@ test('selecting a word in an answer offers to look it up or put it in the box', 
   await expect(page.getByRole('toolbar')).toBeHidden();
 });
 
+test('an index entry has a note and a link to the book at that page', async ({
+  page,
+}) => {
+  test.skip(live, SAMPLES);
+  await open(page);
+  await page.locator('#dictionary-input').fill('ပိဋက');
+  await lookUp(page);
+  await expect(
+    page.getByText('This book has no definition for this word.'),
+  ).toBeVisible();
+  const link = page.getByRole('link', { name: 'Open the book at page 374' });
+  // The note holds the link, and the volume and page line is a link to the same page.
+  await expect(
+    page.locator('.mini-notice').getByRole('link', { name: /Open the book/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Volume 03 · page 374' }),
+  ).toHaveAttribute('href', /\.pdf#page=374$/);
+  await expect(link).toHaveAttribute('href', /\.pdf#page=374$/);
+  await expect(link).toHaveAttribute('target', '_blank');
+});
+
+test('a lookup puts the word in the address, which reopens it and follows back and forward', async ({
+  page,
+}) => {
+  test.skip(live, SAMPLES);
+  await open(page);
+  const word = (q: string) => `q=${encodeURIComponent(q)}`;
+  await page.locator('#dictionary-input').fill('ဓမ္မ');
+  await lookUp(page);
+  await expect(page).toHaveURL(new RegExp(word('ဓမ္မ')));
+  await page.locator('#dictionary-input').fill('ဗုဒ္ဓ');
+  await lookUp(page);
+  await expect(page).toHaveURL(new RegExp(word('ဗုဒ္ဓ')));
+  await page.reload();
+  await expect(
+    page.getByRole('heading', { name: 'ဗုဒ္ဓ', level: 2, exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('#dictionary-input')).toHaveValue('ဗုဒ္ဓ');
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(word('ဓမ္မ')));
+  await expect(
+    page.getByRole('heading', { name: 'ဓမ္မ', level: 2, exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect(page).not.toHaveURL(/q=/);
+});
+
 test('Win Innwa typing: Shift+F stacks, and the word is found', async ({
   page,
 }) => {
