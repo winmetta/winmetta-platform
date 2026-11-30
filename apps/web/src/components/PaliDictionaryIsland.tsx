@@ -28,6 +28,7 @@ import {
   writeHistory,
 } from '../lib/pali-dictionary/history';
 import { bookLink } from '../lib/pali-dictionary/books';
+import { queryOf, withQuery } from '../lib/pali-dictionary/url';
 import { appendWord } from '../lib/pali-dictionary/selection';
 import {
   EXAMPLES,
@@ -147,6 +148,9 @@ export default function PaliDictionaryIsland({
     async (query: string, raw: string, result: InputChange | null) => {
       const id = ++latest.current;
       lastQuery.current = query;
+      // The word goes into the address, so a refresh or a bookmark opens this answer.
+      const next = withQuery(location.href, query);
+      if (next) window.history.pushState(null, '', next);
       dispatch({ type: 'start', query });
       const method = readInputSetting().method;
       try {
@@ -179,18 +183,30 @@ export default function PaliDictionaryIsland({
     if (query) void run(query, change?.raw ?? '', change);
   };
 
-  // A shared link: /…/pali-dictionary/?q=ဓမ္မ fills the box and looks the word up.
-  useEffect(() => {
-    const q = new URLSearchParams(location.search).get('q')?.trim();
-    if (!q) return;
-    fillBox(q);
-    void run(q, q, null);
-  }, [fillBox, run]);
-
-  const clear = () => {
+  const reset = useCallback(() => {
     latest.current++;
     dispatch({ type: 'clear' });
     setFill((previous) => ({ raw: '', seq: (previous?.seq ?? 0) + 1 }));
+  }, []);
+
+  // The address decides what is shown: /…/pali-dictionary/?q=ဓမ္မ fills the box and looks the word up, on
+  // arrival and again when the reader goes back or forward through earlier lookups.
+  useEffect(() => {
+    const show = () => {
+      const q = queryOf(location.search);
+      if (!q) return reset();
+      fillBox(q);
+      void run(q, q, null);
+    };
+    if (queryOf(location.search)) show();
+    window.addEventListener('popstate', show);
+    return () => window.removeEventListener('popstate', show);
+  }, [fillBox, run, reset]);
+
+  const clear = () => {
+    reset();
+    const next = withQuery(location.href, '');
+    if (next) window.history.replaceState(null, '', next);
   };
 
   const forgetHistory = () => {
@@ -460,6 +476,7 @@ function RecentWords({
             : labels.historyMore.replace('{count}', String(words.length))}
         </button>
       )}
+      <p className="mini-help">{labels.selectHint}</p>
     </div>
   );
 }
@@ -535,8 +552,8 @@ function EntryText({
     entry.printedPage,
   );
   return (
-    <div className="grid gap-2">
-      <p className="mini-notice">{labels.indexOnly}</p>
+    <div className="mini-notice grid gap-1">
+      <p>{labels.indexOnly}</p>
       {link && (
         <a
           className="mini-link justify-self-start"
@@ -548,6 +565,21 @@ function EntryText({
         </a>
       )}
     </div>
+  );
+}
+
+/** "Volume 03 · page 374", a link to the book at that page when the book is in the library. */
+function PlaceText({ text, href }: { text: string; href: string | null }) {
+  if (!href) return <>{text}</>;
+  return (
+    <a
+      className="underline"
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {text}
+    </a>
   );
 }
 
@@ -643,7 +675,15 @@ function Results({
             >
               <h3 className="font-semibold">{title(entry.sourceId)}</h3>
               <p className="mini-help">
-                {place(entry.volumeCode, entry.printedPage)}
+                <PlaceText
+                  text={place(entry.volumeCode, entry.printedPage)}
+                  href={bookLink(
+                    bookBase,
+                    entry.sourceId,
+                    entry.volumeCode,
+                    entry.printedPage,
+                  )}
+                />
                 {entry.quality === 'ocr' && (
                   <>
                     {' '}
@@ -688,7 +728,6 @@ function Results({
           {copied ? labels.shared : labels.share}
         </button>
       </div>
-      <p className="mini-help">{labels.selectHint}</p>
       <details className="mini-panel">
         <summary>{labels.sources}</summary>
         <ul className="grid gap-2 pt-2">
