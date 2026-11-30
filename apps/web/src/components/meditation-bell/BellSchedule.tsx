@@ -38,6 +38,7 @@ import {
   StopIcon,
   VolumeIcon,
 } from './icons';
+import { PlayProgress } from './PlayProgress';
 import { usePreview } from './use-preview';
 
 export interface ScheduleConfirmation {
@@ -242,9 +243,12 @@ function BellEditor({
           </div>
           {showError('days')}
         </fieldset>
-        <label className="bell-input-row">
-          {labels.bellScheduleSound}
+        <div className="bell-row">
+          <label htmlFor="bell-schedule-sound">
+            {labels.bellScheduleSound}
+          </label>
           <select
+            id="bell-schedule-sound"
             className="bell-field"
             value={draft.sound}
             onChange={(event) => update({ sound: event.target.value })}
@@ -255,16 +259,27 @@ function BellEditor({
               </option>
             ))}
           </select>
-        </label>
+          <button
+            type="button"
+            className="bell-button"
+            aria-label={`${playing ? labels.bellStop : labels.bellPlay}: ${labels.bellScheduleSound}`}
+            onClick={() =>
+              playing ? stop() : preview('test', draft.sound, draft.rings)
+            }
+          >
+            {playing ? <StopIcon /> : <VolumeIcon />}
+            <span>{playing ? labels.bellStop : labels.bellPlay}</span>
+            {playing && <PlayProgress seconds={playing.seconds} />}
+          </button>
+        </div>
         <div className="bell-input-row">
-          <span id="bell-schedule-rings-label">{labels.bellRings}</span>
           <p className="bell-row-help" id="bell-schedule-rings-help">
             {labels.bellScheduleRingsHelp}
           </p>
           <div
             className="bell-choices"
             role="group"
-            aria-labelledby="bell-schedule-rings-label"
+            aria-label={labels.bellRings}
             aria-describedby="bell-schedule-rings-help"
             data-invalid={error?.field === 'rings' || undefined}
           >
@@ -282,17 +297,7 @@ function BellEditor({
           </div>
           {showError('rings')}
         </div>
-        <button
-          type="button"
-          className="bell-button"
-          onClick={() =>
-            playing ? stop() : preview('test', draft.sound, draft.rings)
-          }
-        >
-          {playing ? <StopIcon /> : <VolumeIcon />}{' '}
-          {playing ? labels.bellStop : labels.bellScheduleTest}
-        </button>
-        <div className="bell-actions">
+        <div className="bell-actions bell-schedule-actions">
           <button type="submit" className="bell-button bell-button--start">
             {labels.bellScheduleSave}
           </button>

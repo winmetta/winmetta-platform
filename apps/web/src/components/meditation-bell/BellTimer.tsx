@@ -40,6 +40,7 @@ import { fill, type Labels } from './labels';
 import { useWeeklyBells } from './use-weekly-bells';
 import { checkpointChange, loadState, saveState } from './storage';
 import { audioIsUnlocked, keepScreenOn, ring, unlockAudio } from './web-player';
+import { PlayProgress } from './PlayProgress';
 import { usePreview, type Playing, type PreviewRole } from './use-preview';
 
 interface Props {
@@ -68,23 +69,13 @@ interface PanelProps {
   preview: (role: PreviewRole, sound: string, rings?: number) => void;
   stop: () => void;
   playing: Playing | undefined;
+  close: () => void;
   change: (
     next: Partial<SoundSettings>,
     role: 'start' | 'end',
     sound: string,
     rings?: number,
   ) => void;
-}
-
-/** A thin bar that fills while a preview sound plays (decorative: the button is disabled meanwhile). */
-function PlayProgress({ seconds }: { seconds: number }) {
-  return (
-    <span
-      className="bell-play-progress"
-      aria-hidden="true"
-      style={{ animationDuration: `${seconds}s` }}
-    />
-  );
 }
 
 function SettingsPanel({
@@ -94,10 +85,19 @@ function SettingsPanel({
   preview,
   stop,
   playing,
+  close,
   change,
 }: PanelProps) {
   return (
     <div id="bell-panel" className="bell-panel">
+      <button
+        type="button"
+        className="bell-panel-close"
+        aria-label={labels.bellCloseSettings}
+        onClick={close}
+      >
+        <ClearIcon />
+      </button>
       <div className="bell-row">
         <label htmlFor="bell-start-sound" className="font-semibold">
           {labels.bellStartBell}
@@ -525,6 +525,18 @@ function BellTimerSession({
   const [now, setNow] = useState(() => Date.now());
   const [notices, setNotices] = useState<Notice[]>([]);
   const [panel, setPanel] = useState(false);
+  const settings = useRef<HTMLDivElement>(null);
+  // The panel opens above the toggle and pushes it down: scroll so every setting is in view.
+  useEffect(() => {
+    if (!panel) return;
+    const reduce = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    settings.current?.scrollIntoView({
+      block: 'end',
+      behavior: reduce ? 'auto' : 'smooth',
+    });
+  }, [panel]);
   const [view, setView] = useState<'timer' | 'schedule'>('timer');
   const [subscreen, setSubscreen] = useState(false);
   const [audioReady, setAudioReady] = useState(audioIsUnlocked);
@@ -1179,7 +1191,7 @@ function BellTimerSession({
             )}
           </button>
           <p className="bell-help">{labels.bellHelp}</p>
-          <div className="bell-settings">
+          <div className="bell-settings" ref={settings}>
             {panel && (
               <SettingsPanel
                 labels={labels}
@@ -1189,10 +1201,15 @@ function BellTimerSession({
                 preview={preview}
                 stop={stop}
                 playing={playing}
+                close={() => {
+                  setPanel(false);
+                  document.getElementById('bell-settings-toggle')?.focus();
+                }}
               />
             )}
             <button
               type="button"
+              id="bell-settings-toggle"
               className="bell-button"
               aria-expanded={panel}
               aria-controls={panel ? 'bell-panel' : undefined}

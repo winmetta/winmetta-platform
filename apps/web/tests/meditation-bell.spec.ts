@@ -690,3 +690,30 @@ test('a sound preview turns Play into Stop, and Stop ends it', async ({
   await stopButton.click();
   await expect(play).toBeVisible();
 });
+
+test('the cross at the top right of Bells Settings closes it', async ({
+  page,
+}) => {
+  await open(page);
+  const toggle = page.getByRole('button', { name: 'Bells Settings' });
+  await toggle.click();
+  await expect(page.locator('#bell-panel')).toBeVisible();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.locator('#bell-panel')).toHaveCount(0);
+  await expect(toggle).toBeFocused();
+});
+
+test('opening Bells Settings scrolls so the whole panel and its toggle are in view', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Bells Settings' }).click();
+  await expect
+    .poll(async () =>
+      page.getByRole('button', { name: 'Bells Settings' }).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top >= 0 && r.bottom <= window.innerHeight;
+      }),
+    )
+    .toBe(true);
+});

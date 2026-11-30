@@ -108,9 +108,37 @@ export function stopPreview(): void {
   for (const listener of previewEndListeners) listener();
 }
 
+/** Quieter than this fraction of a sound's peak counts as silence (about -30 dB). */
+const audibleFloor = 0.03;
+const audibleTails = new WeakMap<AudioBuffer, number>();
+
+/** Seconds from the start of `buffer` until it falls silent: files often end in a long quiet tail. */
+function audibleSeconds(buffer: AudioBuffer): number {
+  const cached = audibleTails.get(buffer);
+  if (cached !== undefined) return cached;
+  let peak = 0;
+  for (let c = 0; c < buffer.numberOfChannels; c++)
+    for (const x of buffer.getChannelData(c))
+      peak = Math.max(peak, Math.abs(x));
+  let last = 0;
+  const floor = peak * audibleFloor;
+  for (let c = 0; c < buffer.numberOfChannels; c++) {
+    const data = buffer.getChannelData(c);
+    for (let i = data.length - 1; i > last; i--) {
+      if (Math.abs(data[i] ?? 0) > floor) {
+        last = i;
+        break;
+      }
+    }
+  }
+  const seconds = Math.max(last / buffer.sampleRate, 0.1);
+  audibleTails.set(buffer, seconds);
+  return seconds;
+}
+
 /**
  * Ring `sound` `times` times, the strikes `ringSpacingSeconds` apart. Resolves with the seconds
- * until it ends. A `preview` ring can be cut short with `stopPreview()`.
+ * until it can no longer be heard (not the silent tail). A `preview` ring can be cut short with `stopPreview()`.
  */
 export async function ring(
   sound: string,
@@ -131,7 +159,8 @@ export async function ring(
   const start = ctx.currentTime + 0.05;
   const offsets = ringOffsets(times);
   const tone: Synth = soundById(sound)?.synth ?? { base: 294, decay: 2.2 };
-  const tail = buffer ? buffer.duration : tone.decay + 0.1;
+  // The synth's strongest partial fades to about -30 dB under half way (45%) through its decay.
+  const tail = buffer ? audibleSeconds(buffer) : tone.decay * 0.45;
   for (const offset of offsets) {
     if (!buffer) {
       synthesize(ctx, tone, start + offset, out);

@@ -195,6 +195,11 @@
   margin-block-start: 16px;
 }
 
+.bell-settings {
+  /* Room under the toggle when opening the panel scrolls it into view. */
+  scroll-margin-block-end: 16px;
+}
+
 .bell-settings .bell-panel {
   justify-self: stretch;
 }
@@ -293,10 +298,38 @@
 }
 
 .bell-panel {
+  position: relative;
   padding: 12px;
   border: 1px solid var(--bell-line);
   border-radius: 13px;
   background: var(--bell-tile);
+}
+
+.bell-panel-close {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--bell-quiet);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .bell-panel-close:hover {
+    background: var(--bell-selected);
+    color: var(--bell-accent);
+  }
+}
+
+/* Keep the first title clear of the close button. */
+.bell-panel > .bell-row:first-of-type > label {
+  padding-inline-end: 40px;
 }
 
 .bell-row {
@@ -465,6 +498,10 @@ select.bell-field {
 .bell-actions .bell-button {
   min-height: 49px;
   padding-inline: 14px;
+}
+/* Set the Save row apart from the Sound and Rings fields above it. */
+.bell-schedule-actions {
+  margin-top: 16px;
 }
 .bell-actions .bell-button--start,
 .bell-actions .bell-button--start:hover {

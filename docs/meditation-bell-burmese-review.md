@@ -81,9 +81,10 @@ Please check meaning, spelling, politeness level and whether a reader who knows 
 | `bellEndBell` | Label of the alarm bell choice | Alarm bell | Alarm bell | English by design | AI, #74 |  |
 | `bellEndBellHelp` | Help line under the alarm bell choice | Rings when the countdown or alarm ends. Also the starting sound for new schedule bells and for Ring now. | Countdown သို့မဟုတ် Alarm ပြီးဆုံးသောအခါ မြည်ပါသည်။ အချိန်ဇယားထဲ ခေါင်းလောင်းအသစ်များနှင့် Ring now အတွက်လည်း ပထမဆုံး အသံအဖြစ် သုံးပါသည်။ | Translated | AI, #76 |  |
 | `bellOff` | "Off" choice for a sound (also in the Schedule form) | Off | Off | English by design | AI, #74 |  |
-| `bellRings` | Label of the ring count choice (also in the Schedule form) | Rings | Rings | English by design | AI, #74 |  |
+| `bellRings` | Label of the ring count choice (in the Schedule form only the screen-reader name) | Rings | Rings | English by design | AI, #74 |  |
 | `bellRingsHelp` | Help line under the ring count choice | How many times the alarm bell strikes each time it rings. Choosing a sound or a count does not play it: press Play to listen. | ခေါင်းလောင်းသံ တစ်ကြိမ်မြည်တိုင်း ထိုးသည့် အကြိမ်အရေအတွက်။ အသံ သို့မဟုတ် အကြိမ်ရေ ရွေးရုံဖြင့် မမြည်ပါ။ နားထောင်ရန် Play ကို နှိပ်ပါ။ | Translated | AI, #76 |  |
 | `bellPlay` | Play button to hear the chosen sound | Play | Play | English by design | AI, #74 |  |
+| `bellCloseSettings` | Close button (cross) at the top right of Bells Settings | Close | Close | English by design | AI |  |
 | `bellStop` | Stop button (also on the Schedule tab) | Stop | Stop | English by design | AI, #76 |  |
 | `bellSoundSoftChime` | Sound name in the sound lists | Soft chime (synth) | Soft chime (synth) | English by design | AI, #76 |  |
 | `bellSoundDeepChime` | Sound name in the sound lists | Deep chime (synth) | Deep chime (synth) | English by design | AI, #76 |  |
@@ -146,7 +147,6 @@ Please check meaning, spelling, politeness level and whether a reader who knows 
 | `bellScheduleEveryDay` | Day shortcut button | Every day | Every day | English by design | AI, #76 |  |
 | `bellScheduleWeekdays` | Day shortcut button | Weekdays | Weekdays | English by design | AI, #76 |  |
 | `bellScheduleSound` | Form label | Sound | Sound | English by design | AI, #76 |  |
-| `bellScheduleTest` | Button to hear the sound | Test sound | Test sound | English by design | AI, #76 |  |
 | `bellScheduleSave` | Save button | Save | Save | English by design | AI, #76 |  |
 | `bellScheduleDelete` | Delete button | Delete | Delete | English by design | AI, #76 |  |
 | `bellScheduleConfirmDelete` | Confirmation before deleting a bell | Delete this bell from all of its days? | ဤခေါင်းလောင်းကို သတ်မှတ်ထားသည့် ရက်အားလုံးမှ ဖျက်မည်လား။ | Translated | AI, #76 |  |

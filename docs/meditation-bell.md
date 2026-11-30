@@ -118,7 +118,7 @@ Alarm uses an alarm-clock icon and a large wall-clock time. An unset alarm shows
 
 A full screen inside the app, with a back arrow.
 
-- **Time** (required), **Label** (optional, up to 40 characters, for example "Walking meditation"), **Days** (one or more, with "Every day" and "Weekdays" shortcuts; the day being viewed is preselected), **Sound** (default: the Timer page's Alarm bell sound), **Rings** (1x to 6x; default: the Alarm bell's count), and **Test sound**.
+- **Time** (required), **Label** (optional, up to 40 characters, for example "Walking meditation"), **Days** (one or more, with "Every day" and "Weekdays" shortcuts; the day being viewed is preselected), **Sound** (default: the Timer page's Alarm bell sound, with a Play button beside it to hear it), and **Rings** (1x to 6x; default: the Alarm bell's count). The Save row sits apart from these fields.
 - **Save / Cancel**, and **Delete** when editing.
 - **Errors:** no time, no day, or a time that already has a bell on one of the chosen days ("A bell at 6:00 AM is already set on Tuesday").
 - Editing a bell may move it to other days; it is saved on every chosen day.
