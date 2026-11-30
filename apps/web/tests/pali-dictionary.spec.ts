@@ -107,6 +107,37 @@ test('a long history shows three lines and can be expanded and folded', async ({
   expect(await height()).toBeLessThanOrEqual(124);
 });
 
+test('selecting a word in an answer offers to look it up or add it to the box', async ({
+  page,
+}) => {
+  test.skip(live, SAMPLES);
+  await open(page);
+  await page.getByRole('button', { name: 'ဓမ္မ', exact: true }).click();
+  await lookUp(page);
+  // The sample definitions are Latin placeholders, so pick the Burmese-script headword.
+  const definition = page.getByRole('heading', { name: 'ဓမ္မ', level: 2 });
+  const select = () =>
+    definition.evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const selection = document.getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+    });
+  await select();
+  const bar = page.getByRole('toolbar');
+  await expect(bar).toBeVisible();
+  await bar.getByRole('button', { name: 'Add to box' }).click();
+  await expect(bar).toBeHidden();
+  await expect(page.locator('#dictionary-input')).toHaveValue('ဓမ္မဓမ္မ');
+  await select();
+  await page
+    .getByRole('toolbar')
+    .getByRole('button', { name: 'Look up' })
+    .click();
+  await expect(page.getByRole('toolbar')).toBeHidden();
+});
+
 test('Win Innwa typing: Shift+F stacks, and the word is found', async ({
   page,
 }) => {

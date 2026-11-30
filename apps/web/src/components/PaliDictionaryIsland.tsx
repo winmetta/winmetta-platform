@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import { CheckIcon, ShareIcon } from './icons';
+import PaliSelectionBar from './PaliSelectionBar';
 import MyanmarInputField, { type InputChange } from './ui/MyanmarInputField';
 import { track } from '../lib/analytics';
 import { copyText } from '../lib/clipboard';
@@ -25,6 +26,7 @@ import {
   readHistory,
   writeHistory,
 } from '../lib/pali-dictionary/history';
+import { appendWord } from '../lib/pali-dictionary/selection';
 import {
   EXAMPLES,
   exampleRaw,
@@ -75,6 +77,9 @@ export interface Labels {
   page: string;
   ocr: string;
   also: string;
+  selectHint: string;
+  addToBox: string;
+  selectionBar: string;
   recent: string;
   clearHistory: string;
   historyMore: string;
@@ -109,6 +114,7 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
   const [history, setHistory] = useState<string[]>([]);
   useEffect(() => setHistory(readHistory()), []);
   const latest = useRef(0);
+  const answers = useRef<HTMLDivElement>(null);
   const lastQuery = useRef('');
 
   const fillBox = useCallback((unicode: string) => {
@@ -183,6 +189,12 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
     send(kind === 'related' ? events.related() : events.retry('other-reading'));
     fillBox(word);
     void run(word, word, null);
+  };
+
+  // A word picked in an answer: look it up now, or add it to the box and carry on typing.
+  const addToBox = (word: string) => {
+    fillBox(appendWord(change?.unicode ?? '', word));
+    document.getElementById('dictionary-input')?.focus();
   };
 
   const share = async () => {
@@ -276,6 +288,7 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
       </form>
 
       <div
+        ref={answers}
         className="grid gap-3"
         role="status"
         aria-live="polite"
@@ -303,6 +316,19 @@ export default function PaliDictionaryIsland({ labels }: { labels: Labels }) {
           />
         )}
       </div>
+      <PaliSelectionBar
+        area={answers}
+        labels={{
+          lookup: labels.lookup,
+          addToBox: labels.addToBox,
+          barLabel: labels.selectionBar,
+        }}
+        onLookup={(word) => {
+          fillBox(word);
+          void run(word, word, null);
+        }}
+        onAdd={addToBox}
+      />
     </div>
   );
 }
@@ -600,6 +626,7 @@ function Results({
           {copied ? labels.shared : labels.share}
         </button>
       </div>
+      <p className="mini-help">{labels.selectHint}</p>
       <details className="mini-panel">
         <summary>{labels.sources}</summary>
         <ul className="grid gap-2 pt-2">

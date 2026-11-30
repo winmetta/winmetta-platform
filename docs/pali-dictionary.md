@@ -227,3 +227,7 @@ The shared field's own events, `input_method_change`, `input_stack_key_change`, 
 ## Recent lookups
 
 The page keeps the last 100 words, three lines at first with a button to show them all or fewer that found something, newest first, under the box as chips (`lib/pali-dictionary/history.ts`; key `winmetta.pali-dictionary.history`, a JSON list of strings in this browser's storage, never sent anywhere and never given to analytics). A chip fills the box and looks the word up again; "Clear history" empties the list. Blocked storage keeps the list for the page view only. The Privacy page paragraph (`privacyDictionaryAnalytics`) says the list stays on the device. The Burmese labels need a reader's review.
+
+## Picking a word in an answer
+
+A reader can select any word in an answer (Burmese-script text only, at most 64 characters, punctuation at the ends trimmed: `lib/pali-dictionary/selection.ts`). A small bar (`PaliSelectionBar.tsx`) appears just under the selection, below it so a phone's own copy menu above it stays clear, with the word and two buttons: **Look up** (fills the box and looks it up) and **Add to box** (adds the word to the end of what is in the box and focuses it, to combine words or edit before looking up). It closes after either, when the selection is cleared or when it leaves the answers. A line under each answer says how. Nothing is sent anywhere and no analytics event is added. The Burmese labels need a reader's review.
