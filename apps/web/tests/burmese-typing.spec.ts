@@ -1,0 +1,121 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// The Burmese Typing mini app (docs/typing-practice.md).
+const PATH = '/en/mini-apps/burmese-typing/';
+
+// Pressing keys before the page has hydrated would be lost, so wait for it.
+async function open(page: Page, path = PATH) {
+  await page.goto(path);
+  await expect(page.locator('[data-ready="true"]')).toBeVisible();
+}
+
+const output = (page: Page) => page.locator('.tp-text');
+
+test('typing on the screen keys turns MLR into Burmese', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'က (k)' }).click();
+  await expect(page.getByRole('button', { name: 'ဟ (h)' })).toHaveClass(
+    /tp-key--next/,
+  );
+  await page.getByRole('button', { name: 'ဟ (h)' }).click();
+  await expect(output(page)).toHaveText('ခ');
+  await page.getByRole('button', { name: /^◌ာ \(a\)$|^ာ \(a\)$/ }).click();
+  await expect(output(page)).toHaveText('ခါ');
+});
+
+test('the physical keyboard types too, and Backspace deletes', async ({
+  page,
+}) => {
+  await open(page);
+  await page.keyboard.type('mya');
+  await expect(output(page)).toHaveText('မျာ');
+  await page.keyboard.press('Backspace');
+  await expect(output(page)).toHaveText('မျ');
+});
+
+test('the detail panel shows the key, and hints can be turned off', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: 'က (k)' }).click();
+  await expect(page.locator('.tp-detail')).toContainText('Keys: k');
+  await expect(page.locator('.tp-detail')).toContainText('k, as in sky');
+  await page.getByRole('switch', { name: /Sound hints/ }).click();
+  await expect(page.locator('.tp-detail')).not.toContainText('as in sky');
+  await page.reload();
+  await expect(page.locator('[data-ready="true"]')).toBeVisible();
+  await expect(
+    page.getByRole('switch', { name: /Sound hints/ }),
+  ).toHaveAttribute('aria-checked', 'false');
+});
+
+test('the key legend is on by default and can be turned off', async ({
+  page,
+}) => {
+  await open(page);
+  const legend = page.locator('.tp-board .tp-legend').first();
+  await expect(legend).toBeVisible();
+  await page.getByRole('switch', { name: /Key legend/ }).click();
+  await expect(legend).toBeHidden();
+});
+
+test('the chart lights up the keys for a letter', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Chart' }).click();
+  await page.getByRole('button', { name: 'ခ (kh)' }).click();
+  await expect(page.locator('.tp-detail')).toContainText('Keys: kh');
+  await expect(page.locator('.tp-key--next')).toHaveCount(2);
+});
+
+test('practice highlights the next key and refuses a wrong one', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Practice' }).click();
+  await expect(page.locator('.tp-target-glyph')).toHaveText('က');
+  await page.getByRole('button', { name: 'ဟ (h)' }).click();
+  await expect(page.getByText('Not that one. Press k.')).toBeVisible();
+  await page.getByRole('button', { name: 'က (k)' }).click();
+  await expect(page.getByText('Got it')).toBeVisible();
+  await expect(page.locator('.tp-target-glyph')).toHaveText('ခ', {
+    timeout: 3000,
+  });
+});
+
+test('counts what is used without sending what is typed', async ({ page }) => {
+  await page.addInitScript(() => {
+    const sent: { name: string; data: unknown }[] = [];
+    (window as unknown as Record<string, unknown>).sentEvents = sent;
+    (window as unknown as Record<string, unknown>).umami = {
+      track: (name: string, data: unknown) => sent.push({ name, data }),
+    };
+  });
+  await open(page);
+  await page.getByRole('button', { name: 'က (k)' }).click();
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await page.getByRole('button', { name: 'Practice' }).click();
+  await page.getByRole('button', { name: 'က (k)' }).click();
+  await expect(page.getByText('Got it')).toBeVisible();
+  const sent = await page.evaluate(
+    () => (window as unknown as { sentEvents: unknown[] }).sentEvents,
+  );
+  const names = sent.map((e) => (e as { name: string }).name);
+  for (const name of [
+    'typing_first_key',
+    'typing_detail',
+    'typing_clear',
+    'typing_tab',
+    'typing_lesson_start',
+    'typing_item_done',
+  ])
+    expect(names, name).toContain(name);
+  expect(JSON.stringify(sent)).not.toMatch(/[က-႟]/u);
+});
+
+test('the page works in Burmese and keeps its title bar', async ({ page }) => {
+  await open(page, '/my/mini-apps/burmese-typing/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'my');
+  await expect(page.locator('[data-mini-bar] h1')).toContainText(
+    'မြန်မာစာ ရိုက်လေ့ကျင့်ရန်',
+  );
+});

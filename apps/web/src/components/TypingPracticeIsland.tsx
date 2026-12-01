@@ -1,0 +1,586 @@
+// The Burmese Typing mini app (docs/typing-practice.md): an on-screen keyboard, a consonant chart and a
+// practice mode for typing Burmese with MLR keys. Everything runs in the browser; what the reader types
+// never leaves it and no event carries it (events.ts).
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { track } from '../lib/analytics';
+import { format } from '../i18n/messages';
+import { chartRows } from '../lib/typing-practice/chart';
+import { MAX_BUFFER, pieces, step } from '../lib/typing-practice/engine';
+import * as events from '../lib/typing-practice/events';
+import { hintFor } from '../lib/typing-practice/hints';
+import {
+  ROWS,
+  face,
+  followers,
+  keyChar,
+  pressFor,
+  pressesFor,
+  type Layer,
+  type Press,
+} from '../lib/typing-practice/layout';
+import {
+  lessonById,
+  lessonIds,
+  target,
+  type LessonId,
+} from '../lib/typing-practice/lessons';
+import {
+  loadSettings,
+  saveSettings,
+  type Settings,
+} from '../lib/typing-practice/settings';
+import { CloseIcon, RetryIcon } from './icons';
+import '../styles/mini-app.css';
+import '../styles/typing-practice.css';
+
+export interface Labels {
+  viewLabel: string;
+  tabKeyboard: string;
+  tabChart: string;
+  tabPractice: string;
+  output: string;
+  outputEmpty: string;
+  backspace: string;
+  clear: string;
+  detailTitle: string;
+  detailEmpty: string;
+  /** Has a {keys} placeholder. */
+  detailKeys: string;
+  /** Has a {keys} placeholder. */
+  detailPartial: string;
+  hintsSetting: string;
+  legendSetting: string;
+  legendHelp: string;
+  switchOn: string;
+  switchOff: string;
+  shift: string;
+  space: string;
+  keyboardLabel: string;
+  chartLabel: string;
+  chartHelp: string;
+  groups: Record<string, string>;
+  lessonLabel: string;
+  lessons: Record<LessonId, string>;
+  target: string;
+  /** Has {done} and {total} placeholders. */
+  progress: string;
+  pressKey: string;
+  /** Has a {key} placeholder. */
+  wrong: string;
+  gotIt: string;
+  lessonDone: string;
+  practiceAgain: string;
+}
+
+type View = 'keyboard' | 'chart' | 'practice';
+const views: readonly View[] = ['keyboard', 'chart', 'practice'];
+
+interface Detail {
+  glyph: string;
+  keys: string;
+  partial: boolean;
+}
+
+const send = (event: events.TypingEvent): void => track(event.name, event.data);
+
+/** Signs sit on a dotted circle so they can be seen alone. */
+const SIGN = /^[ါ-ှ]+$/u;
+const show = (glyph: string): string =>
+  SIGN.test(glyph) ? `◌${glyph}` : glyph;
+
+const codepoint = (glyph: string): string =>
+  [...glyph]
+    .map(
+      (c) =>
+        'U+' +
+        (c.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0'),
+    )
+    .join(' ');
+
+export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
+  const [ready, setReady] = useState(false);
+  const [view, setView] = useState<View>('keyboard');
+  const [shift, setShift] = useState(false);
+  const [free, setFree] = useState('');
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const [marks, setMarks] = useState<Press[]>([]);
+  const [settings, setSettings] = useState<Settings>(() => loadSettings());
+  const [lesson, setLesson] = useState<LessonId>('consonants');
+  const [index, setIndex] = useState(0);
+  const [typed, setTyped] = useState('');
+  const [message, setMessage] = useState<'idle' | 'got' | 'finished'>('idle');
+  const [wrong, setWrong] = useState<string | null>(null);
+  const misses = useRef(0);
+  const firstKeys = useRef(new Set<View>());
+  const advance = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const items = lessonById(lesson).items;
+  const item = items[index] ?? '';
+  const finished = message === 'finished';
+  const buffer = view === 'practice' ? typed : free;
+
+  const beginItem = useCallback((id: LessonId, at: number) => {
+    const first = lessonById(id).items[at] ?? '';
+    setIndex(at);
+    setTyped('');
+    setWrong(null);
+    setMessage('idle');
+    misses.current = 0;
+    setMarks(pressesFor(first).slice(0, 1));
+  }, []);
+
+  useEffect(() => {
+    setReady(true);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (advance.current) clearTimeout(advance.current);
+    },
+    [],
+  );
+
+  const chooseView = (next: View) => {
+    if (next === view) return;
+    if (advance.current) clearTimeout(advance.current);
+    setView(next);
+    setShift(false);
+    setDetail(null);
+    send(events.tab(next));
+    if (next === 'practice') {
+      send(events.lessonStart(lesson));
+      beginItem(lesson, 0);
+    } else setMarks([]);
+  };
+
+  const chooseLesson = (id: LessonId) => {
+    if (advance.current) clearTimeout(advance.current);
+    setLesson(id);
+    send(events.lessonStart(id));
+    beginItem(id, 0);
+  };
+
+  const countFirstKey = (source: events.Source) => {
+    if (firstKeys.current.has(view)) return;
+    firstKeys.current.add(view);
+    send(events.firstKey(view, source));
+  };
+
+  /** Hovering shows a key's details; only a press or a tap counts as using them. */
+  const showDetail = (ch: string, count: boolean) => {
+    const f = face(ch);
+    if (!f) return;
+    setDetail({
+      glyph: f.glyph,
+      keys: f.partOf ?? ch,
+      partial: f.kind === 'partial',
+    });
+    if (count) send(events.detail('keyboard'));
+  };
+
+  const practiceKey = (ch: string) => {
+    if (finished || message === 'got') return;
+    const result = step(item, typed, ch);
+    if (result.kind === 'wrong') {
+      misses.current += 1;
+      setWrong(result.expected);
+      return;
+    }
+    setWrong(null);
+    setTyped(result.buffer);
+    const f = face(ch);
+    if (f)
+      setDetail({ glyph: f.glyph, keys: ch, partial: f.kind === 'partial' });
+    if (result.kind === 'next') {
+      setMarks(pressesFor(item.charAt(result.buffer.length)));
+      return;
+    }
+    setMarks([]);
+    setMessage('got');
+    send(events.itemDone(lesson, misses.current));
+    advance.current = setTimeout(() => {
+      if (index + 1 >= items.length) {
+        send(events.lessonDone(lesson));
+        setMessage('finished');
+        setTyped('');
+      } else beginItem(lesson, index + 1);
+    }, 700);
+  };
+
+  const press = (ch: string, source: events.Source) => {
+    countFirstKey(source);
+    if (view === 'practice') {
+      practiceKey(ch);
+      return;
+    }
+    setFree((text) => (text.length < MAX_BUFFER ? text + ch : text));
+    showDetail(ch, true);
+    setMarks(/^[a-z]$/u.test(ch) ? followers(ch) : []);
+    setShift(false);
+  };
+
+  const backspace = () => {
+    if (view === 'practice') {
+      if (message !== 'idle' || typed === '') return;
+      const next = typed.slice(0, -1);
+      setTyped(next);
+      setWrong(null);
+      setMarks(pressesFor(item.charAt(next.length)));
+    } else {
+      setFree((text) => text.slice(0, -1));
+      setMarks([]);
+    }
+  };
+
+  const pressRef = useRef(press);
+  const backspaceRef = useRef(backspace);
+  pressRef.current = press;
+  backspaceRef.current = backspace;
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        target.closest('select, input, textarea, [contenteditable]')
+      )
+        return;
+      if (event.key === 'Backspace') {
+        event.preventDefault();
+        backspaceRef.current();
+      } else if (event.key.length === 1 && pressFor(event.key)) {
+        event.preventDefault();
+        pressRef.current(event.key, 'physical');
+      } else if (event.key === ' ' && !(target instanceof HTMLButtonElement)) {
+        event.preventDefault();
+        pressRef.current(' ', 'physical');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const change = (name: 'hints' | 'legend') => {
+    const next = { ...settings, [name]: !settings[name] };
+    setSettings(next);
+    saveSettings(next);
+    send(events.settingChange(name, next[name]));
+  };
+
+  const clear = () => {
+    setFree('');
+    setMarks([]);
+    send(events.clear());
+  };
+
+  const layer: Layer = shift ? 'shift' : 'base';
+  const markIds = new Set(marks.map((m) => m.id));
+  const markShift = marks.some((m) => m.shift) && !shift;
+  const hint = detail && settings.hints ? hintFor(detail.glyph) : null;
+
+  return (
+    <div className="tp" data-ready={ready}>
+      <div className="tp-top">
+        <div
+          className="mini-choices"
+          role="group"
+          aria-label={labels.viewLabel}
+        >
+          {views.map((v) => (
+            <button
+              key={v}
+              type="button"
+              className="mini-choice"
+              aria-pressed={view === v}
+              onClick={() => chooseView(v)}
+            >
+              {v === 'keyboard'
+                ? labels.tabKeyboard
+                : v === 'chart'
+                  ? labels.tabChart
+                  : labels.tabPractice}
+            </button>
+          ))}
+        </div>
+        <div className="tp-settings">
+          <Switch
+            label={labels.hintsSetting}
+            on={settings.hints}
+            onWord={labels.switchOn}
+            offWord={labels.switchOff}
+            toggle={() => change('hints')}
+          />
+          <Switch
+            label={labels.legendSetting}
+            help={labels.legendHelp}
+            on={settings.legend}
+            onWord={labels.switchOn}
+            offWord={labels.switchOff}
+            toggle={() => change('legend')}
+          />
+        </div>
+      </div>
+
+      {view === 'practice' && (
+        <section className="mini-panel tp-practice">
+          <div className="mini-picker">
+            <label className="mini-label" htmlFor="tp-lesson">
+              {labels.lessonLabel}
+            </label>
+            <select
+              id="tp-lesson"
+              className="mini-field mini-field--small"
+              value={lesson}
+              onChange={(e) => chooseLesson(e.target.value as LessonId)}
+            >
+              {lessonIds.map((id) => (
+                <option key={id} value={id}>
+                  {labels.lessons[id]}
+                </option>
+              ))}
+            </select>
+          </div>
+          {finished ? (
+            <div className="tp-target">
+              <p role="status">{labels.lessonDone}</p>
+              <button
+                type="button"
+                className="mini-button mini-button--small"
+                onClick={() => {
+                  send(events.lessonStart(lesson));
+                  beginItem(lesson, 0);
+                }}
+              >
+                <RetryIcon />
+                <span>{labels.practiceAgain}</span>
+              </button>
+            </div>
+          ) : (
+            <div className="tp-target">
+              <span className="mini-label">{labels.target}</span>
+              <div className="tp-target-glyph" lang="my">
+                {target(item)}
+              </div>
+              <p className="mini-help" role="status">
+                {wrong !== null
+                  ? format(labels.wrong, { key: wrong })
+                  : message === 'got'
+                    ? labels.gotIt
+                    : labels.pressKey}
+              </p>
+              <p className="mini-help mini-help--small">
+                {format(labels.progress, {
+                  done: index + (message === 'got' ? 1 : 0),
+                  total: items.length,
+                })}
+              </p>
+            </div>
+          )}
+        </section>
+      )}
+
+      {view === 'chart' && (
+        <section className="mini-panel tp-chart" aria-label={labels.chartLabel}>
+          <p className="mini-help">{labels.chartHelp}</p>
+          <div className="tp-grid">
+            {chartRows().map((row) => (
+              <div key={row.id} className="tp-grid-row">
+                <span className="tp-group">
+                  {labels.groups[row.id] ?? row.id}
+                </span>
+                {row.cells.map((cell) => (
+                  <button
+                    key={cell.mlr}
+                    type="button"
+                    className="tp-cell"
+                    lang="my"
+                    aria-label={`${cell.glyph} (${cell.mlr})`}
+                    onClick={() => {
+                      setDetail({
+                        glyph: cell.glyph,
+                        keys: cell.mlr,
+                        partial: false,
+                      });
+                      send(events.detail('chart'));
+                      setShift(false);
+                      setMarks(pressesFor(cell.mlr));
+                    }}
+                  >
+                    <span>{cell.glyph}</span>
+                    <span className="tp-legend" aria-hidden="true">
+                      {cell.mlr}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="tp-io">
+        <section className="mini-panel tp-output">
+          <span className="mini-label">{labels.output}</span>
+          <div className="tp-text" lang="my" aria-live="polite">
+            {buffer === '' ? (
+              <span className="tp-empty">{labels.outputEmpty}</span>
+            ) : (
+              pieces(buffer).map((p, i) => (
+                <span key={i} className={p.pending ? 'tp-pending' : undefined}>
+                  {p.text}
+                </span>
+              ))
+            )}
+          </div>
+          {view !== 'practice' && (
+            <div className="mini-actions-row">
+              <button
+                type="button"
+                className="mini-button mini-button--small mini-button--danger"
+                onClick={clear}
+                disabled={free === ''}
+              >
+                <CloseIcon />
+                <span>{labels.clear}</span>
+              </button>
+            </div>
+          )}
+        </section>
+        <section
+          className="mini-panel tp-detail"
+          aria-label={labels.detailTitle}
+        >
+          <span className="mini-label">{labels.detailTitle}</span>
+          {detail ? (
+            <>
+              <div className="tp-detail-glyph" lang="my">
+                {show(detail.glyph)}
+              </div>
+              <p className="tp-detail-keys">
+                {format(
+                  detail.partial ? labels.detailPartial : labels.detailKeys,
+                  {
+                    keys: detail.keys,
+                  },
+                )}
+                <span className="tp-code"> · {codepoint(detail.glyph)}</span>
+              </p>
+              {hint && <p className="mini-help">{hint}</p>}
+            </>
+          ) : (
+            <p className="mini-help">{labels.detailEmpty}</p>
+          )}
+        </section>
+      </div>
+
+      <div
+        className={settings.legend ? 'tp-board' : 'tp-board tp-board--nolegend'}
+        role="group"
+        aria-label={labels.keyboardLabel}
+      >
+        {ROWS.map((row, r) => (
+          <div key={r} className="tp-row">
+            {r === 3 && (
+              <button
+                type="button"
+                className={
+                  'tp-key tp-key--wide' + (markShift ? ' tp-key--next' : '')
+                }
+                aria-pressed={shift}
+                onClick={() => setShift((s) => !s)}
+              >
+                {labels.shift}
+              </button>
+            )}
+            {row.map((key) => {
+              const ch = keyChar(key, layer);
+              const f = face(ch);
+              if (!f)
+                return (
+                  <span
+                    key={key.id}
+                    className="tp-key tp-key--blank"
+                    aria-hidden="true"
+                  />
+                );
+              const next =
+                markIds.has(key.id) &&
+                marks.some((m) => m.id === key.id && m.shift === shift);
+              return (
+                <button
+                  key={key.id}
+                  type="button"
+                  className={'tp-key' + (next ? ' tp-key--next' : '')}
+                  lang="my"
+                  aria-label={`${f.glyph} (${ch})`}
+                  onClick={() => press(ch, 'screen')}
+                  onPointerEnter={(e) =>
+                    e.pointerType === 'mouse' &&
+                    view !== 'practice' &&
+                    showDetail(ch, false)
+                  }
+                >
+                  <span>{show(f.glyph)}</span>
+                  <span className="tp-legend" aria-hidden="true">
+                    {ch}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
+        <div className="tp-row">
+          <button
+            type="button"
+            className="tp-key tp-key--space"
+            onClick={() => press(' ', 'screen')}
+            disabled={view === 'practice'}
+          >
+            {labels.space}
+          </button>
+          <button
+            type="button"
+            className="tp-key tp-key--wide"
+            aria-label={labels.backspace}
+            onClick={backspace}
+          >
+            ⌫
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Switch({
+  label,
+  help,
+  on,
+  onWord,
+  offWord,
+  toggle,
+}: {
+  label: string;
+  help?: string;
+  on: boolean;
+  onWord: string;
+  offWord: string;
+  toggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      className="tp-switch"
+      title={help}
+      onClick={toggle}
+    >
+      <span className="tp-switch-track" aria-hidden="true" />
+      <span>
+        {label}: {on ? onWord : offWord}
+      </span>
+    </button>
+  );
+}

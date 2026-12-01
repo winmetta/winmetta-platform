@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+import {
+  bucketMisses,
+  clear,
+  detail,
+  firstKey,
+  itemDone,
+  lessonDone,
+  lessonStart,
+  settingChange,
+  tab,
+} from './events';
+import { lessonIds } from './lessons';
+
+const FIXED = new Set([
+  'keyboard',
+  'chart',
+  'practice',
+  'screen',
+  'physical',
+  'hints',
+  'legend',
+  'true',
+  'false',
+  '0',
+  '1-2',
+  '3+',
+  ...lessonIds,
+]);
+
+describe('typing events', () => {
+  it('buckets mistakes', () => {
+    expect([0, 1, 2, 3, 40].map(bucketMisses)).toEqual([
+      '0',
+      '1-2',
+      '1-2',
+      '3+',
+      '3+',
+    ]);
+  });
+
+  it('builds the documented events', () => {
+    expect(tab('chart')).toEqual({
+      name: 'typing_tab',
+      data: { view: 'chart' },
+    });
+    expect(firstKey('practice', 'physical').data).toEqual({
+      view: 'practice',
+      source: 'physical',
+    });
+    expect(detail('chart').name).toBe('typing_detail');
+    expect(itemDone('tones', 2).data).toEqual({
+      lesson: 'tones',
+      misses: '1-2',
+    });
+    expect(settingChange('hints', false).data).toEqual({
+      setting: 'hints',
+      on: 'false',
+    });
+    expect(clear().data).toEqual({});
+  });
+
+  it('carries only values from a fixed list', () => {
+    const all = [
+      tab('keyboard'),
+      tab('chart'),
+      tab('practice'),
+      firstKey('keyboard', 'screen'),
+      firstKey('practice', 'physical'),
+      detail('keyboard'),
+      detail('chart'),
+      ...lessonIds.flatMap((id) => [
+        lessonStart(id),
+        lessonDone(id),
+        itemDone(id, 0),
+        itemDone(id, 9),
+      ]),
+      settingChange('hints', true),
+      settingChange('legend', false),
+      clear(),
+    ];
+    for (const event of all) {
+      expect(event.name).toMatch(/^typing_[a-z_]+$/);
+      for (const [key, value] of Object.entries(event.data))
+        expect(FIXED.has(value), `${event.name}.${key}=${value}`).toBe(true);
+    }
+  });
+});

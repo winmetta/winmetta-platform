@@ -1,0 +1,18 @@
+{
+  "source": "https://github.com/winmetta/mlr",
+  "commit": "5ca8abe6a79874b59ce4545b7ddbf733ff0fcc0e",
+  "files": {
+    "src/index.ts": "32c02613e0ae6eea14fa7758342026e1223d21cbe204e4ab277f010934e2aeb7",
+    "src/codec.ts": "aea93df360f4a349fa9bf9403c70aaaae32fb7b121058e865f328781032c33ba",
+    "src/spec.ts": "2f67c2424f69eb85ab17575e6939ba314dd8d6eb38f573f94f2465fccec51886",
+    "src/ime.ts": "73a657f2eafb2b284f69cd331d2f976758f2785fe80d4e2d672ba622c9a1a2c1",
+    "src/mlr-spec.json": "ee70b57de0e0c0177d201e1a79dd7959ff581d734bedcd68b2dd16d3305e4479",
+    "spec/test-vectors.json": "8fa8d9477374a34931d1f23ffd57562267e3a2d3895151ca1a4d4575a9b3a021",
+    "tests/mlr.test.ts": "bf7fd8186418f155cadd21e39a4ddd6d88749abde5703ebfb65cd29bf6c5fe15",
+    "LICENSE": "e820e5f44dabd328b1948238d87babc4c6791cb67ab847294c47a402bb622d9f",
+    "types/index.d.ts": "a852e82564b06977fb14befbdf267c363f764810c651765fecce54e2af69a6a8",
+    "types/codec.d.ts": "726c7376396639037c73f2c8efdd9acf95be5cc2f82ce16f64af9c5b7aa8cf68",
+    "types/spec.d.ts": "bc5e83937c82f90a16e679cbd130172baa5cc2ec5ceb8a8696c2730bca99e5fe",
+    "types/ime.d.ts": "aed8322abd462fac3787fa6134c3037c81cecca6eb546c7d43cb5c23774e078e"
+  }
+}

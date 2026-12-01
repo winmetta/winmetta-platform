@@ -1,0 +1,60 @@
+// Analytics events of the Burmese Typing mini app (docs/typing-practice.md §7, analytics.md §3). Every
+// property is a fixed word or a bucket: never what the reader typed, the practice item they were on, a key
+// they pressed, an exact count, or anything about their text. Pure builders; the island passes the result
+// to `track`.
+import type { LessonId } from './lessons';
+
+export type TypingEvent = { name: string; data: Record<string, string> };
+
+export type View = 'keyboard' | 'chart' | 'practice';
+export type Source = 'screen' | 'physical';
+export type MissBucket = '0' | '1-2' | '3+';
+
+export function bucketMisses(misses: number): MissBucket {
+  if (misses <= 0) return '0';
+  return misses <= 2 ? '1-2' : '3+';
+}
+
+/** The reader changed tab. */
+export const tab = (view: View): TypingEvent => ({
+  name: 'typing_tab',
+  data: { view },
+});
+
+/** The first key pressed in a view during a page view (not every key). */
+export const firstKey = (view: View, source: Source): TypingEvent => ({
+  name: 'typing_first_key',
+  data: { view, source },
+});
+
+/** A letter was opened in the detail panel (a key hovered or tapped, or a chart cell tapped). */
+export const detail = (from: 'keyboard' | 'chart'): TypingEvent => ({
+  name: 'typing_detail',
+  data: { from },
+});
+
+export const lessonStart = (lesson: LessonId): TypingEvent => ({
+  name: 'typing_lesson_start',
+  data: { lesson },
+});
+
+/** One practice item typed through. */
+export const itemDone = (lesson: LessonId, misses: number): TypingEvent => ({
+  name: 'typing_item_done',
+  data: { lesson, misses: bucketMisses(misses) },
+});
+
+export const lessonDone = (lesson: LessonId): TypingEvent => ({
+  name: 'typing_lesson_done',
+  data: { lesson },
+});
+
+export const settingChange = (
+  setting: 'hints' | 'legend',
+  on: boolean,
+): TypingEvent => ({
+  name: 'typing_setting_change',
+  data: { setting, on: String(on) },
+});
+
+export const clear = (): TypingEvent => ({ name: 'typing_clear', data: {} });
