@@ -42,7 +42,7 @@ Mobile first, designed at 375 px, then wider ([design-guide.md](design-guide.md)
 - a notice at the top while the data is a mock: "Sample entries. The real dictionary is not connected yet.";
 - the **matched word** (large) and a read-only match label with a symbol: "Exact match", or "Matches ignoring spelling differences" (ါ/ာ, stacked or not, ဥ/ဉ, ှ/ဟ);
 - a count ("3 dictionaries") and an optional filter by dictionary (a native `<select>` once there are more than three; section 11);
-- **one card per dictionary**, ordered by the dataset's `priority_rank`: the book title, the volume and page when known ("Volume 10 · page 124"), a "Read by OCR" badge when `quality` is `ocr`, then the part of speech, the etymology line and the definition text exactly as stored;
+- **one card per dictionary**, ordered by the dataset's `priority_rank`: the part of speech, the etymology line and the definition text exactly as stored, followed by a "Read by OCR" notice when `quality` is `ocr` and a source reference with the book title and volume and page when known ("Volume 10 · page 124");
 - a muted **"Also matches"** row of near words (prefix matches and spelling variants), each a small button that fills the box and looks it up;
 - a **Share** standard button that copies the address with `?q=` (the query is Unicode, so it works whatever method typed it; the site's analytics reports page views without the query string).
 
