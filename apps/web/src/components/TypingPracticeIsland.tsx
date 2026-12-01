@@ -172,7 +172,7 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
     if (!f) return;
     setDetail({
       glyph: f.glyph,
-      keys: f.partOf ?? ch,
+      keys: f.partOf ?? f.mlr ?? ch,
       partial: f.kind === 'partial',
     });
     if (count) send(events.detail('keyboard'));
@@ -190,7 +190,11 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
     setTyped(result.buffer);
     const f = face(ch);
     if (f)
-      setDetail({ glyph: f.glyph, keys: ch, partial: f.kind === 'partial' });
+      setDetail({
+        glyph: f.glyph,
+        keys: f.partOf ?? f.mlr ?? ch,
+        partial: f.kind === 'partial',
+      });
     if (result.kind === 'next') {
       setMarks(pressesFor(item.charAt(result.buffer.length)));
       return;

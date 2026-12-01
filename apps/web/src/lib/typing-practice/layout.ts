@@ -1,21 +1,40 @@
 // The on-screen keyboard of the Burmese Typing mini app (docs/typing-practice.md §3). It is an ordinary
 // QWERTY layout, because the point is to learn which ASCII keys make Burmese. What each key shows comes
-// from the MLR codec, not from a table kept here: a consonant key shows what `decode(key)` gives, so the
-// keyboard cannot drift from the spec. The few keys that only make sense after a consonant (the vowel and
-// tone signs) carry the sign and a probe the unit test decodes to prove it.
+// from the MLR codec, not from a table kept here: a consonant key shows what `decode(key + "a")` gives (MLR
+// v2: a consonant needs a vowel letter), so the keyboard cannot drift from the spec. The few keys that only
+// make sense after a consonant (the vowel and tone signs) carry the sign and a probe the unit test decodes
+// to prove it.
 import { decode, spec } from '@winmetta/mlr';
+
+/** `decode`, but MLR text that is not valid yet (a consonant still waiting for its vowel) gives null. */
+function tryDecode(mlr: string): string | null {
+  try {
+    return decode(mlr);
+  } catch {
+    return null;
+  }
+}
 
 export type Layer = 'base' | 'shift';
 
 export type FaceKind =
-  'consonant' | 'sign' | 'digit' | 'punctuation' | 'separator' | 'partial';
+  | 'consonant'
+  | 'vowel'
+  | 'special'
+  | 'sign'
+  | 'digit'
+  | 'punctuation'
+  | 'separator'
+  | 'partial';
 
 export interface Face {
   /** What the key shows: a Burmese letter or sign. A sign is drawn on a dotted circle by the view. */
   glyph: string;
   kind: FaceKind;
-  /** For a `partial` key, the whole MLR key it starts, such as `bh`. */
+  /** For a `partial` key, the whole MLR it starts, such as `Hta` for ဌ. */
   partOf?: string;
+  /** What to type for this letter or sign when it is not just the key: `ka` for က. */
+  mlr?: string;
 }
 
 /**
@@ -24,23 +43,23 @@ export interface Face {
  */
 export const SIGNS: Readonly<Record<string, { sign: string; probe: string }>> =
   {
-    a: { sign: 'ာ', probe: 'ka' },
     e: { sign: 'ေ', probe: 'ke' },
-    i: { sign: 'ီ', probe: 'ki' },
+    i: { sign: 'ိ', probe: 'ki' },
     o: { sign: 'ို', probe: 'ko' },
-    u: { sign: 'ူ', probe: 'ku' },
+    u: { sign: 'ု', probe: 'ku' },
     '.': { sign: '့', probe: 'ke.' },
-    ':': { sign: 'း', probe: 'ka:' },
-    '\\': { sign: '်', probe: 'k\\' },
-    '+': { sign: '္', probe: 'k+' },
+    ':': { sign: 'း', probe: 'kaa:' },
+    f: { sign: '်', probe: 'kf' },
+    x: { sign: '္', probe: 'kx' },
     M: { sign: 'ံ', probe: 'kaM' },
   };
 
-/** Keys that are only the first letter of a two-letter key. */
-const PARTIAL: Readonly<Record<string, string>> = { b: 'bh', H: 'Ht' };
+/** Keys that are only the first letter of a longer key, and the MLR they start. */
+const PARTIAL: Readonly<Record<string, string>> = { H: 'Hta', A: 'Aw' };
 
-const CONSONANT = /^[က-အဿ]$/u;
-const DIGIT = /^[၀-၉]$/u;
+const CONSONANT = /^[က-အ]$/u;
+/** The independent vowels and ဿ, which MLR writes as whole keys (`U`, `E`, `S`). */
+const SPECIAL = /^[ဣ-ဪဿ]$/u;
 
 const faceCache = new Map<string, Face | null>();
 
@@ -56,13 +75,25 @@ export function face(ch: string): Face | null {
 function computeFace(ch: string): Face | null {
   const sign = SIGNS[ch];
   if (sign) return { glyph: sign.sign, kind: 'sign' };
+  if (ch === 'a') return { glyph: 'အ', kind: 'vowel' };
   const partOf = PARTIAL[ch];
-  if (partOf) return { glyph: decode(partOf), kind: 'partial', partOf };
+  if (partOf) {
+    const glyph = tryDecode(partOf);
+    return glyph && glyph.length === 1
+      ? { glyph, kind: 'partial', partOf }
+      : null;
+  }
   if (ch === '-') return { glyph: '-', kind: 'separator' };
-  const out = decode(ch);
-  if (CONSONANT.test(out)) return { glyph: out, kind: 'consonant' };
-  if (DIGIT.test(out)) return { glyph: out, kind: 'digit' };
-  if (ch === ',' || ch === '|') return { glyph: out, kind: 'punctuation' };
+  if (ch === ',' || ch === '|')
+    return { glyph: decode(ch), kind: 'punctuation' };
+  if (/^[0-9]$/u.test(ch)) return { glyph: decode(ch), kind: 'digit' };
+  if (!/^[A-Za-z]$/u.test(ch)) return null;
+  // A consonant needs a vowel letter, so the key is read with the short `a` after it.
+  const withVowel = tryDecode(`${ch}a`);
+  if (withVowel && CONSONANT.test(withVowel))
+    return { glyph: withVowel, kind: 'consonant', mlr: `${ch}a` };
+  const alone = tryDecode(ch);
+  if (alone && SPECIAL.test(alone)) return { glyph: alone, kind: 'special' };
   return null;
 }
 
@@ -82,7 +113,7 @@ export const ROWS: readonly (readonly Key[])[] = [
   row('qwertyuiop'),
   row('asdfghjkl'),
   row('zxcvbnm'),
-  ['.', ':', '\\', '+', '-', ',', '|'].map((c) => ({
+  ['.', ':', '-', ',', '|'].map((c) => ({
     id: c,
     base: c,
     shift: c,

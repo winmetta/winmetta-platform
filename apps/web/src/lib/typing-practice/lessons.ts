@@ -20,41 +20,69 @@ export interface Lesson {
   items: readonly string[];
 }
 
-/** The 33 consonants and the vowel carrier, in Unicode order (ka, kha, ga … ha, lla, a). */
-const consonantKeys = (): string[] =>
+/** The 33 consonants in Unicode order (ka, kha, ga … ha, La). MLR v2: a consonant is typed with a vowel letter. */
+const consonantSyllables = (): string[] =>
   Object.entries(spec.consonants.explicit)
-    .filter(([key]) => key !== 'a.')
     .sort(([, a], [, b]) => (a.codePointAt(0) ?? 0) - (b.codePointAt(0) ?? 0))
-    .map(([key]) => key);
+    .map(([key]) => `${key}a`);
 
 export const lessons: readonly Lesson[] = [
-  { id: 'consonants', items: consonantKeys() },
+  { id: 'consonants', items: consonantSyllables() },
   {
     id: 'rhymes',
-    items: ['ka', 'ki', 'ku', 'ke', 'ko', 'kae', 'kaw', 'kan', 'king', 'kaung'],
+    items: [
+      'a',
+      'ka',
+      'kaa',
+      'ki',
+      'kii',
+      'ku',
+      'kuu',
+      'ke',
+      'ko',
+      'kae',
+      'kaw',
+      'kan',
+      'king',
+      'kaung',
+    ],
   },
   {
     id: 'tones',
-    items: ['ka:', 'ki.', 'ki:', 'ku.', 'ku:', 'ke.', 'ke:', 'kan.', 'kan:'],
+    items: [
+      'kaa:',
+      'kii:',
+      'kuu:',
+      'ke.',
+      'ke:',
+      'ko.',
+      'ko:',
+      'kan.',
+      'kan:',
+      'kaung:',
+    ],
   },
-  { id: 'medials', items: ['kya', 'kra', 'kwa', 'hma', 'hna', 'hla', 'shwe'] },
+  {
+    id: 'medials',
+    items: ['kya', 'kra', 'kwa', 'kywa', 'hma', 'hna', 'hla', 'shwa'],
+  },
   {
     id: 'stacking',
-    items: ['NyaN\\', 'dhm+m', 'ths+sa', 'mn+tle:', 'mng+glapa'],
+    items: ['NyaaNf', 'dhamxma', 'thasxsaa', 'manxtale:', 'mangxgalaapaa'],
   },
   {
     id: 'words',
     items: [
       'shwe',
       'pyaw',
-      'pnya',
-      'thadhu.',
+      'panyaa',
+      'thaadhu',
       'taungpaw',
-      'khingvya:',
+      'khingbhyaa:',
       'kywantaw',
-      'nekaung:la:',
+      'nekaung:laa:',
       'chyitkhing',
-      'mratswabhu.ra:',
+      'mratswaaburaa:',
     ],
   },
 ];

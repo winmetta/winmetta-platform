@@ -1,16 +1,37 @@
 // Typing, as the app sees it (docs/typing-practice.md §4): the reader types MLR keys into a buffer and
 // the codec turns the buffer into Burmese. Pure functions, so the island only draws what they return.
-import { decode } from '@winmetta/mlr';
+import { MlrError, decode } from '@winmetta/mlr';
 
 /** The longest buffer the app keeps. A practice line is far shorter. */
 export const MAX_BUFFER = 200;
 
-/** Burmese for what has been typed. A letter still waiting for its partner (`b` before `h`) stays Latin. */
+/**
+ * Burmese for what has been typed. MLR v2 needs a vowel letter after every consonant, so the codec refuses
+ * a consonant still waiting for its vowel (`k`, `kh`) or a key with nothing to attach to (`ka:`). Those
+ * stay Latin, one key at a time, while everything the codec accepts is shown as Burmese.
+ */
 export function preview(buffer: string): string {
+  let out = '';
+  let rest = buffer;
+  while (rest !== '') {
+    try {
+      return out + decode(rest);
+    } catch (error) {
+      if (!(error instanceof MlrError)) throw error;
+      const at = Math.min(error.index, rest.length - 1);
+      out += (at > 0 ? tryDecode(rest.slice(0, at)) : '') ?? rest.slice(0, at);
+      out += rest.charAt(at);
+      rest = rest.slice(at + 1);
+    }
+  }
+  return out;
+}
+
+function tryDecode(mlr: string): string | null {
   try {
-    return decode(buffer);
+    return decode(mlr);
   } catch {
-    return buffer;
+    return null;
   }
 }
 

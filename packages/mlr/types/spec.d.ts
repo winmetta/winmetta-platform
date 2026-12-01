@@ -1,16 +1,18 @@
+export type Tone = "creaky" | "low" | "high";
 export interface OpenNasalRhyme {
-    /** IME-only spellings; explicit MLR has one spelling per character. */
+    /**
+     * Explicit spellings, when they are not the rhyme key plus a tone mark (`a`, `i`, `u` double
+     * the vowel letter for the plain and high tones: `kaa`, `kii:`).
+     */
+    keys?: Record<Tone, string>;
+    /** IME-only spellings of the keys above (`ka.`, `kar`, `ka:`). */
+    fuzzyKeys?: Record<Tone, string[]>;
+    /** IME-only roots; each takes the tone marks like the rhyme key does (`kay` for `ke`). */
     fuzzyAliases?: string[];
     explicitOnly?: boolean;
     creaky: string[];
     low: string[];
     high: string[];
-    fuzzyHighAlias?: string[];
-    independent?: {
-        creaky?: string[];
-        low?: string[];
-        high?: string[];
-    };
 }
 export interface StoppedRhyme {
     /** IME-only spellings; explicit MLR has one spelling per character. */
@@ -36,7 +38,9 @@ export interface MlrSpec {
             asat: string[];
             asatFuzzy: string[];
             virama: string;
+            viramaFuzzy: string[];
             kinzi: string;
+            kinziFuzzy: string[];
             anusvara: string;
             literalOpen: string;
             literalClose: string;
@@ -109,5 +113,12 @@ export declare function normalizeTallAaToShort(rhymeUnicode: string): string;
 export declare const isMyanmarBlock: (ch: string) => boolean;
 export declare const SYMBOL_DECODE: Map<string, string>;
 export declare const SYMBOL_ENCODE: Map<string, string>;
+/** The explicit tone marks and escape keys, which are never part of a consonant or vowel key. */
+export declare const TONE_MARKS: Set<string>;
+/**
+ * The explicit key of a rhyme in a tone. Most rhymes add the tone mark to the rhyme key; a rhyme
+ * with `keys` spells the tones out.
+ */
+export declare function rhymeKeyFor(rhymeKey: string, def: OpenNasalRhyme, tone: Tone): string;
 /** True if `run` (non-Myanmar text) could be misread as MLR when decoded. */
 export declare const needsLiteralEscape: (run: string) => boolean;

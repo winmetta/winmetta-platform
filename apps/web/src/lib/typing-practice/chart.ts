@@ -19,13 +19,17 @@ const GROUPS: readonly [ChartRow['id'], number, number][] = [
   ['retroflex', 0x100b, 0x100f],
   ['dental', 0x1010, 0x1014],
   ['labial', 0x1015, 0x1019],
-  ['other', 0x101a, 0x1021],
+  ['other', 0x101a, 0x1020],
 ];
 
 export function chartRows(): ChartRow[] {
   const entries = Object.entries(spec.consonants.explicit)
-    .filter(([key]) => key !== 'a.')
-    .map(([mlr, glyph]) => ({ mlr, glyph, cp: glyph.codePointAt(0) ?? 0 }))
+    // MLR v2 writes a consonant with a vowel letter after it: `ka` is က.
+    .map(([key, glyph]) => ({
+      mlr: `${key}a`,
+      glyph,
+      cp: glyph.codePointAt(0) ?? 0,
+    }))
     .sort((a, b) => a.cp - b.cp);
   return GROUPS.map(([id, from, to]) => ({
     id,

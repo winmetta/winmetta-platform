@@ -5,7 +5,17 @@ import { MlrError, decode, encode, spec, suggest } from "../src/index.js";
 const suggestUnicodes = (input: string): string[] =>
   suggest(input).map((s) => s.unicode);
 
-describe("MLR Spec Conformance", () => {
+const decodeError = (mlr: string): MlrError => {
+  try {
+    decode(mlr);
+  } catch (error) {
+    expect(error).toBeInstanceOf(MlrError);
+    return error as MlrError;
+  }
+  throw new Error(`decode(${JSON.stringify(mlr)}) did not throw`);
+};
+
+describe("MLR v2 Spec Conformance", () => {
   describe("1. Lossless Round-Trip Codec (encode / decode)", () => {
     it.each(vectors.roundTrip)(
       "round-trips $unicode <-> $mlr ($description)",
@@ -21,70 +31,101 @@ describe("MLR Spec Conformance", () => {
       const encoded = encode(sentence);
       expect(decode(encoded)).toBe(sentence);
     });
+
+    it("has no duplicate explicit consonant keys for one character", () => {
+      const chars = Object.values(spec.consonants.explicit);
+      expect(new Set(chars).size).toBe(chars.length);
+    });
   });
 
-  describe("2. Explicit 1-to-1 Consonants (All 33 + ဉ)", () => {
-    it.each(vectors.explicitConsonants)(
-      'decodes explicit key "%s" to "%s"',
-      (key, expected) => {
-        expect(decode(key)).toBe(expected);
-      },
-    );
-  });
-
-  describe("3. Fuzzy IME Suggestions (suggest)", () => {
-    it.each(vectors.fuzzySuggestions)(
-      'suggests $expected for "$input"',
-      ({ input, expected }) => {
-        expect(suggestUnicodes(input)).toEqual(expect.arrayContaining(expected));
+  describe("2. Decoder errors", () => {
+    it.each(vectors.decodeErrors)(
+      "decode throws MlrError at index $index for $mlr ($description)",
+      ({ mlr, index }) => {
+        expect(decodeError(mlr).index).toBe(index);
       },
     );
 
-    it("returns canonical MLR alongside every Unicode suggestion", () => {
-      const results = suggest("kat");
-      expect(results).toEqual([
-        { mlr: "kat", unicode: "ကတ်" },
-        { mlr: "kap", unicode: "ကပ်" },
-      ]);
-      for (const item of results) {
-        expect(decode(item.mlr)).toBe(item.unicode);
+    it("a consonant needs a vowel letter unless a stack or asat key follows", () => {
+      for (const key of ["k", "kh", "hm", "sh", "ky"]) {
+        expect(() => decode(key), key).toThrow(MlrError);
       }
+      expect(decode("kf")).toBe("က်");
+      expect(decode("kx" + "ka")).toBe("က္က");
+      expect(decode("ngx" + "ga")).toBe("င်္ဂ");
+    });
+
+    it("does not backtrack: a vowel-initial syllable after a or aa needs a separator", () => {
+      expect(decodeError("kaaung").index).toBe(3);
+      expect(decodeError("kai").index).toBe(2);
+      expect(decode("ka-aung")).toBe("ကအောင်");
+      expect(decode("ka aung")).toBe("က အောင်");
+      // After i, u, e and o no separator is needed.
+      expect(decode("kiaung")).toBe("ကိအောင်");
+      expect(decode("koaung")).toBe("ကိုအောင်");
+    });
+  });
+
+  describe("3. Reading rule: a consonant followed by a vowel letter starts a syllable", () => {
+    it("reads kana as ka + na, kan as a rhyme and kanaung as ka + naung", () => {
+      expect(decode("kana")).toBe("ကန");
+      expect(decode("kan")).toBe("ကန်");
+      expect(decode("kanaung")).toBe("ကနောင်");
+      expect(decode("kan-aung")).toBe("ကန်အောင်");
+    });
+
+    it("reads consonant keys longest first, as units", () => {
+      expect(decode("kha")).toBe("ခ");
+      expect(decode("kanga")).toBe("ကင");
+      expect(decode("kanya")).toBe("ကည");
+      expect(decode("matha")).toBe("မသ");
+      expect(decode("ketha")).toBe("ကေသ");
+    });
+
+    it("the separator keeps a final consonant apart from the next start", () => {
+      expect(decode("kan-ga")).toBe("ကန်ဂ");
+      expect(decode("mat-ha")).toBe("မတ်ဟ");
+      expect(decode("kan-ya")).toBe("ကန်ယ");
+      expect(decode("ket-ha")).toBe("ကက်ဟ");
+      expect(encode("ကန်ဂ")).toBe("kan-ga");
+    });
+
+    it("a final consonant before a stack or asat key is a bare consonant", () => {
+      expect(decode("manxtale:")).toBe("မန္တလေး");
+      expect(decode("mangxgalaa")).toBe("မင်္ဂလာ");
+    });
+
+    it("a space or a separator ends the word, so no separator is needed after a space", () => {
+      expect(encode("ကန် အောင်")).toBe("kan aung");
+      expect(encode("က အ")).toBe("ka a");
+      expect(encode("ကန်အောင်")).toBe("kan-aung");
     });
   });
 
   describe("4. Vowels, Rhymes & Tones", () => {
-    it("inherent a, low -ာ, high -ား (explicit uses `:` only)", () => {
-      expect(decode("k")).toBe("က");
-      expect(decode("ka")).toBe("ကာ");
-      expect(decode("ka:")).toBe("ကား");
-      // `;` and `aa` are IME-only spellings; explicit decode does not accept them.
-      expect(decode("ka;")).toBe("ကာ;");
-      expect(decode("kaa")).toBe("ကာအာ");
-      expect(suggestUnicodes("ka;")).toContain("ကား");
-      expect(suggestUnicodes("kaa")).toContain("ကား");
-      expect(decode("a.")).toBe("အ");
-      expect(decode("a")).toBe("အာ");
-      expect(decode("a:")).toBe("အား");
+    it("a is short (creaky), aa is plain, aa: is high", () => {
+      expect(decode("ka")).toBe("က");
+      expect(decode("kaa")).toBe("ကာ");
+      expect(decode("kaa:")).toBe("ကား");
+      expect(decode("aa")).toBe("အာ");
+      expect(decode("a")).toBe("အ");
     });
 
-    it("i, u, e, independent ဥ/ဦ/ဦး/ဧ, and ၍", () => {
-      expect(decode("ki.")).toBe("ကိ");
-      expect(decode("ki")).toBe("ကီ");
-      expect(decode("ki:")).toBe("ကီး");
-      expect(decode("ku.")).toBe("ကု");
-      expect(decode("ku")).toBe("ကူ");
-      expect(decode("ku:")).toBe("ကူး");
+    it("i and u double for the plain tone, e does not", () => {
+      expect(decode("ki")).toBe("ကိ");
+      expect(decode("kii")).toBe("ကီ");
+      expect(decode("kii:")).toBe("ကီး");
+      expect(decode("ku")).toBe("ကု");
+      expect(decode("kuu")).toBe("ကူ");
+      expect(decode("kuu:")).toBe("ကူး");
       expect(decode("ke.")).toBe("ကေ့");
       expect(decode("ke")).toBe("ကေ");
-      expect(decode("kay")).toBe("ကာယ");
-      expect(suggestUnicodes("kay")).toContain("ကေ");
       expect(decode("ke:")).toBe("ကေး");
-      expect(decode("ywe.")).toBe("၍");
     });
 
     it("ae, aw, an/am/aM, o/oy", () => {
-      expect(suggestUnicodes("kae.")).toEqual(expect.arrayContaining(["ကဲ့", "ကယ့်"]));
       expect(decode("kae")).toBe("ကယ်");
+      expect(decode("kae.")).toBe("ကဲ့");
       expect(decode("kae:")).toBe("ကဲ");
       expect(decode("kaw.")).toBe("ကော့");
       expect(decode("kaw")).toBe("ကော်");
@@ -98,21 +139,34 @@ describe("MLR Spec Conformance", () => {
       expect(decode("ko:")).toBe("ကိုး");
       expect(decode("koy")).toBe("ကိုယ်");
     });
+
+    it("a final w or y that a vowel letter follows starts the next syllable", () => {
+      expect(decode("kawa")).toBe("ကဝ");
+      expect(decode("kaya")).toBe("ကယ");
+      expect(decode("kaw-a")).toBe("ကော်အ");
+      expect(encode("ကော်အ")).toBe("kaw-a");
+    });
+
+    it("explicit decode rejects the short-vowel tone spellings", () => {
+      expect(decodeError("ka:").index).toBe(2);
+      expect(decodeError("ka.").index).toBe(2);
+      expect(decodeError("ku.").index).toBe(2);
+    });
   });
 
   describe("5. Medials & Canonical Reordering", () => {
-    it("single and compound medials", () => {
-      expect(decode("ky")).toBe("ကျ");
-      expect(decode("kr")).toBe("ကြ");
-      expect(decode("kw")).toBe("ကွ");
-      expect(decode("hm")).toBe("မှ");
-      expect(decode("hn")).toBe("နှ");
-      expect(decode("hl")).toBe("လှ");
-      expect(decode("kyw")).toBe("ကျွ");
-      expect(decode("hmy")).toBe("မျှ");
-      expect(decode("hmw")).toBe("မွှ");
-      expect(decode("shw")).toBe("ရွှ");
-      expect(decode("hmrw")).toBe("မြွှ");
+    it("single and compound medials, each with a vowel letter", () => {
+      expect(decode("kya")).toBe("ကျ");
+      expect(decode("kra")).toBe("ကြ");
+      expect(decode("kwa")).toBe("ကွ");
+      expect(decode("hma")).toBe("မှ");
+      expect(decode("hna")).toBe("နှ");
+      expect(decode("hla")).toBe("လှ");
+      expect(decode("kywa")).toBe("ကျွ");
+      expect(decode("hmya")).toBe("မျှ");
+      expect(decode("hmwa")).toBe("မွှ");
+      expect(decode("shwa")).toBe("ရွှ");
+      expect(decode("hmrwa")).toBe("မြွှ");
     });
   });
 
@@ -152,19 +206,19 @@ describe("MLR Spec Conformance", () => {
       ["p", "ပါ", "ပေါင်", "ပေါက်"],
       ["w", "ဝါ", "ဝေါင်", "ဝေါက်"],
     ])("applies tall ါ/ေါ to %s without medials", (onset, aa, aung, auk) => {
-      expect(decode(`${onset}a`)).toBe(aa);
+      expect(decode(`${onset}aa`)).toBe(aa);
       expect(decode(`${onset}aung`)).toBe(aung);
       expect(decode(`${onset}auk`)).toBe(auk);
-      expect(encode(aa)).toBe(`${onset}a`);
+      expect(encode(aa)).toBe(`${onset}aa`);
       expect(encode(aung)).toBe(`${onset}aung`);
       expect(encode(auk)).toBe(`${onset}auk`);
     });
 
     it("blocks tall ါ/ေါ when a medial is present", () => {
-      expect(decode("pya")).toBe("ပျာ");
-      expect(decode("pra")).toBe("ပြာ");
-      expect(decode("pwa")).toBe("ပွာ");
-      expect(decode("hnga")).toBe("ငှာ");
+      expect(decode("pyaa")).toBe("ပျာ");
+      expect(decode("praa")).toBe("ပြာ");
+      expect(decode("pwaa")).toBe("ပွာ");
+      expect(decode("hngaa")).toBe("ငှာ");
       expect(decode("pyaung")).toBe("ပျောင်");
       expect(decode("pyauk")).toBe("ပျောက်");
     });
@@ -175,23 +229,17 @@ describe("MLR Spec Conformance", () => {
       expect(decode(mlr)).toBe(unicode);
     });
 
-    it.each(vectors.decodeErrors)(
-      "decode throws MlrError at index $index for $mlr ($description)",
-      ({ mlr, index }) => {
-        expect(() => decode(mlr)).toThrow(MlrError);
-        try {
-          decode(mlr);
-        } catch (error) {
-          expect((error as MlrError).index).toBe(index);
-        }
-      },
-    );
-
     it("never escapes text MLR cannot misread", () => {
-      expect(encode("ဓမ္မ စာ")).toBe("dhm+m sa");
-      expect(encode("ဓမ္မ'စာ")).toBe("dhm+m'sa");
-      expect(encode("ဓမ္မ;စာ")).toBe("dhm+m;sa");
-      expect(encode("ဓမ္မ - စာ")).toBe("dhm+m{ - }sa");
+      expect(encode("ဓမ္မ စာ")).toBe("dhamxma saa");
+      expect(encode("ဓမ္မ'စာ")).toBe("dhamxma'saa");
+      expect(encode("ဓမ္မ;စာ")).toBe("dhamxma;saa");
+      expect(encode("ဓမ္မ - စာ")).toBe("dhamxma{ - }saa");
+    });
+
+    it("escapes the IME-only keys too, so a literal run is never read as MLR", () => {
+      expect(encode("k\\")).toBe("{k\\}");
+      expect(encode("x+y")).toBe("{x+y}");
+      expect(encode("+")).toBe("{+}");
     });
   });
 
@@ -210,7 +258,12 @@ describe("MLR Spec Conformance", () => {
 
     it("strict: false passes unsupported Myanmar-block characters through", () => {
       expect(encode("ၵ", { strict: false })).toBe("ၵ");
-      expect(encode("ကၵ", { strict: false })).toBe("kၵ");
+      expect(encode("ကၵ", { strict: false })).toBe("kaၵ");
+    });
+
+    it("အ followed by a medial, stack or asat has no MLR form", () => {
+      expect(() => encode("အျ")).toThrow(MlrError);
+      expect(() => encode("အ်")).toThrow(MlrError);
     });
 
     it("every Burmese/Pāḷi codepoint U+1000–U+104F either encodes to pure ASCII or throws", () => {
@@ -258,13 +311,16 @@ describe("MLR Spec Conformance", () => {
     it("holds, or encode throws, for random canonical syllables, with pure ASCII output", () => {
       const next = rng(1109);
       const tall = new Set(["ခ", "ဂ", "င", "ဒ", "ပ", "ဝ"]);
-      const consonants = Array.from({ length: 33 }, (_, i) => String.fromCodePoint(0x1000 + i));
+      const consonants = [
+        ...Array.from({ length: 33 }, (_, i) => String.fromCodePoint(0x1000 + i)),
+        "အ",
+      ];
       const medials = ["", "", "", "ျ", "ြ", "ွ", "ှ", "ျွ", "ြွ", "ွှ"];
-      const rhymes = ["", "", "ာ", "ိ", "ီ", "ု", "ူ", "ေ", "ော", "ဲ", "ံ", "ိုး", "ိုက်", "ောင်", "န်", "မ်", "တ်", "ပ်", "က်", "င်", "ဉ်", "စ်", "ည်", "ိုင်", "ုတ်", "ိမ်"];
+      const rhymes = ["", "", "ာ", "ိ", "ီ", "ု", "ူ", "ေ", "ော", "ဲ", "ံ", "ိုး", "ိုက်", "ောင်", "န်", "မ်", "တ်", "ပ်", "က်", "င်", "ဉ်", "စ်", "ည်", "ိုင်", "ုတ်", "ိမ်", "ယ်"];
       const tones = ["", "", "့", "း"];
       let encoded = 0;
       for (let i = 0; i < 5000; i += 1) {
-        const text = Array.from({ length: 1 + Math.floor(next() * 3) }, () => {
+        const text = Array.from({ length: 1 + Math.floor(next() * 4) }, () => {
           const c = pick(next, consonants);
           const m = pick(next, medials);
           let r = pick(next, rhymes);
@@ -290,64 +346,115 @@ describe("MLR Spec Conformance", () => {
   });
 
   describe("11. Explicit MLR has one spelling per character; aliases are IME-only", () => {
-    it("explicit decode does not accept IME-only consonant, asat, tone or rhyme spellings", () => {
+    it("explicit decode does not accept IME-only consonant, asat, stack, tone or vowel spellings", () => {
+      // Not consonant keys: the letters pass through.
       expect(decode("c")).toBe("c");
-      expect(decode("NYa")).toBe("ဏYအာ");
-      expect(decode("kf")).toBe("ကf");
-      expect(decode("kak")).toBe("ကာက");
+      expect(decode("v")).toBe("v");
+      expect(decode("j")).toBe("j");
+      // `ar`, `A`, `\`, `+` and the doubled consonant mean nothing to decode.
+      expect(() => decode("kar")).toThrow(MlrError);
+      expect(decode("A")).toBe("A");
+      expect(() => decode("k\\")).toThrow(MlrError);
+      expect(() => decode("mma")).toThrow(MlrError);
     });
 
     it("suggest still accepts every IME-only spelling", () => {
-      expect(suggestUnicodes("c")).toEqual(["စ"]);
-      expect(suggestUnicodes("NY")).toEqual(["ဉ"]);
+      expect(suggestUnicodes("ca")).toEqual(["စ"]);
+      expect(suggestUnicodes("NYa")).toEqual(["ဉ"]);
       expect(suggestUnicodes("kf")).toEqual(["က်"]);
       expect(suggestUnicodes("kak")).toContain("ကက်");
       expect(suggestUnicodes("kwat")).toContain("ကွတ်");
+      expect(suggestUnicodes("k\\")).toEqual(["က်"]);
+      expect(suggestUnicodes("mx" + "ma")).toEqual(["မ္မ"]);
+      expect(suggestUnicodes("m+" + "ma")).toEqual(["မ္မ"]);
+      expect(suggestUnicodes("ng+" + "ga")[0]).toBe("င်္ဂ");
     });
 
     it("special words have IME-only spellings that explicit decode ignores", () => {
+      const safeDecode = (key: string): string => {
+        try {
+          return decode(key);
+        } catch {
+          return "";
+        }
+      };
       for (const [key, [ch]] of Object.entries(spec.rhymes.fuzzySpecialWords)) {
         expect(suggestUnicodes(key), key).toContain(ch);
-        if (!(key in spec.rhymes.specialWords)) expect(decode(key), key).not.toContain(ch);
+        if (!(key in spec.rhymes.specialWords)) expect(safeDecode(key), key).not.toBe(ch);
       }
       expect(suggest("ywe.").map((x) => x.unicode)).toEqual(["၍"]);
     });
 
-    it("has no duplicate explicit consonant keys for one character, except the carrier", () => {
-      const seen = new Map<string, string>();
-      for (const [key, ch] of Object.entries(spec.consonants.explicit)) {
-        if (seen.has(ch)) expect([seen.get(ch), key].sort()).toEqual(["A", "a."]);
-        seen.set(ch, key);
+    it("a bare consonant has no suggestion: it needs a vowel letter", () => {
+      expect(suggest("k")).toEqual([]);
+      expect(suggest("hm")).toEqual([]);
+    });
+
+    it("returns canonical MLR alongside every Unicode suggestion", () => {
+      const results = suggest("kat");
+      expect(results).toEqual([
+        { mlr: "kat", unicode: "ကတ်" },
+        { mlr: "kap", unicode: "ကပ်" },
+      ]);
+      for (const item of results) {
+        expect(decode(item.mlr!)).toBe(item.unicode);
       }
+    });
+  });
+
+  describe("12. IME suggestions and aliases", () => {
+    it.each(vectors.imeAliases)(
+      'suggests $expected for "$input" ($description)',
+      ({ input, expected }) => {
+        expect(suggestUnicodes(input)).toEqual(expect.arrayContaining(expected));
+      },
+    );
+
+    it.each(vectors.fuzzySuggestions)(
+      'suggests $expected for "$input"',
+      ({ input, expected }) => {
+        expect(suggestUnicodes(input)).toEqual(expect.arrayContaining(expected));
+      },
+    );
+
+    it("a stack written as a doubled consonant is offered before the dham + ma reading", () => {
+      expect(suggestUnicodes("dhamma")).toEqual(["ဓမ္မ", "ဓမ်မ"]);
+      expect(suggestUnicodes("kann")).toEqual([]);
+    });
+
+    it("reads bh as ဗ first, and as the Pāḷi ဘ first after a stack key", () => {
+      expect(suggestUnicodes("bhaa")).toEqual(["ဗာ", "ဘာ"]);
+      expect(suggestUnicodes("dxbhaa")[0]).toBe("ဒ္ဘာ");
+      expect(suggestUnicodes("dxbhaa")).toContain("ဒ္ဗာ");
     });
   });
 
   describe("13. ယှ and ဟျ", () => {
     it("hy is ယှ and hY is ဟျ", () => {
-      expect(decode("hy")).toBe("ယှ");
-      expect(decode("hY")).toBe("ဟျ");
-      expect(encode("ယှ")).toBe("hy");
-      expect(encode("ဟျ")).toBe("hY");
+      expect(decode("hya")).toBe("ယှ");
+      expect(decode("hYa")).toBe("ဟျ");
+      expect(encode("ယှ")).toBe("hya");
+      expect(encode("ဟျ")).toBe("hYa");
       expect(encode("ယှဉ်")).toBe("hyiny");
     });
 
     it("hyw stays ဟျွ and the longest key wins", () => {
-      expect(decode("hyw")).toBe("ဟျွ");
-      expect(encode("ဟျွ")).toBe("hyw");
+      expect(decode("hywa")).toBe("ဟျွ");
+      expect(encode("ဟျွ")).toBe("hywa");
       expect(decode("hywan")).toBe("ဟျွန်");
-      expect(decode("hYw")).toBe("ဟျဝ");
+      expect(decode("hYawa")).toBe("ဟျဝ");
     });
 
     it("other ha combinations are unchanged", () => {
-      expect(decode("hr")).toBe("ဟြ");
-      expect(decode("hm")).toBe("မှ");
-      expect(decode("hl")).toBe("လှ");
+      expect(decode("hra")).toBe("ဟြ");
+      expect(decode("hma")).toBe("မှ");
+      expect(decode("hla")).toBe("လှ");
     });
 
-    it("the IME suggests both ယှ and ဟျ for hy", () => {
-      expect(suggest("hy").map((x) => x.unicode)).toEqual(["ယှ", "ဟျ"]);
-      expect(suggest("hy").map((x) => x.mlr)).toEqual(["hy", "hY"]);
-      expect(suggest("hYa").map((x) => x.unicode)).toEqual(["ဟျာ"]);
+    it("the IME suggests both ယှ and ဟျ for hya", () => {
+      expect(suggest("hya").map((x) => x.unicode)).toEqual(["ယှ", "ဟျ"]);
+      expect(suggest("hya").map((x) => x.mlr)).toEqual(["hya", "hYa"]);
+      expect(suggest("hYaa").map((x) => x.unicode)).toEqual(["ဟျာ"]);
     });
   });
 
@@ -369,23 +476,23 @@ describe("MLR Spec Conformance", () => {
 
   describe("15. Only Myanmar text is normalized", () => {
     it("leaves non-Myanmar text as given", () => {
-      const decomposed = "cafe\u0301"; // e + combining acute, not NFC
+      const decomposed = "café"; // e + combining acute, not NFC
       expect(decode(encode(decomposed))).toBe(decomposed);
       expect(decode(encode(`${decomposed} စာ`))).toBe(`${decomposed} စာ`);
-      expect(encode("\u212B")).toBe("\u212B"); // Angstrom sign stays itself
+      expect(encode("Å")).toBe("Å"); // Angstrom sign stays itself
     });
 
     it("still normalizes Myanmar text", () => {
       // ဥ + ီ composes to ဦ in NFC
-      expect(encode("\u1025\u102E")).toBe(encode("\u1026"));
+      expect(encode("ဦ")).toBe(encode("ဦ"));
     });
   });
 
   describe("16. ဟွ", () => {
     it("hW is ဟွ and hw stays ဝှ", () => {
-      expect(encode("ဟွ")).toBe("hW");
-      expect(decode("hW")).toBe("ဟွ");
-      expect(decode("hw")).toBe("ဝှ");
+      expect(encode("ဟွ")).toBe("hWa");
+      expect(decode("hWa")).toBe("ဟွ");
+      expect(decode("hwa")).toBe("ဝှ");
     });
 
     it("ဟွ with a rhyme uses hW, not the w rhymes", () => {
@@ -397,12 +504,38 @@ describe("MLR Spec Conformance", () => {
       expect(encode("ကွန်")).toBe("kwun");
     });
 
-    it("the IME suggests both ဝှ and ဟွ for hw", () => {
-      expect(suggest("hw").map((x) => x.unicode)).toEqual(["ဝှ", "ဟွ"]);
+    it("the IME suggests both ဝှ and ဟွ for hwa", () => {
+      expect(suggest("hwa").map((x) => x.unicode)).toEqual(["ဝှ", "ဟွ"]);
     });
   });
 
-  describe("12. Performance", () => {
+  describe("17. အ and the independent vowels", () => {
+    it("no consonant means အ, and a space or - starts a new word", () => {
+      expect(decode("aung")).toBe("အောင်");
+      expect(decode("ka aung")).toBe("က အောင်");
+      expect(decode("a-a")).toBe("အအ");
+    });
+
+    it("independent vowels start with an uppercase letter", () => {
+      expect(decode("U")).toBe("ဦ");
+      expect(decode("U:")).toBe("ဦး");
+      expect(decode("U.")).toBe("ဥ");
+      expect(decode("E")).toBe("ဧ");
+      expect(decode("E.")).toBe("၏");
+      expect(decode("Aw")).toBe("ဪ");
+      expect(decode("Aw:")).toBe("ဩ");
+      expect(decode("u")).toBe("အု");
+      expect(decode("e")).toBe("အေ");
+    });
+
+    it("အ followed by ဝ is awa, not Aw", () => {
+      expect(encode("အဝ")).toBe("awa");
+      expect(decode("awa")).toBe("အဝ");
+      expect(encode("ဪ")).toBe("Aw");
+    });
+  });
+
+  describe("18. Performance", () => {
     it.each([
       ["with spaces", "မင်္ဂလာပါ ကျေးဇူးတင်ပါတယ် ဓမ္မ သတိပဋ္ဌာန် ဘုရားရှိခိုး ".repeat(600)],
       ["with no spaces or punctuation", "မင်္ဂလာပါကျေးဇူးတင်ပါတယ်ဓမ္မသတိပဋ္ဌာန်ဘုရားရှိခိုး".repeat(800)],

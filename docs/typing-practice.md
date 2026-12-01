@@ -2,19 +2,19 @@
 
 **Status:** built 2026-11-30 as a Beta mini app (`/<locale>/mini-apps/burmese-typing/`), unlinked and noindex until `PUBLIC_MINI_APPS` is on, like the others. Decided in conversation on 2026-11-30.
 
-A learner sees which ASCII keys type which Burmese letters in **MLR** (Myanmar Lossless Romanization, the [`winmetta/mlr`](https://github.com/winmetta/mlr) standard: `k` is က, `kh` is ခ, `Ht` is ဌ, `ka:` is ကား). An on-screen keyboard shows the Burmese letter on every key. Everything runs in the browser; what the reader types is never sent anywhere.
+A learner sees which ASCII keys type which Burmese letters in **MLR** (Myanmar Lossless Romanization, the [`winmetta/mlr`](https://github.com/winmetta/mlr) standard, version 2: `ka` is က, `kha` is ခ, `Hta` is ဌ, `kaa:` is ကား, `aung` is အောင်). An on-screen keyboard shows the Burmese letter on every key. Everything runs in the browser; what the reader types is never sent anywhere.
 
 ## 1. Screens
 
 Three views, switched with the joined choice control (design-guide.md §9):
 
-- **Keyboard:** the on-screen keyboard (§3). Typing fills "Typed text"; the "Letter details" panel (§6) shows the key, its code point and, if on, a sound hint. After a key that can start a two-letter consonant (`k`, `t`, `h`…), the keys that complete it are highlighted (`k` then `h` for ခ).
+- **Keyboard:** the on-screen keyboard (§3). Typing fills "Typed text"; the "Letter details" panel (§6) shows the key, its code point and, if on, a sound hint. After a key that can start a two-letter consonant (`k`, `t`, `h`…), the keys that complete it are highlighted (`k` then `h` for ခ). MLR v2 needs a vowel letter after every consonant, so a consonant waits as dimmed Latin (`kh`) until `a` or another vowel key comes (`kha`).
 - **Chart:** the traditional consonant grid, five groups and the rest, built from the spec. Tapping a letter shows its details and highlights the keys to press on the keyboard below.
 - **Practice:** one lesson at a time (§5). The target letter or word is shown, the next key is highlighted, a wrong key is refused with "Not that one. Press k.", and a finished item moves on after a short pause. There are no scores, streaks or timers (design-guide.md §7).
 
 ## 2. Where MLR comes from
 
-`@winmetta/mlr` is not on npm yet, so `packages/mlr` is a **vendored copy** of the source repo: the codec (`encode`, `decode`), the fuzzy IME, the spec JSON and the conformance tests with their vectors (210 tests run here too).
+`@winmetta/mlr` is not on npm yet, so `packages/mlr` is a **vendored copy** of the source repo: the codec (`encode`, `decode`), the fuzzy IME, the spec JSON and the conformance tests with their vectors (340 tests run here too). It is MLR **v2.0.0**, synced from `winmetta/mlr` branch `feat/mlr-v2` (commit in `VENDORED.json`); sync again once that branch is merged.
 
 - **Never edit it by hand.** Change `winmetta/mlr`, then run `npm run mlr:sync` (copies from `../mlr`, or `-- --from <dir>`, and records the source commit and a SHA-256 of every file in `packages/mlr/VENDORED.json`).
 - `npm run mlr:check` (and `packages/mlr/tests/vendored.test.ts`, so CI) fails if a vendored file no longer matches `VENDORED.json`.
@@ -24,17 +24,17 @@ Three views, switched with the joined choice control (design-guide.md §9):
 
 ## 3. Keyboard
 
-A QWERTY layout (`lib/typing-practice/layout.ts`) with a Shift layer, a digit row, a row of the signs `. : \ + - , |`, Space and Backspace. What a key shows is **computed with the codec**: a consonant key shows `decode(key)`. Keys that do nothing in explicit MLR (`q x c f j`) stay as blank dashed keys so fingers learn real positions. The vowel and tone signs (`a e i o u . : \ + M`) are a small table, and `layout.test.ts` decodes a probe for each to prove the sign. `b` and `H` show ဘ and ဌ as the first letter of `bh` and `Ht`.
+A QWERTY layout (`lib/typing-practice/layout.ts`) with a Shift layer, a digit row, a row of the signs `. : - , |`, Space and Backspace. What a key shows is **computed with the codec**: a consonant key shows `decode(key + "a")` and the detail panel says to type `ka`. Keys that do nothing in explicit MLR (`q c j v`) stay as blank dashed keys so fingers learn real positions. The vowel and tone signs (`e i o u . : f x M`) are a small table, and `layout.test.ts` decodes a probe for each to prove the sign. `a` shows အ (alone, or the short a after a consonant); long vowels are two presses (`aa`, `ii`, `uu`). `U E I S` show the whole-word letters ဦ ဧ ဤ ဿ, and `H` and `A` show ဌ and ဪ as the first letter of `Hta` and `Aw`. The IME-only spellings (`\`, `+`, `ar`, `c`, `j`, `v`) are not typed here.
 
 Keys are drawn by the app and the device keyboard never opens (there is no text field). On a computer the real keyboard types too and lights the matching key.
 
 ## 4. Typing engine
 
-`lib/typing-practice/engine.ts`: the reader types MLR keys into a buffer, and the shown text is `decode(buffer)`. A letter still waiting for its partner (`b` before `h`) stays Latin and dimmed. In practice, `step` accepts only the next key of the target, so the buffer is always on the way to it.
+`lib/typing-practice/engine.ts`: the reader types MLR keys into a buffer, and the shown text is `decode(buffer)`. What the codec refuses (a consonant still waiting for its vowel, a key with nothing to attach to) stays Latin and dimmed, one key at a time, and the rest is shown as Burmese. In practice, `step` accepts only the next key of the target, so the buffer is always on the way to it.
 
 ## 5. Lessons
 
-`lib/typing-practice/lessons.ts`: `consonants` (all 33 and the carrier, from the spec), `rhymes`, `tones`, `medials`, `stacking` and `words`. Each item is an MLR string and the asked-for Burmese is `decode(mlr)`. `lessons.test.ts` checks that every item round-trips and that every stacking and word item is one of the spec's own test vectors, so a lesson never teaches a spelling the standard does not have. Lesson ids are analytics values: never rename one.
+`lib/typing-practice/lessons.ts`: `consonants` (all 33, from the spec, each typed with its vowel: `ka`, `kha` …), `rhymes`, `tones`, `medials`, `stacking` and `words`. Each item is an MLR string and the asked-for Burmese is `decode(mlr)`. `lessons.test.ts` checks that every item round-trips and that every stacking and word item is one of the spec's own test vectors, so a lesson never teaches a spelling the standard does not have. Lesson ids are analytics values: never rename one.
 
 ## 6. Settings and hints
 

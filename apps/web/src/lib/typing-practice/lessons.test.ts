@@ -17,8 +17,7 @@ describe('lessons', () => {
       for (const mlr of lesson.items) {
         const unicode = decode(mlr);
         expect(decode(encode(unicode)), `${lesson.id}: ${mlr}`).toBe(unicode);
-        // Everything but the vowel carrier (`A` is also written `a.`) is already in canonical MLR.
-        if (mlr !== 'A') expect(encode(unicode), mlr).toBe(mlr);
+        expect(encode(unicode), mlr).toBe(mlr);
       }
   });
 
@@ -34,10 +33,10 @@ describe('lessons', () => {
         expect(pressesFor(mlr).length, mlr).toBe([...mlr].length);
   });
 
-  it('covers all 33 consonants and the carrier', () => {
+  it('covers all 33 consonants, each with its vowel letter', () => {
     const items = lessonById('consonants').items;
-    expect(items).toHaveLength(34);
-    expect(items[0]).toBe('k');
+    expect(items).toHaveLength(33);
+    expect(items[0]).toBe('ka');
     expect(target(items[1] ?? '')).toBe('ခ');
   });
 
@@ -64,7 +63,7 @@ describe('consonant chart', () => {
       5, 6, 5, 5, 5,
     ]);
     const cells = rows.flatMap((r) => r.cells);
-    expect(cells).toHaveLength(34);
+    expect(cells).toHaveLength(33);
     for (const c of cells) expect(decode(c.mlr)).toBe(c.glyph);
   });
 });

@@ -9,7 +9,9 @@ export interface EncodeOptions {
 }
 /**
  * Decode an explicit MLR ASCII string into canonical Myanmar Unicode.
- * Throws `MlrError` on an unclosed `{` or a stray `}`.
+ * Throws `MlrError` on an unclosed `{` or a stray `}`, on a consonant with no vowel letter that
+ * is not a final, on a tone, asat or stack key with nothing to attach to, and on a
+ * vowel-initial syllable that follows `a` or `aa` inside a word without `-`.
  */
 export declare function decode(mlr: string): string;
 /**

@@ -2,7 +2,7 @@
   "meta": {
     "name": "MLR",
     "fullName": "Myanmar Lossless Romanization",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "vowelCarrier": "အ",
     "syllableSeparator": "-",
     "toneModifiers": {
@@ -12,10 +12,12 @@
       "highFuzzy": [":", ";"]
     },
     "escapeKeys": {
-      "asat": ["\\"],
-      "asatFuzzy": ["\\", "f"],
-      "virama": "+",
-      "kinzi": "ng+",
+      "asat": ["f"],
+      "asatFuzzy": ["f", "\\"],
+      "virama": "x",
+      "viramaFuzzy": ["x", "+"],
+      "kinzi": "ngx",
+      "kinziFuzzy": ["ngx", "ng+"],
       "anusvara": "M",
       "literalOpen": "{",
       "literalClose": "}"
@@ -60,8 +62,8 @@
       "n": "န",
       "p": "ပ",
       "ph": "ဖ",
-      "v": "ဗ",
-      "bh": "ဘ",
+      "b": "ဘ",
+      "bh": "ဗ",
       "m": "မ",
       "y": "ယ",
       "r": "ရ",
@@ -69,9 +71,7 @@
       "w": "ဝ",
       "th": "သ",
       "h": "ဟ",
-      "L": "ဠ",
-      "A": "အ",
-      "a.": "အ"
+      "L": "ဠ"
     },
     "fuzzy": {
       "c": ["စ"],
@@ -101,7 +101,12 @@
       "l": ["လ", "ဠ"],
       "w": ["ဝ"],
       "th": ["သ"],
-      "h": ["ဟ"]
+      "h": ["ဟ"],
+      "ch": ["ဆ"],
+      "j": ["ဇ"],
+      "jh": ["ဈ"],
+      "v": ["ဗ"],
+      "bh": ["ဗ", "ဘ"]
     }
   },
   "medials": {
@@ -143,37 +148,55 @@
   "rhymes": {
     "openAndNasal": {
       "a": {
+        "keys": {
+          "creaky": "a",
+          "low": "aa",
+          "high": "aa:"
+        },
+        "fuzzyKeys": {
+          "creaky": ["a."],
+          "low": ["ar"],
+          "high": ["a:", "a;", "ar:", "ar;", "aa;"]
+        },
         "creaky": [""],
         "low": ["ာ"],
-        "high": ["ား"],
-        "fuzzyHighAlias": ["aa"]
+        "high": ["ား"]
       },
       "i": {
+        "keys": {
+          "creaky": "i",
+          "low": "ii",
+          "high": "ii:"
+        },
+        "fuzzyKeys": {
+          "creaky": ["i."],
+          "low": [],
+          "high": ["i:", "i;", "ii;"]
+        },
         "creaky": ["ိ"],
         "low": ["ီ"],
-        "high": ["ီး"],
-        "fuzzyHighAlias": ["ii"]
+        "high": ["ီး"]
       },
       "u": {
+        "keys": {
+          "creaky": "u",
+          "low": "uu",
+          "high": "uu:"
+        },
+        "fuzzyKeys": {
+          "creaky": ["u."],
+          "low": [],
+          "high": ["u:", "u;", "uu;"]
+        },
         "creaky": ["ု"],
         "low": ["ူ"],
-        "high": ["ူး"],
-        "fuzzyHighAlias": ["uu"],
-        "independent": {
-          "creaky": ["ဥ"],
-          "low": ["ဦ"],
-          "high": ["ဦး"]
-        }
+        "high": ["ူး"]
       },
       "e": {
         "fuzzyAliases": ["ay"],
         "creaky": ["ေ့"],
         "low": ["ေ"],
-        "high": ["ေး"],
-        "fuzzyHighAlias": ["ee"],
-        "independent": {
-          "low": ["ဧ"]
-        }
+        "high": ["ေး"]
       },
       "ae": {
         "creaky": ["ဲ့", "ယ့်"],
@@ -183,11 +206,7 @@
       "aw": {
         "creaky": ["ော့"],
         "low": ["ော်"],
-        "high": ["ော"],
-        "independent": {
-          "low": ["ဪ"],
-          "high": ["ဩ"]
-        }
+        "high": ["ော"]
       },
       "an": {
         "creaky": ["န့်", "မ့်", "ံ့"],
@@ -337,6 +356,12 @@
       "E.": ["၏"],
       "I.": ["ဣ"],
       "I": ["ဤ"],
+      "U.": ["ဥ"],
+      "U": ["ဦ"],
+      "U:": ["ဦး"],
+      "E": ["ဧ"],
+      "Aw": ["ဪ"],
+      "Aw:": ["ဩ"],
       "S": ["ဿ"],
       "Yin:": ["၎င်း"]
     },
@@ -346,53 +371,80 @@
       "ei": ["၏"],
       "ei.": ["၏"],
       "ywe": ["၍"],
+      "ss": ["ဿ"],
       "i.": ["ဣ"],
       "i": ["ဤ"],
-      "ss": ["ဿ"]
+      "u.": ["ဥ"],
+      "u": ["ဦ"],
+      "u:": ["ဦး"],
+      "e": ["ဧ"],
+      "aw": ["ဪ"],
+      "aw:": ["ဩ"]
     }
   },
   "roundTrip": {
     "separator": "-",
     "insertSeparatorWhen": [
       {
-        "rule": "BARE_CONSONANT_BEFORE_MEDIAL_OR_DIGRAPH",
-        "description": "Prevents a bare consonant from merging with the next syllable's onset into a medial or digraph.",
+        "rule": "VOWEL_INITIAL_AFTER_A",
+        "description": "A vowel-initial syllable after a syllable whose vowel letter is a or aa would merge with it (kaa is ကာ, not က and အ).",
         "examples": [
           {
-            "unicode": "ကရုဏာ",
-            "explicit": "k-ru.Na",
-            "withoutSeparator": "kru.Na (ကြုဏာ)"
+            "unicode": "ကအ",
+            "explicit": "ka-a",
+            "withoutSeparator": "kaa (ကာ)"
           },
           {
-            "unicode": "ကဟ",
-            "explicit": "k-h",
-            "withoutSeparator": "kh (ခ)"
+            "unicode": "ကအေ",
+            "explicit": "ka-e",
+            "withoutSeparator": "kae (ကယ်)"
           },
           {
-            "unicode": "ကဝ",
-            "explicit": "k-w",
-            "withoutSeparator": "kw (ကွ)"
+            "unicode": "ကာအ",
+            "explicit": "kaa-a",
+            "withoutSeparator": "kaaa (error)"
           }
         ]
       },
       {
-        "rule": "OPEN_VOWEL_BEFORE_FINAL_CONSONANT",
-        "description": "Prevents an open vowel from greedily absorbing the next syllable's initial consonant as a nasal or stopped final.",
+        "rule": "VOWEL_INITIAL_AFTER_FINAL_CONSONANT",
+        "description": "A final consonant followed by a vowel-initial syllable would be read as the start of that syllable.",
         "examples": [
           {
-            "unicode": "ဌာန",
-            "explicit": "Hta-n",
-            "withoutSeparator": "Htan (ဌန်)"
+            "unicode": "ကန်အောင်",
+            "explicit": "kan-aung",
+            "withoutSeparator": "kanaung (ကနောင်)"
           },
           {
-            "unicode": "ကာမ",
-            "explicit": "ka-m",
-            "withoutSeparator": "kam (ကမ်)"
+            "unicode": "ကက်အ",
+            "explicit": "ket-a",
+            "withoutSeparator": "keta (ကေတ)"
+          }
+        ]
+      },
+      {
+        "rule": "FINAL_CONSONANT_JOINS_NEXT_START",
+        "description": "A final consonant whose letter joins the next syllable's first letters into another consonant key.",
+        "examples": [
+          {
+            "unicode": "ကန်ဂ",
+            "explicit": "kan-ga",
+            "withoutSeparator": "kanga (ကင)"
           },
           {
-            "unicode": "ကာတ",
-            "explicit": "ka-t",
-            "withoutSeparator": "kat (ကတ်)"
+            "unicode": "မတ်ဟ",
+            "explicit": "mat-ha",
+            "withoutSeparator": "matha (မသ)"
+          },
+          {
+            "unicode": "ကန်ယ",
+            "explicit": "kan-ya",
+            "withoutSeparator": "kanya (ကည)"
+          },
+          {
+            "unicode": "ကက်ဟ",
+            "explicit": "ket-ha",
+            "withoutSeparator": "ketha (ကေသ)"
           }
         ]
       }

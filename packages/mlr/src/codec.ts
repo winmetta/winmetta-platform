@@ -6,6 +6,7 @@ import {
   MlrError,
   SYMBOL_DECODE,
   SYMBOL_ENCODE,
+  TONE_MARKS,
   VIRAMA,
   VISARGA,
   VOWEL_CARRIER,
@@ -13,7 +14,9 @@ import {
   isMyanmarBlock,
   needsLiteralEscape,
   normalizeTallAaToShort,
+  rhymeKeyFor,
   spec,
+  type Tone,
 } from "./spec.js";
 
 export interface EncodeOptions {
@@ -29,7 +32,12 @@ export interface EncodeOptions {
 interface RhymeDecodeEntry {
   key: string;
   unicode: string;
-  endsInConsonant: boolean;
+  /**
+   * The consonant letters a key ends with (`n` in `an`, `w` in `aw`, `ng` in `aung`), or `null`
+   * for a key that ends in a vowel letter or a tone mark. Those letters start the next syllable
+   * when a vowel letter follows (spec §1 reading rule).
+   */
+  tail: string | null;
 }
 
 interface RhymeEncodeEntry {
@@ -40,6 +48,8 @@ interface RhymeEncodeEntry {
 interface DecodeStep {
   unicode: string;
   nextPos: number;
+  /** The syllable's vowel key ends in `a` (`ka`, `kaa`), so a vowel-initial syllable cannot follow it without `-`. */
+  endsInA?: boolean;
 }
 
 interface EncodeToken {
@@ -52,6 +62,10 @@ interface EncodeToken {
   boundary?: boolean;
 }
 
+const { asat: ASAT_KEYS, virama: VIRAMA_KEY, kinzi: KINZI_KEY } = spec.meta.escapeKeys;
+const CREAKY_MARKS = spec.meta.toneModifiers.creaky;
+const HIGH_MARKS = spec.meta.toneModifiers.high;
+
 // Canonical explicit consonant key per Unicode consonant (first key in spec wins)
 const CONSONANT_TO_EXPLICIT = new Map<string, string>();
 for (const [key, ch] of Object.entries(spec.consonants.explicit)) {
@@ -60,9 +74,9 @@ for (const [key, ch] of Object.entries(spec.consonants.explicit)) {
   }
 }
 
-const EXPLICIT_CONSONANT_KEYS = Object.keys(spec.consonants.explicit).sort(
-  (a, b) => b.length - a.length,
-);
+const byLengthDesc = (a: string, b: string): number => b.length - a.length;
+
+const EXPLICIT_CONSONANT_KEYS = Object.keys(spec.consonants.explicit).sort(byLengthDesc);
 
 const PRE_ONSET_TO_UNICODE = new Map<string, string>();
 const UNICODE_TO_PRE_ONSET = new Map<string, string>();
@@ -74,9 +88,10 @@ for (const [key, list] of Object.entries(spec.medials.preConsonantOnsets)) {
     }
   }
 }
-const PRE_ONSET_KEYS = Array.from(PRE_ONSET_TO_UNICODE.keys()).sort(
-  (a, b) => b.length - a.length,
-);
+const PRE_ONSET_KEYS = Array.from(PRE_ONSET_TO_UNICODE.keys()).sort(byLengthDesc);
+
+// Every key a syllable can start with: the longest match is the unit (`kha` is ခ, not က + ဟ).
+const ONSET_KEYS = [...PRE_ONSET_KEYS, ...EXPLICIT_CONSONANT_KEYS].sort(byLengthDesc);
 
 const POST_MEDIAL_TO_UNICODE = new Map<string, string>();
 const UNICODE_TO_POST_MEDIAL = new Map<string, string>();
@@ -88,47 +103,20 @@ for (const [key, list] of Object.entries(spec.medials.postConsonant)) {
     }
   }
 }
-const POST_MEDIAL_KEYS = Array.from(POST_MEDIAL_TO_UNICODE.keys()).sort(
-  (a, b) => b.length - a.length,
-);
+const POST_MEDIAL_KEYS = Array.from(POST_MEDIAL_TO_UNICODE.keys()).sort(byLengthDesc);
 
 const RHYME_DECODE_ENTRIES: RhymeDecodeEntry[] = [];
 const RHYME_ENCODE_MAP = new Map<string, string>();
-const INDEPENDENT_DECODE_MAP = new Map<string, string>();
-const INDEPENDENT_ENCODE_MAP = new Map<string, string>();
+/** The key of the short `a` (an empty rhyme): a consonant with no other vowel is written with it. */
+let BARE_VOWEL_KEY = "a";
 
-const isVowelOrMedialStart = (ch: string | undefined): boolean =>
-  ch !== undefined && /[aeiouywAEIOU]/.test(ch);
+function tailOf(key: string): string | null {
+  if (TONE_MARKS.has(key.at(-1) ?? "")) return null;
+  return /(?:ng|ny|[nmtpkwy])$/.exec(key)?.[0] ?? null;
+}
 
-function registerOpenAndNasalRhymes(): void {
-  for (const [rhymeKey, def] of Object.entries(spec.rhymes.openAndNasal)) {
-    for (const k of [rhymeKey]) {
-      if (def.creaky.length > 0) {
-        for (const mod of spec.meta.toneModifiers.creaky) {
-          RHYME_DECODE_ENTRIES.push({ key: `${k}${mod}`, unicode: def.creaky[0], endsInConsonant: false });
-        }
-      }
-      if (def.low.length > 0) {
-        RHYME_DECODE_ENTRIES.push({
-          key: k,
-          unicode: def.low[0],
-          endsInConsonant: /[mnlg]$|ny$/.test(k),
-        });
-      }
-      if (def.high.length > 0) {
-        for (const mod of spec.meta.toneModifiers.high) {
-          RHYME_DECODE_ENTRIES.push({ key: `${k}${mod}`, unicode: def.high[0], endsInConsonant: false });
-        }
-      }
-    }
-    registerEncodeRhyme(def.creaky[0], `${rhymeKey}.`, Boolean(def.explicitOnly));
-    registerEncodeRhyme(def.low[0], rhymeKey, Boolean(def.explicitOnly));
-    registerEncodeRhyme(def.high[0], `${rhymeKey}:`, Boolean(def.explicitOnly));
-
-    if (def.independent) {
-      registerIndependentVowel(rhymeKey, def.independent);
-    }
-  }
+function registerDecodeRhyme(key: string, unicode: string): void {
+  RHYME_DECODE_ENTRIES.push({ key, unicode, tail: tailOf(key) });
 }
 
 function registerEncodeRhyme(unicode: string | undefined, key: string, explicitOnly: boolean): void {
@@ -138,33 +126,22 @@ function registerEncodeRhyme(unicode: string | undefined, key: string, explicitO
   }
 }
 
-function registerIndependentVowel(
-  rhymeKey: string,
-  indep: { creaky?: string[]; low?: string[]; high?: string[] },
-): void {
-  if (indep.creaky?.[0]) {
-    INDEPENDENT_DECODE_MAP.set(`${rhymeKey}.`, indep.creaky[0]);
-    INDEPENDENT_ENCODE_MAP.set(indep.creaky[0], `${rhymeKey}.`);
-  }
-  if (indep.low?.[0]) {
-    INDEPENDENT_DECODE_MAP.set(rhymeKey, indep.low[0]);
-    INDEPENDENT_ENCODE_MAP.set(indep.low[0], rhymeKey);
-  }
-  if (indep.high?.[0]) {
-    for (const mod of spec.meta.toneModifiers.high) {
-      INDEPENDENT_DECODE_MAP.set(`${rhymeKey}${mod}`, indep.high[0]);
+function registerOpenAndNasalRhymes(): void {
+  for (const [rhymeKey, def] of Object.entries(spec.rhymes.openAndNasal)) {
+    for (const tone of ["creaky", "low", "high"] as Tone[]) {
+      const unicode = def[tone][0];
+      if (unicode === undefined) continue;
+      const key = rhymeKeyFor(rhymeKey, def, tone);
+      registerDecodeRhyme(key, unicode);
+      registerEncodeRhyme(unicode, key, Boolean(def.explicitOnly));
+      if (unicode === "") BARE_VOWEL_KEY = key;
     }
-    INDEPENDENT_ENCODE_MAP.set(indep.high[0], `${rhymeKey}:`);
   }
 }
 
 function registerStoppedRhymes(): void {
   for (const [rhymeKey, def] of Object.entries(spec.rhymes.stopped)) {
-    for (const k of [rhymeKey]) {
-      if (def.finals.length > 0) {
-        RHYME_DECODE_ENTRIES.push({ key: k, unicode: def.finals[0], endsInConsonant: true });
-      }
-    }
+    if (def.finals.length > 0) registerDecodeRhyme(rhymeKey, def.finals[0]);
     registerEncodeRhyme(def.finals[0], rhymeKey, Boolean(def.explicitOnly));
   }
 }
@@ -181,13 +158,12 @@ for (const [k, list] of Object.entries(spec.rhymes.specialWords)) {
   }
 }
 
-// Special words may be several code points (`၎င်း`); try the longest first.
+// Special words may be several code points (`၎င်း`, `ဦး`); try the longest first.
 const SPECIAL_WORD_ENCODE_LIST = Array.from(SPECIAL_WORD_ENCODE.entries())
   .map(([unicode, key]) => ({ unicode, key }))
   .sort((a, b) => b.unicode.length - a.unicode.length);
 
-const SPECIAL_WORD_KEYS = Array.from(SPECIAL_WORD_DECODE.keys()).sort((a, b) => b.length - a.length);
-const INDEPENDENT_DECODE_KEYS = Array.from(INDEPENDENT_DECODE_MAP.keys()).sort((a, b) => b.length - a.length);
+const SPECIAL_WORD_KEYS = Array.from(SPECIAL_WORD_DECODE.keys()).sort(byLengthDesc);
 RHYME_DECODE_ENTRIES.sort((a, b) => b.key.length - a.key.length);
 
 const RHYME_ENCODE_LIST: RhymeEncodeEntry[] = Array.from(RHYME_ENCODE_MAP.entries())
@@ -201,10 +177,32 @@ function matchPrefix(str: string, pos: number, keys: string[]): string | null {
   return null;
 }
 
+const startsRhymeAt = (str: string, pos: number): boolean =>
+  RHYME_DECODE_ENTRIES.some((entry) => str.startsWith(entry.key, pos));
+
+const startsWithAny = (str: string, pos: number, keys: string[]): string | undefined =>
+  keys.find((k) => str.startsWith(k, pos));
+
+/**
+ * Does a syllable (or a consonant with a stack or asat mark) start at `pos`? A final consonant
+ * that is the first letter of the next unit is that unit's, not the previous syllable's final.
+ */
+function startsUnitAt(str: string, pos: number): boolean {
+  const key = matchPrefix(str, pos, ONSET_KEYS);
+  if (!key) return false;
+  const after = pos + key.length;
+  if (str.startsWith(VIRAMA_KEY, after) || startsWithAny(str, after, ASAT_KEYS)) return true;
+  if (startsRhymeAt(str, after)) return true;
+  if (PRE_ONSET_TO_UNICODE.has(key)) return false;
+  const medial = matchPrefix(str, after, POST_MEDIAL_KEYS);
+  return medial !== null && startsRhymeAt(str, after + medial.length);
+}
+
+/** The longest rhyme key at `pos`, skipping one whose final consonant starts the next unit. */
 function matchRhymeAt(str: string, pos: number): RhymeDecodeEntry | null {
   for (const entry of RHYME_DECODE_ENTRIES) {
     if (!str.startsWith(entry.key, pos)) continue;
-    if (entry.endsInConsonant && isVowelOrMedialStart(str[pos + entry.key.length])) {
+    if (entry.tail !== null && startsUnitAt(str, pos + entry.key.length - entry.tail.length)) {
       continue;
     }
     return entry;
@@ -218,43 +216,44 @@ function decodeConsonantOnsetAt(mlr: string, pos: number): DecodeStep | null {
 
   if (preOnset && (!expCons || preOnset.length >= expCons.length)) {
     const onsetUnicode = PRE_ONSET_TO_UNICODE.get(preOnset)!;
-    return finishSyllableDecode(mlr, onsetUnicode, onsetUnicode[0], onsetUnicode.length > 1, pos + preOnset.length);
+    return finishSyllableDecode(mlr, pos, onsetUnicode, onsetUnicode[0], onsetUnicode.length > 1, pos + preOnset.length);
   }
   if (!expCons) return null;
 
   const base = spec.consonants.explicit[expCons];
-  let nextPos = pos + expCons.length;
+  const nextPos = pos + expCons.length;
 
-  if (mlr.startsWith(spec.meta.escapeKeys.virama, nextPos)) {
-    return { unicode: base + VIRAMA, nextPos: nextPos + spec.meta.escapeKeys.virama.length };
+  // A consonant before a stack or asat key is a final: it needs no vowel letter.
+  if (mlr.startsWith(VIRAMA_KEY, nextPos)) {
+    return { unicode: base + VIRAMA, nextPos: nextPos + VIRAMA_KEY.length };
   }
-
-  const asatKey = spec.meta.escapeKeys.asat.find((k) => mlr.startsWith(k, nextPos));
+  const asatKey = startsWithAny(mlr, nextPos, ASAT_KEYS);
   if (asatKey) {
     return decodeExplicitAsat(mlr, base, nextPos + asatKey.length);
   }
 
   let onsetUnicode = base;
   let hasMedial = false;
+  let rhymePos = nextPos;
   const postMedial = matchPrefix(mlr, nextPos, POST_MEDIAL_KEYS);
   if (postMedial) {
     const directRhyme = matchRhymeAt(mlr, nextPos);
     if (!(postMedial === "w" && directRhyme?.key.startsWith("w"))) {
       onsetUnicode += POST_MEDIAL_TO_UNICODE.get(postMedial)!;
       hasMedial = true;
-      nextPos += postMedial.length;
+      rhymePos += postMedial.length;
     }
   }
 
-  return finishSyllableDecode(mlr, onsetUnicode, base, hasMedial, nextPos);
+  return finishSyllableDecode(mlr, pos, onsetUnicode, base, hasMedial, rhymePos);
 }
 
 function decodeExplicitAsat(mlr: string, base: string, pos: number): DecodeStep {
-  if (spec.meta.toneModifiers.creaky.includes(mlr[pos])) {
+  if (CREAKY_MARKS.includes(mlr[pos])) {
     // Canonical (NFC) order puts the dot below before the asat.
     return { unicode: base + DOT_BELOW + ASAT, nextPos: pos + 1 };
   }
-  if (spec.meta.toneModifiers.high.includes(mlr[pos])) {
+  if (HIGH_MARKS.includes(mlr[pos])) {
     return { unicode: base + ASAT + VISARGA, nextPos: pos + 1 };
   }
   return { unicode: base + ASAT, nextPos: pos };
@@ -262,6 +261,7 @@ function decodeExplicitAsat(mlr: string, base: string, pos: number): DecodeStep 
 
 function finishSyllableDecode(
   mlr: string,
+  start: number,
   onsetUnicode: string,
   baseConsonant: string,
   hasMedial: boolean,
@@ -269,22 +269,28 @@ function finishSyllableDecode(
 ): DecodeStep {
   const matchedRhyme = matchRhymeAt(mlr, rhymePos);
   if (!matchedRhyme) {
-    return { unicode: onsetUnicode, nextPos: rhymePos };
+    throw new MlrError(`A consonant needs a vowel letter at index ${start}`, start);
   }
   const rhymeUnicode = applyTallAa(baseConsonant, hasMedial, matchedRhyme.unicode);
-  return { unicode: onsetUnicode + rhymeUnicode, nextPos: rhymePos + matchedRhyme.key.length };
+  return {
+    unicode: onsetUnicode + rhymeUnicode,
+    nextPos: rhymePos + matchedRhyme.key.length,
+    endsInA: matchedRhyme.key.endsWith("a"),
+  };
 }
 
-function decodeVowelInitialAt(mlr: string, pos: number): DecodeStep | null {
-  const indepKey = matchPrefix(mlr, pos, INDEPENDENT_DECODE_KEYS);
-  if (indepKey) {
-    return { unicode: INDEPENDENT_DECODE_MAP.get(indepKey)!, nextPos: pos + indepKey.length };
+/** A syllable that starts with a vowel letter is အ plus that vowel. */
+function decodeVowelInitialAt(mlr: string, pos: number, afterA: boolean): DecodeStep | null {
+  const rhyme = matchRhymeAt(mlr, pos);
+  if (!rhyme) return null;
+  if (afterA) {
+    throw new MlrError(`A vowel-initial syllable inside a word needs "-" at index ${pos}`, pos);
   }
-  const bareRhyme = matchRhymeAt(mlr, pos);
-  if (bareRhyme) {
-    return { unicode: VOWEL_CARRIER + bareRhyme.unicode, nextPos: pos + bareRhyme.key.length };
-  }
-  return null;
+  return {
+    unicode: VOWEL_CARRIER + rhyme.unicode,
+    nextPos: pos + rhyme.key.length,
+    endsInA: rhyme.key.endsWith("a"),
+  };
 }
 
 /**
@@ -309,22 +315,35 @@ function decodeLiteralAt(mlr: string, start: number): DecodeStep {
   throw new MlrError(`Unclosed "${open}" at index ${start}`, start);
 }
 
+/** A key that only means something after a consonant or a vowel: it cannot stand alone. */
+function strayMarkAt(mlr: string, pos: number): string | null {
+  const ch = mlr[pos];
+  if (TONE_MARKS.has(ch)) return `tone mark "${ch}"`;
+  if (ch === VIRAMA_KEY) return `stack key "${ch}"`;
+  if (ASAT_KEYS.includes(ch)) return `asat key "${ch}"`;
+  return null;
+}
+
 /**
  * Decode an explicit MLR ASCII string into canonical Myanmar Unicode.
- * Throws `MlrError` on an unclosed `{` or a stray `}`.
+ * Throws `MlrError` on an unclosed `{` or a stray `}`, on a consonant with no vowel letter that
+ * is not a final, on a tone, asat or stack key with nothing to attach to, and on a
+ * vowel-initial syllable that follows `a` or `aa` inside a word without `-`.
  */
 export function decode(mlr: string): string {
   const sep = spec.meta.syllableSeparator;
-  const kinziKey = spec.meta.escapeKeys.kinzi;
   const { literalOpen, literalClose } = spec.meta.escapeKeys;
   let out = "";
   let i = 0;
+  // The previous syllable's vowel key ended in `a` and nothing came between it and `i`.
+  let afterA = false;
 
   while (i < mlr.length) {
     if (mlr.startsWith(literalOpen, i)) {
       const literal = decodeLiteralAt(mlr, i);
       out += literal.unicode;
       i = literal.nextPos;
+      afterA = false;
       continue;
     }
     if (mlr.startsWith(literalClose, i)) {
@@ -334,31 +353,40 @@ export function decode(mlr: string): string {
     if (symbol) {
       out += symbol;
       i += 1;
+      afterA = false;
       continue;
     }
     if (mlr.startsWith(sep, i)) {
       i += sep.length;
+      afterA = false;
       continue;
     }
     const specialKey = matchPrefix(mlr, i, SPECIAL_WORD_KEYS);
     if (specialKey) {
       out += SPECIAL_WORD_DECODE.get(specialKey)!;
       i += specialKey.length;
+      afterA = false;
       continue;
     }
-    if (mlr.startsWith(kinziKey, i)) {
+    if (mlr.startsWith(KINZI_KEY, i)) {
       out += KINZI_UNICODE;
-      i += kinziKey.length;
+      i += KINZI_KEY.length;
+      afterA = false;
       continue;
     }
-    const step = decodeConsonantOnsetAt(mlr, i) ?? decodeVowelInitialAt(mlr, i);
+    const step: DecodeStep | null =
+      decodeConsonantOnsetAt(mlr, i) ?? decodeVowelInitialAt(mlr, i, afterA);
     if (step) {
       out += step.unicode;
       i = step.nextPos;
+      afterA = step.endsInA === true;
       continue;
     }
+    const stray = strayMarkAt(mlr, i);
+    if (stray) throw new MlrError(`Stray ${stray} at index ${i}`, i);
     out += mlr[i];
     i += 1;
+    afterA = false;
   }
 
   return out;
@@ -389,14 +417,14 @@ function unsupportedOnset(
 
 type EncodeStep = { token: EncodeToken; nextPos: number };
 
-/** Consonant + explicit asat (`k\\`), with an optional creaky or high tone. */
+/** Consonant + explicit asat (`kf`), with an optional creaky or high tone. */
 function encodeAsatAt(text: string, pos: number, consKey: string): EncodeStep | null {
   const creakyAsat = text[pos + 1] === DOT_BELOW && text[pos + 2] === ASAT;
   if (text[pos + 1] !== ASAT && !creakyAsat) return null;
-  const toneMlr = creakyAsat ? "." : text[pos + 2] === VISARGA ? ":" : "";
+  const toneMlr = creakyAsat ? CREAKY_MARKS[0] : text[pos + 2] === VISARGA ? HIGH_MARKS[0] : "";
   const len = creakyAsat || toneMlr ? 3 : 2;
   return {
-    token: { mlr: `${consKey}${spec.meta.escapeKeys.asat[0]}${toneMlr}`, unicode: text.slice(pos, pos + len) },
+    token: { mlr: `${consKey}${ASAT_KEYS[0]}${toneMlr}`, unicode: text.slice(pos, pos + len) },
     nextPos: pos + len,
   };
 }
@@ -407,13 +435,30 @@ function collectMedials(text: string, start: number): { medials: string; endPos:
   return { medials: text.slice(start, endPos), endPos };
 }
 
+/** `အ` has no key: it is what a vowel letter means when no consonant comes before it. */
+function encodeCarrierAt(text: string, pos: number, strict: boolean): EncodeStep {
+  const next = text[pos + 1];
+  const rhyme = matchEncodeRhyme(text, pos + 1);
+  if (!rhyme && (next === VIRAMA || next === ASAT || MEDIAL_CHARS.has(next))) {
+    if (strict) {
+      throw new MlrError(`Unsupported sequence after ${VOWEL_CARRIER} at index ${pos}`, pos);
+    }
+    return { token: { mlr: VOWEL_CARRIER, unicode: VOWEL_CARRIER }, nextPos: pos + 1 };
+  }
+  if (!rhyme) return { token: { mlr: BARE_VOWEL_KEY, unicode: VOWEL_CARRIER }, nextPos: pos + 1 };
+  const nextPos = pos + 1 + rhyme.unicode.length;
+  return { token: { mlr: rhyme.key, unicode: text.slice(pos, nextPos) }, nextPos };
+}
+
 function encodeConsonantAt(text: string, pos: number, strict: boolean): EncodeStep {
   const baseConsonant = text[pos];
-  const consKey = baseConsonant === VOWEL_CARRIER ? "A" : CONSONANT_TO_EXPLICIT.get(baseConsonant)!;
+  if (baseConsonant === VOWEL_CARRIER) return encodeCarrierAt(text, pos, strict);
+  const consKey = CONSONANT_TO_EXPLICIT.get(baseConsonant)!;
 
+  // A consonant before a stack or asat key is a final: it needs no vowel letter.
   if (text[pos + 1] === VIRAMA) {
     return {
-      token: { mlr: `${consKey}${spec.meta.escapeKeys.virama}`, unicode: baseConsonant + VIRAMA },
+      token: { mlr: `${consKey}${VIRAMA_KEY}`, unicode: baseConsonant + VIRAMA },
       nextPos: pos + 2,
     };
   }
@@ -447,13 +492,23 @@ function encodeConsonantAt(text: string, pos: number, strict: boolean): EncodeSt
     return { token: { mlr: onsetMlr + matchedRhyme.key, unicode: text.slice(pos, nextPos) }, nextPos };
   }
 
-  const bareMlr = baseConsonant === VOWEL_CARRIER && medials === "" ? "a." : onsetMlr;
-  return { token: { mlr: bareMlr, unicode: onsetUnicode }, nextPos: endPos };
+  // No vowel sign: the short `a` (a creaky tone with no mark) is the vowel.
+  return { token: { mlr: onsetMlr + BARE_VOWEL_KEY, unicode: onsetUnicode }, nextPos: endPos };
 }
 
 // MLR keys are a few characters long, so a token can only merge with the few tokens
 // before it. This many preceding tokens are re-decoded when checking a new one.
 const SEPARATOR_CHECK_WINDOW = 4;
+
+/** `decode`, but an error counts as a different reading. */
+function decodesTo(mlr: string, unicode: string): boolean {
+  try {
+    return decode(mlr) === unicode;
+  } catch (error) {
+    if (error instanceof MlrError) return false;
+    throw error;
+  }
+}
 
 /**
  * Join tokens, inserting the separator only where decoding would otherwise merge them.
@@ -475,7 +530,7 @@ function joinTokensWithSeparator(tokens: EncodeToken[], sep: string): string {
     const recent = segment.slice(-SEPARATOR_CHECK_WINDOW);
     const expected = recent.map((t) => t.unicode).join("") + token.unicode;
     const candidate = recent.map((t) => t.mlr).join("") + token.mlr;
-    if (recent.length > 0 && decode(candidate) !== expected) {
+    if (recent.length > 0 && !decodesTo(candidate, expected)) {
       result += sep;
       segment = [];
     }
@@ -534,7 +589,7 @@ function encodeNonMyanmarRunAt(text: string, pos: number): EncodeStep {
   return { token, nextPos: end };
 }
 
-/** One symbol, special word, independent vowel, kinzi or syllable starting at `pos`. */
+/** One symbol, special word, kinzi or syllable starting at `pos`. */
 function encodeMyanmarTokenAt(text: string, pos: number, strict: boolean): EncodeStep {
   const ch = text[pos];
   const symbol = SYMBOL_ENCODE.get(ch);
@@ -544,18 +599,11 @@ function encodeMyanmarTokenAt(text: string, pos: number, strict: boolean): Encod
     return { token: { mlr: special.key, unicode: special.unicode }, nextPos: pos + special.unicode.length };
   }
 
-  if (ch === "\u1026" && text[pos + 1] === "\u1038") {
-    const u = text.slice(pos, pos + 2);
-    return { token: { mlr: INDEPENDENT_ENCODE_MAP.get(u)!, unicode: u }, nextPos: pos + 2 };
-  }
-  const indepMlr = INDEPENDENT_ENCODE_MAP.get(ch);
-  if (indepMlr) return { token: { mlr: indepMlr, unicode: ch }, nextPos: pos + 1 };
-
   if (text.startsWith(KINZI_UNICODE, pos)) {
-    const token = { mlr: spec.meta.escapeKeys.kinzi, unicode: KINZI_UNICODE };
+    const token = { mlr: KINZI_KEY, unicode: KINZI_UNICODE };
     return { token, nextPos: pos + KINZI_UNICODE.length };
   }
-  if (CONSONANT_TO_EXPLICIT.has(ch)) return encodeConsonantAt(text, pos, strict);
+  if (CONSONANT_TO_EXPLICIT.has(ch) || ch === VOWEL_CARRIER) return encodeConsonantAt(text, pos, strict);
 
   if (strict) {
     const hex = text.codePointAt(pos)!.toString(16).toUpperCase().padStart(4, "0");
@@ -570,12 +618,21 @@ function encodeMyanmarTokenAt(text: string, pos: number, strict: boolean): Encod
  * `ဒ`, or onsets whose MLR key is shared with another letter such as `နျ`).
  */
 function assertRoundTrips(text: string, mlr: string): void {
-  const decoded = decode(mlr);
+  const decoded = decodeOrNull(mlr);
   if (decoded === text) return;
   let index = 0;
-  while (index < text.length && text[index] === decoded[index]) index += 1;
+  while (decoded !== null && index < text.length && text[index] === decoded[index]) index += 1;
   throw new MlrError(
     `Cannot encode losslessly near index ${index}: input is not canonical or has no unambiguous MLR form`,
     index,
   );
+}
+
+function decodeOrNull(mlr: string): string | null {
+  try {
+    return decode(mlr);
+  } catch (error) {
+    if (error instanceof MlrError) return null;
+    throw error;
+  }
 }

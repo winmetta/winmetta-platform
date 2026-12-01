@@ -1,4 +1,4 @@
-import { encode } from "./codec.js";
+import { decode, encode } from "./codec.js";
 import {
   ASAT,
   KINZI_UNICODE,
@@ -7,6 +7,7 @@ import {
   VOWEL_CARRIER,
   applyTallAa,
   spec,
+  type Tone,
 } from "./spec.js";
 
 export interface Suggestion {
@@ -15,47 +16,42 @@ export interface Suggestion {
   unicode: string;
 }
 
-const FUZZY_CONSONANT_KEYS = Object.keys(spec.consonants.fuzzy).sort(
-  (a, b) => b.length - a.length,
-);
-const EXPLICIT_ONLY_CONSONANT_KEYS = Object.keys(spec.consonants.explicit).sort(
-  (a, b) => b.length - a.length,
-);
-const PRE_ONSET_KEYS = Object.keys(spec.medials.preConsonantOnsets).sort(
-  (a, b) => b.length - a.length,
-);
-const POST_MEDIAL_KEYS = Object.keys(spec.medials.postConsonant).sort(
-  (a, b) => b.length - a.length,
-);
+const byLengthDesc = (a: string, b: string): number => b.length - a.length;
+
+const FUZZY_CONSONANT_KEYS = Object.keys(spec.consonants.fuzzy).sort(byLengthDesc);
+const EXPLICIT_ONLY_CONSONANT_KEYS = Object.keys(spec.consonants.explicit).sort(byLengthDesc);
+const PRE_ONSET_KEYS = Object.keys(spec.medials.preConsonantOnsets).sort(byLengthDesc);
+const POST_MEDIAL_KEYS = Object.keys(spec.medials.postConsonant).sort(byLengthDesc);
+
+const { asatFuzzy: ASAT_FUZZY, viramaFuzzy: VIRAMA_FUZZY } = spec.meta.escapeKeys;
+const { creakyFuzzy: CREAKY_FUZZY, highFuzzy: HIGH_FUZZY } = spec.meta.toneModifiers;
 
 interface FuzzyRhymeEntry {
   key: string;
   unicodes: string[];
-  independent?: string[];
 }
 
 const FUZZY_RHYME_ENTRIES: FuzzyRhymeEntry[] = [];
+const TONES: Tone[] = ["creaky", "low", "high"];
 
 for (const [rhymeKey, def] of Object.entries(spec.rhymes.openAndNasal)) {
-  const allKeys = [rhymeKey, ...(def.fuzzyAliases ?? [])];
-  for (const k of allKeys) {
-    if (def.creaky.length > 0) {
-      for (const mod of spec.meta.toneModifiers.creakyFuzzy) {
-        FUZZY_RHYME_ENTRIES.push({ key: `${k}${mod}`, unicodes: def.creaky, independent: def.independent?.creaky });
+  if (def.keys) {
+    // `a`, `i`, `u`: the explicit keys plus the IME-only spellings the spec lists for each tone.
+    for (const tone of TONES) {
+      if (def[tone].length === 0) continue;
+      for (const key of [def.keys[tone], ...(def.fuzzyKeys?.[tone] ?? [])]) {
+        FUZZY_RHYME_ENTRIES.push({ key, unicodes: def[tone] });
       }
     }
-    if (def.low.length > 0) {
-      FUZZY_RHYME_ENTRIES.push({ key: k, unicodes: def.low, independent: def.independent?.low });
-    }
-    if (def.high.length > 0) {
-      for (const mod of spec.meta.toneModifiers.highFuzzy) {
-        FUZZY_RHYME_ENTRIES.push({ key: `${k}${mod}`, unicodes: def.high, independent: def.independent?.high });
-      }
-    }
+    continue;
   }
-  for (const ha of def.fuzzyHighAlias ?? []) {
+  for (const k of [rhymeKey, ...(def.fuzzyAliases ?? [])]) {
+    if (def.creaky.length > 0) {
+      for (const mod of CREAKY_FUZZY) FUZZY_RHYME_ENTRIES.push({ key: `${k}${mod}`, unicodes: def.creaky });
+    }
+    if (def.low.length > 0) FUZZY_RHYME_ENTRIES.push({ key: k, unicodes: def.low });
     if (def.high.length > 0) {
-      FUZZY_RHYME_ENTRIES.push({ key: ha, unicodes: def.high, independent: def.independent?.high });
+      for (const mod of HIGH_FUZZY) FUZZY_RHYME_ENTRIES.push({ key: `${k}${mod}`, unicodes: def.high });
     }
   }
 }
@@ -75,16 +71,28 @@ function matchPrefix(str: string, pos: number, keys: string[]): string | null {
   return null;
 }
 
+/**
+ * The Pāḷi reading of `bh` after a stack key: `ဗ္ဘ` is `bhxba` in explicit MLR, so after `x`
+ * the IME offers ဘ (`b`) first and ဗ second.
+ */
+function consonantCandidates(key: string, afterStack: boolean): string[] {
+  const candidates = spec.consonants.fuzzy[key];
+  if (afterStack && key === "bh") return ["ဘ", "ဗ"];
+  return candidates;
+}
+
 function expandEscapeSequence(input: string): string[] | null {
-  const virama = spec.meta.escapeKeys.virama;
-  if (input.includes(virama)) {
-    const parts = input.split(virama);
+  for (const stackKey of VIRAMA_FUZZY) {
+    if (!input.includes(stackKey)) continue;
+    const parts = input.split(stackKey);
     if (parts.length !== 2) return null;
-    const left = parts[0] === "ng" ? KINZI_UNICODE : `${expandConsonant(parts[0])[0] ?? ""}${VIRAMA}`;
-    const rightCandidates = expandSyllable(parts[1]);
-    return left && rightCandidates.length > 0 ? rightCandidates.map((r) => left + r) : null;
+    const consonant = expandConsonant(parts[0])[0];
+    if (parts[0] !== "ng" && consonant === undefined) return null;
+    const left = parts[0] === "ng" ? KINZI_UNICODE : consonant + VIRAMA;
+    const rightCandidates = expandSyllable(parts[1], true);
+    return rightCandidates.length > 0 ? rightCandidates.map((r) => left + r) : null;
   }
-  for (const asatKey of spec.meta.escapeKeys.asatFuzzy) {
+  for (const asatKey of ASAT_FUZZY) {
     if (input.endsWith(asatKey)) {
       const stem = input.slice(0, -asatKey.length);
       return expandConsonant(stem).map((c) => c + ASAT);
@@ -95,8 +103,6 @@ function expandEscapeSequence(input: string): string[] | null {
 
 function expandPreOnset(preKey: string, rest: string): string[] {
   const onsets = spec.medials.preConsonantOnsets[preKey];
-  if (rest.length === 0) return unique(onsets);
-
   const rhymes = matchRhymeCandidates(rest);
   const out: string[] = [];
   for (const onset of onsets) {
@@ -107,29 +113,27 @@ function expandPreOnset(preKey: string, rest: string): string[] {
   return unique(out);
 }
 
+/** A vowel letter with no consonant before it is အ plus that vowel; `A` is အ. */
 function expandVowelInitial(input: string): string[] {
+  if (input === "A") return [VOWEL_CARRIER];
   const out: string[] = [];
   for (const entry of FUZZY_RHYME_ENTRIES) {
     if (entry.key !== input) continue;
     for (const u of entry.unicodes) out.push(VOWEL_CARRIER + u);
-    if (entry.independent) out.push(...entry.independent);
   }
   return unique(out);
 }
 
-function expandSyllable(input: string): string[] {
+function expandSyllable(input: string, afterStack = false): string[] {
   if (!input) return [];
   if (spec.rhymes.specialWords[input]) return spec.rhymes.specialWords[input];
   // Fuzzy special words add to the normal candidates (`ywe` is both ယွေ and ၍).
-  return unique([...expandBase(input), ...(spec.rhymes.fuzzySpecialWords[input] ?? [])]);
+  return unique([...expandBase(input, afterStack), ...(spec.rhymes.fuzzySpecialWords[input] ?? [])]);
 }
 
-function expandBase(input: string): string[] {
-
+function expandBase(input: string, afterStack: boolean): string[] {
   const escaped = expandEscapeSequence(input);
   if (escaped) return escaped;
-
-  if (input === "a." || input === "A") return [VOWEL_CARRIER];
 
   const preKey = matchPrefix(input, 0, PRE_ONSET_KEYS);
   const consKey = matchPrefix(input, 0, FUZZY_CONSONANT_KEYS);
@@ -147,7 +151,7 @@ function expandBase(input: string): string[] {
     return expandAfterConsonants([spec.consonants.explicit[expKey]], input.slice(expKey.length));
   }
   if (consKey) {
-    return expandAfterConsonants(spec.consonants.fuzzy[consKey], input.slice(consKey.length));
+    return expandAfterConsonants(consonantCandidates(consKey, afterStack), input.slice(consKey.length));
   }
   return expandVowelInitial(input);
 }
@@ -156,15 +160,15 @@ function expandConsonant(key: string): string[] {
   return spec.consonants.fuzzy[key] ?? (spec.consonants.explicit[key] ? [spec.consonants.explicit[key]] : []);
 }
 
+/** A consonant needs a vowel letter, so a consonant alone has no candidates (`k` is not က). */
 function expandAfterConsonants(bases: string[], rest: string): string[] {
-  if (rest.length === 0) return bases;
+  if (rest.length === 0) return [];
 
   const medialKey = matchPrefix(rest, 0, POST_MEDIAL_KEYS);
-  if (medialKey) {
-    return expandWithMedials(bases, spec.medials.postConsonant[medialKey], rest.slice(medialKey.length));
-  }
-
   const out: string[] = [];
+  if (medialKey) {
+    out.push(...expandWithMedials(bases, spec.medials.postConsonant[medialKey], rest.slice(medialKey.length)));
+  }
   for (const r of matchRhymeCandidates(rest)) {
     for (const b of bases) out.push(b + applyTallAa(b, false, r));
   }
@@ -173,12 +177,6 @@ function expandAfterConsonants(bases: string[], rest: string): string[] {
 
 function expandWithMedials(bases: string[], medials: string[], afterMedial: string): string[] {
   const out: string[] = [];
-  if (afterMedial.length === 0) {
-    for (const b of bases) {
-      for (const m of medials) out.push(b + m);
-    }
-    return unique(out);
-  }
   for (const r of matchRhymeCandidates(afterMedial)) {
     for (const b of bases) {
       for (const m of medials) out.push(b + m + applyTallAa(b, true, r));
@@ -199,15 +197,67 @@ function unique(items: string[]): string[] {
   return Array.from(new Set(items));
 }
 
+// A letter's aspirate partner, for the alias that writes a stack as the letter and its aspirate
+// (`kkha` is က္ခ, `ddha` is ဒ္ဓ).
+const ASPIRATES: Record<string, string> = { k: "kh", g: "gh", z: "zh", T: "Ht", D: "Dh", t: "ht", d: "dh", p: "ph" };
+
+const VOWEL_START = /[aeiouwyAEIOU]/;
+
+/**
+ * Rewrite the IME-only stack spelling to explicit MLR: a consonant written twice (`mm`, `tt`)
+ * or followed by its own aspirate (`kkha`, `ddha`) is a stack, `mxm` and `kxkha`. The second
+ * consonant must be followed by a vowel letter, so `kann` is left alone.
+ */
+function expandStackAliases(input: string): string {
+  let out = "";
+  let i = 0;
+  while (i < input.length) {
+    const key = matchPrefix(input, i, EXPLICIT_ONLY_CONSONANT_KEYS);
+    if (!key) {
+      out += input[i];
+      i += 1;
+      continue;
+    }
+    const after = i + key.length;
+    const partners = [key, ASPIRATES[key]].filter((p): p is string => p !== undefined);
+    const partner = partners.find((p) => input.startsWith(p, after) && VOWEL_START.test(input[after + p.length] ?? ""));
+    out += partner ? key + VIRAMA_FUZZY[0] : key;
+    i = after;
+  }
+  return out;
+}
+
+/**
+ * A whole word or phrase read with the IME-only stack spellings turned into explicit MLR. The
+ * stack reading comes first: `dhamma` is ဓမ္မ, though `dham` + `ma` (ဓမ်မ) is also valid MLR.
+ */
+function expandWord(input: string): string[] {
+  const out: string[] = [];
+  for (const candidate of unique([expandStackAliases(input), input])) {
+    try {
+      const unicode = decode(candidate);
+      if (unicode !== "") out.push(unicode);
+    } catch (error) {
+      if (!(error instanceof MlrError)) throw error;
+    }
+  }
+  return unique(out);
+}
+
 /**
  * Generate ranked Unicode + canonical MLR suggestions for a fuzzy Romanized input.
+ * One syllable is expanded with every reading the fuzzy keys allow (`kat` is ကတ် and ကပ်); a
+ * longer input that is not one syllable is read as explicit MLR with the IME-only spellings.
  */
 export function suggest(fuzzyInput: string): Suggestion[] {
   const trimmed = fuzzyInput.trim();
   if (!trimmed) return [];
 
+  let candidates = expandSyllable(trimmed);
+  if (candidates.length === 0) candidates = expandWord(trimmed);
+
   const out: Suggestion[] = [];
-  for (const unicode of expandSyllable(trimmed)) {
+  for (const unicode of candidates) {
     try {
       out.push({ mlr: encode(unicode), unicode });
     } catch (error) {

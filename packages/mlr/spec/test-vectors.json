@@ -1,187 +1,1609 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "roundTrip": [
-    { "mlr": "hy", "unicode": "ယှ", "description": "ha-hto before ya, like hm, hn and hl" },
-    { "mlr": "hyiny", "unicode": "ယှဉ်", "description": "ယှ with a rhyme" },
-    { "mlr": "hY", "unicode": "ဟျ", "description": "Uppercase key for ha with ya medial, since hy is ယှ" },
-    { "mlr": "hYa", "unicode": "ဟျာ", "description": "ဟျ with a rhyme" },
-    { "mlr": "hyw", "unicode": "ဟျွ", "description": "Compound medial keeps its spelling" },
-    { "mlr": "hywan", "unicode": "ဟျွန်", "description": "hyw is read before hy" },
-    { "mlr": "hW", "unicode": "ဟွ", "description": "Uppercase key for ha with wa medial, since hw is ဝှ" },
-    { "mlr": "hWan", "unicode": "ဟွန်", "description": "ဟွ with a rhyme; hwan is ဝှန်" },
-    { "mlr": "hwan", "unicode": "ဝှန်", "description": "ha-hto before wa is unchanged" },
-    { "mlr": "hr", "unicode": "ဟြ", "description": "ha with ra medial is unchanged" },
-    { "mlr": "k", "unicode": "က", "description": "Bare consonant inherent a" },
-    { "mlr": "ka", "unicode": "ကာ", "description": "Low tone -a" },
-    { "mlr": "ka:", "unicode": "ကား", "description": "High tone -a:" },
-    { "mlr": "pa", "unicode": "ပါ", "description": "Tall-aa after round consonant ပ" },
-    { "mlr": "paung:", "unicode": "ပေါင်း", "description": "Tall-aa inside -aung:" },
-    { "mlr": "dauk", "unicode": "ဒေါက်", "description": "Tall-aa inside -auk" },
-    { "mlr": "pya", "unicode": "ပျာ", "description": "Tall-aa blocked by medial ျ" },
-    { "mlr": "k-ru.Na", "unicode": "ကရုဏာ", "description": "Bare consonant separator + retroflex N" },
-    { "mlr": "Hta-n", "unicode": "ဌာန", "description": "Open vowel separator + retroflex Ht" },
-    { "mlr": "pT+Hta-n\\:", "unicode": "ပဋ္ဌာန်း", "description": "Stacked retroflex Virama T+Ht with long aa + explicit final" },
-    { "mlr": "NyaN\\", "unicode": "ဉာဏ်", "description": "Secondary Ny + explicit Asat on N" },
-    { "mlr": "ths+sa", "unicode": "သစ္စာ", "description": "Virama stacking s+s" },
-    { "mlr": "mng+glapa", "unicode": "မင်္ဂလာပါ", "description": "Kinzi ng+ in Mingalaba" },
-    { "mlr": "dhm+m", "unicode": "ဓမ္မ", "description": "Pali geminate Virama m+m" },
-    { "mlr": "mn+tle:", "unicode": "မန္တလေး", "description": "Nasal+stop Virama n+t" },
-    { "mlr": "nyiny.", "unicode": "ညဉ့်", "description": "iny rhyme with creaky tone" },
-    { "mlr": "kaM", "unicode": "ကံ", "description": "Explicit Anusvara M" },
-    { "mlr": "kam", "unicode": "ကမ်", "description": "Explicit final -am" },
-    { "mlr": "koM", "unicode": "ကုံ", "description": "Explicit -oM Anusvara" },
-    { "mlr": "kun", "unicode": "ကုန်", "description": "Explicit -un final" },
-    { "mlr": "ywe.", "unicode": "၍", "description": "Special word ywe." },
-    { "mlr": "hnai.", "unicode": "၌", "description": "Special word hnai." },
-    { "mlr": "Yin:", "unicode": "၎င်း", "description": "Aforementioned (၎ + င်း), distinct from ယင်း (ying:)" },
-    { "mlr": "Yin:to.", "unicode": "၎င်းတို့", "description": "၎င်း followed by an ordinary syllable" },
-    { "mlr": "ying:", "unicode": "ယင်း", "description": "The ordinary word keeps its own spelling" },
-    { "mlr": "E.", "unicode": "၏", "description": "Special word E." },
-    { "mlr": "I.", "unicode": "ဣ", "description": "Independent vowel I." },
-    { "mlr": "I", "unicode": "ဤ", "description": "Independent vowel I" },
-    { "mlr": "wi.pSna", "unicode": "ဝိပဿနာ", "description": "Great sa S inside a word" },
-    { "mlr": "I.n+dre", "unicode": "ဣန္ဒြေ", "description": "Independent vowel I. before a stacked consonant" },
-    { "mlr": "ka|ka,", "unicode": "ကာ။ကာ၊", "description": "Myanmar punctuation: | for ။ and , for ၊" },
-    { "mlr": "2026", "unicode": "၂၀၂၆", "description": "Myanmar digits map to ASCII digits" },
-    { "mlr": "dhm+m sape 123|", "unicode": "ဓမ္မ စာပေ ၁၂၃။", "description": "Myanmar words, spaces, digits and punctuation" },
-    { "mlr": "{Hello}", "unicode": "Hello", "description": "Literal Latin text" },
-    { "mlr": "{Win Metta }dhm+m", "unicode": "Win Metta ဓမ္မ", "description": "Literal run followed by MLR" },
-    { "mlr": "dhm+m{ (Dhamma) 2026}", "unicode": "ဓမ္မ (Dhamma) 2026", "description": "MLR followed by a literal run with digits" },
-    { "mlr": "{a'b}", "unicode": "a'b", "description": "Literal apostrophe inside a Latin run" },
-    { "mlr": "{k\\}", "unicode": "k\\", "description": "Literal backslash" },
-    { "mlr": "{x+y}", "unicode": "x+y", "description": "Literal plus sign" },
-    { "mlr": "{a}}}", "unicode": "a}", "description": "Literal ending in a closing brace" },
-    { "mlr": "{{}", "unicode": "{", "description": "Literal opening brace" },
-    { "mlr": "dhm+m{ - }sa", "unicode": "ဓမ္မ - စာ", "description": "A hyphen is the syllable separator, so a literal hyphen is escaped" },
-    { "mlr": "dhm+m'sa", "unicode": "ဓမ္မ'စာ", "description": "An apostrophe is not special, so it passes through" },
-    { "mlr": "dhm+m;sa", "unicode": "ဓမ္မ;စာ", "description": "A semicolon is not special in explicit MLR, so it passes through" },
-    { "mlr": "{a-b}", "unicode": "a-b", "description": "Literal hyphen inside a Latin run" },
-    { "mlr": "k-y\\.", "unicode": "ကယ့်", "description": "Creaky ya with explicit asat (dot below before asat)" },
-    { "mlr": "kywantaw", "unicode": "ကျွန်တော်", "description": "Regression: encoding unchanged from before the literal escape" },
-    { "mlr": "khingvya:", "unicode": "ခင်ဗျား", "description": "Regression" },
-    { "mlr": "kye:zu:pru.pri:", "unicode": "ကျေးဇူးပြုပြီး", "description": "Regression" },
-    { "mlr": "hs-ratawbhu.ra:", "unicode": "ဆရာတော်ဘုရား", "description": "Regression" },
-    { "mlr": "taungpaw", "unicode": "တောင်ပေါ်", "description": "Regression" },
-    { "mlr": "nekaung:la:", "unicode": "နေကောင်းလား", "description": "Regression" },
-    { "mlr": "pnya", "unicode": "ပညာ", "description": "Regression" },
-    { "mlr": "thbhaw:t-ra:", "unicode": "သဘောတရား", "description": "Regression" },
-    { "mlr": "thu-ngaechying:", "unicode": "သူငယ်ချင်း", "description": "Regression" },
-    { "mlr": "bhu.ra:shi.kho:", "unicode": "ဘုရားရှိခိုး", "description": "Regression" },
-    { "mlr": "thti.pT+Hta-n\\", "unicode": "သတိပဋ္ဌာန်", "description": "Regression" },
-    { "mlr": "u.pu.th\\", "unicode": "ဥပုသ်", "description": "Regression" },
-    { "mlr": "era-wti", "unicode": "ဧရာဝတီ", "description": "Regression" },
-    { "mlr": "mratswabhu.ra:", "unicode": "မြတ်စွာဘုရား", "description": "Regression" },
-    { "mlr": "thadhu.", "unicode": "သာဓု", "description": "Regression" },
-    { "mlr": "chyitkhing", "unicode": "ချစ်ခင်", "description": "Regression" },
-    { "mlr": "shwe", "unicode": "ရွှေ", "description": "Regression" },
-    { "mlr": "pyaw", "unicode": "ပျော်", "description": "Regression" },
-    { "mlr": "ngreim:", "unicode": "ငြိမ်း", "description": "Regression" }
+    {
+      "group": "consonant-syllables",
+      "mlr": "ka",
+      "unicode": "က",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "kha",
+      "unicode": "ခ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "ga",
+      "unicode": "ဂ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "gha",
+      "unicode": "ဃ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "nga",
+      "unicode": "င",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "sa",
+      "unicode": "စ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "hsa",
+      "unicode": "ဆ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "za",
+      "unicode": "ဇ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "zha",
+      "unicode": "ဈ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "Nya",
+      "unicode": "ဉ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "nya",
+      "unicode": "ည",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "Ta",
+      "unicode": "ဋ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "Hta",
+      "unicode": "ဌ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "Da",
+      "unicode": "ဍ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "Dha",
+      "unicode": "ဎ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "Na",
+      "unicode": "ဏ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "ta",
+      "unicode": "တ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "hta",
+      "unicode": "ထ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "da",
+      "unicode": "ဒ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "dha",
+      "unicode": "ဓ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "na",
+      "unicode": "န",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "pa",
+      "unicode": "ပ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "pha",
+      "unicode": "ဖ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "ba",
+      "unicode": "ဘ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "bha",
+      "unicode": "ဗ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "ma",
+      "unicode": "မ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "ya",
+      "unicode": "ယ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "ra",
+      "unicode": "ရ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "la",
+      "unicode": "လ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "wa",
+      "unicode": "ဝ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "tha",
+      "unicode": "သ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "ha",
+      "unicode": "ဟ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "consonant-syllables",
+      "mlr": "La",
+      "unicode": "ဠ",
+      "description": "Consonant key plus the short vowel a"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "ka",
+      "unicode": "က",
+      "description": "Short a is the inherent creaky vowel"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kaa",
+      "unicode": "ကာ",
+      "description": "Doubled a is the plain tone"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kaa:",
+      "unicode": "ကား",
+      "description": "High tone of aa"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "ki",
+      "unicode": "ကိ",
+      "description": "Short i"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kii",
+      "unicode": "ကီ",
+      "description": "Doubled i"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kii:",
+      "unicode": "ကီး",
+      "description": "High tone of ii"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "ku",
+      "unicode": "ကု",
+      "description": "Short u"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kuu",
+      "unicode": "ကူ",
+      "description": "Doubled u"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kuu:",
+      "unicode": "ကူး",
+      "description": "High tone of uu"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "ke",
+      "unicode": "ကေ",
+      "description": "e is already the plain sign"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "ke.",
+      "unicode": "ကေ့",
+      "description": "Creaky e"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "ke:",
+      "unicode": "ကေး",
+      "description": "High e"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "ko",
+      "unicode": "ကို",
+      "description": "Plain o"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "ko.",
+      "unicode": "ကို့",
+      "description": "Creaky o"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "ko:",
+      "unicode": "ကိုး",
+      "description": "High o"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kae",
+      "unicode": "ကယ်",
+      "description": "Plain ae"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kae.",
+      "unicode": "ကဲ့",
+      "description": "Creaky ae"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kae:",
+      "unicode": "ကဲ",
+      "description": "High ae"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kaw",
+      "unicode": "ကော်",
+      "description": "Plain aw"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kaw.",
+      "unicode": "ကော့",
+      "description": "Creaky aw"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kaw:",
+      "unicode": "ကော",
+      "description": "High aw"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kan",
+      "unicode": "ကန်",
+      "description": "Closed rhyme keeps its v1 spelling"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kan.",
+      "unicode": "ကန့်",
+      "description": "Creaky an"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kan:",
+      "unicode": "ကန်း",
+      "description": "High an"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kam",
+      "unicode": "ကမ်",
+      "description": "Explicit final -am"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kaM",
+      "unicode": "ကံ",
+      "description": "Explicit anusvara"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "koM",
+      "unicode": "ကုံ",
+      "description": "Explicit -oM"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kun",
+      "unicode": "ကုန်",
+      "description": "Explicit -un"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kaung",
+      "unicode": "ကောင်",
+      "description": "aung rhyme"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "kaung:",
+      "unicode": "ကောင်း",
+      "description": "High aung"
+    },
+    {
+      "group": "vowels-and-tones",
+      "mlr": "ket",
+      "unicode": "ကက်",
+      "description": "Stopped ending et"
+    },
+    {
+      "group": "tall-aa",
+      "mlr": "khaa",
+      "unicode": "ခါ",
+      "description": "Tall aa after ခ"
+    },
+    {
+      "group": "tall-aa",
+      "mlr": "gaa",
+      "unicode": "ဂါ",
+      "description": "Tall aa after ဂ"
+    },
+    {
+      "group": "tall-aa",
+      "mlr": "ngaa",
+      "unicode": "ငါ",
+      "description": "Tall aa after င"
+    },
+    {
+      "group": "tall-aa",
+      "mlr": "daa",
+      "unicode": "ဒါ",
+      "description": "Tall aa after ဒ"
+    },
+    {
+      "group": "tall-aa",
+      "mlr": "paa",
+      "unicode": "ပါ",
+      "description": "Tall aa after ပ"
+    },
+    {
+      "group": "tall-aa",
+      "mlr": "waa",
+      "unicode": "ဝါ",
+      "description": "Tall aa after ဝ"
+    },
+    {
+      "group": "tall-aa",
+      "mlr": "thaa",
+      "unicode": "သာ",
+      "description": "Short aa after သ"
+    },
+    {
+      "group": "tall-aa",
+      "mlr": "kyaa",
+      "unicode": "ကျာ",
+      "description": "Tall aa blocked by medial ျ"
+    },
+    {
+      "group": "tall-aa",
+      "mlr": "pyaa",
+      "unicode": "ပျာ",
+      "description": "Tall aa blocked by medial ျ"
+    },
+    {
+      "group": "tall-aa",
+      "mlr": "paung:",
+      "unicode": "ပေါင်း",
+      "description": "Tall aa inside -aung:"
+    },
+    {
+      "group": "tall-aa",
+      "mlr": "dauk",
+      "unicode": "ဒေါက်",
+      "description": "Tall aa inside -auk"
+    },
+    {
+      "group": "medials",
+      "mlr": "kya",
+      "unicode": "ကျ",
+      "description": "Medial ya"
+    },
+    {
+      "group": "medials",
+      "mlr": "kra",
+      "unicode": "ကြ",
+      "description": "Medial ra"
+    },
+    {
+      "group": "medials",
+      "mlr": "kwa",
+      "unicode": "ကွ",
+      "description": "Medial wa"
+    },
+    {
+      "group": "medials",
+      "mlr": "kywa",
+      "unicode": "ကျွ",
+      "description": "Medials ya and wa"
+    },
+    {
+      "group": "medials",
+      "mlr": "krwa",
+      "unicode": "ကြွ",
+      "description": "Medials ra and wa"
+    },
+    {
+      "group": "medials",
+      "mlr": "hma",
+      "unicode": "မှ",
+      "description": "Ha-hto typed before the consonant"
+    },
+    {
+      "group": "medials",
+      "mlr": "hmaa",
+      "unicode": "မှာ",
+      "description": "ha-hto with aa"
+    },
+    {
+      "group": "medials",
+      "mlr": "hna",
+      "unicode": "နှ",
+      "description": "Ha-hto"
+    },
+    {
+      "group": "medials",
+      "mlr": "hla",
+      "unicode": "လှ",
+      "description": "Ha-hto"
+    },
+    {
+      "group": "medials",
+      "mlr": "hnga",
+      "unicode": "ငှ",
+      "description": "Ha-hto"
+    },
+    {
+      "group": "medials",
+      "mlr": "hnya",
+      "unicode": "ညှ",
+      "description": "Ha-hto"
+    },
+    {
+      "group": "medials",
+      "mlr": "sha",
+      "unicode": "ရှ",
+      "description": "sh is ရှ"
+    },
+    {
+      "group": "medials",
+      "mlr": "shwa",
+      "unicode": "ရွှ",
+      "description": "Compound ha-hto and wa"
+    },
+    {
+      "group": "medials",
+      "mlr": "hmya",
+      "unicode": "မျှ",
+      "description": "Compound hmy"
+    },
+    {
+      "group": "medials",
+      "mlr": "chya",
+      "unicode": "ချ",
+      "description": "chy stays the key for ချ"
+    },
+    {
+      "group": "medials",
+      "mlr": "hya",
+      "unicode": "ယှ",
+      "description": "ha-hto before ya, like hm, hn and hl"
+    },
+    {
+      "group": "medials",
+      "mlr": "hYa",
+      "unicode": "ဟျ",
+      "description": "Uppercase key for ha with ya medial"
+    },
+    {
+      "group": "medials",
+      "mlr": "hYaa",
+      "unicode": "ဟျာ",
+      "description": "ဟျ with a rhyme"
+    },
+    {
+      "group": "medials",
+      "mlr": "hywa",
+      "unicode": "ဟျွ",
+      "description": "Compound medial keeps its spelling"
+    },
+    {
+      "group": "medials",
+      "mlr": "hywan",
+      "unicode": "ဟျွန်",
+      "description": "hyw is read before hy"
+    },
+    {
+      "group": "medials",
+      "mlr": "hWa",
+      "unicode": "ဟွ",
+      "description": "Uppercase key for ha with wa medial"
+    },
+    {
+      "group": "medials",
+      "mlr": "hWan",
+      "unicode": "ဟွန်",
+      "description": "ဟွ with a rhyme"
+    },
+    {
+      "group": "medials",
+      "mlr": "hwan",
+      "unicode": "ဝှန်",
+      "description": "ha-hto before wa"
+    },
+    {
+      "group": "medials",
+      "mlr": "hra",
+      "unicode": "ဟြ",
+      "description": "ha with ra medial"
+    },
+    {
+      "group": "medials",
+      "mlr": "hyiny",
+      "unicode": "ယှဉ်",
+      "description": "ယှ with a rhyme"
+    },
+    {
+      "group": "medials",
+      "mlr": "nyiny.",
+      "unicode": "ညဉ့်",
+      "description": "ညဉ့် with a rhyme that has its own explicit key"
+    },
+    {
+      "group": "medials",
+      "mlr": "shwe",
+      "unicode": "ရွှေ",
+      "description": "Regression"
+    },
+    {
+      "group": "medials",
+      "mlr": "pyaw",
+      "unicode": "ပျော်",
+      "description": "Regression"
+    },
+    {
+      "group": "medials",
+      "mlr": "ngreim:",
+      "unicode": "ငြိမ်း",
+      "description": "Regression"
+    },
+    {
+      "group": "medials",
+      "mlr": "kyan",
+      "unicode": "ကျန်",
+      "description": "Medial with a closed rhyme"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "a",
+      "unicode": "အ",
+      "description": "No consonant means အ"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "aa",
+      "unicode": "အာ",
+      "description": "Carrier with aa"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "aa:",
+      "unicode": "အား",
+      "description": "Carrier with high aa"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "aung",
+      "unicode": "အောင်",
+      "description": "aung is အောင်"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "aung.",
+      "unicode": "အောင့်",
+      "description": "Creaky"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "aung:",
+      "unicode": "အောင်း",
+      "description": "High"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "i",
+      "unicode": "အိ",
+      "description": "Short i"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "ii",
+      "unicode": "အီ",
+      "description": "Long i"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "u",
+      "unicode": "အု",
+      "description": "Short u"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "uu",
+      "unicode": "အူ",
+      "description": "Long u"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "e",
+      "unicode": "အေ",
+      "description": "e"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "o",
+      "unicode": "အို",
+      "description": "o"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "aw",
+      "unicode": "အော်",
+      "description": "aw"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "an",
+      "unicode": "အန်",
+      "description": "an"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "ae",
+      "unicode": "အယ်",
+      "description": "ae"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "ka aung",
+      "unicode": "က အောင်",
+      "description": "After a space the carrier is automatic"
+    },
+    {
+      "group": "leading-vowel",
+      "mlr": "kan aung",
+      "unicode": "ကန် အောင်",
+      "description": "A space removes the separator"
+    },
+    {
+      "group": "independent-vowels",
+      "mlr": "I.",
+      "unicode": "ဣ",
+      "description": "Independent vowel"
+    },
+    {
+      "group": "independent-vowels",
+      "mlr": "I",
+      "unicode": "ဤ",
+      "description": "Independent vowel"
+    },
+    {
+      "group": "independent-vowels",
+      "mlr": "U.",
+      "unicode": "ဥ",
+      "description": "Independent vowel"
+    },
+    {
+      "group": "independent-vowels",
+      "mlr": "U",
+      "unicode": "ဦ",
+      "description": "Independent vowel"
+    },
+    {
+      "group": "independent-vowels",
+      "mlr": "U:",
+      "unicode": "ဦး",
+      "description": "Independent vowel, high"
+    },
+    {
+      "group": "independent-vowels",
+      "mlr": "E",
+      "unicode": "ဧ",
+      "description": "Independent vowel"
+    },
+    {
+      "group": "independent-vowels",
+      "mlr": "Aw",
+      "unicode": "ဪ",
+      "description": "Independent vowel; a bare w is invalid so this is not အဝ"
+    },
+    {
+      "group": "independent-vowels",
+      "mlr": "Aw:",
+      "unicode": "ဩ",
+      "description": "Independent vowel, high"
+    },
+    {
+      "group": "independent-vowels",
+      "mlr": "awa",
+      "unicode": "အဝ",
+      "description": "aw followed by a vowel letter is a consonant start: a then wa"
+    },
+    {
+      "group": "independent-vowels",
+      "mlr": "E.",
+      "unicode": "၏",
+      "description": "Special word, separate from E"
+    },
+    {
+      "group": "special-words",
+      "mlr": "ywe.",
+      "unicode": "၍",
+      "description": "Special word"
+    },
+    {
+      "group": "special-words",
+      "mlr": "hnai.",
+      "unicode": "၌",
+      "description": "Special word"
+    },
+    {
+      "group": "special-words",
+      "mlr": "Yin:",
+      "unicode": "၎င်း",
+      "description": "Aforementioned, distinct from ယင်း"
+    },
+    {
+      "group": "special-words",
+      "mlr": "Yin:to.",
+      "unicode": "၎င်းတို့",
+      "description": "၎င်း followed by an ordinary syllable"
+    },
+    {
+      "group": "special-words",
+      "mlr": "ying:",
+      "unicode": "ယင်း",
+      "description": "The ordinary word keeps its own spelling"
+    },
+    {
+      "group": "special-words",
+      "mlr": "S",
+      "unicode": "ဿ",
+      "description": "Great sa"
+    },
+    {
+      "group": "separator",
+      "mlr": "ka-a",
+      "unicode": "ကအ",
+      "description": "Case 1: vowel-initial after a"
+    },
+    {
+      "group": "separator",
+      "mlr": "kaa",
+      "unicode": "ကာ",
+      "description": "…without the separator"
+    },
+    {
+      "group": "separator",
+      "mlr": "ka-e",
+      "unicode": "ကအေ",
+      "description": "Case 1"
+    },
+    {
+      "group": "separator",
+      "mlr": "kae",
+      "unicode": "ကယ်",
+      "description": "…without the separator"
+    },
+    {
+      "group": "separator",
+      "mlr": "kaa-a",
+      "unicode": "ကာအ",
+      "description": "Case 1: after aa"
+    },
+    {
+      "group": "separator",
+      "mlr": "kan-aung",
+      "unicode": "ကန်အောင်",
+      "description": "Case 2: vowel-initial after a final consonant"
+    },
+    {
+      "group": "separator",
+      "mlr": "kanaung",
+      "unicode": "ကနောင်",
+      "description": "…without the separator"
+    },
+    {
+      "group": "separator",
+      "mlr": "ket-a",
+      "unicode": "ကက်အ",
+      "description": "Case 2: after a stopped ending"
+    },
+    {
+      "group": "separator",
+      "mlr": "keta",
+      "unicode": "ကေတ",
+      "description": "…without the separator"
+    },
+    {
+      "group": "separator",
+      "mlr": "kan-ga",
+      "unicode": "ကန်ဂ",
+      "description": "Case 3: n and g would join into ng"
+    },
+    {
+      "group": "separator",
+      "mlr": "kanga",
+      "unicode": "ကင",
+      "description": "…without the separator"
+    },
+    {
+      "group": "separator",
+      "mlr": "mat-ha",
+      "unicode": "မတ်ဟ",
+      "description": "Case 3: t and h would join into th"
+    },
+    {
+      "group": "separator",
+      "mlr": "matha",
+      "unicode": "မသ",
+      "description": "…without the separator"
+    },
+    {
+      "group": "separator",
+      "mlr": "kan-ya",
+      "unicode": "ကန်ယ",
+      "description": "Case 3: n and y would join into ny"
+    },
+    {
+      "group": "separator",
+      "mlr": "kanya",
+      "unicode": "ကည",
+      "description": "…without the separator"
+    },
+    {
+      "group": "separator",
+      "mlr": "ket-ha",
+      "unicode": "ကက်ဟ",
+      "description": "Case 3"
+    },
+    {
+      "group": "separator",
+      "mlr": "ketha",
+      "unicode": "ကေသ",
+      "description": "…without the separator"
+    },
+    {
+      "group": "separator",
+      "mlr": "kanma",
+      "unicode": "ကန်မ",
+      "description": "No separator: n and m do not join"
+    },
+    {
+      "group": "separator",
+      "mlr": "kaha",
+      "unicode": "ကဟ",
+      "description": "v1 needed k-h; now the vowel letter ends the syllable"
+    },
+    {
+      "group": "separator",
+      "mlr": "kawa",
+      "unicode": "ကဝ",
+      "description": "v1 needed k-w"
+    },
+    {
+      "group": "separator",
+      "mlr": "kaya",
+      "unicode": "ကယ",
+      "description": "Consonant after a: no separator"
+    },
+    {
+      "group": "separator",
+      "mlr": "Htaana",
+      "unicode": "ဌာန",
+      "description": "v1 needed Hta-n"
+    },
+    {
+      "group": "separator",
+      "mlr": "Htan",
+      "unicode": "ဌန်",
+      "description": "Closed rhyme"
+    },
+    {
+      "group": "separator",
+      "mlr": "karuNaa",
+      "unicode": "ကရုဏာ",
+      "description": "v1 needed k-ru.Na"
+    },
+    {
+      "group": "separator",
+      "mlr": "ka a",
+      "unicode": "က အ",
+      "description": "A space removes the separator"
+    },
+    {
+      "group": "stacking-and-marks",
+      "mlr": "dhamxma",
+      "unicode": "ဓမ္မ",
+      "description": "Pāḷi geminate"
+    },
+    {
+      "group": "stacking-and-marks",
+      "mlr": "thasxsaa",
+      "unicode": "သစ္စာ",
+      "description": "Virama stacking s and s"
+    },
+    {
+      "group": "stacking-and-marks",
+      "mlr": "manxtale:",
+      "unicode": "မန္တလေး",
+      "description": "Nasal and stop"
+    },
+    {
+      "group": "stacking-and-marks",
+      "mlr": "mangxgalaapaa",
+      "unicode": "မင်္ဂလာပါ",
+      "description": "Kinzi"
+    },
+    {
+      "group": "stacking-and-marks",
+      "mlr": "paTxHtaanf:",
+      "unicode": "ပဋ္ဌာန်း",
+      "description": "Stacked retroflex with explicit asat"
+    },
+    {
+      "group": "stacking-and-marks",
+      "mlr": "NyaaNf",
+      "unicode": "ဉာဏ်",
+      "description": "Explicit asat on N"
+    },
+    {
+      "group": "stacking-and-marks",
+      "mlr": "I.nxdre",
+      "unicode": "ဣန္ဒြေ",
+      "description": "Independent vowel before a stack"
+    },
+    {
+      "group": "stacking-and-marks",
+      "mlr": "bhudxdha",
+      "unicode": "ဗုဒ္ဓ",
+      "description": "bh is ဗ"
+    },
+    {
+      "group": "stacking-and-marks",
+      "mlr": "kayf.",
+      "unicode": "ကယ့်",
+      "description": "Creaky ya with explicit asat"
+    },
+    {
+      "group": "stacking-and-marks",
+      "mlr": "U.puthf",
+      "unicode": "ဥပုသ်",
+      "description": "Independent U. then asat on th"
+    },
+    {
+      "group": "stacking-and-marks",
+      "mlr": "bhxba",
+      "unicode": "ဗ္ဘ",
+      "description": "Stack of ဗ and ဘ"
+    },
+    {
+      "group": "words",
+      "mlr": "bu",
+      "unicode": "ဘု",
+      "description": "b is ဘ"
+    },
+    {
+      "group": "words",
+      "mlr": "bhu",
+      "unicode": "ဗု",
+      "description": "bh is ဗ"
+    },
+    {
+      "group": "words",
+      "mlr": "buraa:",
+      "unicode": "ဘုရား",
+      "description": "Regression, v1 bhu.ra:"
+    },
+    {
+      "group": "words",
+      "mlr": "thabaw:taraa:",
+      "unicode": "သဘောတရား",
+      "description": "Regression, v1 thbhaw:t-ra:"
+    },
+    {
+      "group": "words",
+      "mlr": "khingbhyaa:",
+      "unicode": "ခင်ဗျား",
+      "description": "Regression, v1 khingvya:"
+    },
+    {
+      "group": "words",
+      "mlr": "kywantaw",
+      "unicode": "ကျွန်တော်",
+      "description": "Regression"
+    },
+    {
+      "group": "words",
+      "mlr": "kye:zuu:pruprii:",
+      "unicode": "ကျေးဇူးပြုပြီး",
+      "description": "Regression"
+    },
+    {
+      "group": "words",
+      "mlr": "hsaraatawburaa:",
+      "unicode": "ဆရာတော်ဘုရား",
+      "description": "Regression"
+    },
+    {
+      "group": "words",
+      "mlr": "taungpaw",
+      "unicode": "တောင်ပေါ်",
+      "description": "Regression"
+    },
+    {
+      "group": "words",
+      "mlr": "nekaung:laa:",
+      "unicode": "နေကောင်းလား",
+      "description": "Regression"
+    },
+    {
+      "group": "words",
+      "mlr": "panyaa",
+      "unicode": "ပညာ",
+      "description": "Regression, v1 pnya"
+    },
+    {
+      "group": "words",
+      "mlr": "thuungaechying:",
+      "unicode": "သူငယ်ချင်း",
+      "description": "Regression"
+    },
+    {
+      "group": "words",
+      "mlr": "buraa:shikho:",
+      "unicode": "ဘုရားရှိခိုး",
+      "description": "Regression"
+    },
+    {
+      "group": "words",
+      "mlr": "thatipaTxHtaanf",
+      "unicode": "သတိပဋ္ဌာန်",
+      "description": "Regression"
+    },
+    {
+      "group": "words",
+      "mlr": "Eraawatii",
+      "unicode": "ဧရာဝတီ",
+      "description": "Regression, v1 era-wti"
+    },
+    {
+      "group": "words",
+      "mlr": "mratswaaburaa:",
+      "unicode": "မြတ်စွာဘုရား",
+      "description": "Regression"
+    },
+    {
+      "group": "words",
+      "mlr": "thaadhu",
+      "unicode": "သာဓု",
+      "description": "Regression, v1 thadhu."
+    },
+    {
+      "group": "words",
+      "mlr": "chyitkhing",
+      "unicode": "ချစ်ခင်",
+      "description": "Regression"
+    },
+    {
+      "group": "words",
+      "mlr": "wipaSnaa",
+      "unicode": "ဝိပဿနာ",
+      "description": "Regression, v1 wi.pSna"
+    },
+    {
+      "group": "punctuation-and-literals",
+      "mlr": "kaa|kaa,",
+      "unicode": "ကာ။ကာ၊",
+      "description": "Myanmar punctuation: | for ။ and , for ၊"
+    },
+    {
+      "group": "punctuation-and-literals",
+      "mlr": "2026",
+      "unicode": "၂၀၂၆",
+      "description": "Myanmar digits map to ASCII digits"
+    },
+    {
+      "group": "punctuation-and-literals",
+      "mlr": "dhamxma saape 123|",
+      "unicode": "ဓမ္မ စာပေ ၁၂၃။",
+      "description": "Words, spaces, digits and punctuation"
+    },
+    {
+      "group": "punctuation-and-literals",
+      "mlr": "{Hello}",
+      "unicode": "Hello",
+      "description": "Literal Latin text"
+    },
+    {
+      "group": "punctuation-and-literals",
+      "mlr": "{Win Metta }dhamxma",
+      "unicode": "Win Metta ဓမ္မ",
+      "description": "Literal run followed by MLR"
+    },
+    {
+      "group": "punctuation-and-literals",
+      "mlr": "dhamxma{ (Dhamma) 2026}",
+      "unicode": "ဓမ္မ (Dhamma) 2026",
+      "description": "MLR followed by a literal run with digits"
+    },
+    {
+      "group": "punctuation-and-literals",
+      "mlr": "{a'b}",
+      "unicode": "a'b",
+      "description": "Literal apostrophe inside a Latin run"
+    },
+    {
+      "group": "punctuation-and-literals",
+      "mlr": "{k\\}",
+      "unicode": "k\\",
+      "description": "Literal backslash"
+    },
+    {
+      "group": "punctuation-and-literals",
+      "mlr": "{x+y}",
+      "unicode": "x+y",
+      "description": "Literal plus sign"
+    },
+    {
+      "group": "punctuation-and-literals",
+      "mlr": "{a}}}",
+      "unicode": "a}",
+      "description": "Literal ending in a closing brace"
+    },
+    {
+      "group": "punctuation-and-literals",
+      "mlr": "{{}",
+      "unicode": "{",
+      "description": "Literal opening brace"
+    },
+    {
+      "group": "punctuation-and-literals",
+      "mlr": "dhamxma{ - }saa",
+      "unicode": "ဓမ္မ - စာ",
+      "description": "A hyphen is the separator, so a literal hyphen is escaped"
+    },
+    {
+      "group": "punctuation-and-literals",
+      "mlr": "dhamxma'saa",
+      "unicode": "ဓမ္မ'စာ",
+      "description": "An apostrophe is not special"
+    },
+    {
+      "group": "punctuation-and-literals",
+      "mlr": "dhamxma;saa",
+      "unicode": "ဓမ္မ;စာ",
+      "description": "A semicolon is not special in explicit MLR"
+    },
+    {
+      "group": "punctuation-and-literals",
+      "mlr": "{a-b}",
+      "unicode": "a-b",
+      "description": "Literal hyphen inside a Latin run"
+    }
   ],
   "literalDecode": [
-    { "mlr": "{a}}b}", "unicode": "a}b", "description": "}} inside a literal is an escaped }" },
-    { "mlr": "{{a}", "unicode": "{a", "description": "A { inside a literal is plain text" },
-    { "mlr": "{}", "unicode": "", "description": "Empty literal (decode accepts it; encode never emits it)" }
+    {
+      "mlr": "{a}}b}",
+      "unicode": "a}b",
+      "description": "}} inside a literal is an escaped }"
+    },
+    {
+      "mlr": "{{a}",
+      "unicode": "{a",
+      "description": "A { inside a literal is plain text"
+    },
+    {
+      "mlr": "{}",
+      "unicode": "",
+      "description": "Empty literal (decode accepts it; encode never emits it)"
+    }
   ],
   "decodeErrors": [
-    { "mlr": "{Hello", "index": 0, "description": "Unclosed literal" },
-    { "mlr": "Hello}", "index": 5, "description": "Stray } outside a literal" },
-    { "mlr": "{a}}", "index": 0, "description": "}} is an escaped }, so the literal never closes" },
-    { "mlr": "ka{b", "index": 2, "description": "Unclosed literal after MLR" }
+    {
+      "mlr": "k",
+      "index": 0,
+      "description": "A bare consonant needs a vowel letter"
+    },
+    {
+      "mlr": "kh",
+      "index": 0,
+      "description": "kh is a consonant key and also needs a vowel letter"
+    },
+    {
+      "mlr": "kaf",
+      "index": 2,
+      "description": "f is an asat only after a bare consonant"
+    },
+    {
+      "mlr": "x",
+      "index": 0,
+      "description": "x needs a consonant before it"
+    },
+    {
+      "mlr": "ka:",
+      "index": 2,
+      "description": "High tone on a short vowel does not exist; write kaa:"
+    },
+    {
+      "mlr": "ki:",
+      "index": 2,
+      "description": "Write kii:"
+    },
+    {
+      "mlr": "ku:",
+      "index": 2,
+      "description": "Write kuu:"
+    },
+    {
+      "mlr": "ka.",
+      "index": 2,
+      "description": "Short a is already the creaky form"
+    },
+    {
+      "mlr": "kaaung",
+      "index": 3,
+      "description": "Vowel-initial syllable inside a word needs -: write ka-aung"
+    },
+    {
+      "mlr": "{Hello",
+      "index": 0,
+      "description": "Unclosed literal"
+    },
+    {
+      "mlr": "ka}",
+      "index": 2,
+      "description": "Stray } outside a literal"
+    },
+    {
+      "mlr": "{a}}",
+      "index": 0,
+      "description": "}} is an escaped }, so the literal never closes"
+    },
+    {
+      "mlr": "ka{b",
+      "index": 2,
+      "description": "Unclosed literal after MLR"
+    }
   ],
   "strictEncodeErrors": [
-    { "unicode": "ၵ", "index": 0, "description": "Shan letter (U+1075) is out of scope" },
-    { "unicode": "ကဢ", "index": 1, "description": "Shan letter (U+1022)" },
-    { "unicode": "ဨ", "index": 0, "description": "Mon letter (U+1028)" },
-    { "unicode": "ါ", "index": 0, "description": "Stray combining mark" },
-    { "unicode": "တှု", "index": 0, "description": "Medial combination with no MLR key must not be dropped" },
-    { "unicode": "နျ", "index": 0, "description": "Would collide with ny (ည)" }
+    {
+      "unicode": "ၵ",
+      "index": 0,
+      "description": "Shan letter (U+1075) is out of scope"
+    },
+    {
+      "unicode": "ကဢ",
+      "index": 1,
+      "description": "Shan letter (U+1022)"
+    },
+    {
+      "unicode": "ဨ",
+      "index": 0,
+      "description": "Mon letter (U+1028)"
+    },
+    {
+      "unicode": "ါ",
+      "index": 0,
+      "description": "Stray combining mark"
+    },
+    {
+      "unicode": "တှု",
+      "index": 0,
+      "description": "Medial combination with no MLR key must not be dropped"
+    },
+    {
+      "unicode": "နျ",
+      "index": 0,
+      "description": "Would collide with ny (ည)"
+    }
   ],
-  "explicitConsonants": [
-    ["k", "က"],
-    ["kh", "ခ"],
-    ["g", "ဂ"],
-    ["gh", "ဃ"],
-    ["ng", "င"],
-    ["s", "စ"],
-    ["hs", "ဆ"],
-    ["z", "ဇ"],
-    ["zh", "ဈ"],
-    ["Ny", "ဉ"],
-    ["ny", "ည"],
-    ["T", "ဋ"],
-    ["Ht", "ဌ"],
-    ["D", "ဍ"],
-    ["Dh", "ဎ"],
-    ["N", "ဏ"],
-    ["t", "တ"],
-    ["ht", "ထ"],
-    ["d", "ဒ"],
-    ["dh", "ဓ"],
-    ["n", "န"],
-    ["p", "ပ"],
-    ["ph", "ဖ"],
-    ["v", "ဗ"],
-    ["bh", "ဘ"],
-    ["m", "မ"],
-    ["y", "ယ"],
-    ["r", "ရ"],
-    ["l", "လ"],
-    ["w", "ဝ"],
-    ["th", "သ"],
-    ["h", "ဟ"],
-    ["L", "ဠ"],
-    ["A", "အ"],
-    ["a.", "အ"]
+  "imeAliases": [
+    {
+      "input": "kar",
+      "expected": ["ကာ"],
+      "description": "ar is an alias for aa"
+    },
+    {
+      "input": "ca",
+      "expected": ["စ"],
+      "description": "c is စ"
+    },
+    {
+      "input": "cha",
+      "expected": ["ဆ"],
+      "description": "ch is ဆ"
+    },
+    {
+      "input": "ja",
+      "expected": ["ဇ"],
+      "description": "j is ဇ"
+    },
+    {
+      "input": "jha",
+      "expected": ["ဈ"],
+      "description": "jh is ဈ"
+    },
+    {
+      "input": "va",
+      "expected": ["ဗ"],
+      "description": "v is ဗ"
+    },
+    {
+      "input": "chya",
+      "expected": ["ချ"],
+      "description": "chy stays the key for ချ"
+    },
+    {
+      "input": "ka:",
+      "expected": ["ကား"],
+      "description": "High tone alias for kaa:"
+    },
+    {
+      "input": "ki:",
+      "expected": ["ကီး"],
+      "description": "High tone alias for kii:"
+    },
+    {
+      "input": "ku:",
+      "expected": ["ကူး"],
+      "description": "High tone alias for kuu:"
+    },
+    {
+      "input": "ka.",
+      "expected": ["က"],
+      "description": "Creaky alias for ka"
+    },
+    {
+      "input": "dhamma",
+      "expected": ["ဓမ္မ"],
+      "description": "Doubled consonant is a stack"
+    },
+    {
+      "input": "kkha",
+      "expected": ["က္ခ"],
+      "description": "A letter and its own aspirate is a stack"
+    },
+    {
+      "input": "ddha",
+      "expected": ["ဒ္ဓ"],
+      "description": "A letter and its own aspirate is a stack"
+    },
+    {
+      "input": "aung",
+      "expected": ["အောင်"],
+      "description": "Leading vowel is အ"
+    },
+    {
+      "input": "A",
+      "expected": ["အ"],
+      "description": "A is an alias for အ"
+    }
   ],
   "fuzzySuggestions": [
-    { "input": "hnai", "expected": ["၌"] },
-    { "input": "yin:", "expected": ["ယင်း", "ရင်း", "ယဉ်း", "ရဉ်း", "၎င်း"] },
-    { "input": "ei", "expected": ["၏"] },
-    { "input": "ei.", "expected": ["၏"] },
-    { "input": "ywe", "expected": ["ယွေ", "၍"] },
-    { "input": "i.", "expected": ["အိ", "ဣ"] },
-    { "input": "i", "expected": ["အီ", "ဤ"] },
-    { "input": "ss", "expected": ["ဿ"] },
-    { "input": "c", "expected": ["စ"] },
-    { "input": "NY", "expected": ["ဉ"] },
-    { "input": "HT", "expected": ["ဌ"] },
-    { "input": "DH", "expected": ["ဎ"] },
-    { "input": "B", "expected": ["ဗ"] },
-    { "input": "hp", "expected": ["ဖ"] },
-    { "input": "ka;", "expected": ["ကား"] },
-    { "input": "kaa", "expected": ["ကား"] },
-    { "input": "kii", "expected": ["ကီး"] },
-    { "input": "kuu", "expected": ["ကူး"] },
-    { "input": "kay", "expected": ["ကေ"] },
-    { "input": "kee", "expected": ["ကေး"] },
-    { "input": "kak", "expected": ["ကက်"] },
-    { "input": "kwat", "expected": ["ကွတ်"] },
-    { "input": "koun", "expected": ["ကုံ", "ကုန်"] },
-    { "input": "k\\", "expected": ["က်"] },
-    { "input": "kf", "expected": ["က်"] },
-    { "input": "ny", "expected": ["ည", "ဉ"] },
-    { "input": "t", "expected": ["တ", "ဋ"] },
-    { "input": "d", "expected": ["ဒ", "ဓ", "ဍ", "ဎ"] },
-    { "input": "n", "expected": ["န", "ဏ"] },
-    { "input": "b", "expected": ["ဘ", "ဗ"] },
-    { "input": "y", "expected": ["ယ", "ရ"] },
-    { "input": "l", "expected": ["လ", "ဠ"] },
-    { "input": "kae.", "expected": ["ကဲ့", "ကယ့်"] },
-    { "input": "kan", "expected": ["ကန်", "ကမ်", "ကံ"] },
-    { "input": "kat", "expected": ["ကတ်", "ကပ်"] },
-    { "input": "ky", "expected": ["ကျ", "ကြ"] },
-    { "input": "kr", "expected": ["ကြ", "ကျ"] },
-    { "input": "sh", "expected": ["ရှ", "ယှ", "လျှ"] },
-    { "input": "hy", "expected": ["ယှ", "ဟျ"] },
-    { "input": "hY", "expected": ["ဟျ"] },
-    { "input": "hya", "expected": ["ယှာ", "ဟျာ"] },
-    { "input": "hw", "expected": ["ဝှ", "ဟွ"] },
-    { "input": "hW", "expected": ["ဟွ"] },
-    { "input": "u.", "expected": ["အု", "ဥ"] },
-    { "input": "u", "expected": ["အူ", "ဦ"] },
-    { "input": "u:", "expected": ["အူး", "ဦး"] },
-    { "input": "e", "expected": ["အေ", "ဧ"] },
-    { "input": "aw", "expected": ["အော်", "ဪ"] },
-    { "input": "aw:", "expected": ["အော", "ဩ"] }
+    {
+      "input": "hnai",
+      "expected": ["၌"]
+    },
+    {
+      "input": "yin:",
+      "expected": ["ယင်း", "ရင်း", "ယဉ်း", "ရဉ်း", "၎င်း"]
+    },
+    {
+      "input": "ei",
+      "expected": ["၏"]
+    },
+    {
+      "input": "ei.",
+      "expected": ["၏"]
+    },
+    {
+      "input": "ywe",
+      "expected": ["ယွေ", "၍"]
+    },
+    {
+      "input": "ss",
+      "expected": ["ဿ"]
+    },
+    {
+      "input": "i.",
+      "expected": ["အိ", "ဣ"]
+    },
+    {
+      "input": "i",
+      "expected": ["အိ", "ဤ"]
+    },
+    {
+      "input": "u.",
+      "expected": ["အု", "ဥ"]
+    },
+    {
+      "input": "u",
+      "expected": ["အု", "ဦ"]
+    },
+    {
+      "input": "u:",
+      "expected": ["အူး", "ဦး"]
+    },
+    {
+      "input": "e",
+      "expected": ["အေ", "ဧ"]
+    },
+    {
+      "input": "aw",
+      "expected": ["အော်", "ဪ"]
+    },
+    {
+      "input": "aw:",
+      "expected": ["အော", "ဩ"]
+    },
+    {
+      "input": "ka;",
+      "expected": ["ကား"]
+    },
+    {
+      "input": "kay",
+      "expected": ["ကေ"]
+    },
+    {
+      "input": "kak",
+      "expected": ["ကက်"]
+    },
+    {
+      "input": "kwat",
+      "expected": ["ကွတ်", "ကွပ်"]
+    },
+    {
+      "input": "koun",
+      "expected": ["ကုံ", "ကုန်"]
+    },
+    {
+      "input": "k\\",
+      "expected": ["က်"]
+    },
+    {
+      "input": "kf",
+      "expected": ["က်"]
+    },
+    {
+      "input": "kae.",
+      "expected": ["ကဲ့", "ကယ့်"]
+    },
+    {
+      "input": "kan",
+      "expected": ["ကန်", "ကမ်", "ကံ"]
+    },
+    {
+      "input": "kat",
+      "expected": ["ကတ်", "ကပ်"]
+    },
+    {
+      "input": "NYa",
+      "expected": ["ဉ"]
+    },
+    {
+      "input": "HTa",
+      "expected": ["ဌ"]
+    },
+    {
+      "input": "DHa",
+      "expected": ["ဎ"]
+    },
+    {
+      "input": "Ba",
+      "expected": ["ဗ"]
+    },
+    {
+      "input": "hpa",
+      "expected": ["ဖ"]
+    },
+    {
+      "input": "sa",
+      "expected": ["စ", "ဆ"]
+    },
+    {
+      "input": "ba",
+      "expected": ["ဘ", "ဗ"]
+    },
+    {
+      "input": "bhaa",
+      "expected": ["ဗာ", "ဘာ"]
+    },
+    {
+      "input": "kya",
+      "expected": ["ကျ", "ကြ"]
+    },
+    {
+      "input": "hya",
+      "expected": ["ယှ", "ဟျ"]
+    },
+    {
+      "input": "hwa",
+      "expected": ["ဝှ", "ဟွ"]
+    },
+    {
+      "input": "hYa",
+      "expected": ["ဟျ"]
+    },
+    {
+      "input": "hWa",
+      "expected": ["ဟွ"]
+    },
+    {
+      "input": "bhxba",
+      "expected": ["ဗ္ဘ"]
+    },
+    {
+      "input": "abhidhamma",
+      "expected": ["အဗိဓမ္မ"]
+    }
   ]
 }

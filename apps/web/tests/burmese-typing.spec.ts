@@ -18,8 +18,11 @@ test('typing on the screen keys turns MLR into Burmese', async ({ page }) => {
     /tp-key--next/,
   );
   await page.getByRole('button', { name: 'ဟ (h)' }).click();
+  // MLR v2: a consonant needs a vowel letter, so `kh` waits in Latin until `a` comes.
+  await expect(output(page)).toHaveText('kh');
+  await page.getByRole('button', { name: 'အ (a)' }).click();
   await expect(output(page)).toHaveText('ခ');
-  await page.getByRole('button', { name: /^◌ာ \(a\)$|^ာ \(a\)$/ }).click();
+  await page.getByRole('button', { name: 'အ (a)' }).click();
   await expect(output(page)).toHaveText('ခါ');
 });
 
@@ -27,7 +30,7 @@ test('the physical keyboard types too, and Backspace deletes', async ({
   page,
 }) => {
   await open(page);
-  await page.keyboard.type('mya');
+  await page.keyboard.type('myaa');
   await expect(output(page)).toHaveText('မျာ');
   await page.keyboard.press('Backspace');
   await expect(output(page)).toHaveText('မျ');
@@ -38,7 +41,7 @@ test('the detail panel shows the key, and hints can be turned off', async ({
 }) => {
   await open(page);
   await page.getByRole('button', { name: 'က (k)' }).click();
-  await expect(page.locator('.tp-detail')).toContainText('Keys: k');
+  await expect(page.locator('.tp-detail')).toContainText('Keys: ka');
   await expect(page.locator('.tp-detail')).toContainText('k, as in sky');
   await page.getByRole('switch', { name: /Sound hints/ }).click();
   await expect(page.locator('.tp-detail')).not.toContainText('as in sky');
@@ -62,9 +65,9 @@ test('the key legend is on by default and can be turned off', async ({
 test('the chart lights up the keys for a letter', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: 'Chart' }).click();
-  await page.getByRole('button', { name: 'ခ (kh)' }).click();
-  await expect(page.locator('.tp-detail')).toContainText('Keys: kh');
-  await expect(page.locator('.tp-key--next')).toHaveCount(2);
+  await page.getByRole('button', { name: 'ခ (kha)' }).click();
+  await expect(page.locator('.tp-detail')).toContainText('Keys: kha');
+  await expect(page.locator('.tp-key--next')).toHaveCount(3);
 });
 
 test('practice highlights the next key and refuses a wrong one', async ({
@@ -76,6 +79,7 @@ test('practice highlights the next key and refuses a wrong one', async ({
   await page.getByRole('button', { name: 'ဟ (h)' }).click();
   await expect(page.getByText('Not that one. Press k.')).toBeVisible();
   await page.getByRole('button', { name: 'က (k)' }).click();
+  await page.getByRole('button', { name: 'အ (a)' }).click();
   await expect(page.getByText('Got it')).toBeVisible();
   await expect(page.locator('.tp-target-glyph')).toHaveText('ခ', {
     timeout: 3000,
@@ -95,6 +99,7 @@ test('counts what is used without sending what is typed', async ({ page }) => {
   await page.getByRole('button', { name: 'Clear' }).click();
   await page.getByRole('button', { name: 'Practice' }).click();
   await page.getByRole('button', { name: 'က (k)' }).click();
+  await page.getByRole('button', { name: 'အ (a)' }).click();
   await expect(page.getByText('Got it')).toBeVisible();
   const sent = await page.evaluate(
     () => (window as unknown as { sentEvents: unknown[] }).sentEvents,

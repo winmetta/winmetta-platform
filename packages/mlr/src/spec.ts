@@ -2,19 +2,22 @@
 // `scripts/sync-spec.mjs` (gitignored), so the published package is self-contained.
 import rawSpec from "./mlr-spec.json" with { type: "json" };
 
+export type Tone = "creaky" | "low" | "high";
+
 export interface OpenNasalRhyme {
-  /** IME-only spellings; explicit MLR has one spelling per character. */
+  /**
+   * Explicit spellings, when they are not the rhyme key plus a tone mark (`a`, `i`, `u` double
+   * the vowel letter for the plain and high tones: `kaa`, `kii:`).
+   */
+  keys?: Record<Tone, string>;
+  /** IME-only spellings of the keys above (`ka.`, `kar`, `ka:`). */
+  fuzzyKeys?: Record<Tone, string[]>;
+  /** IME-only roots; each takes the tone marks like the rhyme key does (`kay` for `ke`). */
   fuzzyAliases?: string[];
   explicitOnly?: boolean;
   creaky: string[];
   low: string[];
   high: string[];
-  fuzzyHighAlias?: string[];
-  independent?: {
-    creaky?: string[];
-    low?: string[];
-    high?: string[];
-  };
 }
 
 export interface StoppedRhyme {
@@ -42,7 +45,9 @@ export interface MlrSpec {
       asat: string[];
       asatFuzzy: string[];
       virama: string;
+      viramaFuzzy: string[];
       kinzi: string;
+      kinziFuzzy: string[];
       anusvara: string;
       literalOpen: string;
       literalClose: string;
@@ -156,13 +161,33 @@ export const SYMBOL_ENCODE = new Map<string, string>(
   Object.entries(spec.symbols).map(([key, ch]) => [ch, key]),
 );
 
-// ASCII characters MLR gives a meaning to, so literal text containing one must be escaped.
+/** The explicit tone marks and escape keys, which are never part of a consonant or vowel key. */
+export const TONE_MARKS = new Set<string>([
+  ...spec.meta.toneModifiers.creaky,
+  ...spec.meta.toneModifiers.high,
+]);
+
+/**
+ * The explicit key of a rhyme in a tone. Most rhymes add the tone mark to the rhyme key; a rhyme
+ * with `keys` spells the tones out.
+ */
+export function rhymeKeyFor(rhymeKey: string, def: OpenNasalRhyme, tone: Tone): string {
+  if (def.keys) return def.keys[tone];
+  if (tone === "low") return rhymeKey;
+  const marks = tone === "creaky" ? spec.meta.toneModifiers.creaky : spec.meta.toneModifiers.high;
+  return `${rhymeKey}${marks[0]}`;
+}
+
+// ASCII characters MLR gives a meaning to, so literal text containing one must be escaped. The
+// IME-only spellings count too: a literal run holding one must not be mistaken for MLR.
 const MLR_SPECIAL_CHARS = new Set<string>([
   spec.meta.syllableSeparator,
   spec.meta.escapeKeys.virama,
   spec.meta.escapeKeys.literalOpen,
   spec.meta.escapeKeys.literalClose,
   ...spec.meta.escapeKeys.asat,
+  ...spec.meta.escapeKeys.asatFuzzy,
+  ...spec.meta.escapeKeys.viramaFuzzy,
   ...spec.meta.toneModifiers.creaky,
   ...spec.meta.toneModifiers.high,
   ...SYMBOL_DECODE.keys(),

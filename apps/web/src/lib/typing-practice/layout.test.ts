@@ -18,15 +18,27 @@ describe('keyboard faces', () => {
   });
 
   it('shows what the codec gives for a consonant key', () => {
-    expect(face('k')).toEqual({ glyph: 'က', kind: 'consonant' });
-    expect(face('T')).toEqual({ glyph: 'ဋ', kind: 'consonant' });
-    expect(face('A')).toEqual({ glyph: 'အ', kind: 'consonant' });
-    expect(face('h')).toEqual({ glyph: 'ဟ', kind: 'consonant' });
+    expect(face('k')).toEqual({ glyph: 'က', kind: 'consonant', mlr: 'ka' });
+    expect(face('T')).toEqual({ glyph: 'ဋ', kind: 'consonant', mlr: 'Ta' });
+    expect(face('h')).toEqual({ glyph: 'ဟ', kind: 'consonant', mlr: 'ha' });
+    expect(face('b')).toEqual({ glyph: 'ဘ', kind: 'consonant', mlr: 'ba' });
+  });
+
+  it('shows အ on the a key and the whole-word letters on their uppercase keys', () => {
+    expect(face('a')).toEqual({ glyph: 'အ', kind: 'vowel' });
+    expect(face('U')).toEqual({ glyph: 'ဦ', kind: 'special' });
+    expect(face('E')).toEqual({ glyph: 'ဧ', kind: 'special' });
+    expect(face('S')).toEqual({ glyph: 'ဿ', kind: 'special' });
+  });
+
+  it('shows the asat and stack keys as signs', () => {
+    expect(face('f')).toEqual({ glyph: '်', kind: 'sign' });
+    expect(face('x')).toEqual({ glyph: '္', kind: 'sign' });
   });
 
   it('marks the first letter of a two-letter key as partial', () => {
-    expect(face('b')).toEqual({ glyph: 'ဘ', kind: 'partial', partOf: 'bh' });
-    expect(face('H')).toEqual({ glyph: 'ဌ', kind: 'partial', partOf: 'Ht' });
+    expect(face('H')).toEqual({ glyph: 'ဌ', kind: 'partial', partOf: 'Hta' });
+    expect(face('A')).toEqual({ glyph: 'ဪ', kind: 'partial', partOf: 'Aw' });
   });
 
   it('shows digits, punctuation and the separator', () => {
@@ -37,7 +49,7 @@ describe('keyboard faces', () => {
   });
 
   it('leaves keys that do nothing in MLR blank', () => {
-    for (const c of ['q', 'x', 'c', 'f', 'j', 'Q', 'X']) {
+    for (const c of ['q', 'c', 'j', 'v', 'Q', 'X', 'Y']) {
       expect(face(c), c).toBeNull();
     }
   });
@@ -59,7 +71,8 @@ describe('key presses', () => {
   it('finds the key and the layer for a character', () => {
     expect(pressFor('k')).toEqual({ id: 'k', shift: false });
     expect(pressFor('T')).toEqual({ id: 't', shift: true });
-    expect(pressFor('\\')).toEqual({ id: '\\', shift: false });
+    expect(pressFor('f')).toEqual({ id: 'f', shift: false });
+    expect(pressFor('\\')).toBeNull();
     expect(pressFor(' ')).toBeNull();
   });
 
@@ -68,7 +81,7 @@ describe('key presses', () => {
       { id: 'h', shift: true },
       { id: 't', shift: false },
     ]);
-    expect(pressesFor('ka:').map((p) => p.id)).toEqual(['k', 'a', ':']);
+    expect(pressesFor('kaa:').map((p) => p.id)).toEqual(['k', 'a', 'a', ':']);
   });
 });
 
@@ -76,6 +89,7 @@ describe('followers', () => {
   it('names the key that completes a two-letter consonant', () => {
     expect(followers('k')).toEqual([{ id: 'h', shift: false }]);
     expect(followers('n').map((p) => p.id)).toEqual(['g', 'y']);
+    expect(followers('b')).toEqual([{ id: 'h', shift: false }]);
     expect(followers('m')).toEqual([]);
   });
 });
