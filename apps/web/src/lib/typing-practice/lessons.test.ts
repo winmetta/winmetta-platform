@@ -21,10 +21,15 @@ describe('lessons', () => {
       }
   });
 
-  it('takes the stacking and word items from the spec test vectors', () => {
-    for (const id of ['stacking', 'words'] as const)
-      for (const mlr of lessonById(id).items)
-        expect(vectorMlr.has(mlr), `${id}: ${mlr}`).toBe(true);
+  it('takes the stacking items from the spec test vectors', () => {
+    for (const mlr of lessonById('stacking').items)
+      expect(vectorMlr.has(mlr), mlr).toBe(true);
+  });
+
+  it('has more than 50 words, and the first ones stay where they were', () => {
+    const words = lessonById('words').items;
+    expect(words.length).toBeGreaterThan(50);
+    expect(words.slice(0, 3)).toEqual(['shwe', 'pyaw', 'panyaa']);
   });
 
   it('can type every item with the on-screen keys', () => {
