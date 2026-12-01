@@ -120,6 +120,9 @@ export default function PaliDictionaryIsland({
 }) {
   const [state, dispatch] = useReducer(reduce, initialState);
   const [change, setChange] = useState<InputChange | null>(null);
+  const [actionsBelow, setActionsBelow] = useState(false);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const clearingInput = useRef(false);
   const [fill, setFill] = useState<{ raw: string; seq: number } | null>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -130,6 +133,53 @@ export default function PaliDictionaryIsland({
   const latest = useRef(0);
   const answers = useRef<HTMLDivElement>(null);
   const lastQuery = useRef('');
+
+  // Measure the text in the field's current font against the space available beside the buttons.
+  const textExceedsInlineField = useCallback(() => {
+    const input = document.getElementById('dictionary-input');
+    const actions = actionsRef.current;
+    if (
+      !(input instanceof HTMLInputElement) ||
+      !actions ||
+      !input.parentElement?.parentElement
+    )
+      return false;
+    const row = input.parentElement.parentElement;
+    const style = getComputedStyle(input);
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    if (!context) return false;
+    context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const available =
+      row.clientWidth -
+      actions.offsetWidth -
+      8 -
+      parseFloat(style.paddingLeft) -
+      parseFloat(style.paddingRight) -
+      parseFloat(style.borderLeftWidth) -
+      parseFloat(style.borderRightWidth);
+    return context.measureText(input.value).width > available;
+  }, []);
+
+  useEffect(() => {
+    const check = () => {
+      if (clearingInput.current) {
+        const input = document.getElementById('dictionary-input');
+        if (input instanceof HTMLInputElement && input.value) return;
+        clearingInput.current = false;
+      }
+      if (textExceedsInlineField()) setActionsBelow(true);
+    };
+    check();
+    const row = actionsRef.current?.parentElement;
+    const observer = new ResizeObserver(check);
+    if (row) observer.observe(row);
+    document.fonts.addEventListener('loadingdone', check);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener('loadingdone', check);
+    };
+  }, [change?.raw, textExceedsInlineField]);
 
   const fillBox = useCallback((unicode: string) => {
     setFill((previous) => ({
@@ -179,11 +229,16 @@ export default function PaliDictionaryIsland({
   );
 
   const search = () => {
+    setActionsBelow(textExceedsInlineField());
     const query = change?.unicode.trim() ?? '';
     if (query) void run(query, change?.raw ?? '', change);
   };
 
   const reset = useCallback(() => {
+    const input = document.getElementById('dictionary-input');
+    clearingInput.current =
+      input instanceof HTMLInputElement && input.value !== '';
+    setActionsBelow(false);
     latest.current++;
     dispatch({ type: 'clear' });
     setFill((previous) => ({ raw: '', seq: (previous?.seq ?? 0) + 1 }));
@@ -267,8 +322,12 @@ export default function PaliDictionaryIsland({
           showKeys
           fill={fill}
           onChange={setChange}
+          actionsBelow={actionsBelow}
           actions={
-            <div className="grid shrink-0 auto-cols-fr grid-flow-col items-start gap-2">
+            <div
+              ref={actionsRef}
+              className="grid shrink-0 auto-cols-fr grid-flow-col items-start gap-2"
+            >
               <button
                 type="submit"
                 className="mini-button mini-button--primary"
@@ -319,6 +378,7 @@ export default function PaliDictionaryIsland({
           }}
           onClear={forgetHistory}
         />
+        <p className="mini-help">{labels.selectHint}</p>
       </form>
 
       <div
@@ -454,12 +514,12 @@ function RecentWords({
           <button
             key={word}
             type="button"
-            className="mini-button mini-button--small mini-button--chip"
+            className="mini-button mini-button--small mini-button--chip mini-history__word"
             lang="my"
             translate="no"
             onClick={() => onPick(word)}
           >
-            {word}
+            <span>{word}</span>
           </button>
         ))}
       </div>
@@ -476,7 +536,6 @@ function RecentWords({
             : labels.historyMore.replace('{count}', String(words.length))}
         </button>
       )}
-      <p className="mini-help">{labels.selectHint}</p>
     </div>
   );
 }

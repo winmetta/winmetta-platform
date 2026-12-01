@@ -82,6 +82,8 @@ export interface MyanmarInputFieldProps {
   fill?: { raw: string; seq: number } | null;
   /** Buttons shown on the same line as the box, after it (for example Look up and Clear). */
   actions?: ReactNode;
+  /** Put the field on its own line ahead of the actions. */
+  actionsBelow?: boolean;
   /** How long after the last key the font and the notices follow the text. Default 400. */
   settleMs?: number;
 }
@@ -164,6 +166,7 @@ export default function MyanmarInputField({
   defaultValue = '',
   fill = null,
   actions,
+  actionsBelow = false,
   settleMs = 400,
 }: MyanmarInputFieldProps) {
   const setting = useSyncExternalStore(
@@ -317,7 +320,9 @@ export default function MyanmarInputField({
         />
       )}
       <div className="flex flex-wrap items-start gap-2">
-        <div className="min-w-[8rem] flex-1">
+        <div
+          className={`min-w-[8rem] flex-1${actionsBelow ? ' basis-full' : ''}`}
+        >
           {multiline ? (
             <textarea
               {...fieldProps}

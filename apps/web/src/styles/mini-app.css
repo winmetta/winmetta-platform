@@ -263,6 +263,17 @@
   overflow-y: auto;
 }
 
+.mini-history__word {
+  max-width: 100%;
+}
+
+.mini-history__word span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .mini-selection-bar {
   position: fixed;
   z-index: 40;

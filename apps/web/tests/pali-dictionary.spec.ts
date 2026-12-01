@@ -32,11 +32,46 @@ async function open(page: Page, path = PATH, method?: string) {
 const lookUp = (page: Page) =>
   page.getByRole('button', { name: 'Look up' }).click();
 
+test('long input moves actions below until a shorter lookup or clear', async ({
+  page,
+}) => {
+  test.skip(live, SAMPLES);
+  await open(page);
+  const input = page.locator('#dictionary-input');
+  const lookup = page.getByRole('button', { name: 'Look up' });
+  const below = async () => {
+    const field = (await input.boundingBox())!;
+    const button = (await lookup.boundingBox())!;
+    return button.y >= field.y + field.height;
+  };
+  await input.fill('ဓမ္မ');
+  await expect.poll(below).toBe(false);
+  await input.fill('ဓမ္မ'.repeat(80));
+  await expect.poll(below).toBe(true);
+  await input.fill('ဓမ္မ');
+  await expect.poll(below).toBe(true);
+  await lookup.click();
+  await expect.poll(below).toBe(false);
+  await input.fill('ဓမ္မ'.repeat(80));
+  await expect.poll(below).toBe(true);
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect.poll(below).toBe(false);
+  await expect(input).toHaveValue('');
+  await input.fill('ဓမ္မ');
+  await lookup.click();
+  await input.fill('');
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await input.fill('ဓမ္မ'.repeat(80));
+  await expect.poll(below).toBe(true);
+});
+
 test('an example word fills the box and finds three dictionaries', async ({
   page,
 }) => {
   test.skip(live, SAMPLES);
   await open(page);
+  const hint = page.getByText('Select any word in an answer', { exact: false });
+  await expect(hint).toBeVisible();
   await page.getByRole('button', { name: 'ဓမ္မ', exact: true }).click();
   await expect(page.locator('#dictionary-input')).toHaveValue('ဓမ္မ');
   await lookUp(page);
@@ -70,6 +105,9 @@ test('recent words come back after a reload and clearing them asks first', async
   await page.reload();
   const recent = page.getByRole('group', { name: 'Recent:' });
   await expect(recent).toBeVisible();
+  await expect(
+    recent.getByText('Select any word in an answer', { exact: false }),
+  ).toHaveCount(0);
   await recent.getByRole('button', { name: 'ဓမ္မ', exact: true }).click();
   await expect(page.locator('#dictionary-input')).toHaveValue('ဓမ္မ');
   await expect(page.getByText('3 dictionaries')).toBeVisible();
@@ -113,6 +151,30 @@ test('a long history shows three lines and can be expanded and folded', async ({
   expect(await height()).toBeGreaterThan(folded);
   await recent.getByRole('button', { name: 'Show fewer' }).click();
   expect(await height()).toBeLessThanOrEqual(124);
+});
+
+test('a long recent word is truncated visually but remains selectable in full', async ({
+  page,
+}) => {
+  test.skip(live, SAMPLES);
+  const word = 'ဓမ္မ'.repeat(50);
+  await page.addInitScript((saved) => {
+    localStorage.setItem(
+      'winmetta.pali-dictionary.history',
+      JSON.stringify([saved]),
+    );
+  }, word);
+  await open(page);
+  const button = page
+    .getByRole('group', { name: 'Recent:' })
+    .getByRole('button', { name: word });
+  const text = button.locator('span');
+  await expect(text).toHaveCSS('text-overflow', 'ellipsis');
+  expect(
+    await text.evaluate((node) => node.scrollWidth > node.clientWidth),
+  ).toBe(true);
+  await button.click();
+  await expect(page.locator('#dictionary-input')).toHaveValue(word);
 });
 
 test('selecting a word in an answer offers to look it up or put it in the box', async ({
