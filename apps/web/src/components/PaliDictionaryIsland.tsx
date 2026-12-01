@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { CheckIcon, ShareIcon } from './icons';
+import { CheckIcon, ExternalLinkIcon, ShareIcon } from './icons';
 import PaliSelectionBar from './PaliSelectionBar';
 import MyanmarInputField, { type InputChange } from './ui/MyanmarInputField';
 import { track } from '../lib/analytics';
@@ -27,7 +27,7 @@ import {
   readHistory,
   writeHistory,
 } from '../lib/pali-dictionary/history';
-import { bookLink } from '../lib/pali-dictionary/books';
+import { bookLink, sourceBookLink } from '../lib/pali-dictionary/books';
 import { queryOf, withQuery } from '../lib/pali-dictionary/url';
 import { appendWord } from '../lib/pali-dictionary/selection';
 import {
@@ -556,12 +556,15 @@ function EntryText({
       <p>{labels.indexOnly}</p>
       {link && (
         <a
-          className="mini-link justify-self-start"
+          className="mini-link mini-source-link mini-source-link--book justify-self-start"
           href={link}
           target="_blank"
           rel="noopener noreferrer"
         >
-          {labels.openBook.replace('{page}', String(entry.printedPage))}
+          <span>
+            {labels.openBook.replace('{page}', String(entry.printedPage))}
+          </span>
+          <ExternalLinkIcon />
         </a>
       )}
     </div>
@@ -573,12 +576,13 @@ function PlaceText({ text, href }: { text: string; href: string | null }) {
   if (!href) return <>{text}</>;
   return (
     <a
-      className="underline"
+      className="mini-source-link"
       href={href}
       target="_blank"
       rel="noopener noreferrer"
     >
-      {text}
+      <span>{text}</span>
+      <ExternalLinkIcon />
     </a>
   );
 }
@@ -671,31 +675,38 @@ function Results({
           {group.entries.map((entry, index) => (
             <article
               key={`${entry.sourceId}-${index}`}
-              className="mini-panel grid gap-1"
+              className="mini-panel grid gap-3"
             >
-              <h3 className="font-semibold">{title(entry.sourceId)}</h3>
-              <p className="mini-help">
-                <PlaceText
-                  text={place(entry.volumeCode, entry.printedPage)}
-                  href={bookLink(
-                    bookBase,
-                    entry.sourceId,
-                    entry.volumeCode,
-                    entry.printedPage,
-                  )}
-                />
+              <div className="grid gap-1">
+                {entry.pos && <p className="mini-help">{entry.pos}</p>}
+                {entry.etymology && (
+                  <p className="mini-help">{entry.etymology}</p>
+                )}
+                <EntryText entry={entry} labels={labels} bookBase={bookBase} />
                 {entry.quality === 'ocr' && (
+                  <p className="mini-help">{labels.ocr}</p>
+                )}
+              </div>
+              <footer className="mini-actions-row mini-help">
+                <PlaceText
+                  text={title(entry.sourceId)}
+                  href={sourceBookLink(bookBase, entry.sourceId)}
+                />
+                {place(entry.volumeCode, entry.printedPage) && (
                   <>
-                    {' '}
-                    <span className="mini-notice">{labels.ocr}</span>
+                    {' · '}
+                    <PlaceText
+                      text={place(entry.volumeCode, entry.printedPage)}
+                      href={bookLink(
+                        bookBase,
+                        entry.sourceId,
+                        entry.volumeCode,
+                        entry.printedPage,
+                      )}
+                    />
                   </>
                 )}
-              </p>
-              {entry.pos && <p className="mini-help">{entry.pos}</p>}
-              {entry.etymology && (
-                <p className="mini-help">{entry.etymology}</p>
-              )}
-              <EntryText entry={entry} labels={labels} bookBase={bookBase} />
+              </footer>
             </article>
           ))}
         </section>

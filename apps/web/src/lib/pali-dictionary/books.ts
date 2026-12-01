@@ -184,10 +184,28 @@ const BOOKS: Record<string, Record<string, Book>> = {
   },
 };
 
-export const bookKeys = (): string[] =>
-  Object.values(BOOKS).flatMap((volumes) =>
+// Single-file editions in the library. These entries do not have verified PDF page offsets.
+const SOURCE_BOOKS: Record<string, string> = {
+  'sutethana-thayokpya':
+    '၈။ ပါဠိမြန်မာ အဘိဓာန်/၃၀။ သုတေသနသရုပ်ပြအဘိဓာန် (အရှင်သြဘာသာဘိဝံသ).pdf',
+  'pitaka-thayokson':
+    '၈။ ပါဠိမြန်မာ အဘိဓာန်/၂၉။ ပိဋကတ်သုံးပုံသရုပ်စုံအဘိဓာန် (ဓမ္မဗိမာန်အဖွဲ့).pdf',
+  'u-hoke-sein':
+    '၈။ ပါဠိမြန်မာ အဘိဓာန်/၂၇။ ပါဠိမြန်မာအဘိဓာန် (ဦးဟုတ်စိန်).pdf',
+};
+
+export const bookKeys = (): string[] => [
+  ...Object.values(SOURCE_BOOKS),
+  ...Object.values(BOOKS).flatMap((volumes) =>
     Object.values(volumes).map((book) => book.key),
-  );
+  ),
+];
+
+/** The whole book when a single-file edition is available. */
+export function sourceBookLink(base: string, sourceId: string): string | null {
+  const key = SOURCE_BOOKS[sourceId];
+  return key ? fileUrl(base, key) : null;
+}
 
 /** The PDF address at the page, or null when that volume is not in the library or the page is past its end. */
 export function bookLink(

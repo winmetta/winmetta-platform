@@ -436,6 +436,28 @@ textarea.mini-field {
   text-underline-offset: 0.2em;
 }
 
+.mini-source-link,
+.mini-help a.mini-source-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  max-width: 100%;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.mini-source-link svg {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  align-self: center;
+}
+
+.mini-source-link--book {
+  align-items: center;
+  font-size: 0.875rem;
+}
+
 /* A message about the whole app: a calm highlight, not a pill or a button. */
 .mini-notice {
   margin: 0;

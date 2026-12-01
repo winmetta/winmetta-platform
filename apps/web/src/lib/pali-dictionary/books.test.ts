@@ -1,10 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import manifest from '../../library/manifest.json';
-import { bookKeys, bookLink } from './books';
+import { bookKeys, bookLink, sourceBookLink } from './books';
 
 const BASE = 'https://cdn.example';
 
 describe('bookLink', () => {
+  it('links known single-file sources to the book without guessing a page', () => {
+    for (const id of [
+      'sutethana-thayokpya',
+      'pitaka-thayokson',
+      'u-hoke-sein',
+    ]) {
+      expect(sourceBookLink(BASE, id)).toMatch(/\.pdf$/);
+    }
+    expect(
+      decodeURIComponent(sourceBookLink(BASE, 'sutethana-thayokpya')!),
+    ).toContain('သုတေသနသရုပ်ပြအဘိဓာန်');
+    expect(sourceBookLink(BASE, 'unknown')).toBeNull();
+    expect(sourceBookLink(BASE, 'tipitaka-abhidhana')).toBeNull();
+  });
   it('opens the volume PDF at the page', () => {
     const link = bookLink(BASE, 'pitaka-lamnyun', '03', 374)!;
     expect(link.startsWith(`${BASE}/`)).toBe(true);

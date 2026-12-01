@@ -49,6 +49,14 @@ test('an example word fills the box and finds three dictionaries', async ({
   await expect(page.getByText('3 dictionaries')).toBeVisible();
   await expect(page.getByText('Read by OCR', { exact: true })).toBeVisible();
   await expect(page.getByText('Volume 1 · page 11')).toBeVisible();
+  const entry = page
+    .locator('article')
+    .filter({ hasText: 'Volume 1 · page 11' });
+  await expect(entry.locator('footer')).toContainText('Volume 1 · page 11');
+  await expect(entry.locator('footer')).toBeVisible();
+  expect(await entry.evaluate((node) => node.lastElementChild?.tagName)).toBe(
+    'FOOTER',
+  );
 });
 
 test('recent words come back after a reload and clearing them asks first', async ({
@@ -163,8 +171,39 @@ test('an index entry has a note and a link to the book at that page', async ({
   await expect(
     page.getByRole('link', { name: 'Volume 03 · page 374' }),
   ).toHaveAttribute('href', /\.pdf#page=374$/);
+  await expect(
+    page.getByRole('link', { name: 'Volume 03 · page 374' }),
+  ).toHaveCSS('text-decoration-line', 'none');
   await expect(link).toHaveAttribute('href', /\.pdf#page=374$/);
   await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveCSS('text-decoration-line', 'none');
+  await expect(link).toHaveCSS('font-size', '14px');
+  await expect(link.locator('svg[aria-hidden="true"]')).toBeVisible();
+  await expect(link.locator('span + svg')).toBeVisible();
+  const textBox = await link.locator('span').boundingBox();
+  const iconBox = await link.locator('svg').boundingBox();
+  expect(textBox).not.toBeNull();
+  expect(iconBox).not.toBeNull();
+  expect(
+    Math.abs(
+      textBox!.y + textBox!.height / 2 - (iconBox!.y + iconBox!.height / 2),
+    ),
+  ).toBeLessThan(1);
+  const entry = page.locator('article').filter({ has: link });
+  await expect(entry.locator('footer')).toContainText('Volume 03 · page 374');
+  await expect(entry.locator('footer a svg[aria-hidden="true"]')).toBeVisible();
+});
+
+test('a source without a mapped page links to its book', async ({ page }) => {
+  test.skip(live, SAMPLES);
+  await open(page);
+  await page.locator('#dictionary-input').fill('ဉာဏ');
+  await lookUp(page);
+  const link = page.getByRole('link', { name: 'Sample reference book' });
+  await expect(link).toHaveAttribute('href', /\.pdf$/);
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveCSS('text-decoration-line', 'none');
+  await expect(link.locator('svg[aria-hidden="true"]')).toBeVisible();
 });
 
 test('a lookup puts the word in the address, which reopens it and follows back and forward', async ({
