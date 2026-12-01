@@ -40,7 +40,7 @@ The Chart view is a list of nine sections beside (on a narrow screen, above) the
 | Medials | the medials after a consonant (`kya`, `kra`, `kwa`) and the letters that begin with `h` or `sh` |
 | Stacked letters | stacks (`x`), kinzi (`ngx`) and marks (`f`, `M`) in whole words |
 | Letters on their own | independent vowels and special words |
-| Words | real words, which put the other sections together |
+| Words | about 55 real words in three groups (Dhamma, everyday, greetings and phrases), which put the other sections together; each is checked to be the codec's own spelling |
 | Digits, spacing and marks | digits, the `-` separator and the space |
 | Build a syllable | four choices (consonant, medial, vowel ending, tone) that show the syllable, its glyph and `k + y + aa = kyaa` |
 

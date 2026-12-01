@@ -144,27 +144,68 @@ const STACKS = [
 const MARKS = ['NyaaNf', 'kayf.', 'U.puthf', 'kaM', 'kan', 'kam'];
 const INDEPENDENT = ['I.', 'I', 'U.', 'U', 'U:', 'E', 'Aw', 'Aw:', 'S'];
 const SPECIAL = ['E.', 'ywe.', 'hnai.'];
-export const WORDS = [
-  'shwe',
-  'pyaw',
-  'panyaa',
-  'thaadhu',
-  'taungpaw',
-  'khingbhyaa:',
-  'kywantaw',
-  'nekaung:laa:',
-  'chyitkhing',
-  'mratswaaburaa:',
+const WORDS_DHAMMA = [
   'buraa:',
-  'thabaw:taraa:',
-  'kye:zuu:pruprii:',
+  'taraa:',
+  'thaMghaa',
+  'thiila',
+  'thamaadhi',
+  'panyaa',
+  'metxtaa',
+  'karuNaa',
+  'muditaa',
+  'anisxsa',
+  'dukxkha',
+  'anatxta',
+  'nibhxbhaanf',
+  'kutholf',
+  'thati',
+  'thamahta',
+  'wipaSnaa',
+  'baawanaa',
+  'daana',
+  'rahan:',
+  'hsaraataw',
   'hsaraatawburaa:',
-  'thuungaechying:',
+  'mratswaaburaa:',
+  'thabaw:taraa:',
   'buraa:shikho:',
+  'abidhamxmaa',
+  'thutxtan',
+  'piTakat',
+  'paaLi',
+  'kamxmaTxHtaanf:',
+  'winanyf:',
   'thatipaTxHtaanf',
   'Eraawatii',
-  'wipaSnaa',
 ];
+const WORDS_EVERYDAY = [
+  'shwe',
+  'pyaw',
+  're',
+  'saa',
+  'ame',
+  'aphe',
+  'hsaraa',
+  'zwun',
+  'htaming:',
+  'kyaung:',
+  'kyaung:thaa:',
+  'mranmaa',
+  'taungpaw',
+  'thiiting:kywat',
+];
+const WORDS_PHRASES = [
+  'mangxgalaapaa',
+  'nekaung:laa:',
+  'kye:zuu:pruprii:',
+  'khingbhyaa:',
+  'kywantaw',
+  'chyitkhing',
+  'thuungaechying:',
+  'thaadhu',
+];
+export const WORDS = [...WORDS_DHAMMA, ...WORDS_EVERYDAY, ...WORDS_PHRASES];
 const DIGITS = [...'0123456789'];
 const SPACING = ['ka-a', 'kaa', 'kan-aung', 'kanaung', 'kaa|kaa,'];
 
@@ -195,7 +236,11 @@ export function sectionGroups(id: SectionId): RefGroup[] {
         { id: 'special', cells: cells(SPECIAL) },
       ];
     case 'words':
-      return [{ id: 'words', cells: cells(WORDS), wide: true }];
+      return [
+        { id: 'words-dhamma', cells: cells(WORDS_DHAMMA), wide: true },
+        { id: 'words-everyday', cells: cells(WORDS_EVERYDAY), wide: true },
+        { id: 'words-phrases', cells: cells(WORDS_PHRASES), wide: true },
+      ];
     case 'extras':
       return [
         { id: 'digits', cells: cells(DIGITS) },

@@ -46,9 +46,15 @@ describe('chart sections', () => {
       }
   });
 
-  it('takes the curated stacking, letters, words and spacing from the spec vectors', () => {
-    for (const list of Object.values(curated))
-      for (const mlr of list) expect(vectorMlr.has(mlr), mlr).toBe(true);
+  it('takes the curated stacking, letters and spacing from the spec vectors', () => {
+    for (const [name, list] of Object.entries(curated))
+      if (name !== 'words')
+        for (const mlr of list) expect(vectorMlr.has(mlr), mlr).toBe(true);
+  });
+
+  it('spells every word the way the codec writes it, with no duplicates', () => {
+    expect(new Set(curated.words).size).toBe(curated.words.length);
+    for (const mlr of curated.words) expect(encode(decode(mlr)), mlr).toBe(mlr);
   });
 
   it('writes every consonant, tone and family the spec has', () => {
