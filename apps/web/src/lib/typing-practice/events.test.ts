@@ -18,7 +18,6 @@ const FIXED = new Set([
   'practice',
   'screen',
   'physical',
-  'hints',
   'legend',
   'true',
   'false',
@@ -53,8 +52,8 @@ describe('typing events', () => {
       lesson: 'tones',
       misses: '1-2',
     });
-    expect(settingChange('hints', false).data).toEqual({
-      setting: 'hints',
+    expect(settingChange('legend', false).data).toEqual({
+      setting: 'legend',
       on: 'false',
     });
     expect(clear().data).toEqual({});
@@ -75,7 +74,6 @@ describe('typing events', () => {
         itemDone(id, 0),
         itemDone(id, 9),
       ]),
-      settingChange('hints', true),
       settingChange('legend', false),
       clear(),
     ];

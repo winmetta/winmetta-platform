@@ -49,10 +49,7 @@ export const lessonDone = (lesson: LessonId): TypingEvent => ({
   data: { lesson },
 });
 
-export const settingChange = (
-  setting: 'hints' | 'legend',
-  on: boolean,
-): TypingEvent => ({
+export const settingChange = (setting: 'legend', on: boolean): TypingEvent => ({
   name: 'typing_setting_change',
   data: { setting, on: String(on) },
 });

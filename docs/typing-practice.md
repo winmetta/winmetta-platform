@@ -8,7 +8,7 @@ A learner sees which ASCII keys type which Burmese letters in **MLR** (Myanmar L
 
 Three views, switched with the joined choice control (design-guide.md §9):
 
-- **Keyboard:** the on-screen keyboard (§3). Typing fills "Typed text"; the "Letter details" panel (§6) shows the key, its code point and, if on, a sound hint. After a key that can start a two-letter consonant (`k`, `t`, `h`…), the keys that complete it are highlighted (`k` then `h` for ခ). MLR v2 needs a vowel letter after every consonant, so a consonant waits as dimmed Latin (`kh`) until `a` or another vowel key comes (`kha`).
+- **Keyboard:** the on-screen keyboard (§3). Typing fills "Typed text"; the "Letter details" panel (§6) shows the key and its code point. After a key that can start a two-letter consonant (`k`, `t`, `h`…), the keys that complete it are highlighted (`k` then `h` for ခ). MLR v2 needs a vowel letter after every consonant, so a consonant waits as dimmed Latin (`kh`) until `a` or another vowel key comes (`kha`).
 - **Chart:** the traditional consonant grid, five groups and the rest, built from the spec. Tapping a letter shows its details and highlights the keys to press on the keyboard below.
 - **Practice:** one lesson at a time (§5). The target letter or word is shown, the next key is highlighted, a wrong key is refused with "Not that one. Press k.", and a finished item moves on after a short pause. There are no scores, streaks or timers (design-guide.md §7).
 
@@ -36,14 +36,13 @@ Keys are drawn by the app and the device keyboard never opens (there is no text 
 
 `lib/typing-practice/lessons.ts`: `consonants` (all 33, from the spec, each typed with its vowel: `ka`, `kha` …), `rhymes`, `tones`, `medials`, `stacking` and `words`. Each item is an MLR string and the asked-for Burmese is `decode(mlr)`. `lessons.test.ts` checks that every item round-trips and that every stacking and word item is one of the spec's own test vectors, so a lesson never teaches a spelling the standard does not have. Lesson ids are analytics values: never rename one.
 
-## 6. Settings and hints
+## 6. Settings
 
-Two on/off switches (design-guide.md "On/Off settings"), saved on this device only (`winmetta.typing-practice` in localStorage), both **on** by default:
+One On/Off switch (design-guide.md "On/Off settings"), saved on this device only (`winmetta.typing-practice` in localStorage), **on** by default:
 
-- **Sound hints:** an English sound hint in the details panel (`hints.ts`, for example "k, as in sky"). Hints are approximate, in English in both locales (the "language exception" of design-guide.md §9, since they are English sound words), and **need a Burmese reader's review** before the app is linked.
-- **Key legend:** the small Latin letter in the corner of each key. With it off the keys show glyphs only.
+- **Key legend:** the small Latin letter in the corner of each key. With it off the keys show glyphs only. The switch sits directly above the keyboard, since it only changes the keyboard.
 
-Audio is not built yet: the panel has no Listen button until there are recordings.
+A saved `hints` value from the earlier build is ignored. The setting has no row on `/<locale>/settings/` yet (§8).
 
 ## 7. Counting use
 
@@ -51,8 +50,18 @@ Events are in analytics.md §3. All properties are fixed words or buckets; never
 
 ## 8. Open items
 
-- Burmese review of the interface strings, the six group names and the sound hints.
-- Audio for the sound hints.
+- Burmese review of the interface strings, the intro, the alias note and the six group names.
 - The app icon is a simple hand-made SVG; the design guide asks for icons designed in Canva, so replace it when one exists.
-- Rows for these two choices on `/<locale>/settings/`, and a "Reset" for them.
+- A row for the key legend on `/<locale>/settings/`, and a "Reset" for it.
 - The remaining MLR keys (medials such as `hy`/`hY`, special words, literal text) have no lesson yet.
+
+## 9. Future stage: sound hints and audio
+
+**Removed on 2026-12-01, to come back after the app's MLR v2 design is final.** The first build had a "Sound hints" switch and a line in the details panel with an approximate English sound for each letter ("k, as in sky"). They were taken out for now because the hints were written for the v1 keys and need a Burmese reader's review before they are shown, and the app should settle on the MLR v2 keys, lessons and wording first.
+
+What the later stage should do:
+
+1. **Rewrite the hints for MLR v2** as a table keyed by letter (consonants, the independent vowels ဣ ဤ ဥ ဦ ဧ ဪ ဩ, ဿ, and the signs). The earlier table is in git history: `winmetta-platform/apps/web/src/lib/typing-practice/hints.ts` at commit f15f90f. Hints are approximate, in English in both locales (the "language exception" of design-guide.md §9), and a Burmese reader must review them before the app is linked.
+2. **Bring back the On/Off switch** ("Sound hints", on by default), its saved value (`hints` in `winmetta.typing-practice`), the `hints` value of `typing_setting_change` in analytics.md, and the Privacy paragraph's mention of it, in both languages.
+3. **Add audio** (a Listen button in the details panel) only when there are recordings from a Burmese speaker; until then the panel has no audio control.
+4. **Show a hint for the vowel keys too**, since v2 spells long vowels with two presses (`aa`, `ii`, `uu`) and a learner may want the sound beside them.

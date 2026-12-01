@@ -7,7 +7,6 @@ import { format } from '../i18n/messages';
 import { chartRows } from '../lib/typing-practice/chart';
 import { MAX_BUFFER, pieces, step } from '../lib/typing-practice/engine';
 import * as events from '../lib/typing-practice/events';
-import { hintFor } from '../lib/typing-practice/hints';
 import {
   ROWS,
   face,
@@ -50,7 +49,6 @@ export interface Labels {
   detailPartial: string;
   /** Has a {keys} placeholder: the explicit MLR for an IME-only alias key. */
   detailAlias: string;
-  hintsSetting: string;
   legendSetting: string;
   legendHelp: string;
   switchOn: string;
@@ -280,11 +278,11 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const change = (name: 'hints' | 'legend') => {
-    const next = { ...settings, [name]: !settings[name] };
+  const toggleLegend = () => {
+    const next = { ...settings, legend: !settings.legend };
     setSettings(next);
     saveSettings(next);
-    send(events.settingChange(name, next[name]));
+    send(events.settingChange('legend', next.legend));
   };
 
   const clear = () => {
@@ -296,7 +294,6 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
   const layer: Layer = shift ? 'shift' : 'base';
   const markIds = new Set(marks.map((m) => m.id));
   const markShift = marks.some((m) => m.shift) && !shift;
-  const hint = detail && settings.hints ? hintFor(detail.glyph) : null;
 
   return (
     <div className="tp" data-ready={ready}>
@@ -321,23 +318,6 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
                   : labels.tabPractice}
             </button>
           ))}
-        </div>
-        <div className="tp-settings">
-          <Switch
-            label={labels.hintsSetting}
-            on={settings.hints}
-            onWord={labels.switchOn}
-            offWord={labels.switchOff}
-            toggle={() => change('hints')}
-          />
-          <Switch
-            label={labels.legendSetting}
-            help={labels.legendHelp}
-            on={settings.legend}
-            onWord={labels.switchOn}
-            offWord={labels.switchOff}
-            toggle={() => change('legend')}
-          />
         </div>
       </div>
 
@@ -487,7 +467,6 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
                 )}
                 <span className="tp-code"> · {codepoint(detail.glyph)}</span>
               </p>
-              {hint && <p className="mini-help">{hint}</p>}
             </>
           ) : (
             <p className="mini-help">{labels.detailEmpty}</p>
@@ -495,6 +474,16 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
         </section>
       </div>
 
+      <div className="tp-settings">
+        <Switch
+          label={labels.legendSetting}
+          help={labels.legendHelp}
+          on={settings.legend}
+          onWord={labels.switchOn}
+          offWord={labels.switchOff}
+          toggle={toggleLegend}
+        />
+      </div>
       <div
         className={settings.legend ? 'tp-board' : 'tp-board tp-board--nolegend'}
         role="group"

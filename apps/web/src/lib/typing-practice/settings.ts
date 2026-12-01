@@ -1,15 +1,13 @@
-// The two choices of the Typing Burmese using MLR mini app (docs/typing-practice.md §6), saved on this device only.
-// Missing, invalid or unreadable storage means both are on.
+// The one choice of the Typing Burmese using MLR mini app (docs/typing-practice.md §6), saved on this device only.
+// Missing, invalid or unreadable storage means it is on. An older saved `hints` value is ignored.
 export const settingsKey = 'winmetta.typing-practice';
 
 export interface Settings {
-  /** Sound hints in the detail panel. */
-  hints: boolean;
   /** The Latin letter in the corner of each key. */
   legend: boolean;
 }
 
-export const defaultSettings: Settings = { hints: true, legend: true };
+export const defaultSettings: Settings = { legend: true };
 
 /** Anything that is not a valid saved setting falls back to on, one value at a time. */
 export function parseSettings(raw: string | null): Settings {
@@ -19,10 +17,6 @@ export function parseSettings(raw: string | null): Settings {
     if (typeof value !== 'object' || value === null) return defaultSettings;
     const record = value as Record<string, unknown>;
     return {
-      hints:
-        typeof record.hints === 'boolean'
-          ? record.hints
-          : defaultSettings.hints,
       legend:
         typeof record.legend === 'boolean'
           ? record.legend

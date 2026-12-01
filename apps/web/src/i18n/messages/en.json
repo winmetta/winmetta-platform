@@ -717,7 +717,6 @@
   "typingDetailKeys": "Keys: {keys}",
   "typingDetailPartial": "Press {keys} to type this letter.",
   "typingDetailAlias": "MLR writes this letter as {keys}. Press those keys instead.",
-  "typingHintsSetting": "Sound hints",
   "typingLegendSetting": "Key legend",
   "typingLegendHelp": "Shows the Latin letter in the corner of each key.",
   "typingSwitchOn": "On",
@@ -747,5 +746,5 @@
   "typingGotIt": "Got it",
   "typingLessonDone": "Lesson finished.",
   "typingPracticeAgain": "Practise again",
-  "privacyTypingAnalytics": "Typing Burmese using MLR runs entirely in your browser: what you type on its keyboard is not sent anywhere. Your choices for sound hints and the key legend are saved on this device only. When analytics is enabled, we count feature use in Typing Burmese using MLR, such as which view and lesson are opened and how many mistakes a practice item took, as fixed labels and ranges. Analytics never receives what you type or which item you were practising."
+  "privacyTypingAnalytics": "Typing Burmese using MLR runs entirely in your browser: what you type on its keyboard is not sent anywhere. Your choice for the key legend is saved on this device only. When analytics is enabled, we count feature use in Typing Burmese using MLR, such as which view and lesson are opened and how many mistakes a practice item took, as fixed labels and ranges. Analytics never receives what you type or which item you were practising."
 }

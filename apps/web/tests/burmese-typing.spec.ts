@@ -52,20 +52,14 @@ test('the physical keyboard types too, and Backspace deletes', async ({
   await expect(output(page)).toHaveText('မျ');
 });
 
-test('the detail panel shows the key, and hints can be turned off', async ({
-  page,
-}) => {
+test('the detail panel shows the key and its code point', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: 'က (k)' }).click();
   await expect(page.locator('.tp-detail')).toContainText('Keys: ka');
-  await expect(page.locator('.tp-detail')).toContainText('k, as in sky');
-  await page.getByRole('switch', { name: /Sound hints/ }).click();
-  await expect(page.locator('.tp-detail')).not.toContainText('as in sky');
-  await page.reload();
-  await expect(page.locator('[data-ready="true"]')).toBeVisible();
-  await expect(
-    page.getByRole('switch', { name: /Sound hints/ }),
-  ).toHaveAttribute('aria-checked', 'false');
+  await expect(page.locator('.tp-detail')).toContainText('U+1000');
+  await expect(page.getByRole('switch', { name: /Sound hints/ })).toHaveCount(
+    0,
+  );
 });
 
 test('the key legend is on by default and can be turned off', async ({
