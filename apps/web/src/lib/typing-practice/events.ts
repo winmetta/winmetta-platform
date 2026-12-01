@@ -1,4 +1,4 @@
-// Analytics events of the Typing Burmese using MLR mini app (docs/typing-practice.md §7, analytics.md §3). Every
+// Analytics events of the MLR Burmese Typing mini app (docs/typing-practice.md §7, analytics.md §3). Every
 // property is a fixed word or a bucket: never what the reader typed, the practice item they were on, a key
 // they pressed, an exact count, or anything about their text. Pure builders; the island passes the result
 // to `track`.
@@ -49,7 +49,10 @@ export const lessonDone = (lesson: LessonId): TypingEvent => ({
   data: { lesson },
 });
 
-export const settingChange = (setting: 'legend', on: boolean): TypingEvent => ({
+export const settingChange = (
+  setting: 'legend' | 'keys',
+  on: boolean,
+): TypingEvent => ({
   name: 'typing_setting_change',
   data: { setting, on: String(on) },
 });

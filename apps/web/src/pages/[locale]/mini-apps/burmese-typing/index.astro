@@ -1,5 +1,5 @@
 ---
-// Typing Burmese using MLR (docs/typing-practice.md): an on-screen keyboard, a consonant chart and a practice mode that
+// MLR Burmese Typing (docs/typing-practice.md): an on-screen keyboard, a consonant chart and a practice mode that
 // teach which ASCII keys type which Burmese letters in MLR. Unlinked and noindex until PUBLIC_MINI_APPS is
 // on, like the other mini apps.
 import MiniAppShell from '../../../../layouts/MiniAppShell.astro';
@@ -42,6 +42,12 @@ const labels: Labels = {
   detailAlias: text('typingDetailAlias'),
   legendSetting: text('typingLegendSetting'),
   legendHelp: text('typingLegendHelp'),
+  settings: text('typingSettings'),
+  settingsClose: text('typingSettingsClose'),
+  keysSetting: text('typingKeysSetting'),
+  keysHelp: text('typingKeysHelp'),
+  settingsPractice: text('typingSettingsPractice'),
+  settingsKeyboard: text('typingSettingsKeyboard'),
   switchOn: text('typingSwitchOn'),
   switchOff: text('typingSwitchOff'),
   shift: text('typingShift'),
@@ -68,7 +74,6 @@ const labels: Labels = {
   },
   target: text('typingTarget'),
   progress: text('typingProgress'),
-  pressKey: text('typingPressKey'),
   wrong: text('typingWrong'),
   gotIt: text('typingGotIt'),
   lessonDone: text('typingLessonDone'),

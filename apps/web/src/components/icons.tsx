@@ -57,6 +57,21 @@ export const CloseIcon = () => (
     <path d="M6 6l12 12M18 6 6 18" />
   </Svg>
 );
+/** Settings: three sliders. */
+export const SettingsIcon = () => (
+  <Svg>
+    <path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0" />
+    <circle cx="16" cy="6" r="2" />
+    <circle cx="8" cy="12" r="2" />
+    <circle cx="18" cy="18" r="2" />
+  </Svg>
+);
+/** A chevron that points down (turned up by CSS where needed). */
+export const ChevronDownIcon = () => (
+  <Svg>
+    <path d="M6 9l6 6 6-6" />
+  </Svg>
+);
 /** Try again. */
 export const RetryIcon = () => (
   <Svg>

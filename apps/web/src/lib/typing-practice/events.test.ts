@@ -19,6 +19,7 @@ const FIXED = new Set([
   'screen',
   'physical',
   'legend',
+  'keys',
   'true',
   'false',
   '0',
@@ -75,6 +76,7 @@ describe('typing events', () => {
         itemDone(id, 9),
       ]),
       settingChange('legend', false),
+      settingChange('keys', true),
       clear(),
     ];
     for (const event of all) {

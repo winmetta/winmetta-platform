@@ -1,4 +1,4 @@
-// The Typing Burmese using MLR mini app (docs/typing-practice.md): an on-screen keyboard, a consonant chart and a
+// The MLR Burmese Typing mini app (docs/typing-practice.md): an on-screen keyboard, a consonant chart and a
 // practice mode for typing Burmese with MLR keys. Everything runs in the browser; what the reader types
 // never leaves it and no event carries it (events.ts).
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -28,7 +28,7 @@ import {
   saveSettings,
   type Settings,
 } from '../lib/typing-practice/settings';
-import { CloseIcon, RetryIcon } from './icons';
+import { ChevronDownIcon, CloseIcon, RetryIcon, SettingsIcon } from './icons';
 import '../styles/mini-app.css';
 import '../styles/typing-practice.css';
 
@@ -51,6 +51,12 @@ export interface Labels {
   detailAlias: string;
   legendSetting: string;
   legendHelp: string;
+  settings: string;
+  settingsClose: string;
+  keysSetting: string;
+  keysHelp: string;
+  settingsPractice: string;
+  settingsKeyboard: string;
   switchOn: string;
   switchOff: string;
   shift: string;
@@ -64,7 +70,6 @@ export interface Labels {
   target: string;
   /** Has {done} and {total} placeholders. */
   progress: string;
-  pressKey: string;
   /** Has a {key} placeholder. */
   wrong: string;
   gotIt: string;
@@ -114,6 +119,8 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
   const misses = useRef(0);
   const firstKeys = useRef(new Set<View>());
   const advance = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const settingsBox = useRef<HTMLDivElement>(null);
 
   const items = lessonById(lesson).items;
   const item = items[index] ?? '';
@@ -133,6 +140,18 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
   useEffect(() => {
     setReady(true);
   }, []);
+
+  // The panel opens above the button and pushes it down: scroll so every setting is in view.
+  useEffect(() => {
+    if (!panelOpen) return;
+    const reduce = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    settingsBox.current?.scrollIntoView({
+      block: 'end',
+      behavior: reduce ? 'auto' : 'smooth',
+    });
+  }, [panelOpen]);
 
   useEffect(
     () => () => {
@@ -278,11 +297,11 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const toggleLegend = () => {
-    const next = { ...settings, legend: !settings.legend };
+  const toggle = (name: 'legend' | 'keys') => {
+    const next = { ...settings, [name]: !settings[name] };
     setSettings(next);
     saveSettings(next);
-    send(events.settingChange('legend', next.legend));
+    send(events.settingChange(name, next[name]));
   };
 
   const clear = () => {
@@ -362,17 +381,27 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
             </div>
           ) : (
             <div className="tp-target">
-              <span className="mini-label">{labels.target}</span>
+              <div className="tp-target-head">
+                <span className="mini-label">{labels.target}</span>
+                <span className="mini-help tp-prompt" role="status">
+                  {wrong !== null
+                    ? format(labels.wrong, { key: wrong })
+                    : message === 'got'
+                      ? labels.gotIt
+                      : ''}
+                </span>
+              </div>
               <div className="tp-target-glyph" lang="my">
                 {target(item)}
               </div>
-              <p className="mini-help" role="status">
-                {wrong !== null
-                  ? format(labels.wrong, { key: wrong })
-                  : message === 'got'
-                    ? labels.gotIt
-                    : labels.pressKey}
-              </p>
+              {settings.keys && (
+                <p className="tp-keys">
+                  <span className="tp-keys-done">
+                    {item.slice(0, typed.length)}
+                  </span>
+                  <span>{item.slice(typed.length)}</span>
+                </p>
+              )}
               <p className="mini-help mini-help--small">
                 {format(labels.progress, {
                   done: index + (message === 'got' ? 1 : 0),
@@ -479,16 +508,6 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
         </section>
       </div>
 
-      <div className="tp-settings">
-        <Switch
-          label={labels.legendSetting}
-          help={labels.legendHelp}
-          on={settings.legend}
-          onWord={labels.switchOn}
-          offWord={labels.switchOff}
-          toggle={toggleLegend}
-        />
-      </div>
       <div
         className={settings.legend ? 'tp-board' : 'tp-board tp-board--nolegend'}
         role="group"
@@ -567,6 +586,58 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
             ⌫
           </button>
         </div>
+      </div>
+
+      <div className="tp-settings-box" ref={settingsBox}>
+        {panelOpen && (
+          <div id="tp-settings-panel" className="mini-panel tp-settings-panel">
+            <button
+              type="button"
+              className="tp-panel-close"
+              aria-label={labels.settingsClose}
+              onClick={() => {
+                setPanelOpen(false);
+                document.getElementById('tp-settings-toggle')?.focus();
+              }}
+            >
+              <CloseIcon />
+            </button>
+            <div className="tp-setting">
+              <span className="mini-label">{labels.settingsPractice}</span>
+              <Switch
+                label={labels.keysSetting}
+                on={settings.keys}
+                onWord={labels.switchOn}
+                offWord={labels.switchOff}
+                toggle={() => toggle('keys')}
+              />
+              <p className="mini-help mini-help--small">{labels.keysHelp}</p>
+            </div>
+            <div className="tp-setting">
+              <span className="mini-label">{labels.settingsKeyboard}</span>
+              <Switch
+                label={labels.legendSetting}
+                on={settings.legend}
+                onWord={labels.switchOn}
+                offWord={labels.switchOff}
+                toggle={() => toggle('legend')}
+              />
+              <p className="mini-help mini-help--small">{labels.legendHelp}</p>
+            </div>
+          </div>
+        )}
+        <button
+          type="button"
+          id="tp-settings-toggle"
+          className="mini-button mini-button--small tp-settings-toggle"
+          aria-expanded={panelOpen}
+          aria-controls={panelOpen ? 'tp-settings-panel' : undefined}
+          onClick={() => setPanelOpen((open) => !open)}
+        >
+          <SettingsIcon />
+          <span>{labels.settings}</span>
+          <ChevronDownIcon />
+        </button>
       </div>
     </div>
   );

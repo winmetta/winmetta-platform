@@ -1,12 +1,19 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// The Typing Burmese using MLR mini app (docs/typing-practice.md).
+// The MLR Burmese Typing mini app (docs/typing-practice.md).
 const PATH = '/en/mini-apps/burmese-typing/';
 
 // Pressing keys before the page has hydrated would be lost, so wait for it.
 async function open(page: Page, path = PATH) {
   await page.goto(path);
   await expect(page.locator('[data-ready="true"]')).toBeVisible();
+}
+
+// The two switches live in the Settings panel at the end of the page.
+async function openSettings(page: Page) {
+  const toggle = page.getByRole('button', { name: 'Settings' });
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true')
+    await toggle.click();
 }
 
 const output = (page: Page) => page.locator('.tp-text');
@@ -31,9 +38,7 @@ test('an IME-only key explains the explicit spelling and types nothing', async (
 }) => {
   await open(page);
   await page.getByRole('button', { name: 'စ (c)' }).click();
-  await expect(page.locator('.tp-detail')).toContainText(
-    'MLR writes this letter as sa',
-  );
+  await expect(page.locator('.tp-detail')).toContainText('MLR spells this sa');
   await expect(page.getByRole('button', { name: 'စ (s)' })).toHaveClass(
     /tp-key--next/,
   );
@@ -63,6 +68,41 @@ test('all six lessons are listed as buttons and one is selected', async ({
   await expect(page.locator('.tp-target-glyph')).toHaveText('ကား');
 });
 
+test('practice can show the keys to type, and remembers the choice', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Practice' }).click();
+  await expect(page.locator('.tp-keys')).toContainText('ka');
+  await page.keyboard.press('k');
+  await expect(page.locator('.tp-keys-done')).toHaveText('k');
+  await openSettings(page);
+  await page.getByRole('switch', { name: /Show keys/ }).click();
+  await expect(page.locator('.tp-keys')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('[data-ready="true"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Practice' }).click();
+  await openSettings(page);
+  await expect(page.getByRole('switch', { name: /Show keys/ })).toHaveAttribute(
+    'aria-checked',
+    'false',
+  );
+});
+
+test('the switches are in a Settings panel at the end of the page', async ({
+  page,
+}) => {
+  await open(page);
+  await expect(page.getByRole('switch')).toHaveCount(0);
+  const toggle = page.getByRole('button', { name: 'Settings' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(page.getByRole('switch')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('switch')).toHaveCount(0);
+  await expect(toggle).toBeFocused();
+});
+
 test('the physical keyboard types too, and Backspace deletes', async ({
   page,
 }) => {
@@ -89,6 +129,7 @@ test('the key legend is on by default and can be turned off', async ({
   await open(page);
   const legend = page.locator('.tp-board .tp-legend').first();
   await expect(legend).toBeVisible();
+  await openSettings(page);
   await page.getByRole('switch', { name: /Key legend/ }).click();
   await expect(legend).toBeHidden();
 });
@@ -152,14 +193,14 @@ test('the page works in Burmese and keeps its title bar', async ({ page }) => {
   await open(page, '/my/mini-apps/burmese-typing/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'my');
   await expect(page.locator('[data-mini-bar] h1')).toContainText(
-    'MLR ဖြင့် မြန်မာစာ ရိုက်ခြင်း',
+    'MLR မြန်မာစာ ရိုက်ခြင်း',
   );
 });
 
 test('the intro links MLR to its repository', async ({ page }) => {
   await open(page, '/en/mini-apps/burmese-typing/');
   await expect(page.locator('[data-mini-bar] h1')).toContainText(
-    'Typing Burmese using MLR',
+    'MLR Burmese Typing',
   );
   await expect(
     page.getByRole('link', { name: 'MLR (Myanmar Lossless Romanization)' }),

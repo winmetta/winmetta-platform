@@ -1,8 +1,8 @@
-# Typing Burmese using MLR (mini app)
+# MLR Burmese Typing (mini app)
 
 **Status:** built 2026-11-30 as a Beta mini app (`/<locale>/mini-apps/burmese-typing/`), unlinked and noindex until `PUBLIC_MINI_APPS` is on, like the others. Decided in conversation on 2026-11-30.
 
-A learner sees which ASCII keys type which Burmese letters in **MLR** (Myanmar Lossless Romanization, the [`winmetta/mlr`](https://github.com/winmetta/mlr) standard, version 2: `ka` is က, `kha` is ခ, `Hta` is ဌ, `kaa:` is ကား, `aung` is အောင်). An on-screen keyboard shows the Burmese letter on every key. The page opens with a short explanation of MLR (what it is, three examples, why a consonant needs a vowel letter); its first words, "MLR (Myanmar Lossless Romanization)", link to the [`winmetta/mlr`](https://github.com/winmetta/mlr) repository for the full specification. The app was called "Burmese Typing" until 2026-12-01; the slug, registry id, icon and analytics names stay `burmese-typing` and `typing_*`, so URLs and data don't change. The Burmese title and intro are flagged for review. Everything runs in the browser; what the reader types is never sent anywhere.
+A learner sees which ASCII keys type which Burmese letters in **MLR** (Myanmar Lossless Romanization, the [`winmetta/mlr`](https://github.com/winmetta/mlr) standard, version 2: `ka` is က, `kha` is ခ, `Hta` is ဌ, `kaa:` is ကား, `aung` is အောင်). An on-screen keyboard shows the Burmese letter on every key. The page opens with a short explanation of MLR (what it is, three examples, why a consonant needs a vowel letter); its first words, "MLR (Myanmar Lossless Romanization)", link to the [`winmetta/mlr`](https://github.com/winmetta/mlr) repository for the full specification. The app was called "Burmese Typing" until 2026-12-01, then "Typing Burmese using MLR" for a day, and is now "MLR Burmese Typing" (Burmese "MLR မြန်မာစာ ရိုက်ခြင်း"); the slug, registry id, icon and analytics names stay `burmese-typing` and `typing_*`, so URLs and data don't change. The Burmese title and intro are flagged for review. Everything runs in the browser; what the reader types is never sent anywhere.
 
 ## 1. Screens
 
@@ -10,7 +10,7 @@ Three views, switched with the joined choice control (design-guide.md §9):
 
 - **Keyboard only** (the tab's label since 2026-12-01; `view` value `keyboard`): the on-screen keyboard (§3) alone. The keyboard is also shown under the Chart and Practice views, so this tab is the one with nothing else on the page. Typing fills "Typed text"; the "Letter details" panel (§6) shows the key and its code point. After a key that can start a two-letter consonant (`k`, `t`, `h`…), the keys that complete it are highlighted (`k` then `h` for ခ). MLR v2 needs a vowel letter after every consonant, so a consonant waits as dimmed Latin (`kh`) until `a` or another vowel key comes (`kha`).
 - **Chart:** the traditional consonant grid, five groups and the rest, built from the spec. Tapping a letter shows its details and highlights the keys to press on the keyboard below.
-- **Practice:** one lesson at a time (§5), chosen from a vertical list of buttons on the left (all six always visible, one selected, `.mini-choices--list`), with the item to type on the right (a single column on a phone). The target letter or word is shown, the next key is highlighted, a wrong key is refused with "Not that one. Press k.", and a finished item moves on after a short pause. There are no scores, streaks or timers (design-guide.md §7).
+- **Practice:** one lesson at a time (§5), chosen from a vertical list of buttons on the left (all six always visible, one selected, `.mini-choices--list`), with the item to type on the right (a single column on a phone). The target letter or word is shown, and "Not that one" or "Got it" appears beside the "Type this" title. The next key is highlighted, a wrong key is refused with "Not that one. Press k.", and a finished item moves on after a short pause. There are no scores, streaks or timers (design-guide.md §7).
 
 ## 2. Where MLR comes from
 
@@ -24,7 +24,7 @@ Three views, switched with the joined choice control (design-guide.md §9):
 
 ## 3. Keyboard
 
-A QWERTY layout (`lib/typing-practice/layout.ts`) with a Shift layer, a digit row, a row of the signs `. : - , |`, Space and Backspace. What a key shows is **computed with the codec**: a consonant key shows `decode(key + "a")` and the detail panel says to type `ka`. The IME-only consonant keys (`c` စ, `j` ဇ, `v` ဗ, read from the spec's fuzzy table) are shown dimmed with a dashed border. Pressing one types nothing: the detail panel says MLR writes the letter `sa`, `za` or `bha`, and the keyboard lights the keys for it (in the keyboard view), so the app never lets a learner finish with a spelling the standard rejects (`ch` and `jh` are not shown, since they are two presses). Keys with no MLR meaning at all (`q`) stay as blank dashed keys so fingers learn real positions. The vowel and tone signs (`e i o u . : f x M`) are a small table, and `layout.test.ts` decodes a probe for each to prove the sign. `a` shows အ (alone, or the short a after a consonant); long vowels are two presses (`aa`, `ii`, `uu`). `U E I S` show the whole-word letters ဦ ဧ ဤ ဿ, and `H` and `A` show ဌ and ဪ as the first letter of `Hta` and `Aw`. The IME-only spellings (`\`, `+`, `ar`, `c`, `j`, `v`) are not typed here.
+A QWERTY layout (`lib/typing-practice/layout.ts`) with a Shift layer, a digit row, a row of the signs `. : - , |`, Space and Backspace. What a key shows is **computed with the codec**: a consonant key shows `decode(key + "a")` and the detail panel says to type `ka`. The IME-only consonant keys (`c` စ, `j` ဇ, `v` ဗ, read from the spec's fuzzy table) are shown dimmed with a dashed border. Pressing one types nothing: the detail panel says "MLR spells this `sa`" (or `za`, `bha`; kept short so the panel keeps its height and no key moves under the pointer), and the keyboard lights the keys for it (in the keyboard view), so the app never lets a learner finish with a spelling the standard rejects (`ch` and `jh` are not shown, since they are two presses). Keys with no MLR meaning at all (`q`) stay as blank dashed keys so fingers learn real positions. The vowel and tone signs (`e i o u . : f x M`) are a small table, and `layout.test.ts` decodes a probe for each to prove the sign. `a` shows အ (alone, or the short a after a consonant); long vowels are two presses (`aa`, `ii`, `uu`). `U E I S` show the whole-word letters ဦ ဧ ဤ ဿ, and `H` and `A` show ဌ and ဪ as the first letter of `Hta` and `Aw`. The IME-only spellings (`\`, `+`, `ar`, `c`, `j`, `v`) are not typed here.
 
 Keys are drawn by the app and the device keyboard never opens (there is no text field). On a computer the real keyboard types too and lights the matching key.
 
@@ -38,11 +38,12 @@ Keys are drawn by the app and the device keyboard never opens (there is no text 
 
 ## 6. Settings
 
-One On/Off switch (design-guide.md "On/Off settings"), saved on this device only (`winmetta.typing-practice` in localStorage), **on** by default:
+Two On/Off switches (design-guide.md "On/Off settings"), saved on this device only (`winmetta.typing-practice` in localStorage), **on** by default:
 
-- **Key legend:** the small Latin letter in the corner of each key. With it off the keys show glyphs only. The switch sits directly above the keyboard, since it only changes the keyboard.
+- **Show keys** (Practice only): the MLR keys to type under the letter or word (`ka`, `kaung:`), with the part already typed dimmed, so a learner can follow on a physical keyboard. Off, the learner finds the keys from the highlighted on-screen key alone. The keys are the lesson item itself, so they are always valid MLR.
+- **Key legend:** the small Latin letter in the corner of each key. With it off the keys show glyphs only.
 
-A saved `hints` value from the earlier build is ignored. The setting has no row on `/<locale>/settings/` yet (§8).
+The Settings panel groups them under their own headings, each with a visible explanation: **Practice** (Show keys) and **Keyboard** (Key legend). Both switches are in a **Settings** button at the end of the page (decided 2026-12-01), built like the Meditation Bell's: the button (gear, word, chevron) opens a panel above it with a Close button, and the page scrolls so the panel is in view. Closing returns focus to the button. A saved `hints` value from the earlier build is ignored. The settings have no rows on `/<locale>/settings/` yet (§8).
 
 ## 7. Counting use
 
@@ -52,7 +53,7 @@ Events are in analytics.md §3. All properties are fixed words or buckets; never
 
 - Burmese review of the interface strings, the intro, the alias note and the six group names.
 - The app icon is a simple hand-made SVG; the design guide asks for icons designed in Canva, so replace it when one exists.
-- A row for the key legend on `/<locale>/settings/`, and a "Reset" for it.
+- Rows for the key legend and Show keys on `/<locale>/settings/`, and a "Reset" for them.
 - The remaining MLR keys (medials such as `hy`/`hY`, special words, literal text) have no lesson yet.
 
 ## 9. Future stage: sound hints and audio

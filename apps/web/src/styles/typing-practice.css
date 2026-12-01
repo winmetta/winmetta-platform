@@ -1,4 +1,4 @@
-/* The Typing Burmese using MLR mini app (docs/typing-practice.md §3). The page uses the shared `mini-*` classes
+/* The MLR Burmese Typing mini app (docs/typing-practice.md §3). The page uses the shared `mini-*` classes
    (docs/design-guide.md §9); these `tp-*` rules only draw what no shared class covers: the keys, the
    chart cells and the two switches. Colours are the `--mini-*` variables, never hex values. */
 
@@ -15,10 +15,77 @@
   gap: 0.75rem 1rem;
 }
 
-.tp-settings {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
+.tp-settings-box {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+  scroll-margin-block-end: 1rem;
+}
+
+.tp-settings-panel {
+  position: relative;
+  justify-self: stretch;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.tp-setting {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+  /* Keep the first section clear of the close button. */
+  max-width: 40rem;
+}
+
+.tp-setting .mini-label {
+  margin-bottom: 0;
+}
+
+.tp-setting .mini-help {
+  margin: 0;
+}
+
+.tp-panel-close {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--mini-quiet);
+  cursor: pointer;
+}
+
+.tp-panel-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.tp-panel-close:focus-visible {
+  outline: 3px solid var(--mini-accent);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .tp-panel-close:hover {
+    background: var(--mini-selected);
+    color: var(--mini-accent);
+  }
+}
+
+/* The panel opens above the button: the chevron points up while closed, down while open. */
+.tp-settings-toggle svg:last-child {
+  transform: rotate(180deg);
+}
+
+.tp-settings-toggle[aria-expanded='true'] svg:last-child {
+  transform: none;
 }
 
 .tp-switch {
@@ -84,7 +151,7 @@
 @media (min-width: 640px) {
   .tp-io {
     /* The details sit left of the typed text; on a narrow screen the typed text stays first. */
-    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
   }
 
   .tp-io > .tp-detail {
@@ -99,9 +166,9 @@
 }
 
 .tp-text {
-  min-height: 3rem;
-  font-size: 1.875rem;
-  line-height: 1.6;
+  min-height: 2rem;
+  font-size: 1.5rem;
+  line-height: 1.5;
   overflow-wrap: anywhere;
   word-break: break-all;
 }
@@ -118,7 +185,7 @@
 
 .tp-detail {
   /* Reserve the room the details need, so showing them never moves the keys under a finger or pointer. */
-  min-height: 10.5rem;
+  min-height: 9rem;
 }
 
 .tp-practice {
@@ -139,12 +206,18 @@
   gap: 0.25rem;
 }
 
+.tp-lessons .mini-choice {
+  /* A compact list: six rows take little height. */
+  min-height: 30px;
+  padding-block: 3px;
+}
+
 .tp-lessons .mini-label {
   margin-bottom: 0;
 }
 
 .tp-detail-glyph {
-  font-size: 2.75rem;
+  font-size: 2rem;
   line-height: 1.4;
 }
 
@@ -158,6 +231,20 @@
   color: var(--mini-quiet);
 }
 
+.tp-target-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  /* Keeps its height when the prompt is hidden, so nothing below it moves. */
+  min-height: 1.5rem;
+}
+
+.tp-target-head .mini-help,
+.tp-prompt {
+  margin: 0;
+}
+
 .tp-target {
   /* Reserve the room the item needs, so a new item never moves the keys below it. */
   min-height: 9.5rem;
@@ -169,6 +256,16 @@
 .tp-target-glyph {
   font-size: 3.5rem;
   line-height: 1.4;
+}
+
+.tp-keys {
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 1.125rem;
+}
+
+.tp-keys-done {
+  color: var(--mini-quiet);
 }
 
 .tp-grid {
