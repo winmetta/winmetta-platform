@@ -229,6 +229,7 @@ export default function PaliDictionaryIsland({
   );
 
   const search = () => {
+    // Recent and related words keep the expanded layout; Look up rechecks it.
     setActionsBelow(textExceedsInlineField());
     const query = change?.unicode.trim() ?? '';
     if (query) void run(query, change?.raw ?? '', change);
