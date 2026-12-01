@@ -37,6 +37,13 @@ describe('chart sections', () => {
       }
   });
 
+  it("shows the codec's own spelling in every cell", () => {
+    for (const c of everyCell()) expect(encode(c.glyph), c.glyph).toBe(c.mlr);
+    for (const r of toneRows())
+      for (const c of [r.creaky, r.plain, r.high])
+        if (c) expect(encode(c.glyph), c.glyph).toBe(c.mlr);
+  });
+
   it('only asks for keys that type something in the app', () => {
     for (const c of everyCell())
       for (const ch of c.mlr) {
@@ -63,7 +70,7 @@ describe('chart sections', () => {
     );
     const rows = toneRows();
     expect(rows.length).toBeGreaterThan(10);
-    const a = rows.find((r) => r.family === 'a');
+    const a = rows.find((r) => r.family === 'aa');
     expect([a?.creaky?.mlr, a?.plain?.mlr, a?.high?.mlr]).toEqual([
       'ka',
       'kaa',
@@ -79,7 +86,7 @@ describe('the syllable builder', () => {
     const built = build({
       consonant: 'k',
       medial: 'y',
-      family: 'aa' in {} ? 'aa' : 'a',
+      family: 'a',
       tone: 'high',
     });
     expect(built?.mlr).toBe('kyaa:');

@@ -184,7 +184,7 @@ function Builder({
           >
             {families.map((f) => (
               <option key={f.id} value={f.id}>
-                {f.id} {f.ending}
+                {f.label} {f.ending}
               </option>
             ))}
           </select>

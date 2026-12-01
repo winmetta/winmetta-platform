@@ -2,7 +2,7 @@
 // Everything the codec produces comes from the spec tables or from `decode`, so a cell can never show a
 // letter the codec would not give; the few curated lists (stacking, letters on their own, words, extras)
 // are checked against the spec's test vectors in `reference.test.ts`.
-import { decode, spec } from '@winmetta/mlr';
+import { decode, encode, spec } from '@winmetta/mlr';
 import { chartRows } from './chart';
 import { face } from './layout';
 
@@ -34,9 +34,19 @@ export interface RefGroup {
   wide?: boolean;
 }
 
+/** The codec's own spelling of a glyph, so the chart never shows a spelling the spec writes differently (`kin` is `king`). */
+const canonical = (glyph: string, fallback: string): string => {
+  try {
+    return encode(glyph);
+  } catch {
+    return fallback;
+  }
+};
+
 const cell = (mlr: string): RefCell | null => {
   try {
-    return { mlr, glyph: decode(mlr) };
+    const glyph = decode(mlr);
+    return { mlr: canonical(glyph, mlr), glyph };
   } catch {
     return null;
   }
@@ -111,7 +121,7 @@ export function toneRows(): ToneRow[] {
   return [...OPEN.slice(0, 7), ...NASAL]
     .filter((family) => openAndNasal[family] !== undefined)
     .map((family) => ({
-      family,
+      family: endingKey(family),
       creaky: pick(family, 'creaky'),
       plain: pick(family, 'plain'),
       high: pick(family, 'high'),
@@ -270,6 +280,8 @@ export const consonantOptions = (): ConsonantOption[] =>
 
 export interface Family {
   id: string;
+  /** The key as the codec writes it after a consonant (`ing` for the family `in`). */
+  label: string;
   /** The ending as the codec writes it after a consonant, such as `ောင်`. */
   ending: string;
   tones: readonly ('creaky' | 'plain' | 'high')[];
@@ -285,6 +297,7 @@ export function buildFamilies(): Family[] {
       );
       return {
         id,
+        label: endingKey(id),
         ending: endingOf(`${CARRIER}${rhymeKey(id, 'plain')}`),
         tones,
       };
@@ -293,10 +306,19 @@ export function buildFamilies(): Family[] {
     .filter(([, d]) => !d.explicitOnly)
     .map(([id]) => ({
       id,
+      label: endingKey(id),
       ending: endingOf(`${CARRIER}${id}`),
       tones: ['plain'] as const,
     }));
   return [...open, ...closed];
+}
+
+/** A family's plain key after the carrier consonant, in the codec's spelling. */
+function endingKey(family: string): string {
+  const key =
+    stopped[family] !== undefined ? family : rhymeKey(family, 'plain');
+  const mlr = cell(`${CARRIER}${key}`)?.mlr ?? '';
+  return mlr.startsWith(CARRIER) ? mlr.slice(CARRIER.length) : (key ?? family);
 }
 
 function endingOf(mlr: string): string {
@@ -333,7 +355,15 @@ export function build(choice: BuildChoice): Built | null {
   const mlr = parts.consonant + parts.medial + parts.rhyme;
   try {
     const glyph = decode(mlr);
-    return { parts, mlr, glyph };
+    const spelled = canonical(glyph, mlr);
+    const prefix = parts.consonant + parts.medial;
+    return {
+      parts: spelled.startsWith(prefix)
+        ? { ...parts, rhyme: spelled.slice(prefix.length) }
+        : parts,
+      mlr: spelled,
+      glyph,
+    };
   } catch {
     return null;
   }
