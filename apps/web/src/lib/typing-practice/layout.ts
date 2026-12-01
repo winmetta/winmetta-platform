@@ -56,7 +56,11 @@ export const SIGNS: Readonly<Record<string, { sign: string; probe: string }>> =
   };
 
 /** Keys that are only the first letter of a longer key, and the MLR they start. */
-const PARTIAL: Readonly<Record<string, string>> = { H: 'Hta', A: 'Aw' };
+const PARTIAL: Readonly<Record<string, string>> = {
+  H: 'Hta',
+  A: 'Aw',
+  c: 'chya',
+};
 
 const CONSONANT = /^[က-အ]$/u;
 /** The independent vowels and ဿ, which MLR writes as whole keys (`U`, `E`, `S`). */
@@ -80,9 +84,7 @@ function computeFace(ch: string): Face | null {
   const partOf = PARTIAL[ch];
   if (partOf) {
     const glyph = tryDecode(partOf);
-    return glyph && glyph.length === 1
-      ? { glyph, kind: 'partial', partOf }
-      : null;
+    return glyph ? { glyph, kind: 'partial', partOf } : null;
   }
   if (ch === '-') return { glyph: '-', kind: 'separator' };
   if (ch === ',' || ch === '|')
@@ -165,8 +167,16 @@ export const pressesFor = (mlr: string): Press[] =>
 
 /** The second keys of the two-letter MLR consonants that start with `first`: after `k`, press `h` for ခ. */
 export function followers(first: string): Press[] {
-  const seconds = Object.keys(spec.consonants.explicit)
-    .filter((key) => key.length === 2 && key.startsWith(first))
+  // A key that is no consonant on its own (`c`) also starts the pre-consonant onsets (`chy`).
+  const keys =
+    spec.consonants.explicit[first] === undefined
+      ? [
+          ...Object.keys(spec.consonants.explicit),
+          ...Object.keys(spec.medials.preConsonantOnsets),
+        ]
+      : Object.keys(spec.consonants.explicit);
+  const seconds = keys
+    .filter((key) => key.length >= 2 && key.startsWith(first))
     .map((key) => key.charAt(1));
   return [...new Set(seconds)].flatMap((ch) => {
     const press = pressFor(ch);

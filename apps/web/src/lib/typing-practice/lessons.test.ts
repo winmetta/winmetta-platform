@@ -3,7 +3,7 @@ import { decode, encode } from '@winmetta/mlr';
 import vectors from '../../../../../packages/mlr/spec/test-vectors.json';
 import { chartRows } from './chart';
 import { lessonById, lessonIds, lessons, target } from './lessons';
-import { pressesFor } from './layout';
+import { face, pressesFor } from './layout';
 
 const vectorMlr = new Set(vectors.roundTrip.map((v) => v.mlr));
 
@@ -31,6 +31,16 @@ describe('lessons', () => {
     for (const lesson of lessons)
       for (const mlr of lesson.items)
         expect(pressesFor(mlr).length, mlr).toBe([...mlr].length);
+  });
+
+  it('only asks for keys that type something in the app', () => {
+    for (const lesson of lessons)
+      for (const mlr of lesson.items)
+        for (const ch of mlr) {
+          const kind = face(ch)?.kind;
+          expect(kind, `${lesson.id}: ${mlr}: ${ch}`).toBeDefined();
+          expect(kind, `${lesson.id}: ${mlr}: ${ch}`).not.toBe('alias');
+        }
   });
 
   it('covers all 33 consonants, each with its vowel letter', () => {

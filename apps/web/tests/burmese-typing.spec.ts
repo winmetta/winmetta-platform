@@ -37,14 +37,26 @@ test('an IME-only key explains the explicit spelling and types nothing', async (
   page,
 }) => {
   await open(page);
-  await page.getByRole('button', { name: 'စ (c)' }).click();
-  await expect(page.locator('.tp-detail')).toContainText('MLR spells this sa');
-  await expect(page.getByRole('button', { name: 'စ (s)' })).toHaveClass(
+  await page.getByRole('button', { name: 'ဇ (j)' }).click();
+  await expect(page.locator('.tp-detail')).toContainText('MLR spells this za');
+  await expect(page.getByRole('button', { name: 'ဇ (z)' })).toHaveClass(
     /tp-key--next/,
   );
   await page.keyboard.press('v');
   await expect(page.locator('.tp-detail')).toContainText('bha');
   await expect(page.locator('.tp-empty')).toBeVisible();
+});
+
+test('c starts ချ and a word that needs it can be typed', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'ချ (c)' }).click();
+  await expect(page.locator('.tp-detail')).toContainText('Press chya');
+  await expect(page.getByRole('button', { name: 'ဟ (h)' })).toHaveClass(
+    /tp-key--next/,
+  );
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await page.keyboard.type('chyitkhing');
+  await expect(output(page)).toHaveText('ချစ်ခင်');
 });
 
 test('all six lessons are listed as buttons and one is selected', async ({

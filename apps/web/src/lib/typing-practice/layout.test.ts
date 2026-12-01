@@ -39,6 +39,7 @@ describe('keyboard faces', () => {
   it('marks the first letter of a two-letter key as partial', () => {
     expect(face('H')).toEqual({ glyph: 'ဌ', kind: 'partial', partOf: 'Hta' });
     expect(face('A')).toEqual({ glyph: 'ဪ', kind: 'partial', partOf: 'Aw' });
+    expect(face('c')).toEqual({ glyph: 'ချ', kind: 'partial', partOf: 'chya' });
   });
 
   it('shows digits, punctuation and the separator', () => {
@@ -49,10 +50,9 @@ describe('keyboard faces', () => {
   });
 
   it('shows the IME-only consonant keys dimmed and points to the explicit spelling', () => {
-    expect(face('c')).toEqual({ glyph: 'စ', kind: 'alias', mlr: 'sa' });
     expect(face('j')).toEqual({ glyph: 'ဇ', kind: 'alias', mlr: 'za' });
     expect(face('v')).toEqual({ glyph: 'ဗ', kind: 'alias', mlr: 'bha' });
-    for (const c of ['c', 'j', 'v']) {
+    for (const c of ['j', 'v']) {
       const mlr = face(c)?.mlr ?? '';
       expect(decode(mlr), c).toBe(face(c)?.glyph);
     }
@@ -100,6 +100,7 @@ describe('followers', () => {
     expect(followers('k')).toEqual([{ id: 'h', shift: false }]);
     expect(followers('n').map((p) => p.id)).toEqual(['g', 'y']);
     expect(followers('b')).toEqual([{ id: 'h', shift: false }]);
+    expect(followers('c')).toEqual([{ id: 'h', shift: false }]);
     expect(followers('m')).toEqual([]);
   });
 });
