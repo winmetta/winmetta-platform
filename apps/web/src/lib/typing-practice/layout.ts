@@ -1,4 +1,4 @@
-// The on-screen keyboard of the Burmese Typing mini app (docs/typing-practice.md §3). It is an ordinary
+// The on-screen keyboard of the Typing Burmese using MLR mini app (docs/typing-practice.md §3). It is an ordinary
 // QWERTY layout, because the point is to learn which ASCII keys make Burmese. What each key shows comes
 // from the MLR codec, not from a table kept here: a consonant key shows what `decode(key + "a")` gives (MLR
 // v2: a consonant needs a vowel letter), so the keyboard cannot drift from the spec. The few keys that only
@@ -21,6 +21,7 @@ export type FaceKind =
   | 'consonant'
   | 'vowel'
   | 'special'
+  | 'alias'
   | 'sign'
   | 'digit'
   | 'punctuation'
@@ -33,7 +34,7 @@ export interface Face {
   kind: FaceKind;
   /** For a `partial` key, the whole MLR it starts, such as `Hta` for ဌ. */
   partOf?: string;
-  /** What to type for this letter or sign when it is not just the key: `ka` for က. */
+  /** What to type for this letter or sign when it is not just the key: `ka` for က. For an `alias` key, the explicit MLR that writes the same letter (`sa` for `c`). */
   mlr?: string;
 }
 
@@ -94,7 +95,21 @@ function computeFace(ch: string): Face | null {
     return { glyph: withVowel, kind: 'consonant', mlr: `${ch}a` };
   const alone = tryDecode(ch);
   if (alone && SPECIAL.test(alone)) return { glyph: alone, kind: 'special' };
-  return null;
+  return aliasFace(ch);
+}
+
+/**
+ * The IME-only consonant keys (`c` is စ, `j` is ဇ, `v` is ဗ): the spec's fuzzy table has them and
+ * explicit MLR does not, so the keyboard shows the letter dimmed and points to the explicit spelling.
+ * The explicit key comes from the spec by its glyph, so it cannot drift.
+ */
+function aliasFace(ch: string): Face | null {
+  const glyph = spec.consonants.fuzzy[ch]?.[0];
+  if (!glyph || spec.consonants.explicit[ch] !== undefined) return null;
+  const explicit = Object.entries(spec.consonants.explicit).find(
+    ([, g]) => g === glyph,
+  );
+  return explicit ? { glyph, kind: 'alias', mlr: `${explicit[0]}a` } : null;
 }
 
 export interface Key {

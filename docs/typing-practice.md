@@ -1,8 +1,8 @@
-# Burmese Typing mini app
+# Typing Burmese using MLR (mini app)
 
 **Status:** built 2026-11-30 as a Beta mini app (`/<locale>/mini-apps/burmese-typing/`), unlinked and noindex until `PUBLIC_MINI_APPS` is on, like the others. Decided in conversation on 2026-11-30.
 
-A learner sees which ASCII keys type which Burmese letters in **MLR** (Myanmar Lossless Romanization, the [`winmetta/mlr`](https://github.com/winmetta/mlr) standard, version 2: `ka` is က, `kha` is ခ, `Hta` is ဌ, `kaa:` is ကား, `aung` is အောင်). An on-screen keyboard shows the Burmese letter on every key. Everything runs in the browser; what the reader types is never sent anywhere.
+A learner sees which ASCII keys type which Burmese letters in **MLR** (Myanmar Lossless Romanization, the [`winmetta/mlr`](https://github.com/winmetta/mlr) standard, version 2: `ka` is က, `kha` is ခ, `Hta` is ဌ, `kaa:` is ကား, `aung` is အောင်). An on-screen keyboard shows the Burmese letter on every key. The page opens with a short explanation of MLR (what it is, three examples, why a consonant needs a vowel letter); its first words, "MLR (Myanmar Lossless Romanization)", link to the [`winmetta/mlr`](https://github.com/winmetta/mlr) repository for the full specification. The app was called "Burmese Typing" until 2026-12-01; the slug, registry id, icon and analytics names stay `burmese-typing` and `typing_*`, so URLs and data don't change. The Burmese title and intro are flagged for review. Everything runs in the browser; what the reader types is never sent anywhere.
 
 ## 1. Screens
 
@@ -24,7 +24,7 @@ Three views, switched with the joined choice control (design-guide.md §9):
 
 ## 3. Keyboard
 
-A QWERTY layout (`lib/typing-practice/layout.ts`) with a Shift layer, a digit row, a row of the signs `. : - , |`, Space and Backspace. What a key shows is **computed with the codec**: a consonant key shows `decode(key + "a")` and the detail panel says to type `ka`. Keys that do nothing in explicit MLR (`q c j v`) stay as blank dashed keys so fingers learn real positions. The vowel and tone signs (`e i o u . : f x M`) are a small table, and `layout.test.ts` decodes a probe for each to prove the sign. `a` shows အ (alone, or the short a after a consonant); long vowels are two presses (`aa`, `ii`, `uu`). `U E I S` show the whole-word letters ဦ ဧ ဤ ဿ, and `H` and `A` show ဌ and ဪ as the first letter of `Hta` and `Aw`. The IME-only spellings (`\`, `+`, `ar`, `c`, `j`, `v`) are not typed here.
+A QWERTY layout (`lib/typing-practice/layout.ts`) with a Shift layer, a digit row, a row of the signs `. : - , |`, Space and Backspace. What a key shows is **computed with the codec**: a consonant key shows `decode(key + "a")` and the detail panel says to type `ka`. The IME-only consonant keys (`c` စ, `j` ဇ, `v` ဗ, read from the spec's fuzzy table) are shown dimmed with a dashed border. Pressing one types nothing: the detail panel says MLR writes the letter `sa`, `za` or `bha`, and the keyboard lights the keys for it (in the keyboard view), so the app never lets a learner finish with a spelling the standard rejects (`ch` and `jh` are not shown, since they are two presses). Keys with no MLR meaning at all (`q`) stay as blank dashed keys so fingers learn real positions. The vowel and tone signs (`e i o u . : f x M`) are a small table, and `layout.test.ts` decodes a probe for each to prove the sign. `a` shows အ (alone, or the short a after a consonant); long vowels are two presses (`aa`, `ii`, `uu`). `U E I S` show the whole-word letters ဦ ဧ ဤ ဿ, and `H` and `A` show ဌ and ဪ as the first letter of `Hta` and `Aw`. The IME-only spellings (`\`, `+`, `ar`, `c`, `j`, `v`) are not typed here.
 
 Keys are drawn by the app and the device keyboard never opens (there is no text field). On a computer the real keyboard types too and lights the matching key.
 

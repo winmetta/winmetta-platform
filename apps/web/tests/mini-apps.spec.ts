@@ -32,7 +32,7 @@ test('the listing shows a tile per mini app, each linking to its page', async ({
     'href',
     '/en/mini-apps/burmese-typing/',
   );
-  await expect(links.nth(3)).toContainText('Burmese Typing');
+  await expect(links.nth(3)).toContainText('Typing Burmese using MLR');
   // Normal site page: it keeps the header and footer.
   await expect(page.locator('.site-header')).toBeVisible();
 });

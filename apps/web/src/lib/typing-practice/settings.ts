@@ -1,4 +1,4 @@
-// The two choices of the Burmese Typing mini app (docs/typing-practice.md §6), saved on this device only.
+// The two choices of the Typing Burmese using MLR mini app (docs/typing-practice.md §6), saved on this device only.
 // Missing, invalid or unreadable storage means both are on.
 export const settingsKey = 'winmetta.typing-practice';
 

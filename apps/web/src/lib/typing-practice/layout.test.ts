@@ -48,8 +48,18 @@ describe('keyboard faces', () => {
     expect(face('-')?.kind).toBe('separator');
   });
 
+  it('shows the IME-only consonant keys dimmed and points to the explicit spelling', () => {
+    expect(face('c')).toEqual({ glyph: 'စ', kind: 'alias', mlr: 'sa' });
+    expect(face('j')).toEqual({ glyph: 'ဇ', kind: 'alias', mlr: 'za' });
+    expect(face('v')).toEqual({ glyph: 'ဗ', kind: 'alias', mlr: 'bha' });
+    for (const c of ['c', 'j', 'v']) {
+      const mlr = face(c)?.mlr ?? '';
+      expect(decode(mlr), c).toBe(face(c)?.glyph);
+    }
+  });
+
   it('leaves keys that do nothing in MLR blank', () => {
-    for (const c of ['q', 'c', 'j', 'v', 'Q', 'X', 'Y']) {
+    for (const c of ['q', 'C', 'J', 'V', 'Q', 'X', 'Y']) {
       expect(face(c), c).toBeNull();
     }
   });

@@ -1,4 +1,4 @@
-// The Burmese Typing mini app (docs/typing-practice.md): an on-screen keyboard, a consonant chart and a
+// The Typing Burmese using MLR mini app (docs/typing-practice.md): an on-screen keyboard, a consonant chart and a
 // practice mode for typing Burmese with MLR keys. Everything runs in the browser; what the reader types
 // never leaves it and no event carries it (events.ts).
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -48,6 +48,8 @@ export interface Labels {
   detailKeys: string;
   /** Has a {keys} placeholder. */
   detailPartial: string;
+  /** Has a {keys} placeholder: the explicit MLR for an IME-only alias key. */
+  detailAlias: string;
   hintsSetting: string;
   legendSetting: string;
   legendHelp: string;
@@ -79,6 +81,7 @@ interface Detail {
   glyph: string;
   keys: string;
   partial: boolean;
+  alias?: boolean;
 }
 
 const send = (event: events.TypingEvent): void => track(event.name, event.data);
@@ -174,6 +177,7 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
       glyph: f.glyph,
       keys: f.partOf ?? f.mlr ?? ch,
       partial: f.kind === 'partial',
+      alias: f.kind === 'alias',
     });
     if (count) send(events.detail('keyboard'));
   };
@@ -212,6 +216,17 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
   };
 
   const press = (ch: string, source: events.Source) => {
+    const f = face(ch);
+    if (f?.kind === 'alias') {
+      // An IME-only key types nothing here: it explains the explicit spelling, and in the free views
+      // lights the keys for it.
+      showDetail(ch, view === 'keyboard');
+      if (view !== 'practice') {
+        setMarks(pressesFor(f.mlr ?? ''));
+        setShift(false);
+      }
+      return;
+    }
     countFirstKey(source);
     if (view === 'practice') {
       practiceKey(ch);
@@ -463,10 +478,12 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
               </div>
               <p className="tp-detail-keys">
                 {format(
-                  detail.partial ? labels.detailPartial : labels.detailKeys,
-                  {
-                    keys: detail.keys,
-                  },
+                  detail.alias
+                    ? labels.detailAlias
+                    : detail.partial
+                      ? labels.detailPartial
+                      : labels.detailKeys,
+                  { keys: detail.keys },
                 )}
                 <span className="tp-code"> · {codepoint(detail.glyph)}</span>
               </p>
@@ -515,7 +532,11 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
                 <button
                   key={key.id}
                   type="button"
-                  className={'tp-key' + (next ? ' tp-key--next' : '')}
+                  className={
+                    'tp-key' +
+                    (f.kind === 'alias' ? ' tp-key--alias' : '') +
+                    (next ? ' tp-key--next' : '')
+                  }
                   lang="my"
                   aria-label={`${f.glyph} (${ch})`}
                   onClick={() => press(ch, 'screen')}

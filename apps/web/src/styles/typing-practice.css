@@ -1,4 +1,4 @@
-/* The Burmese Typing mini app (docs/typing-practice.md §3). The page uses the shared `mini-*` classes
+/* The Typing Burmese using MLR mini app (docs/typing-practice.md §3). The page uses the shared `mini-*` classes
    (docs/design-guide.md §9); these `tp-*` rules only draw what no shared class covers: the keys, the
    chart cells and the two switches. Colours are the `--mini-*` variables, never hex values. */
 
@@ -255,6 +255,11 @@
   box-shadow: none;
   opacity: 0.5;
   cursor: default;
+}
+
+.tp-key--alias {
+  border-style: dashed;
+  opacity: 0.6;
 }
 
 .tp-key--next {

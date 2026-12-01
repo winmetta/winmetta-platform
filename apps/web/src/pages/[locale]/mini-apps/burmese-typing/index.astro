@@ -1,5 +1,5 @@
 ---
-// Burmese Typing (docs/typing-practice.md): an on-screen keyboard, a consonant chart and a practice mode that
+// Typing Burmese using MLR (docs/typing-practice.md): an on-screen keyboard, a consonant chart and a practice mode that
 // teach which ASCII keys type which Burmese letters in MLR. Unlinked and noindex until PUBLIC_MINI_APPS is
 // on, like the other mini apps.
 import MiniAppShell from '../../../../layouts/MiniAppShell.astro';
@@ -24,6 +24,8 @@ const { locale } = Astro.props;
 const app = miniAppBySlug('burmese-typing')!;
 const name = t(locale, app.name);
 const text = (key: MessageKey) => t(locale, key);
+const mlrRepo = 'https://github.com/winmetta/mlr';
+const [introBefore = '', introAfter = ''] = text('typingIntro').split('{link}');
 const labels: Labels = {
   viewLabel: text('typingViewLabel'),
   tabKeyboard: text('typingTabKeyboard'),
@@ -37,6 +39,7 @@ const labels: Labels = {
   detailEmpty: text('typingDetailEmpty'),
   detailKeys: text('typingDetailKeys'),
   detailPartial: text('typingDetailPartial'),
+  detailAlias: text('typingDetailAlias'),
   hintsSetting: text('typingHintsSetting'),
   legendSetting: text('typingLegendSetting'),
   legendHelp: text('typingLegendHelp'),
@@ -82,7 +85,13 @@ const labels: Labels = {
 >
   <MiniAppHeader slot="app-header" {locale} title={name} icon={app.icon} />
   <div class="mini-stack">
-    <p class="mini-help">{text('typingIntro')}</p>
+    <p class="mini-help">
+      {introBefore}
+      <a href={mlrRepo} rel="noopener">
+        {text('typingIntroLink')}
+      </a>
+      {introAfter}
+    </p>
     <noscript>
       <p class="mini-panel">{text('typingNeedsJs')}</p>
     </noscript>

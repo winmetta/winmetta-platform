@@ -699,10 +699,11 @@
   "paliDictTooLong": "That is too long for one word. Type a single word.",
   "paliDictKeyMismatch": "The dictionary data does not match this page. Please try again later.",
   "privacyDictionaryAnalytics": "The word you look up in the Pāḷi Dictionary is sent to the dictionary to find its meaning, and is not stored there. The page address also carries the word (?q=), so your browser history and any link you copy or bookmark contain it. The typing method you choose and your recent Pāḷi Dictionary words are saved on this device only; you can clear the words from the page. When analytics is enabled, we count Pāḷi Dictionary feature use, such as that a word was looked up, whether anything was found and how many dictionaries answered. Word length is grouped into ranges. Analytics never receives the word you type, what was found or which dictionaries answered.",
-  "miniAppTypingName": "Burmese Typing",
+  "miniAppTypingName": "Typing Burmese using MLR",
   "miniAppTypingDescription": "Learn which keys type which Burmese letters, with an on-screen keyboard to guide you.",
-  "typingIntro": "Learn to type Burmese with MLR, a way of writing Burmese with ordinary keys. Tap a key to see what it types, browse the consonant chart, or practise one lesson at a time.",
-  "typingNeedsJs": "Burmese Typing needs JavaScript. Please turn it on in your browser.",
+  "typingIntro": "{link} is a way of writing Burmese with ordinary keys. Every Burmese letter has one fixed spelling, and the text can be turned back into Burmese without losing anything. For example, ka is က, kaa: is ကား and aung is အောင်. A consonant needs a vowel letter after it, so type the consonant, then a. Tap a key to see what it types, browse the consonant chart, or practise one lesson at a time.",
+  "typingIntroLink": "MLR (Myanmar Lossless Romanization)",
+  "typingNeedsJs": "Typing Burmese using MLR needs JavaScript. Please turn it on in your browser.",
   "typingViewLabel": "View",
   "typingTabKeyboard": "Keyboard",
   "typingTabChart": "Chart",
@@ -715,6 +716,7 @@
   "typingDetailEmpty": "Tap a key or a chart letter to see how to type it.",
   "typingDetailKeys": "Keys: {keys}",
   "typingDetailPartial": "Press {keys} to type this letter.",
+  "typingDetailAlias": "MLR writes this letter as {keys}. Press those keys instead.",
   "typingHintsSetting": "Sound hints",
   "typingLegendSetting": "Key legend",
   "typingLegendHelp": "Shows the Latin letter in the corner of each key.",
@@ -745,5 +747,5 @@
   "typingGotIt": "Got it",
   "typingLessonDone": "Lesson finished.",
   "typingPracticeAgain": "Practise again",
-  "privacyTypingAnalytics": "Burmese Typing runs entirely in your browser: what you type on its keyboard is not sent anywhere. Your choices for sound hints and the key legend are saved on this device only. When analytics is enabled, we count Burmese Typing feature use, such as which view and lesson are opened and how many mistakes a practice item took, as fixed labels and ranges. Analytics never receives what you type or which item you were practising."
+  "privacyTypingAnalytics": "Typing Burmese using MLR runs entirely in your browser: what you type on its keyboard is not sent anywhere. Your choices for sound hints and the key legend are saved on this device only. When analytics is enabled, we count feature use in Typing Burmese using MLR, such as which view and lesson are opened and how many mistakes a practice item took, as fixed labels and ranges. Analytics never receives what you type or which item you were practising."
 }

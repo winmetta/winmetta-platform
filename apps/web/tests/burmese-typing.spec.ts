@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// The Burmese Typing mini app (docs/typing-practice.md).
+// The Typing Burmese using MLR mini app (docs/typing-practice.md).
 const PATH = '/en/mini-apps/burmese-typing/';
 
 // Pressing keys before the page has hydrated would be lost, so wait for it.
@@ -24,6 +24,22 @@ test('typing on the screen keys turns MLR into Burmese', async ({ page }) => {
   await expect(output(page)).toHaveText('ခ');
   await page.getByRole('button', { name: 'အ (a)' }).click();
   await expect(output(page)).toHaveText('ခါ');
+});
+
+test('an IME-only key explains the explicit spelling and types nothing', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: 'စ (c)' }).click();
+  await expect(page.locator('.tp-detail')).toContainText(
+    'MLR writes this letter as sa',
+  );
+  await expect(page.getByRole('button', { name: 'စ (s)' })).toHaveClass(
+    /tp-key--next/,
+  );
+  await page.keyboard.press('v');
+  await expect(page.locator('.tp-detail')).toContainText('bha');
+  await expect(page.locator('.tp-empty')).toBeVisible();
 });
 
 test('the physical keyboard types too, and Backspace deletes', async ({
@@ -121,6 +137,16 @@ test('the page works in Burmese and keeps its title bar', async ({ page }) => {
   await open(page, '/my/mini-apps/burmese-typing/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'my');
   await expect(page.locator('[data-mini-bar] h1')).toContainText(
-    'မြန်မာစာ ရိုက်လေ့ကျင့်ရန်',
+    'MLR ဖြင့် မြန်မာစာ ရိုက်ခြင်း',
   );
+});
+
+test('the intro links MLR to its repository', async ({ page }) => {
+  await open(page, '/en/mini-apps/burmese-typing/');
+  await expect(page.locator('[data-mini-bar] h1')).toContainText(
+    'Typing Burmese using MLR',
+  );
+  await expect(
+    page.getByRole('link', { name: 'MLR (Myanmar Lossless Romanization)' }),
+  ).toHaveAttribute('href', 'https://github.com/winmetta/mlr');
 });
