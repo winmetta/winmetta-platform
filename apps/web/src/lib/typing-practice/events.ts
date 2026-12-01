@@ -44,6 +44,12 @@ export const itemDone = (lesson: LessonId, misses: number): TypingEvent => ({
   data: { lesson, misses: bucketMisses(misses) },
 });
 
+/** The reader started a lesson over from the first item. */
+export const lessonReset = (lesson: LessonId): TypingEvent => ({
+  name: 'typing_lesson_reset',
+  data: { lesson },
+});
+
 export const lessonDone = (lesson: LessonId): TypingEvent => ({
   name: 'typing_lesson_done',
   data: { lesson },

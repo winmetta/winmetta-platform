@@ -115,6 +115,33 @@ test('the switches are in a Settings panel at the end of the page', async ({
   await expect(toggle).toBeFocused();
 });
 
+test('practice saves progress per lesson and can start over', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Practice' }).click();
+  await page.keyboard.type('ka');
+  await expect(page.getByText('Got it')).toBeVisible();
+  await expect(page.getByText('1 of 33')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('[data-ready="true"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Practice' }).click();
+  await expect(page.getByText('1 of 33')).toBeVisible();
+  await expect(page.locator('.tp-target-glyph')).toHaveText('ခ');
+  const lessons = page.getByRole('group', { name: 'Lesson' });
+  await lessons.getByRole('button', { name: 'Tones' }).click();
+  await expect(page.getByText('0 of 21')).toBeVisible();
+  await lessons.getByRole('button', { name: 'Consonants' }).click();
+  await expect(page.getByText('1 of 33')).toBeVisible();
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(page.getByText('0 of 33')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start over' })).toBeDisabled();
+  await page.reload();
+  await expect(page.locator('[data-ready="true"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Practice' }).click();
+  await expect(page.getByText('0 of 33')).toBeVisible();
+});
+
 test('the physical keyboard types too, and Backspace deletes', async ({
   page,
 }) => {

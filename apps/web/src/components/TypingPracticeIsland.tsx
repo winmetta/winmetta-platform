@@ -24,6 +24,12 @@ import {
   type LessonId,
 } from '../lib/typing-practice/lessons';
 import {
+  doneIn,
+  loadProgress,
+  saveProgress,
+  type Progress,
+} from '../lib/typing-practice/progress';
+import {
   loadSettings,
   saveSettings,
   type Settings,
@@ -75,6 +81,7 @@ export interface Labels {
   gotIt: string;
   lessonDone: string;
   practiceAgain: string;
+  startOver: string;
 }
 
 type View = 'keyboard' | 'chart' | 'practice';
@@ -111,7 +118,8 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [marks, setMarks] = useState<Press[]>([]);
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
-  const [lesson, setLesson] = useState<LessonId>('consonants');
+  const [progress, setProgress] = useState<Progress>(() => loadProgress());
+  const [lesson, setLesson] = useState<LessonId>(() => loadProgress().lesson);
   const [index, setIndex] = useState(0);
   const [typed, setTyped] = useState('');
   const [message, setMessage] = useState<'idle' | 'got' | 'finished'>('idle');
@@ -119,8 +127,6 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
   const misses = useRef(0);
   const firstKeys = useRef(new Set<View>());
   const advance = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [panelOpen, setPanelOpen] = useState(false);
-  const settingsBox = useRef<HTMLDivElement>(null);
 
   const items = lessonById(lesson).items;
   const item = items[index] ?? '';
@@ -128,7 +134,18 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
   const buffer = view === 'practice' ? typed : free;
 
   const beginItem = useCallback((id: LessonId, at: number) => {
-    const first = lessonById(id).items[at] ?? '';
+    const all = lessonById(id).items;
+    if (at >= all.length) {
+      // Everything in this lesson was done before: show the finished screen.
+      setIndex(0);
+      setTyped('');
+      setWrong(null);
+      setMessage('finished');
+      misses.current = 0;
+      setMarks([]);
+      return;
+    }
+    const first = all[at] ?? '';
     setIndex(at);
     setTyped('');
     setWrong(null);
@@ -141,24 +158,30 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
     setReady(true);
   }, []);
 
-  // The panel opens above the button and pushes it down: scroll so every setting is in view.
-  useEffect(() => {
-    if (!panelOpen) return;
-    const reduce = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-    settingsBox.current?.scrollIntoView({
-      block: 'end',
-      behavior: reduce ? 'auto' : 'smooth',
-    });
-  }, [panelOpen]);
-
   useEffect(
     () => () => {
       if (advance.current) clearTimeout(advance.current);
     },
     [],
   );
+
+  /** Save how far a lesson is, and that it is the one open. */
+  const remember = (id: LessonId, done: number) => {
+    const next: Progress = {
+      lesson: id,
+      done: { ...progress.done, [id]: done },
+    };
+    if (done === 0) delete next.done[id];
+    setProgress(next);
+    saveProgress(next);
+  };
+
+  const startOver = () => {
+    if (advance.current) clearTimeout(advance.current);
+    remember(lesson, 0);
+    send(events.lessonReset(lesson));
+    beginItem(lesson, 0);
+  };
 
   const chooseView = (next: View) => {
     if (next === view) return;
@@ -169,15 +192,16 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
     send(events.tab(next));
     if (next === 'practice') {
       send(events.lessonStart(lesson));
-      beginItem(lesson, 0);
+      beginItem(lesson, doneIn(progress, lesson));
     } else setMarks([]);
   };
 
   const chooseLesson = (id: LessonId) => {
     if (advance.current) clearTimeout(advance.current);
     setLesson(id);
+    remember(id, doneIn(progress, id));
     send(events.lessonStart(id));
-    beginItem(id, 0);
+    beginItem(id, doneIn(progress, id));
   };
 
   const countFirstKey = (source: events.Source) => {
@@ -223,6 +247,7 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
     setMarks([]);
     setMessage('got');
     send(events.itemDone(lesson, misses.current));
+    remember(lesson, index + 1);
     advance.current = setTimeout(() => {
       if (index + 1 >= items.length) {
         send(events.lessonDone(lesson));
@@ -371,6 +396,7 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
                 type="button"
                 className="mini-button mini-button--small"
                 onClick={() => {
+                  remember(lesson, 0);
                   send(events.lessonStart(lesson));
                   beginItem(lesson, 0);
                 }}
@@ -402,12 +428,23 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
                   <span>{item.slice(typed.length)}</span>
                 </p>
               )}
-              <p className="mini-help mini-help--small">
-                {format(labels.progress, {
-                  done: index + (message === 'got' ? 1 : 0),
-                  total: items.length,
-                })}
-              </p>
+              <div className="tp-progress">
+                <p className="mini-help mini-help--small">
+                  {format(labels.progress, {
+                    done: index + (message === 'got' ? 1 : 0),
+                    total: items.length,
+                  })}
+                </p>
+                <button
+                  type="button"
+                  className="mini-button mini-button--small"
+                  onClick={startOver}
+                  disabled={index === 0 && typed === '' && message === 'idle'}
+                >
+                  <RetryIcon />
+                  <span>{labels.startOver}</span>
+                </button>
+              </div>
             </div>
           )}
         </section>
@@ -588,57 +625,87 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
         </div>
       </div>
 
-      <div className="tp-settings-box" ref={settingsBox}>
-        {panelOpen && (
-          <div id="tp-settings-panel" className="mini-panel tp-settings-panel">
-            <button
-              type="button"
-              className="tp-panel-close"
-              aria-label={labels.settingsClose}
-              onClick={() => {
-                setPanelOpen(false);
-                document.getElementById('tp-settings-toggle')?.focus();
-              }}
-            >
-              <CloseIcon />
-            </button>
-            <div className="tp-setting">
-              <span className="mini-label">{labels.settingsPractice}</span>
-              <Switch
-                label={labels.keysSetting}
-                on={settings.keys}
-                onWord={labels.switchOn}
-                offWord={labels.switchOff}
-                toggle={() => toggle('keys')}
-              />
-              <p className="mini-help mini-help--small">{labels.keysHelp}</p>
-            </div>
-            <div className="tp-setting">
-              <span className="mini-label">{labels.settingsKeyboard}</span>
-              <Switch
-                label={labels.legendSetting}
-                on={settings.legend}
-                onWord={labels.switchOn}
-                offWord={labels.switchOff}
-                toggle={() => toggle('legend')}
-              />
-              <p className="mini-help mini-help--small">{labels.legendHelp}</p>
-            </div>
+      <SettingsBox labels={labels} settings={settings} toggle={toggle} />
+    </div>
+  );
+}
+
+/** The Settings button at the end of the page, built like the Meditation Bell's: its panel opens above it. */
+function SettingsBox({
+  labels,
+  settings,
+  toggle,
+}: {
+  labels: Labels;
+  settings: Settings;
+  toggle: (name: 'legend' | 'keys') => void;
+}) {
+  const [panelOpen, setPanelOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  // The panel opens above the button and pushes it down: scroll so every setting is in view.
+  useEffect(() => {
+    if (!panelOpen) return;
+    const reduce = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    box.current?.scrollIntoView({
+      block: 'end',
+      behavior: reduce ? 'auto' : 'smooth',
+    });
+  }, [panelOpen]);
+
+  return (
+    <div className="tp-settings-box" ref={box}>
+      {panelOpen && (
+        <div id="tp-settings-panel" className="mini-panel tp-settings-panel">
+          <button
+            type="button"
+            className="tp-panel-close"
+            aria-label={labels.settingsClose}
+            onClick={() => {
+              setPanelOpen(false);
+              document.getElementById('tp-settings-toggle')?.focus();
+            }}
+          >
+            <CloseIcon />
+          </button>
+          <div className="tp-setting">
+            <span className="mini-label">{labels.settingsPractice}</span>
+            <Switch
+              label={labels.keysSetting}
+              on={settings.keys}
+              onWord={labels.switchOn}
+              offWord={labels.switchOff}
+              toggle={() => toggle('keys')}
+            />
+            <p className="mini-help mini-help--small">{labels.keysHelp}</p>
           </div>
-        )}
-        <button
-          type="button"
-          id="tp-settings-toggle"
-          className="mini-button mini-button--small tp-settings-toggle"
-          aria-expanded={panelOpen}
-          aria-controls={panelOpen ? 'tp-settings-panel' : undefined}
-          onClick={() => setPanelOpen((open) => !open)}
-        >
-          <SettingsIcon />
-          <span>{labels.settings}</span>
-          <ChevronDownIcon />
-        </button>
-      </div>
+          <div className="tp-setting">
+            <span className="mini-label">{labels.settingsKeyboard}</span>
+            <Switch
+              label={labels.legendSetting}
+              on={settings.legend}
+              onWord={labels.switchOn}
+              offWord={labels.switchOff}
+              toggle={() => toggle('legend')}
+            />
+            <p className="mini-help mini-help--small">{labels.legendHelp}</p>
+          </div>
+        </div>
+      )}
+      <button
+        type="button"
+        id="tp-settings-toggle"
+        className="mini-button mini-button--small tp-settings-toggle"
+        aria-expanded={panelOpen}
+        aria-controls={panelOpen ? 'tp-settings-panel' : undefined}
+        onClick={() => setPanelOpen((open) => !open)}
+      >
+        <SettingsIcon />
+        <span>{labels.settings}</span>
+        <ChevronDownIcon />
+      </button>
     </div>
   );
 }

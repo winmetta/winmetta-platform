@@ -36,6 +36,8 @@ Keys are drawn by the app and the device keyboard never opens (there is no text 
 
 `lib/typing-practice/lessons.ts`: `consonants` (all 33, from the spec, each typed with its vowel: `ka`, `kha` …), `rhymes`, `tones`, `medials`, `stacking` and `words`. Each item is an MLR string and the asked-for Burmese is `decode(mlr)`. `lessons.test.ts` checks that every item round-trips and that every stacking and word item is one of the spec's own test vectors, so a lesson never teaches a spelling the standard does not have. Lesson ids are analytics values: never rename one.
 
+**Progress is saved** per lesson on this device only (`lib/typing-practice/progress.ts`, key `winmetta.typing-practice.progress`): the lesson last open and, for each lesson, how many items are done (`4 of 10` is kept as 4). Opening Practice or choosing a lesson resumes at the next item; a finished lesson shows "Lesson finished" with Practice again. **Start over** (beside the count) sets the open lesson back to 0 and sends `typing_lesson_reset`; Practice again does the same from the finished screen. Nothing about what was typed is stored, bad saved data falls back to a fresh start one lesson at a time, and the Privacy paragraph names it. The lesson lists are longer now (21 rhymes, 21 tones, 25 medials, 10 stacked, 19 words), still checked against the codec and, for stacked letters and words, the spec's own vectors.
+
 ## 6. Settings
 
 Two On/Off switches (design-guide.md "On/Off settings"), saved on this device only (`winmetta.typing-practice` in localStorage), **on** by default:

@@ -258,6 +258,17 @@
   line-height: 1.4;
 }
 
+.tp-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.tp-progress .mini-help {
+  margin: 0;
+}
+
 .tp-keys {
   margin: 0;
   font-family: var(--font-mono, monospace);

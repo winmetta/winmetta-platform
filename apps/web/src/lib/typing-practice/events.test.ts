@@ -6,6 +6,7 @@ import {
   firstKey,
   itemDone,
   lessonDone,
+  lessonReset,
   lessonStart,
   settingChange,
   tab,
@@ -72,6 +73,7 @@ describe('typing events', () => {
       ...lessonIds.flatMap((id) => [
         lessonStart(id),
         lessonDone(id),
+        lessonReset(id),
         itemDone(id, 0),
         itemDone(id, 9),
       ]),
