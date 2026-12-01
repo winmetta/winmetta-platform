@@ -705,7 +705,7 @@
   "typingIntroLink": "MLR (Myanmar Lossless Romanization)",
   "typingNeedsJs": "Typing Burmese using MLR needs JavaScript. Please turn it on in your browser.",
   "typingViewLabel": "View",
-  "typingTabKeyboard": "Keyboard",
+  "typingTabKeyboard": "Keyboard only",
   "typingTabChart": "Chart",
   "typingTabPractice": "Practice",
   "typingOutput": "Typed text",

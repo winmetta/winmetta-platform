@@ -42,6 +42,27 @@ test('an IME-only key explains the explicit spelling and types nothing', async (
   await expect(page.locator('.tp-empty')).toBeVisible();
 });
 
+test('all six lessons are listed as buttons and one is selected', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Practice' }).click();
+  const list = page.getByRole('group', { name: 'Lesson' });
+  await expect(list.getByRole('button')).toHaveCount(6);
+  await expect(
+    list.getByRole('button', { name: 'Consonants' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await list.getByRole('button', { name: 'Tones' }).click();
+  await expect(list.getByRole('button', { name: 'Tones' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(
+    list.getByRole('button', { name: 'Consonants' }),
+  ).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.tp-target-glyph')).toHaveText('ကား');
+});
+
 test('the physical keyboard types too, and Backspace deletes', async ({
   page,
 }) => {

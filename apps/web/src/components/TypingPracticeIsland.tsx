@@ -323,22 +323,27 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
 
       {view === 'practice' && (
         <section className="mini-panel tp-practice">
-          <div className="mini-picker">
-            <label className="mini-label" htmlFor="tp-lesson">
+          <div className="tp-lessons">
+            <span className="mini-label" id="tp-lesson-label">
               {labels.lessonLabel}
-            </label>
-            <select
-              id="tp-lesson"
-              className="mini-field mini-field--small"
-              value={lesson}
-              onChange={(e) => chooseLesson(e.target.value as LessonId)}
+            </span>
+            <div
+              className="mini-choices mini-choices--list"
+              role="group"
+              aria-labelledby="tp-lesson-label"
             >
               {lessonIds.map((id) => (
-                <option key={id} value={id}>
+                <button
+                  key={id}
+                  type="button"
+                  className="mini-choice"
+                  aria-pressed={lesson === id}
+                  onClick={() => chooseLesson(id)}
+                >
                   {labels.lessons[id]}
-                </option>
+                </button>
               ))}
-            </select>
+            </div>
           </div>
           {finished ? (
             <div className="tp-target">

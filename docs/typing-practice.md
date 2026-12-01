@@ -8,9 +8,9 @@ A learner sees which ASCII keys type which Burmese letters in **MLR** (Myanmar L
 
 Three views, switched with the joined choice control (design-guide.md §9):
 
-- **Keyboard:** the on-screen keyboard (§3). Typing fills "Typed text"; the "Letter details" panel (§6) shows the key and its code point. After a key that can start a two-letter consonant (`k`, `t`, `h`…), the keys that complete it are highlighted (`k` then `h` for ခ). MLR v2 needs a vowel letter after every consonant, so a consonant waits as dimmed Latin (`kh`) until `a` or another vowel key comes (`kha`).
+- **Keyboard only** (the tab's label since 2026-12-01; `view` value `keyboard`): the on-screen keyboard (§3) alone. The keyboard is also shown under the Chart and Practice views, so this tab is the one with nothing else on the page. Typing fills "Typed text"; the "Letter details" panel (§6) shows the key and its code point. After a key that can start a two-letter consonant (`k`, `t`, `h`…), the keys that complete it are highlighted (`k` then `h` for ခ). MLR v2 needs a vowel letter after every consonant, so a consonant waits as dimmed Latin (`kh`) until `a` or another vowel key comes (`kha`).
 - **Chart:** the traditional consonant grid, five groups and the rest, built from the spec. Tapping a letter shows its details and highlights the keys to press on the keyboard below.
-- **Practice:** one lesson at a time (§5). The target letter or word is shown, the next key is highlighted, a wrong key is refused with "Not that one. Press k.", and a finished item moves on after a short pause. There are no scores, streaks or timers (design-guide.md §7).
+- **Practice:** one lesson at a time (§5), chosen from a vertical list of buttons on the left (all six always visible, one selected, `.mini-choices--list`), with the item to type on the right (a single column on a phone). The target letter or word is shown, the next key is highlighted, a wrong key is refused with "Not that one. Press k.", and a finished item moves on after a short pause. There are no scores, streaks or timers (design-guide.md §7).
 
 ## 2. Where MLR comes from
 
