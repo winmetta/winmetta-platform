@@ -542,6 +542,18 @@ Candidate directions, in no fixed order:
 * **Optional accounts and progress sync, and the first backend:** also the point to add a staging environment with integration tests (tech-architecture.md §10).
 * **Native apps, monastic content tools and more curricula.**
 * **Classes and Study Groups as mini apps:** turn the Classes and Dhamma Study Groups pages into mini apps (see [meditation-bell.md](meditation-bell.md) §2 and [design-guide.md](design-guide.md) §9), so the header menu shrinks further. Donate is back in the header since 2026-11-26, now that Dhamma Posts and Dhamma Study Groups sit in submenus and the bar has four first-level items. Needs its own plan: the Classes pages have detail pages, a weekly schedule and retreat archive that must keep their addresses.
+* **Newsletter and subscriptions:** explore self-hosted listmonk with Amazon SES as a possible Mailchimp replacement (outline below).
+
+#### Newsletter and subscriptions (outline)
+
+**Goal:** let people opt in to bilingual Win Metta updates and let volunteers manage audiences and campaigns without depending on Mailchimp. This is a candidate, not a commitment or an approved deployment. Confirm audience size, sending frequency, volunteer ownership and the full cost before choosing it over a hosted service.
+
+* [ ] Build a local proof of concept using synthetic data: an English and Burmese signup flow, topic and language preferences, double opt-in, confirmation, preference changes and unsubscribe; review Burmese wording with a native reader. Verify the selected listmonk release records adequate consent evidence, including the purpose and wording, or design a minimal record for it.
+* [ ] Evaluate listmonk and PostgreSQL in Docker on a separate EC2 instance, following the Umami pattern in [analytics.md](analytics.md): Caddy HTTPS, private database networking, encrypted persistent storage, Session Manager, least-privilege access, backups, restore drills, monitoring and a budget. Test ARM image compatibility, memory, sending capacity and stable versions. Protect administration with MFA while allowing only the required public subscription and feedback routes.
+* [ ] Evaluate SES in `us-east-1` with the proposed sender `updates@news.winmetta.org`, Easy DKIM, a custom MAIL FROM subdomain and DMARC; inspect existing DNS and email before making changes. Select a monitored reply address, check SES production access and quotas, and test authentication, inbox delivery and unsubscribe headers. Preserve existing organization mail. DNS and cloud changes need explicit approval.
+* [ ] Decide how listmonk authenticates to SES: SMTP over TLS with restricted, securely stored and rotated SMTP credentials, or a tested alternative using an instance role. SES SMTP does not accept credentials derived from temporary role credentials. Wire bounce and complaint notifications through SNS to listmonk, test suppression and monitor sender reputation.
+* [ ] Plan migration from Mailchimp: retain subscription status, topic consent, unsubscribe and suppression records; do not treat all contacts as opted in. Define access, retention and deletion, update the bilingual Privacy page, and avoid individual open and click tracking unless explicitly chosen and disclosed. Keep real subscriber data out of this public repo.
+* [ ] Estimate EC2, storage, backups, IPv4, monitoring, SES and access-control costs using current prices, plus volunteer maintenance. Test a database and media restore, including any signing keys needed for previously sent links; document operations in the private runbook before launch.
 
 #### Library content pipeline (outline)
 
