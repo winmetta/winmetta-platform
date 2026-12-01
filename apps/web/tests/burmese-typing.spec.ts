@@ -181,6 +181,17 @@ test('the chart lights up the keys for a letter', async ({ page }) => {
   await expect(page.locator('.tp-key--next')).toHaveCount(3);
 });
 
+test('the chart walks through each part of MLR', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Chart' }).click();
+  await page.getByRole('button', { name: 'Tones' }).click();
+  await expect(page.locator('.tp-tones')).toBeVisible();
+  await page.getByRole('button', { name: 'Build a syllable' }).click();
+  await expect(page.locator('.tp-build-result')).toContainText('=');
+  await page.locator('.tp-build-card').click();
+  await expect(page.locator('.tp-detail')).toContainText('Keys:');
+});
+
 test('practice highlights the next key and refuses a wrong one', async ({
   page,
 }) => {

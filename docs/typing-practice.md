@@ -9,7 +9,7 @@ A learner sees which ASCII keys type which Burmese letters in **MLR** (Myanmar L
 Three views, switched with the joined choice control (design-guide.md §9):
 
 - **Keyboard only** (the tab's label since 2026-12-01; `view` value `keyboard`): the on-screen keyboard (§3) alone. The keyboard is also shown under the Chart and Practice views, so this tab is the one with nothing else on the page. Typing fills "Typed text"; the "Letter details" panel (§6) shows the key and its code point. After a key that can start a two-letter consonant (`k`, `t`, `h`…), the keys that complete it are highlighted (`k` then `h` for ခ). MLR v2 needs a vowel letter after every consonant, so a consonant waits as dimmed Latin (`kh`) until `a` or another vowel key comes (`kha`).
-- **Chart:** the traditional consonant grid, five groups and the rest, built from the spec. Tapping a letter shows its details and highlights the keys to press on the keyboard below.
+- **Chart:** a reference of how MLR works end to end (§3a). Tapping a cell shows its details and highlights the keys to press on the keyboard below.
 - **Practice:** one lesson at a time (§5), chosen from a vertical list of buttons on the left (all six always visible, one selected, `.mini-choices--list`), with the item to type on the right (a single column on a phone). The target letter or word is shown, and "Not that one" or "Got it" appears beside the "Type this" title. The next key is highlighted, a wrong key is refused with "Not that one. Press k.", and a finished item moves on after a short pause. There are no scores, streaks or timers (design-guide.md §7).
 
 ## 2. Where MLR comes from
@@ -27,6 +27,24 @@ Three views, switched with the joined choice control (design-guide.md §9):
 A QWERTY layout (`lib/typing-practice/layout.ts`) with a Shift layer, a digit row, a row of the signs `. : - , |`, Space and Backspace. What a key shows is **computed with the codec**: a consonant key shows `decode(key + "a")` and the detail panel says to type `ka`. `c` is the first letter of the onsets `chy` and `chr` (ချ, ခြ), so it is a partial key like `H` and `A` (shown as ချ, press `chya`; `h` is highlighted next). The IME-only consonant keys (`j` ဇ, `v` ဗ, read from the spec's fuzzy table) are shown dimmed with a dashed border. Pressing one types nothing: the detail panel says "MLR spells this `sa`" (or `bha`; kept short so the panel keeps its height and no key moves under the pointer), and the keyboard lights the keys for it (in the keyboard view), so the app never lets a learner finish with a spelling the standard rejects (`jh` is not shown, since it is two presses). Keys with no MLR meaning at all (`q`) stay as blank dashed keys so fingers learn real positions. The vowel and tone signs (`e i o u . : f x M`) are a small table, and `layout.test.ts` decodes a probe for each to prove the sign. `a` shows အ (alone, or the short a after a consonant); long vowels are two presses (`aa`, `ii`, `uu`). `U E I S` show the whole-word letters ဦ ဧ ဤ ဿ, and `H` and `A` show ဌ and ဪ as the first letter of `Hta` and `Aw`. The IME-only spellings (`\`, `+`, `ar`, `c`, `j`, `v`) are not typed here.
 
 Keys are drawn by the app and the device keyboard never opens (there is no text field). On a computer the real keyboard types too and lights the matching key.
+
+## 3a. Chart
+
+The Chart view is a list of nine sections beside (on a narrow screen, above) the section itself. The section list is the shared vertical choice list (`.mini-choices--list`); below 640px the page stacks, with the list in two columns. Every cell shows the Burmese letter with its MLR key under it, and tapping one opens it in the details panel and lights the keys.
+
+| Section | Shows |
+| --- | --- |
+| Consonants | the 33 consonants in the traditional grid |
+| Vowels and endings | open vowels, nasal endings, stopped endings and the variants, each after `k` |
+| Tones | one table: each rhyme with its creaky, plain and high form (`ka`, `kaa`, `kaa:`) |
+| Medials | the medials after a consonant (`kya`, `kra`, `kwa`) and the letters that begin with `h` or `sh` |
+| Stacked letters | stacks (`x`), kinzi (`ngx`) and marks (`f`, `M`) in whole words |
+| Letters on their own | independent vowels and special words |
+| Words | real words, which put the other sections together |
+| Digits, spacing and marks | digits, the `-` separator and the space |
+| Build a syllable | four choices (consonant, medial, vowel ending, tone) that show the syllable, its glyph and `k + y + aa = kyaa` |
+
+All of it is computed from the vendored `packages/mlr` spec and checked with the codec (`reference.ts`, `reference.test.ts`); the curated stack, mark, letter and word lists are spellings from the spec's test vectors. Only spellings that can be typed on the layout appear, so IME-only keys such as `hY` and `Yin:` are left out. Some combinations are not offered: the builder shows a note when the codec refuses one (`h` + `wut` reads as `hw` + `ut`).
 
 ## 4. Typing engine
 

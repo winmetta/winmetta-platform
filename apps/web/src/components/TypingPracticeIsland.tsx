@@ -4,7 +4,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { track } from '../lib/analytics';
 import { format } from '../i18n/messages';
-import { chartRows } from '../lib/typing-practice/chart';
 import { MAX_BUFFER, pieces, step } from '../lib/typing-practice/engine';
 import * as events from '../lib/typing-practice/events';
 import {
@@ -35,6 +34,7 @@ import {
   type Settings,
 } from '../lib/typing-practice/settings';
 import { ChevronDownIcon, CloseIcon, RetryIcon, SettingsIcon } from './icons';
+import TypingChart, { type RefLabels } from './TypingChart';
 import '../styles/mini-app.css';
 import '../styles/typing-practice.css';
 
@@ -68,9 +68,8 @@ export interface Labels {
   shift: string;
   space: string;
   keyboardLabel: string;
-  chartLabel: string;
-  chartHelp: string;
-  groups: Record<string, string>;
+  /** Every visible word of the Chart view, by short id (TypingChart.tsx). */
+  reference: RefLabels;
   lessonLabel: string;
   lessons: Record<LessonId, string>;
   target: string;
@@ -451,42 +450,16 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
       )}
 
       {view === 'chart' && (
-        <section className="mini-panel tp-chart" aria-label={labels.chartLabel}>
-          <p className="mini-help">{labels.chartHelp}</p>
-          <div className="tp-grid">
-            {chartRows().map((row) => (
-              <div key={row.id} className="tp-grid-row">
-                <span className="tp-group">
-                  {labels.groups[row.id] ?? row.id}
-                </span>
-                {row.cells.map((cell) => (
-                  <button
-                    key={cell.mlr}
-                    type="button"
-                    className="tp-cell"
-                    lang="my"
-                    aria-label={`${cell.glyph} (${cell.mlr})`}
-                    onClick={() => {
-                      setDetail({
-                        glyph: cell.glyph,
-                        keys: cell.mlr,
-                        partial: false,
-                      });
-                      send(events.detail('chart'));
-                      setShift(false);
-                      setMarks(pressesFor(cell.mlr));
-                    }}
-                  >
-                    <span>{cell.glyph}</span>
-                    <span className="tp-legend" aria-hidden="true">
-                      {cell.mlr}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-        </section>
+        <TypingChart
+          labels={labels.reference}
+          onSection={(id) => send(events.chartSection(id))}
+          onPick={(cell) => {
+            setDetail({ glyph: cell.glyph, keys: cell.mlr, partial: false });
+            send(events.detail('chart'));
+            setShift(false);
+            setMarks(pressesFor(cell.mlr));
+          }}
+        />
       )}
 
       <div className="tp-io">

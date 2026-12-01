@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   bucketMisses,
+  chartSection,
   clear,
   detail,
   firstKey,
@@ -12,6 +13,7 @@ import {
   tab,
 } from './events';
 import { lessonIds } from './lessons';
+import { sectionIds } from './reference';
 
 const FIXED = new Set([
   'keyboard',
@@ -27,6 +29,7 @@ const FIXED = new Set([
   '1-2',
   '3+',
   ...lessonIds,
+  ...sectionIds,
 ]);
 
 describe('typing events', () => {
@@ -77,6 +80,7 @@ describe('typing events', () => {
         itemDone(id, 0),
         itemDone(id, 9),
       ]),
+      ...sectionIds.map((id) => chartSection(id)),
       settingChange('legend', false),
       settingChange('keys', true),
       clear(),

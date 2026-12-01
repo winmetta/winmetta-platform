@@ -3,6 +3,7 @@
 // they pressed, an exact count, or anything about their text. Pure builders; the island passes the result
 // to `track`.
 import type { LessonId } from './lessons';
+import type { SectionId } from './reference';
 
 export type TypingEvent = { name: string; data: Record<string, string> };
 
@@ -31,6 +32,12 @@ export const firstKey = (view: View, source: Source): TypingEvent => ({
 export const detail = (from: 'keyboard' | 'chart'): TypingEvent => ({
   name: 'typing_detail',
   data: { from },
+});
+
+/** The reader opened a section of the Chart view. */
+export const chartSection = (section: SectionId): TypingEvent => ({
+  name: 'typing_chart_section',
+  data: { section },
 });
 
 export const lessonStart = (lesson: LessonId): TypingEvent => ({
