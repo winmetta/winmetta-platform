@@ -875,3 +875,12 @@ html:has(.help-dialog[open]) {
   border: 3px solid var(--mini-accent);
   background: var(--mini-selected);
 }
+
+/* The MLR logo before the MLR link in the page's first paragraph. */
+.tp-mlr-logo {
+  display: inline-block;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin-inline-end: 0.35rem;
+  vertical-align: middle;
+}

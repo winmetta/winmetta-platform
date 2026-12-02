@@ -35,6 +35,8 @@ export const FILES = [
   ['spec/test-vectors.json', 'spec/test-vectors.json'],
   ['packages/ts/tests/mlr.test.ts', 'tests/mlr.test.ts'],
   ['LICENSE', 'LICENSE'],
+  // The logo, shown beside the MLR link on the mini app page.
+  ['docs/logo.svg', 'docs/logo.svg'],
   // The guides the mini app shows in its Help dialog, in English and Burmese.
   ...['text-basics', 'how-it-works', 'compare', 'glossary'].flatMap((name) => [
     [`docs/${name}.md`, `docs/${name}.md`],

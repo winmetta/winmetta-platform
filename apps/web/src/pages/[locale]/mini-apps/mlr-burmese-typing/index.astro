@@ -12,6 +12,7 @@ import TypingPracticeIsland, {
 import { localeCodes, type Locale } from '../../../../i18n/locales';
 import { t, type MessageKey } from '../../../../i18n/messages';
 import { miniAppBySlug } from '../../../../lib/mini-apps';
+import mlrLogo from '../../../../../../../packages/mlr/docs/logo.svg';
 export function getStaticPaths() {
   return localeCodes.map((locale) => ({
     params: { locale },
@@ -147,6 +148,13 @@ const labels: Labels = {
   <div class="mini-stack">
     <p class="mini-help">
       {introBefore}
+      <img
+        src={mlrLogo.src}
+        width="28"
+        height="28"
+        alt=""
+        class="tp-mlr-logo"
+      />
       <a href="#help=how">{text('typingIntroLink')}</a>
       {introAfter}
     </p>

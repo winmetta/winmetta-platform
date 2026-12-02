@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/winmetta/mlr",
-  "commit": "b4cd41994d2720ec2b68cabb0b03b5e968e5a55f",
+  "commit": "f48aacacd6b6e347da2bcdf9a4ac88363d0d8d28",
   "files": {
     "src/index.ts": "32c02613e0ae6eea14fa7758342026e1223d21cbe204e4ab277f010934e2aeb7",
     "src/codec.ts": "1106fb42507231ee9d0f220eb0317e431074f781c894ef94eaf4aded8efb8a80",
@@ -10,6 +10,7 @@
     "spec/test-vectors.json": "5337ad7e8112fe41e928485478cdae87d17a9bf1d9df6c5364616edea910409f",
     "tests/mlr.test.ts": "d773ed798c2c1a89505eb3b094364b9cfef3f66e5b606b33cf0165e208b5f0dd",
     "LICENSE": "e820e5f44dabd328b1948238d87babc4c6791cb67ab847294c47a402bb622d9f",
+    "docs/logo.svg": "f9afd71e018ddaa4a960ea1551a574aaf48e2f893b849eff3d94bc9e166f5e24",
     "docs/text-basics.md": "2ded76f6d9eafa32a4859c4295669b203d354cbc1dac53bede3c17061fb9f040",
     "docs/my/text-basics.md": "d61a9d791dc35a3001532f87cfb19fd7a64d7f59a3d477460b0c58143d391f57",
     "docs/how-it-works.md": "9e0b0dcb4269c23e5cece4e50886135da1c6c181cf0557662d436b2dac4e9bff",

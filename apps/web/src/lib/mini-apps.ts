@@ -51,7 +51,7 @@ export const miniApps: readonly MiniApp[] = [
   {
     id: 'mlr-burmese-typing',
     slug: 'mlr-burmese-typing',
-    icon: 'burmese-typing',
+    icon: 'mlr-burmese-typing',
     name: 'miniAppTypingName',
     description: 'miniAppTypingDescription',
     status: 'beta',
