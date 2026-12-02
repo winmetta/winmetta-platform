@@ -1,6 +1,6 @@
 // "All examples" of a practice lesson in the MLR Burmese Typing mini app (docs/typing-practice.md §5): every item as a
-// tappable cell (the Burmese letter or word over its MLR keys), the ones before the reader's place marked done and
-// the next one outlined. Tapping a cell starts practice from there. A native dialog, like the Help dialog,
+// tappable cell (the Burmese letter or word over its MLR keys), the ones the reader has typed marked done and
+// the one being practised outlined. Tapping a cell starts practice from there. A native dialog, like the Help dialog,
 // so a long lesson reads on a whole screen on a phone.
 import { useEffect, useRef } from 'react';
 import { decode } from '@winmetta/mlr';
@@ -20,8 +20,10 @@ interface Props {
   labels: ListLabels;
   title: string;
   items: readonly string[];
-  /** The item being practised now; the items before it are done. */
-  index: number;
+  /** The positions of the items the reader has typed. */
+  done: ReadonlySet<number>;
+  /** The item being practised now, or -1 when the lesson is finished. */
+  current: number;
   onPick: (at: number) => void;
   onClose: () => void;
 }
@@ -31,7 +33,8 @@ export default function PracticeList({
   labels,
   title,
   items,
-  index,
+  done,
+  current: now,
   onPick,
   onClose,
 }: Props) {
@@ -83,16 +86,16 @@ export default function PracticeList({
         <div className={wide ? 'tp-cells tp-cells--wide' : 'tp-cells'}>
           {open &&
             items.map((mlr, at) => {
-              const state = at < index ? 'done' : at === index ? 'next' : '';
+              const state = at === now ? 'next' : done.has(at) ? 'done' : '';
               const glyph = decode(mlr);
               return (
                 <button
                   key={mlr}
-                  ref={at === index ? current : undefined}
+                  ref={at === now ? current : undefined}
                   type="button"
                   className={`tp-cell${state ? ` tp-cell--${state}` : ''}`}
                   lang="my"
-                  aria-current={at === index ? 'true' : undefined}
+                  aria-current={at === now ? 'true' : undefined}
                   aria-label={`${glyph} (${mlr})${state ? `, ${labels[state]}` : ''}`}
                   onClick={() => onPick(at)}
                 >

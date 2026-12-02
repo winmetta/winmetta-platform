@@ -243,12 +243,25 @@ test('the list of examples shows the lesson and starts practice from a chosen on
   await list.getByRole('button', { name: /^ဂ \(ga\)$/ }).click();
   await expect(list).toBeHidden();
   await expect(page.locator('.tp-target-glyph')).toHaveText('ဂ');
+  // Jumping ahead does not mark the examples in between as done.
+  await expect(page.getByText('1 of 99')).toBeVisible();
+  await page.keyboard.type('ga');
   await expect(page.getByText('2 of 99')).toBeVisible();
+  await expect(page.locator('.tp-target-glyph')).toHaveText('ဃ', {
+    timeout: 3000,
+  });
+  await page.getByRole('button', { name: 'All examples' }).click();
+  await expect(list.locator('.tp-cell--done')).toHaveCount(2);
+  await expect(
+    list.getByRole('button', { name: /^ခ \(kha\)$/ }),
+  ).not.toHaveClass(/tp-cell--done/);
+  await page.keyboard.press('Escape');
+  await expect(list).toBeHidden();
   // Esc closes it without moving.
   await page.getByRole('button', { name: 'All examples' }).click();
   await page.keyboard.press('Escape');
   await expect(list).toBeHidden();
-  await expect(page.locator('.tp-target-glyph')).toHaveText('ဂ');
+  await expect(page.locator('.tp-target-glyph')).toHaveText('ဃ');
 });
 
 test('counts what is used without sending what is typed', async ({ page }) => {

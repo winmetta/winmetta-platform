@@ -24,7 +24,12 @@ import {
 } from '../lib/typing-practice/lessons';
 import {
   doneIn,
+  doneSet,
   loadProgress,
+  markDone,
+  moveTo,
+  nextItem,
+  resetLesson,
   saveProgress,
   type Progress,
 } from '../lib/typing-practice/progress';
@@ -135,8 +140,8 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
   const items = lessonById(lesson).items;
   const item = items[index] ?? '';
   const finished = message === 'finished';
-  /** Items done: all of them on the finished screen, and the one just typed during "Got it". */
-  const done = doneCount(finished, items.length, index, message === 'got');
+  /** Items typed: the one just typed counts at once, so "Got it" shows it. */
+  const done = doneIn(progress, lesson);
   const buffer = view === 'practice' ? typed : free;
 
   const beginItem = useCallback((id: LessonId, at: number) => {
@@ -171,20 +176,19 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
     [],
   );
 
-  /** Save how far a lesson is, and that it is the one open. */
-  const remember = (id: LessonId, done: number) => {
-    const next: Progress = {
-      lesson: id,
-      done: { ...progress.done, [id]: done },
-    };
-    if (done === 0) delete next.done[id];
+  /** Keep the progress on screen and on this device. */
+  const remember = (next: Progress) => {
     setProgress(next);
     saveProgress(next);
   };
 
+  /** The item to practise when a lesson is opened or carried on: the next one not typed yet. */
+  const resumeAt = (id: LessonId, saved: Progress) =>
+    nextItem(saved, id, saved.at[id] ?? 0);
+
   const startOver = () => {
     if (advance.current) clearTimeout(advance.current);
-    remember(lesson, 0);
+    remember(resetLesson(progress, lesson));
     send(events.lessonReset(lesson));
     beginItem(lesson, 0);
   };
@@ -194,11 +198,11 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
     send(events.listOpen(lesson));
   };
 
-  /** Practise from a chosen example: the ones before it count as done. */
+  /** Practise from a chosen example. Only the items the reader types count as done. */
   const jumpTo = (at: number) => {
     if (advance.current) clearTimeout(advance.current);
     setListOpen(false);
-    remember(lesson, at);
+    remember(moveTo(progress, lesson, at));
     send(events.listJump(lesson));
     beginItem(lesson, at);
   };
@@ -212,16 +216,16 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
     send(events.tab(next));
     if (next === 'practice') {
       send(events.lessonStart(lesson));
-      beginItem(lesson, doneIn(progress, lesson));
+      beginItem(lesson, resumeAt(lesson, progress));
     } else setMarks([]);
   };
 
   const chooseLesson = (id: LessonId) => {
     if (advance.current) clearTimeout(advance.current);
     setLesson(id);
-    remember(id, doneIn(progress, id));
+    remember({ ...progress, lesson: id });
     send(events.lessonStart(id));
-    beginItem(id, doneIn(progress, id));
+    beginItem(id, resumeAt(id, progress));
   };
 
   const countFirstKey = (source: events.Source) => {
@@ -267,13 +271,17 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
     setMarks([]);
     setMessage('got');
     send(events.itemDone(lesson, misses.current));
-    remember(lesson, index + 1);
+    const saved = markDone(progress, lesson, index);
+    remember(saved);
+    // The next item not typed yet; when all are typed, an item practised again just moves on.
+    const upcoming = nextItem(saved, lesson, index + 1);
+    const target = upcoming < items.length ? upcoming : index + 1;
     advance.current = setTimeout(() => {
-      if (index + 1 >= items.length) {
+      if (target >= items.length) {
         send(events.lessonDone(lesson));
         setMessage('finished');
         setTyped('');
-      } else beginItem(lesson, index + 1);
+      } else beginItem(lesson, target);
     }, 700);
   };
 
@@ -441,7 +449,7 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
                 type="button"
                 className="mini-button mini-button--small"
                 onClick={() => {
-                  remember(lesson, 0);
+                  remember(resetLesson(progress, lesson));
                   send(events.lessonStart(lesson));
                   beginItem(lesson, 0);
                 }}
@@ -491,7 +499,7 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
                 total={items.length}
                 onList={openList}
                 onStartOver={startOver}
-                startOverDisabled={atStart(index, typed, message)}
+                startOverDisabled={atStart(done, typed, message)}
               />
             </div>
           )}
@@ -503,9 +511,8 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
               total: items.length,
             })}
             items={items}
-            index={
-              finished ? items.length : index + (message === 'got' ? 1 : 0)
-            }
+            done={doneSet(progress, lesson)}
+            current={finished ? -1 : index}
             onPick={jumpTo}
             onClose={() => setListOpen(false)}
           />
@@ -668,16 +675,9 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
   );
 }
 
-/** Nothing typed yet in the first item, so there is nothing to start over. */
-const atStart = (index: number, typed: string, message: string): boolean =>
-  index === 0 && typed === '' && message === 'idle';
-
-const doneCount = (
-  finished: boolean,
-  total: number,
-  index: number,
-  got: boolean,
-): number => (finished ? total : index + (got ? 1 : 0));
+/** Nothing typed in this lesson yet, so there is nothing to start over. */
+const atStart = (done: number, typed: string, message: string): boolean =>
+  done === 0 && typed === '' && message === 'idle';
 
 /** Progress, the list of examples and Start over, under the item to type. */
 function ProgressRow({
