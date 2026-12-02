@@ -1,7 +1,7 @@
 // The on-screen keyboard of the MLR Burmese Typing mini app (docs/typing-practice.md §3). It is an ordinary
 // QWERTY layout, because the point is to learn which ASCII keys make Burmese. What each key shows comes
-// from the MLR codec, not from a table kept here: a consonant key shows what `decode(key + "a")` gives (MLR
-// v2: a consonant needs a vowel letter), so the keyboard cannot drift from the spec. The few keys that only
+// from the MLR codec, not from a table kept here: a consonant key shows what `decode(key + "a")` gives (MLR:
+// a consonant needs a vowel letter), so the keyboard cannot drift from the spec. The few keys that only
 // make sense after a consonant (the vowel and tone signs) carry the sign and a probe the unit test decodes
 // to prove it.
 import { decode, spec } from '@winmetta/mlr';

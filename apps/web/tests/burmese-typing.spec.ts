@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // The MLR Burmese Typing mini app (docs/typing-practice.md).
-const PATH = '/en/mini-apps/burmese-typing/';
+const PATH = '/en/mini-apps/mlr-burmese-typing/';
 
 // Pressing keys before the page has hydrated would be lost, so wait for it.
 async function open(page: Page, path = PATH) {
@@ -25,7 +25,7 @@ test('typing on the screen keys turns MLR into Burmese', async ({ page }) => {
     /tp-key--next/,
   );
   await page.getByRole('button', { name: 'ဟ (h)' }).click();
-  // MLR v2: a consonant needs a vowel letter, so `kh` waits in Latin until `a` comes.
+  // MLR: a consonant needs a vowel letter, so `kh` waits in Latin until `a` comes.
   await expect(output(page)).toHaveText('kh');
   await page.getByRole('button', { name: 'အ (a)' }).click();
   await expect(output(page)).toHaveText('ခ');
@@ -283,7 +283,7 @@ test('counts what is used without sending what is typed', async ({ page }) => {
 });
 
 test('the page works in Burmese and keeps its title bar', async ({ page }) => {
-  await open(page, '/my/mini-apps/burmese-typing/');
+  await open(page, '/my/mini-apps/mlr-burmese-typing/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'my');
   await expect(page.locator('[data-mini-bar] h1')).toContainText(
     'MLR မြန်မာစာ ရိုက်ခြင်း',
@@ -293,7 +293,7 @@ test('the page works in Burmese and keeps its title bar', async ({ page }) => {
 test('the intro title is the app name and its MLR link opens the Help', async ({
   page,
 }) => {
-  await open(page, '/en/mini-apps/burmese-typing/');
+  await open(page, '/en/mini-apps/mlr-burmese-typing/');
   await expect(page.locator('[data-mini-bar] h1')).toContainText(
     'MLR Burmese Typing',
   );
@@ -405,7 +405,7 @@ test.describe('Help dialog', () => {
   });
 
   test('works in Burmese', async ({ page }) => {
-    await open(page, '/my/mini-apps/burmese-typing/#help=compare');
+    await open(page, '/my/mini-apps/mlr-burmese-typing/#help=compare');
     await expect(page.getByRole('dialog')).toBeVisible();
     await expect(
       page.getByRole('tab', { name: 'နှိုင်းယှဉ်ချက်' }),

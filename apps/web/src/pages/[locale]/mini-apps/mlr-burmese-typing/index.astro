@@ -22,7 +22,7 @@ interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
-const app = miniAppBySlug('burmese-typing')!;
+const app = miniAppBySlug('mlr-burmese-typing')!;
 const name = t(locale, app.name);
 const text = (key: MessageKey) => t(locale, key);
 const [introBefore = '', introAfter = ''] = text('typingIntro').split('{link}');
@@ -140,7 +140,7 @@ const labels: Labels = {
 <MiniAppShell
   locale={locale}
   title={name}
-  path="mini-apps/burmese-typing/"
+  path="mini-apps/mlr-burmese-typing/"
   wide
 >
   <MiniAppHeader slot="app-header" {locale} title={name} icon={app.icon} />

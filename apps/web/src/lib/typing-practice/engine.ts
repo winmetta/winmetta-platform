@@ -6,7 +6,7 @@ import { MlrError, decode } from '@winmetta/mlr';
 export const MAX_BUFFER = 200;
 
 /**
- * Burmese for what has been typed. MLR v2 needs a vowel letter after every consonant, so the codec refuses
+ * Burmese for what has been typed. MLR needs a vowel letter after every consonant, so the codec refuses
  * a consonant still waiting for its vowel (`k`, `kh`) or a key with nothing to attach to (`ka:`). Those
  * stay Latin, one key at a time, while everything the codec accepts is shown as Burmese.
  */

@@ -15,7 +15,7 @@ const decodeError = (mlr: string): MlrError => {
   throw new Error(`decode(${JSON.stringify(mlr)}) did not throw`);
 };
 
-describe("MLR v2 Spec Conformance", () => {
+describe("MLR Spec Conformance", () => {
   describe("1. Lossless Round-Trip Codec (encode / decode)", () => {
     it.each(vectors.roundTrip)(
       "round-trips $unicode <-> $mlr ($description)",

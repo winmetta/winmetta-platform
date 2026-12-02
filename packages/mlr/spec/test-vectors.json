@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "1.0.0",
   "roundTrip": [
     {
       "group": "consonant-syllables",
@@ -329,7 +329,7 @@
       "group": "vowels-and-tones",
       "mlr": "kan",
       "unicode": "ကန်",
-      "description": "Closed rhyme keeps its v1 spelling"
+      "description": "Closed rhyme keeps its early-draft spelling"
     },
     {
       "group": "vowels-and-tones",
@@ -941,13 +941,13 @@
       "group": "separator",
       "mlr": "kaha",
       "unicode": "ကဟ",
-      "description": "v1 needed k-h; now the vowel letter ends the syllable"
+      "description": "The early draft needed k-h; now the vowel letter ends the syllable"
     },
     {
       "group": "separator",
       "mlr": "kawa",
       "unicode": "ကဝ",
-      "description": "v1 needed k-w"
+      "description": "The early draft needed k-w"
     },
     {
       "group": "separator",
@@ -959,7 +959,7 @@
       "group": "separator",
       "mlr": "Htaana",
       "unicode": "ဌာန",
-      "description": "v1 needed Hta-n"
+      "description": "The early draft needed Hta-n"
     },
     {
       "group": "separator",
@@ -971,7 +971,7 @@
       "group": "separator",
       "mlr": "karuNaa",
       "unicode": "ကရုဏာ",
-      "description": "v1 needed k-ru.Na"
+      "description": "The early draft needed k-ru.Na"
     },
     {
       "group": "separator",
@@ -1061,19 +1061,19 @@
       "group": "words",
       "mlr": "buraa:",
       "unicode": "ဘုရား",
-      "description": "Regression, v1 bhu.ra:"
+      "description": "Regression, early draft bhu.ra:"
     },
     {
       "group": "words",
       "mlr": "thabaw:taraa:",
       "unicode": "သဘောတရား",
-      "description": "Regression, v1 thbhaw:t-ra:"
+      "description": "Regression, early draft thbhaw:t-ra:"
     },
     {
       "group": "words",
       "mlr": "khingbhyaa:",
       "unicode": "ခင်ဗျား",
-      "description": "Regression, v1 khingvya:"
+      "description": "Regression, early draft khingvya:"
     },
     {
       "group": "words",
@@ -1109,7 +1109,7 @@
       "group": "words",
       "mlr": "panyaa",
       "unicode": "ပညာ",
-      "description": "Regression, v1 pnya"
+      "description": "Regression, early draft pnya"
     },
     {
       "group": "words",
@@ -1133,7 +1133,7 @@
       "group": "words",
       "mlr": "Eraawatii",
       "unicode": "ဧရာဝတီ",
-      "description": "Regression, v1 era-wti"
+      "description": "Regression, early draft era-wti"
     },
     {
       "group": "words",
@@ -1145,7 +1145,7 @@
       "group": "words",
       "mlr": "thaadhu",
       "unicode": "သာဓု",
-      "description": "Regression, v1 thadhu."
+      "description": "Regression, early draft thadhu."
     },
     {
       "group": "words",
@@ -1157,7 +1157,7 @@
       "group": "words",
       "mlr": "wipaSnaa",
       "unicode": "ဝိပဿနာ",
-      "description": "Regression, v1 wi.pSna"
+      "description": "Regression, early draft wi.pSna"
     },
     {
       "group": "punctuation-and-literals",

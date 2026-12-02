@@ -20,7 +20,7 @@ export interface Lesson {
   items: readonly string[];
 }
 
-/** The 33 consonants in Unicode order (ka, kha, ga … ha, La), each typed with a vowel letter (MLR v2). */
+/** The 33 consonants in Unicode order (ka, kha, ga … ha, La), each typed with a vowel letter. */
 const consonantKeys = (): string[] =>
   Object.entries(spec.consonants.explicit)
     .sort(([, a], [, b]) => (a.codePointAt(0) ?? 0) - (b.codePointAt(0) ?? 0))

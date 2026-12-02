@@ -1,6 +1,6 @@
 # MLR Burmese Typing: Burmese text review
 
-This is a review package for a native Burmese reader. It collects every Burmese message of the MLR Burmese Typing mini app (`/my/mini-apps/burmese-typing/`) exactly as it is in `apps/web/src/i18n/messages/my.json` today, next to the English text. Nothing here has been rewritten; the Burmese is Unicode and is copied as is. The Help guides are longer and live in a separate repository; see section 7.
+This is a review package for a native Burmese reader. It collects every Burmese message of the MLR Burmese Typing mini app (`/my/mini-apps/mlr-burmese-typing/`) exactly as it is in `apps/web/src/i18n/messages/my.json` today, next to the English text. Nothing here has been rewritten; the Burmese is Unicode and is copied as is. The Help guides are longer and live in a separate repository; see section 7.
 
 ## What the app does
 

@@ -45,7 +45,7 @@ written as `U+XXXX`.
 | **Pyidaungsu**, **Myanmar3** | Burmese fonts that follow Unicode. |
 | **Myanmar block** | The part of Unicode reserved for the Myanmar script: `U+1000` to `U+109F`. MLR covers `U+1000` to `U+104F`. |
 | **RFC** | "Request for Comments". The name of an IETF internet standard document, such as RFC 3629. |
-| **Semantic versioning (SemVer)** | A version-number scheme (`MAJOR.MINOR.PATCH`) where a change that breaks users bumps the major number. MLR's spec is `v2.0.0`. |
+| **Semantic versioning (SemVer)** | A version-number scheme (`MAJOR.MINOR.PATCH`) where a change that breaks users bumps the major number. MLR's spec is `v1.0.0`. |
 
 ## 3. Text and encoding terms
 

@@ -24,7 +24,7 @@ const GROUPS: readonly [ChartRow['id'], number, number][] = [
 
 export function chartRows(): ChartRow[] {
   const entries = Object.entries(spec.consonants.explicit)
-    // MLR v2 writes a consonant with a vowel letter after it: `ka` is က.
+    // MLR writes a consonant with a vowel letter after it: `ka` is က.
     .map(([key, glyph]) => ({
       mlr: `${key}a`,
       glyph,

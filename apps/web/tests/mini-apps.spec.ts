@@ -30,7 +30,7 @@ test('the listing shows a tile per mini app, each linking to its page', async ({
   await expect(links.nth(2)).toContainText('Pāḷi Dictionary');
   await expect(links.nth(3)).toHaveAttribute(
     'href',
-    '/en/mini-apps/burmese-typing/',
+    '/en/mini-apps/mlr-burmese-typing/',
   );
   await expect(links.nth(3)).toContainText('MLR Burmese Typing');
   // Normal site page: it keeps the header and footer.
