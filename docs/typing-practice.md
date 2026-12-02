@@ -82,7 +82,7 @@ Events are in analytics.md §3. All properties are fixed words or buckets; never
 
 ## 8. Open items
 
-- Burmese review of the interface strings, the intro, the alias note and the six group names.
+- Burmese review of every Burmese string of the app and of the four Help guides: the review package is [typing-practice-burmese-review.md](typing-practice-burmese-review.md).
 - The app icon is a simple hand-made SVG; the design guide asks for icons designed in Canva, so replace it when one exists.
 - Rows for the key legend and Show keys on `/<locale>/settings/`, and a "Reset" for them.
 - The remaining MLR keys (medials such as `hy`/`hY`, special words, literal text) have no lesson yet.
