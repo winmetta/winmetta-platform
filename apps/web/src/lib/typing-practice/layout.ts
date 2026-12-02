@@ -90,7 +90,7 @@ function computeFace(ch: string): Face | null {
   if (ch === ',' || ch === '|')
     return { glyph: decode(ch), kind: 'punctuation' };
   if (/^[0-9]$/u.test(ch)) return { glyph: decode(ch), kind: 'digit' };
-  if (!/^[A-Za-z]$/u.test(ch)) return null;
+  if (!/^[A-Za-z]{1,2}$/u.test(ch)) return null;
   // A consonant needs a vowel letter, so the key is read with the short `a` after it.
   const withVowel = tryDecode(`${ch}a`);
   if (withVowel && CONSONANT.test(withVowel))
@@ -140,6 +140,18 @@ export const ROWS: readonly (readonly Key[])[] = [
   [...row('asdfghjkl'), { id: ';', base: ';', shift: ':' }],
   [...row('zxcvbnm'), ...plain(',.')],
 ];
+
+/**
+ * The row under the space bar: the consonants MLR writes with two letters, one key each, so every consonant
+ * can be found on the screen. `base` is the plain layer and `shift` the Shift layer, which also lists the
+ * single capital letters (`T`, `D`, `N`, `L`) so the retroflex consonants are together. Pressing one types
+ * all its letters. The unit test checks the two layers hold every consonant key of the spec that needs
+ * more than a lower-case letter and a Shift, so a key added to the spec shows up as a failing test.
+ */
+export const PAIR_KEYS: Readonly<Record<Layer, readonly string[]>> = {
+  base: ['kh', 'gh', 'ng', 'hs', 'zh', 'ny', 'ht', 'dh', 'ph', 'bh', 'th'],
+  shift: ['T', 'Ht', 'D', 'Dh', 'N', 'Ny', 'L'],
+};
 
 export const keyChar = (key: Key, layer: Layer): string =>
   layer === 'shift' ? key.shift : key.base;

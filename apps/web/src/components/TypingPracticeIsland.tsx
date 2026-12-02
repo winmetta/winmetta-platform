@@ -7,6 +7,7 @@ import { format } from '../i18n/messages';
 import { MAX_BUFFER, pieces, step } from '../lib/typing-practice/engine';
 import * as events from '../lib/typing-practice/events';
 import {
+  PAIR_KEYS,
   ROWS,
   face,
   followers,
@@ -247,25 +248,40 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
     if (count) send(events.detail('keyboard'));
   };
 
-  const practiceKey = (ch: string) => {
+  /** One key, or a two-letter consonant key (`kh`) that types its letters one after another. */
+  const practiceKey = (text: string) => {
     if (finished || message === 'got') return;
-    const result = step(item, typed, ch);
-    if (result.kind === 'wrong') {
-      misses.current += 1;
-      setWrong(result.expected);
-      return;
+    let buffer = typed;
+    let finishedItem = false;
+    for (const ch of text) {
+      const result = step(item, buffer, ch);
+      if (result.kind === 'wrong') {
+        misses.current += 1;
+        setWrong(result.expected);
+        if (buffer !== typed) {
+          // The letters before the wrong one were right: keep them.
+          setTyped(buffer);
+          setMarks(pressesFor(item.charAt(buffer.length)));
+        }
+        return;
+      }
+      buffer = result.buffer;
+      if (result.kind === 'done') {
+        finishedItem = true;
+        break;
+      }
     }
     setWrong(null);
-    setTyped(result.buffer);
-    const f = face(ch);
+    setTyped(buffer);
+    const f = face(text);
     if (f)
       setDetail({
         glyph: f.glyph,
-        keys: f.partOf ?? f.mlr ?? ch,
+        keys: f.partOf ?? f.mlr ?? text,
         partial: f.kind === 'partial',
       });
-    if (result.kind === 'next') {
-      setMarks(pressesFor(item.charAt(result.buffer.length)));
+    if (!finishedItem) {
+      setMarks(pressesFor(item.charAt(buffer.length)));
       return;
     }
     setMarks([]);
@@ -302,7 +318,9 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
       practiceKey(ch);
       return;
     }
-    setFree((text) => (text.length < MAX_BUFFER ? text + ch : text));
+    setFree((text) =>
+      text.length + ch.length <= MAX_BUFFER ? text + ch : text,
+    );
     showDetail(ch, true);
     setMarks(/^[a-z]$/u.test(ch) ? followers(ch) : []);
     setShift(heldShift.current);
@@ -391,6 +409,9 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
   const layer: Layer = shift ? 'shift' : 'base';
   const markIds = new Set(marks.map((m) => m.id));
   const markShift = marks.some((m) => m.shift) && !shift;
+  /** What is left to type in the practice item: a two-letter consonant key lights up when it starts with that key. */
+  const ahead =
+    view === 'practice' && message === 'idle' ? item.slice(typed.length) : '';
 
   return (
     <div className="tp" data-ready={ready}>
@@ -668,9 +689,59 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
             ⌫
           </button>
         </div>
+        <PairRow
+          layer={layer}
+          ahead={ahead}
+          onPress={(key) => press(key, 'screen')}
+          onHover={(key) => view !== 'practice' && showDetail(key, false)}
+        />
       </div>
 
       <SettingsBox labels={labels} settings={settings} toggle={toggle} />
+    </div>
+  );
+}
+
+/** The row of two-letter consonant keys under the space bar (docs/typing-practice.md §3). */
+function PairRow({
+  layer,
+  ahead,
+  onPress,
+  onHover,
+}: {
+  layer: Layer;
+  /** What is left to type in the practice item: a key lights up when the item starts with it. */
+  ahead: string;
+  onPress: (key: string) => void;
+  onHover: (key: string) => void;
+}) {
+  return (
+    <div
+      className={`tp-row tp-row--pairs${layer === 'shift' ? ' tp-row--pairs-shift' : ''}`}
+    >
+      {PAIR_KEYS[layer].map((key) => {
+        const f = face(key);
+        if (!f) return null;
+        return (
+          <button
+            key={key}
+            type="button"
+            className={
+              'tp-key tp-key--pair' +
+              (ahead.startsWith(key) ? ' tp-key--next' : '')
+            }
+            lang="my"
+            aria-label={`${f.glyph} (${key})`}
+            onClick={() => onPress(key)}
+            onPointerEnter={(e) => e.pointerType === 'mouse' && onHover(key)}
+          >
+            <span>{show(f.glyph)}</span>
+            <span className="tp-legend" aria-hidden="true">
+              {key}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { decode } from '@winmetta/mlr';
+import { decode, spec } from '@winmetta/mlr';
 import {
+  PAIR_KEYS,
   ROWS,
   SIGNS,
   face,
@@ -104,5 +105,34 @@ describe('followers', () => {
     expect(followers('b')).toEqual([{ id: 'h', shift: false }]);
     expect(followers('c')).toEqual([{ id: 'h', shift: false }]);
     expect(followers('m')).toEqual([]);
+  });
+});
+
+describe('the row of two-letter consonant keys', () => {
+  it('shows a consonant on every key', () => {
+    for (const layer of ['base', 'shift'] as const) {
+      for (const key of PAIR_KEYS[layer]) {
+        const f = face(key);
+        expect(f?.kind, key).toBe('consonant');
+        expect(f?.glyph, key).toBe(decode(`${key}a`));
+      }
+    }
+  });
+
+  it('holds every two-letter consonant key of the spec, and the single capitals', () => {
+    const all = new Set([...PAIR_KEYS.base, ...PAIR_KEYS.shift]);
+    const twoLetter = Object.keys(spec.consonants.explicit).filter(
+      (key) => key.length > 1,
+    );
+    for (const key of twoLetter) expect(all.has(key), key).toBe(true);
+    const capitals = Object.keys(spec.consonants.explicit).filter((key) =>
+      /^[A-Z]$/u.test(key),
+    );
+    for (const key of capitals) expect(all.has(key), key).toBe(true);
+  });
+
+  it('has lower-case keys on the plain layer and capitals on the Shift layer', () => {
+    for (const key of PAIR_KEYS.base) expect(key).toMatch(/^[a-z]+$/u);
+    for (const key of PAIR_KEYS.shift) expect(key).toMatch(/^[A-Z][a-z]?$/u);
   });
 });

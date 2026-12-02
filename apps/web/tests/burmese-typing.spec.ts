@@ -25,8 +25,9 @@ test('typing on the screen keys turns MLR into Burmese', async ({ page }) => {
     /tp-key--next/,
   );
   await page.getByRole('button', { name: 'ဟ (h)' }).click();
-  // MLR: a consonant needs a vowel letter, so `kh` waits in Latin until `a` comes.
-  await expect(output(page)).toHaveText('kh');
+  // MLR: a consonant needs a vowel letter, so `kh` shows ခ dimmed until `a` comes.
+  await expect(output(page)).toHaveText('ခ');
+  await expect(output(page).locator('.tp-pending')).toHaveText('ခ');
   await page.getByRole('button', { name: 'အ (a)' }).click();
   await expect(output(page)).toHaveText('ခ');
   await page.getByRole('button', { name: 'အ (a)' }).click();
@@ -262,6 +263,65 @@ test('the list of examples shows the lesson and starts practice from a chosen on
   await page.keyboard.press('Escape');
   await expect(list).toBeHidden();
   await expect(page.locator('.tp-target-glyph')).toHaveText('ဃ');
+});
+
+test('a row under the space bar has the two-letter consonants, and Shift adds the capital ones', async ({
+  page,
+}) => {
+  await open(page);
+  const board = page.getByRole('group', { name: 'Burmese keyboard' });
+  for (const name of ['ခ (kh)', 'ဃ (gh)', 'ဆ (hs)', 'ဗ (bh)', 'ဘ (b)']) {
+    await expect(board.getByRole('button', { name })).toBeVisible();
+  }
+  await expect(board.getByRole('button', { name: 'ဌ (Ht)' })).toHaveCount(0);
+  // One press types both letters; the vowel after it makes the syllable.
+  await board.getByRole('button', { name: 'ခ (kh)' }).click();
+  await board.getByRole('button', { name: 'အ (a)' }).click();
+  await expect(output(page)).toHaveText('ခ');
+  await board.getByRole('button', { name: 'Shift' }).click();
+  for (const name of [
+    'ဋ (T)',
+    'ဌ (Ht)',
+    'ဍ (D)',
+    'ဎ (Dh)',
+    'ဏ (N)',
+    'ဉ (Ny)',
+  ]) {
+    await expect(board.getByRole('button', { name }).last()).toBeVisible();
+  }
+  await expect(board.getByRole('button', { name: 'ခ (kh)' })).toHaveCount(0);
+});
+
+test('practice accepts a two-letter key and lights it up', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Practice' }).click();
+  await page.keyboard.type('ka');
+  await expect(page.locator('.tp-target-glyph')).toHaveText('ခ', {
+    timeout: 3000,
+  });
+  const board = page.getByRole('group', { name: 'Burmese keyboard' });
+  await expect(board.getByRole('button', { name: 'ခ (kh)' })).toHaveClass(
+    /tp-key--next/,
+  );
+  await board.getByRole('button', { name: 'ခ (kh)' }).click();
+  await board.getByRole('button', { name: 'အ (a)' }).click();
+  await expect(page.getByText('Got it')).toBeVisible();
+  await expect(page.getByText('2 of 99')).toBeVisible();
+});
+
+test('a wrong two-letter key keeps the right letters before it', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Practice' }).click();
+  await page.keyboard.type('ka');
+  await expect(page.locator('.tp-target-glyph')).toHaveText('ခ', {
+    timeout: 3000,
+  });
+  // kha is next; `ky` does not exist, but `k` is right: it is kept and `h` is asked for.
+  const board = page.getByRole('group', { name: 'Burmese keyboard' });
+  await board.getByRole('button', { name: 'ဃ (gh)' }).click();
+  await expect(page.getByText(/Not that one/)).toBeVisible();
 });
 
 test('counts what is used without sending what is typed', async ({ page }) => {

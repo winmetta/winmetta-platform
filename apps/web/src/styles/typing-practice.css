@@ -893,3 +893,8 @@ html:has(.help-dialog[open]) {
 .help-sentences td[lang='my'] {
   font-size: 1.125rem;
 }
+
+/* The row under the space bar: the consonants written with two letters (and the capital ones on the Shift layer). */
+.tp-row--pairs-shift > .tp-key:first-child {
+  grid-column: 5 / span 2;
+}

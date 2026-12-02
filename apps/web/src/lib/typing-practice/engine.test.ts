@@ -9,14 +9,20 @@ describe('engine', () => {
     expect(preview('')).toBe('');
   });
 
-  it('keeps a consonant that waits for its vowel as pending Latin', () => {
-    expect(pieces('k')).toEqual([{ text: 'k', pending: true }]);
-    expect(pieces('kh')).toEqual([{ text: 'kh', pending: true }]);
+  it('shows a consonant that waits for its vowel as its letter, pending', () => {
+    expect(pieces('k')).toEqual([{ text: 'က', pending: true }]);
+    expect(pieces('kh')).toEqual([{ text: 'ခ', pending: true }]);
+    expect(pieces('ny')).toEqual([{ text: 'ည', pending: true }]);
     expect(pieces('kab')).toEqual([
       { text: 'က', pending: false },
-      { text: 'b', pending: true },
+      { text: 'ဘ', pending: true },
     ]);
     expect(pieces('bha')).toEqual([{ text: 'ဗ', pending: false }]);
+  });
+
+  it('keeps Latin for pending letters that are not a whole consonant key', () => {
+    expect(pieces('ky')).toEqual([{ text: 'ky', pending: true }]);
+    expect(pieces('ka:')).toEqual([{ text: 'က:', pending: false }]);
   });
 
   it('shows what the codec accepts and keeps the rest Latin, whatever the order', () => {

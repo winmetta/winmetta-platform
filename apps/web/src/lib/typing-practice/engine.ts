@@ -1,6 +1,6 @@
 // Typing, as the app sees it (docs/typing-practice.md §4): the reader types MLR keys into a buffer and
 // the codec turns the buffer into Burmese. Pure functions, so the island only draws what they return.
-import { MlrError, decode } from '@winmetta/mlr';
+import { MlrError, decode, spec } from '@winmetta/mlr';
 
 /** The longest buffer the app keeps. A practice line is far shorter. */
 export const MAX_BUFFER = 200;
@@ -41,12 +41,19 @@ export interface Piece {
   pending: boolean;
 }
 
-/** `preview` split into Burmese runs and pending Latin runs, so the view can dim the pending ones. */
+/**
+ * `preview` split into Burmese runs and pending runs, so the view can dim the pending ones. A pending run
+ * that is a whole consonant key (`k`, `ny`) waiting for its vowel shows that consonant's letter (က, ည),
+ * so the reader sees what the key typed; anything else stays Latin until the codec accepts it.
+ */
 export function pieces(buffer: string): Piece[] {
   return preview(buffer)
     .split(/([A-Za-z]+)/u)
     .filter((text) => text !== '')
-    .map((text) => ({ text, pending: /^[A-Za-z]+$/u.test(text) }));
+    .map((text) => {
+      if (!/^[A-Za-z]+$/u.test(text)) return { text, pending: false };
+      return { text: spec.consonants.explicit[text] ?? text, pending: true };
+    });
 }
 
 export type Step =
