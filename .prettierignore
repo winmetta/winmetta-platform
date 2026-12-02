@@ -13,3 +13,5 @@ apps/web/src/library/manifest.json
 apps/web/src/library/zawgyi-review.json
 # Pulumi rewrites this file in its own style (double quotes) on every `pulumi config set`.
 infra/pulumi/Pulumi.*.yaml
+# Vendored copy of winmetta/mlr: kept identical to the source (npm run mlr:sync).
+packages/mlr

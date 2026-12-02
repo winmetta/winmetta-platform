@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { file } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import {
   pageSchema,
   resourceSchema,
@@ -13,6 +13,14 @@ import { postsLoader } from './lib/posts/loader';
 // pages, resources and categories still load Phase 0 fixtures (not read by any page);
 // classes, teachers and retreats are the curated public content.
 export const collections = {
+  // The MLR guides vendored from winmetta/mlr (npm run mlr:sync): English in docs/, Burmese in docs/my/.
+  // The typing mini app shows them in its Help dialog (docs/typing-practice.md §3b).
+  mlrDocs: defineCollection({
+    loader: glob({
+      pattern: ['*.md', 'my/*.md'],
+      base: '../../packages/mlr/docs',
+    }),
+  }),
   pages: defineCollection({
     loader: file('src/fixtures/pages.json'),
     schema: pageSchema,

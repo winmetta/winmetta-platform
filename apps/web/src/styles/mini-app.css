@@ -534,7 +534,8 @@ textarea.mini-field {
   border-inline-start: 0;
 }
 
-.mini-choice[aria-pressed='true'] {
+.mini-choice[aria-pressed='true'],
+.mini-choice[aria-selected='true'] {
   /* Pressed in: sunk into the control, darker, with the shadow on the inside top. */
   background: var(--mini-selected);
   box-shadow:
@@ -549,9 +550,32 @@ textarea.mini-field {
 }
 
 @media (hover: hover) {
-  .mini-choice[aria-pressed='false']:hover {
+  .mini-choice[aria-pressed='false']:hover,
+  .mini-choice[aria-selected='false']:hover {
     background: color-mix(in srgb, var(--mini-selected) 45%, var(--mini-tile));
   }
+}
+
+/* A vertical list of choices (design guide: Choices): the same joined control as `.mini-choices`, stacked,
+   for one pick out of four to eight short named options that should all stay visible. Markup:
+   <div class="mini-choices mini-choices--list" role="group" aria-labelledby="…"><button class="mini-choice" aria-pressed>…</button>…</div> */
+.mini-choices--list {
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  width: 100%;
+}
+
+.mini-choices--list .mini-choice {
+  min-height: 40px;
+  padding-block: 6px;
+  border-inline-start: 0;
+  border-top: 1px solid var(--mini-control-line);
+  text-align: start;
+  white-space: normal;
+}
+
+.mini-choices--list .mini-choice:first-child {
+  border-top: 0;
 }
 
 /* The Pāḷi keys tray of the shared Burmese field (docs/myanmar-input.md §4): a disclosure with rows

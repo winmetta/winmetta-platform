@@ -1,0 +1,900 @@
+/* The MLR Burmese Typing mini app (docs/typing-practice.md §3). The page uses the shared `mini-*` classes
+   (docs/design-guide.md §9); these `tp-*` rules only draw what no shared class covers: the keys, the
+   chart cells and the two switches. Colours are the `--mini-*` variables, never hex values. */
+
+.tp {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.tp-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.tp-settings-box {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+  scroll-margin-block-end: 1rem;
+}
+
+.tp-settings-panel {
+  position: relative;
+  justify-self: stretch;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.tp-setting {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+  /* Keep the first section clear of the close button. */
+  max-width: 40rem;
+}
+
+.tp-setting .mini-label {
+  margin-bottom: 0;
+}
+
+.tp-setting .mini-help {
+  margin: 0;
+}
+
+.tp-panel-close {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--mini-quiet);
+  cursor: pointer;
+}
+
+.tp-panel-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.tp-panel-close:focus-visible {
+  outline: 3px solid var(--mini-accent);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .tp-panel-close:hover {
+    background: var(--mini-selected);
+    color: var(--mini-accent);
+  }
+}
+
+/* The panel opens above the button: the chevron points up while closed, down while open. */
+.tp-settings-toggle svg:last-child {
+  transform: rotate(180deg);
+}
+
+.tp-settings-toggle[aria-expanded='true'] svg:last-child {
+  transform: none;
+}
+
+.tp-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mini-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.tp-switch-track {
+  position: relative;
+  flex: none;
+  width: 2.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--mini-control-line);
+  border-radius: 999px;
+  background: var(--mini-tile);
+}
+
+.tp-switch-track::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--mini-quiet);
+  transition: transform 120ms;
+}
+
+.tp-switch[aria-checked='true'] .tp-switch-track {
+  border-color: var(--mini-accent);
+  background: var(--mini-selected);
+}
+
+.tp-switch[aria-checked='true'] .tp-switch-track::before {
+  background: var(--mini-accent);
+  transform: translateX(1rem);
+}
+
+[dir='rtl'] .tp-switch[aria-checked='true'] .tp-switch-track::before {
+  transform: translateX(-1rem);
+}
+
+.tp-switch:focus-visible {
+  outline: 3px solid var(--mini-accent);
+  outline-offset: 2px;
+}
+
+.tp-io {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .tp-io {
+    /* The details sit left of the typed text; on a narrow screen the typed text stays first. */
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  }
+
+  .tp-io > .tp-detail {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .tp-io > .tp-output {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.tp-text {
+  min-height: 2rem;
+  font-size: 1.5rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.tp-empty {
+  color: var(--mini-quiet);
+  font-size: 1rem;
+}
+
+.tp-pending {
+  color: var(--mini-quiet);
+  font-size: 1.25rem;
+}
+
+.tp-detail {
+  /* Reserve the room the details need, so showing them never moves the keys under a finger or pointer. */
+  min-height: 9rem;
+}
+
+.tp-practice {
+  /* Two panes: the lesson choice on the left, the item to type on the right. */
+  display: grid;
+  gap: 1rem 1.5rem;
+  align-items: start;
+}
+
+@media (min-width: 640px) {
+  .tp-practice {
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  }
+}
+
+.tp-lessons {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.tp-lessons .mini-choice {
+  /* A compact list: six rows take little height. */
+  min-height: 30px;
+  padding-block: 3px;
+}
+
+.tp-lessons .mini-label {
+  margin-bottom: 0;
+}
+
+@media (max-width: 639px) {
+  /* Stacked above the item: two columns keep the six lessons short. */
+  .tp-lessons .mini-choices--list {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tp-lessons .mini-choice:nth-child(even) {
+    border-inline-start: 1px solid var(--mini-control-line);
+  }
+
+  .tp-lessons .mini-choice:nth-child(2) {
+    border-top: 0;
+  }
+}
+
+.tp-detail-glyph {
+  font-size: 2rem;
+  line-height: 1.4;
+}
+
+.tp-detail-keys {
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.875rem;
+}
+
+.tp-code {
+  color: var(--mini-quiet);
+}
+
+.tp-target-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  /* Keeps its height when the prompt is hidden, so nothing below it moves. */
+  min-height: 1.5rem;
+}
+
+.tp-target-head .mini-help,
+.tp-prompt {
+  margin: 0;
+}
+
+.tp-target {
+  /* Reserve the room the item needs, so a new item never moves the keys below it. */
+  min-height: 9.5rem;
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.tp-target-glyph {
+  font-size: 3.5rem;
+  line-height: 1.4;
+}
+
+.tp-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.tp-progress .mini-help {
+  margin: 0;
+}
+
+.tp-keys {
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
+}
+
+/* Typed: filled in the accent colour. The next key: underlined. Still to type: quiet. */
+.tp-keys-done {
+  padding: 0 2px;
+  border-radius: 4px;
+  background: var(--mini-selected);
+  color: var(--mini-accent);
+  font-weight: 700;
+}
+
+.tp-keys-next {
+  border-block-end: 3px solid var(--mini-accent);
+  color: var(--mini-ink);
+  font-weight: 700;
+}
+
+.tp-keys-todo {
+  color: var(--mini-quiet);
+}
+
+.tp-group {
+  margin: 0 0 0.375rem;
+  color: var(--mini-quiet);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.tp-cell,
+.tp-key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--mini-control-line);
+  border-radius: 9px;
+  background: var(--mini-tile);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.75),
+    inset 0 -2px 0 rgb(0 0 0 / 0.08);
+  color: var(--mini-ink);
+  font: inherit;
+  /* Burmese letters shrink with the width, so the widest ones still fit a small key. */
+  font-size: clamp(0.8125rem, 3.4vw, 1.375rem);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tp-cell:focus-visible,
+.tp-key:focus-visible {
+  outline: 3px solid var(--mini-accent);
+  outline-offset: 2px;
+}
+
+.tp-cell:active,
+.tp-key:active {
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.25);
+}
+
+@media (hover: hover) {
+  .tp-cell:hover,
+  .tp-key:not(.tp-key--blank):hover {
+    background: color-mix(in srgb, var(--mini-selected) 45%, var(--mini-tile));
+  }
+}
+
+.tp-legend {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 4px;
+  color: var(--mini-quiet);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+
+.tp-board--nolegend .tp-legend {
+  display: none;
+}
+
+/* The Chart view: a list of sections on the start side (two columns on a phone), the section on the other. */
+.tp-ref {
+  display: grid;
+  gap: 1rem 1.5rem;
+  align-items: start;
+}
+
+@media (min-width: 640px) {
+  .tp-ref {
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  }
+}
+
+.tp-ref-nav {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.tp-ref-nav .mini-label {
+  margin-bottom: 0;
+}
+
+.tp-sections .mini-choice {
+  min-height: 30px;
+  padding-block: 3px;
+}
+
+@media (max-width: 639px) {
+  .tp-sections {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tp-sections .mini-choice:nth-child(even) {
+    border-inline-start: 1px solid var(--mini-control-line);
+  }
+
+  .tp-sections .mini-choice:nth-child(2) {
+    border-top: 0;
+  }
+
+  .tp-sections .mini-choice:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+.tp-ref-body {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.tp-ref-body .mini-help {
+  margin: 0;
+}
+
+.tp-ref-group {
+  display: grid;
+}
+
+.tp-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.75rem, 1fr));
+  gap: 0.375rem;
+}
+
+.tp-cells--wide {
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+}
+
+.tp-chart .tp-cell,
+.tp-list .tp-cell {
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 4px 2px;
+}
+
+.tp-cell-glyph {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.tp-cell-mlr {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--mini-quiet);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6875rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.tp-tones {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0.25rem;
+  table-layout: fixed;
+}
+
+.tp-tones th {
+  color: var(--mini-quiet);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.tp-tones thead th:first-child {
+  text-align: start;
+}
+
+.tp-tone-family {
+  font-family: var(--font-mono, monospace);
+  text-align: start !important;
+}
+
+.tp-tones td {
+  padding: 0;
+}
+
+.tp-tones .tp-cell {
+  width: 100%;
+}
+
+.tp-none {
+  display: block;
+  color: var(--mini-quiet);
+  text-align: center;
+}
+
+.tp-build {
+  display: grid;
+  gap: 1rem;
+}
+
+.tp-build-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem 0.75rem;
+  max-width: 28rem;
+}
+
+.tp-build-field {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.tp-build-field .mini-label {
+  margin-bottom: 0;
+}
+
+.tp-build-card {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--mini-control-line);
+  border-radius: 11px;
+  background: var(--mini-tile);
+  color: var(--mini-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tp-build-glyph {
+  font-size: 3rem;
+  line-height: 1.3;
+}
+
+.tp-build-mlr {
+  font-family: var(--font-mono, monospace);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.tp-board {
+  display: grid;
+  gap: 0.375rem;
+  /* A fixed width, so the keys keep their size whatever the Shift layer shows. */
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+/* A US keyboard: 23 half-key columns. Every key is two columns, so the rows stagger like the real thing:
+   QWERTY starts half a key in, the home row a key in, the bottom row starts with a one and a half key Shift. */
+.tp-row {
+  display: grid;
+  grid-template-columns: repeat(23, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.tp-row > .tp-key {
+  grid-column: span 2;
+  max-width: none;
+}
+
+.tp-row--1 > .tp-key:first-child {
+  grid-column: 2 / span 2;
+}
+
+.tp-row--2 > .tp-key:first-child {
+  grid-column: 3 / span 2;
+}
+
+.tp-row > .tp-key--wide {
+  grid-column: span 3;
+  font-size: 0.875rem;
+}
+
+.tp-row--bottom > .tp-key--space {
+  grid-column: 5 / span 13;
+  font-size: 0.875rem;
+}
+
+.tp-row--bottom > .tp-key--wide {
+  grid-column: 19 / span 5;
+}
+
+.tp-key[aria-pressed='true'] {
+  background: var(--mini-selected);
+  box-shadow: inset 0 3px 6px rgb(0 0 0 / 0.28);
+  color: var(--mini-accent);
+}
+
+.tp-key--blank {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tp-key--special {
+  /* The independent vowels (ဣ ဤ ဥ ဦ ဧ ဩ ဪ) are wide: a smaller size keeps ဪ inside its key. */
+  font-size: clamp(0.6875rem, 2.8vw, 1.125rem);
+}
+
+.tp-row--2 > .tp-key.tp-key--double:first-child {
+  /* ဪ (Shift + A) is one and a half keys wide: it takes the empty half-key gap before it, so the other keys stay put. */
+  grid-column: 2 / span 3;
+  font-size: clamp(0.8125rem, 3.4vw, 1.375rem);
+}
+
+.tp-key--alias {
+  border-style: dashed;
+  opacity: 0.6;
+}
+
+.tp-key--next {
+  border: 3px solid var(--mini-accent);
+  background: var(--mini-selected);
+}
+
+.tp-key:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 480px) {
+  .tp-row,
+  .tp-board {
+    gap: 0.25rem;
+  }
+  .tp-legend {
+    font-size: 0.625rem;
+    inset-inline-end: 2px;
+  }
+}
+
+/* The Help dialog (docs/typing-practice.md §3b): a centred dialog on a wide screen, the whole screen on a phone. */
+.tp-learn {
+  margin-block-start: -0.5rem;
+}
+
+.tp-ref-learn {
+  font-size: 0.875rem;
+}
+
+html:has(.help-dialog[open]) {
+  overflow: hidden;
+}
+
+.help-dialog {
+  width: min(46rem, calc(100vw - 2rem));
+  max-width: none;
+  height: min(46rem, calc(100dvh - 2rem));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--mini-line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--mini-ink);
+}
+
+.help-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.help-dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+@media (max-width: 639px) {
+  .help-dialog {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+.help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 0.5rem;
+}
+
+.help-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.help-tabs {
+  flex: none;
+  width: auto;
+  margin: 0 1rem 0.5rem;
+}
+
+.help-tabs .mini-choice {
+  padding-inline: 4px;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.help-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.5rem 1rem 1.5rem;
+  border-top: 1px solid var(--mini-line);
+  overscroll-behavior: contain;
+}
+
+/* The vendored guides are plain Markdown: give it a calm, readable page. */
+.help-doc {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.help-doc > h1 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+
+/* The "English | မြန်မာ" language line under the title: the app already shows the page's language. */
+.help-doc > h1 + p {
+  display: none;
+}
+
+.help-doc h2 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+.help-doc p,
+.help-doc ul,
+.help-doc ol,
+.help-doc pre,
+.help-doc blockquote {
+  margin: 0 0 0.75rem;
+}
+
+.help-doc ul,
+.help-doc ol {
+  padding-inline-start: 1.25rem;
+}
+
+.help-doc table {
+  display: block;
+  max-width: 100%;
+  margin: 0 0 1rem;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.help-doc th,
+.help-doc td {
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--mini-line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.help-doc th {
+  background: var(--mini-surface);
+}
+
+.help-doc code {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.9em;
+}
+
+.help-doc pre {
+  padding: 0.75rem;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--mini-surface);
+}
+
+.help-doc blockquote {
+  padding-inline-start: 0.875rem;
+  border-inline-start: 3px solid var(--mini-line);
+  color: var(--mini-quiet);
+}
+
+.help-doc a {
+  color: var(--mini-accent);
+}
+
+.help-foot {
+  margin: 1.5rem 0 0;
+  font-size: 0.875rem;
+}
+
+.help-try {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: 1.5rem;
+}
+
+.help-try h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.help-try-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.help-try-result dl {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+}
+
+.help-try-result dt {
+  color: var(--mini-quiet);
+  font-size: 0.8125rem;
+}
+
+.help-try-result dd {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.help-try-mlr {
+  font-family: var(--font-mono, monospace);
+  overflow-wrap: anywhere;
+}
+
+.help-try-same {
+  color: var(--mini-accent);
+  font-family: system-ui, sans-serif;
+  font-size: 0.875rem;
+}
+
+/* The list of a lesson's examples: the Chart's cells, with the reader's place marked. */
+.tp-list-body .mini-help {
+  margin: 0 0 0.75rem;
+}
+
+.tp-cell--done {
+  position: relative;
+  opacity: 0.6;
+}
+
+.tp-cell--done::after {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 4px;
+  color: var(--mini-accent);
+  font-size: 0.75rem;
+  content: '✓';
+}
+
+.tp-cell--next {
+  border: 3px solid var(--mini-accent);
+  background: var(--mini-selected);
+}
+
+/* The MLR logo before the MLR link in the page's first paragraph. */
+.tp-mlr-logo {
+  display: inline-block;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin-inline-end: 0.35rem;
+  vertical-align: middle;
+}
+
+/* The Sentences tab of the Help dialog: the MLR keys wrap instead of widening the table. */
+.help-sentences code {
+  overflow-wrap: anywhere;
+}
+
+.help-sentences td[lang='my'] {
+  font-size: 1.125rem;
+}
+
+/* The row under the space bar: the consonants written with two letters (and the capital ones on the Shift layer). */
+.tp-row--pairs-shift > .tp-key:first-child {
+  grid-column: 5 / span 2;
+}

@@ -48,6 +48,14 @@ export const miniApps: readonly MiniApp[] = [
     description: 'miniAppPaliDictionaryDescription',
     status: 'beta',
   },
+  {
+    id: 'mlr-burmese-typing',
+    slug: 'mlr-burmese-typing',
+    icon: 'mlr-burmese-typing',
+    name: 'miniAppTypingName',
+    description: 'miniAppTypingDescription',
+    status: 'beta',
+  },
 ];
 
 export const miniAppBySlug = (slug: string): MiniApp | undefined =>

@@ -33,6 +33,8 @@
     "book-search": "node apps/book-search/src/search-cli.ts",
     "posts:new": "node scripts/new-post.mjs",
     "posts:validate": "node scripts/validate-posts.mjs",
+    "mlr:sync": "node scripts/sync-mlr.mjs",
+    "mlr:check": "node scripts/sync-mlr.mjs --check",
     "feedback:build": "npm run build --prefix infra/feedback",
     "feedback:test": "npm test --prefix infra/feedback",
     "feedback:typecheck": "npm run typecheck --prefix infra/feedback",

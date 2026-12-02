@@ -1,0 +1,22 @@
+{
+  "name": "@winmetta/mlr",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Vendored copy of winmetta/mlr (Myanmar Lossless Romanization): codec, fuzzy IME and spec. Do not edit; run npm run mlr:sync.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "vitest": "^5.1.0"
+  }
+}
