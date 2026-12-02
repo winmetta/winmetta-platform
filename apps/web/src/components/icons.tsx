@@ -33,6 +33,13 @@ export const ShareIcon = () => (
     <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
   </Svg>
 );
+/** A link that opens another page or file. */
+export const ExternalLinkIcon = () => (
+  <Svg>
+    <path d="M13 5h6v6M19 5l-9 9" />
+    <path d="M19 14v5H5V5h5" />
+  </Svg>
+);
 export const CheckIcon = () => (
   <Svg>
     <path d="m5 12 5 5L20 7" />

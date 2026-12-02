@@ -19,6 +19,11 @@ export const sources: readonly SourceMeta[] = [
     title: 'Sample guide (index only)',
     licenseId: 'sample',
   },
+  {
+    sourceId: 'sutethana-thayokpya',
+    title: 'Sample reference book',
+    licenseId: 'sample',
+  },
 ];
 
 const text = (n: number) =>
@@ -71,7 +76,11 @@ export const words: readonly SampleWord[] = [
   { headword: 'ပါဠိ', headwordIast: 'pāḷi', entries: [a(8), c(9)] },
   { headword: 'ဗုဒ္ဓ', headwordIast: 'buddha', entries: [a(10), b(11)] },
   { headword: 'သင်္ဃ', headwordIast: 'saṅgha', entries: [a(12), b(13)] },
-  { headword: 'ဉာဏ', headwordIast: 'ñāṇa', entries: [b(14)] },
+  {
+    headword: 'ဉာဏ',
+    headwordIast: 'ñāṇa',
+    entries: [b(14, { sourceId: 'sutethana-thayokpya' })],
+  },
   { headword: 'ဥပါဒါန', headwordIast: 'upādāna', entries: [a(15)] },
   { headword: 'ကမ္မ', headwordIast: 'kamma', entries: [a(16), b(17), c(18)] },
   { headword: 'သီလ', headwordIast: 'sīla', entries: [a(19)] },
