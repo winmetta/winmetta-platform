@@ -50,8 +50,9 @@ describe('lessons', () => {
 
   it('covers all 33 consonants, each with its vowel letter', () => {
     const items = lessonById('consonants').items;
-    expect(items).toHaveLength(33);
+    expect(items).toHaveLength(99);
     expect(items[0]).toBe('ka');
+    expect(items.slice(33, 35)).toEqual(['ki', 'khi']);
     expect(target(items[1] ?? '')).toBe('ခ');
   });
 

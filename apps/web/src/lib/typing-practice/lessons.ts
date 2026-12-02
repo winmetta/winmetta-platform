@@ -20,11 +20,18 @@ export interface Lesson {
   items: readonly string[];
 }
 
-/** The 33 consonants in Unicode order (ka, kha, ga … ha, La). MLR v2: a consonant is typed with a vowel letter. */
-const consonantSyllables = (): string[] =>
+/** The 33 consonants in Unicode order (ka, kha, ga … ha, La), each typed with a vowel letter (MLR v2). */
+const consonantKeys = (): string[] =>
   Object.entries(spec.consonants.explicit)
     .sort(([, a], [, b]) => (a.codePointAt(0) ?? 0) - (b.codePointAt(0) ?? 0))
-    .map(([key]) => `${key}a`);
+    .map(([key]) => key);
+
+/** All 33 with `a`, then all 33 with `i`, then with `u`, so the first 33 stay as saved progress expects. */
+const consonantSyllables = (): string[] => [
+  ...consonantKeys().map((key) => `${key}a`),
+  ...consonantKeys().map((key) => `${key}i`),
+  ...consonantKeys().map((key) => `${key}u`),
+];
 
 export const lessons: readonly Lesson[] = [
   { id: 'consonants', items: consonantSyllables() },
