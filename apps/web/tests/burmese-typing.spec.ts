@@ -88,6 +88,7 @@ test('practice can show the keys to type, and remembers the choice', async ({
   await expect(page.locator('.tp-keys')).toContainText('ka');
   await page.keyboard.press('k');
   await expect(page.locator('.tp-keys-done')).toHaveText('k');
+  await expect(page.locator('.tp-keys-next')).toHaveText('a');
   await openSettings(page);
   await page.getByRole('switch', { name: /Show keys/ }).click();
   await expect(page.locator('.tp-keys')).toHaveCount(0);

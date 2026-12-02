@@ -287,10 +287,26 @@
 .tp-keys {
   margin: 0;
   font-family: var(--font-mono, monospace);
-  font-size: 1.125rem;
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
 }
 
+/* Typed: filled in the accent colour. The next key: underlined. Still to type: quiet. */
 .tp-keys-done {
+  padding: 0 2px;
+  border-radius: 4px;
+  background: var(--mini-selected);
+  color: var(--mini-accent);
+  font-weight: 700;
+}
+
+.tp-keys-next {
+  border-block-end: 3px solid var(--mini-accent);
+  color: var(--mini-ink);
+  font-weight: 700;
+}
+
+.tp-keys-todo {
   color: var(--mini-quiet);
 }
 

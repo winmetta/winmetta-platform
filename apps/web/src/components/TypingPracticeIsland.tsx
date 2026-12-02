@@ -473,11 +473,16 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
                 {target(item)}
               </div>
               {settings.keys && (
-                <p className="tp-keys">
-                  <span className="tp-keys-done">
+                <p className="tp-keys" aria-label={item}>
+                  <span className="tp-keys-done" aria-hidden="true">
                     {item.slice(0, typed.length)}
                   </span>
-                  <span>{item.slice(typed.length)}</span>
+                  <span className="tp-keys-next" aria-hidden="true">
+                    {item.charAt(typed.length)}
+                  </span>
+                  <span className="tp-keys-todo" aria-hidden="true">
+                    {item.slice(typed.length + 1)}
+                  </span>
                 </p>
               )}
               <ProgressRow
