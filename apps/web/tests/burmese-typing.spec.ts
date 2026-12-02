@@ -322,6 +322,23 @@ test('the intro title is the app name and its MLR link opens the Help', async ({
 test.describe('Help dialog', () => {
   const dialog = (page: Page) => page.getByRole('dialog', { name: 'Help' });
 
+  test('the Sentences tab shows Burmese beside the MLR keys that type it', async ({
+    page,
+  }) => {
+    await open(page);
+    await page.getByRole('link', { name: 'Sentences', exact: true }).click();
+    await expect(dialog(page)).toBeVisible();
+    await expect(page).toHaveURL(/#help=sentences$/);
+    await expect(page.getByRole('tab', { name: 'Sentences' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    const row = dialog(page).getByRole('row', { name: /Thank you/ });
+    await expect(row).toContainText('ကျေးဇူးတင်ပါတယ်။');
+    await expect(row.locator('code')).toHaveText('kye:zuu:tingpaatae|');
+    await expect(dialog(page).getByRole('row')).toHaveCount(9);
+  });
+
   test('opens on a topic, switches tabs and keeps the address in step', async ({
     page,
   }) => {

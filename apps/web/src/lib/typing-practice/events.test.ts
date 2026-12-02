@@ -35,6 +35,7 @@ const FIXED = new Set([
   ...sectionIds,
   'basics',
   'how',
+  'sentences',
   'compare',
   'glossary',
 ]);
@@ -77,6 +78,7 @@ describe('typing events', () => {
       listJump('words'),
       helpOpen('basics'),
       helpOpen('how'),
+      helpOpen('sentences'),
       helpOpen('compare'),
       helpOpen('glossary'),
       tab('keyboard'),

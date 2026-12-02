@@ -1,10 +1,11 @@
 ---
-// The Help dialog of MLR Burmese Typing (docs/typing-practice.md §3b): four tabs (Text basics, How MLR works,
-// MLR compared with other systems, Glossary) over the guides vendored from winmetta/mlr, so a reader never
-// leaves the app. Open it with a link to #help=<topic> (basics, how, compare, glossary). The script
+// The Help dialog of MLR Burmese Typing (docs/typing-practice.md §3b): five tabs over the guides vendored from winmetta/mlr (Text basics,
+// How MLR works, Compare, Glossary) and a Sentences tab the app builds from the codec, so a reader never
+// leaves the app. Open it with a link to #help=<topic> (basics, how, sentences, compare, glossary). The script
 // below keeps the address in step, so Back closes it and a topic can be shared.
 import { getEntry, render } from 'astro:content';
 import MlrRoundTrip from './MlrRoundTrip';
+import { sentenceRows } from '../lib/typing-practice/sentences';
 import { t, type MessageKey } from '../i18n/messages';
 import type { Locale } from '../i18n/locales';
 
@@ -17,11 +18,14 @@ const text = (key: MessageKey) => t(locale, key);
 const TOPICS = [
   { topic: 'basics', file: 'text-basics', label: text('typingHelpTabBasics') },
   { topic: 'how', file: 'how-it-works', label: text('typingHelpTabHow') },
+  { topic: 'sentences', file: null, label: text('typingHelpTabSentences') },
   { topic: 'compare', file: 'compare', label: text('typingHelpTabCompare') },
   { topic: 'glossary', file: 'glossary', label: text('typingHelpTabGlossary') },
 ];
 const guides = await Promise.all(
   TOPICS.map(async (entry) => {
+    // The Sentences tab is built by the app from the codec, not from a guide.
+    if (entry.file === null) return { ...entry, Content: null };
     const doc = await getEntry(
       'mlrDocs',
       locale === 'my' ? `my/${entry.file}` : entry.file,
@@ -31,6 +35,7 @@ const guides = await Promise.all(
     return { ...entry, Content };
   }),
 );
+const sentences = sentenceRows();
 const roundTrip = {
   title: text('typingHelpTryTitle'),
   input: text('typingHelpTryInput'),
@@ -85,7 +90,33 @@ const roundTrip = {
         hidden
         lang={locale}
       >
-        <Content />
+        {Content ? (
+          <Content />
+        ) : (
+          <>
+            <p>{text('typingSentencesIntro')}</p>
+            <table class="help-sentences">
+              <thead>
+                <tr>
+                  <th scope="col">{text('typingSentencesMeaning')}</th>
+                  <th scope="col">{text('typingSentencesBurmese')}</th>
+                  <th scope="col">{text('typingSentencesMlr')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sentences.map((row) => (
+                  <tr>
+                    <td lang="en">{row.en}</td>
+                    <td lang="my">{row.my}</td>
+                    <td>
+                      <code>{row.mlr}</code>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
         {topic === 'how' && <MlrRoundTrip client:visible labels={roundTrip} />}
       </div>
     ))}

@@ -884,3 +884,12 @@ html:has(.help-dialog[open]) {
   margin-inline-end: 0.35rem;
   vertical-align: middle;
 }
+
+/* The Sentences tab of the Help dialog: the MLR keys wrap instead of widening the table. */
+.help-sentences code {
+  overflow-wrap: anywhere;
+}
+
+.help-sentences td[lang='my'] {
+  font-size: 1.125rem;
+}

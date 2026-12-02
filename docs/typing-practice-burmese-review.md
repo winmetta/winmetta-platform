@@ -1,6 +1,6 @@
 # MLR Burmese Typing: Burmese text review
 
-This is a review package for a native Burmese reader. It collects every Burmese message of the MLR Burmese Typing mini app (`/my/mini-apps/mlr-burmese-typing/`) exactly as it is in `apps/web/src/i18n/messages/my.json` today, next to the English text. Nothing here has been rewritten; the Burmese is Unicode and is copied as is. The Help guides are longer and live in a separate repository; see section 7.
+This is a review package for a native Burmese reader. It collects every Burmese message of the MLR Burmese Typing mini app (`/my/mini-apps/burmese-typing/`) exactly as it is in `apps/web/src/i18n/messages/my.json` today, next to the English text. Nothing here has been rewritten; the Burmese is Unicode and is copied as is. The Help guides are longer and live in a separate repository; see section 7.
 
 ## What the app does
 
@@ -14,7 +14,7 @@ Fill in the **Review** column of each row with one of:
 - **change to ...**: write the Burmese you would use instead.
 - **unclear**: you cannot tell what the sentence is meant to say; add a note.
 
-Please check meaning, spelling, politeness level and whether a reader who knows little English would understand it. Everything here was written by an AI assistant and has never been checked by a Burmese speaker.
+Please check meaning, spelling, politeness level and whether a reader who knows little English would understand it. The English meanings of the eight example sentences in the Help dialog (section 6 note) and the Burmese sentences themselves are also new; please check the sentences (`apps/web/src/lib/typing-practice/sentences.ts`) as well. Everything here was written by an AI assistant and has never been checked by a Burmese speaker.
 
 ## How to read the tables
 
@@ -159,6 +159,11 @@ Please check meaning, spelling, politeness level and whether a reader who knows 
 | `typingHelpTabBasics` | Help tab 1 | Text basics | စာသားအခြေခံ | Translated |  |
 | `typingHelpTabHow` | Help tab 2 | How MLR works | MLR အလုပ်လုပ်ပုံ | Translated |  |
 | `typingHelpTabCompare` | Help tab 3 | Compare | နှိုင်းယှဉ်ချက် | Translated |  |
+| `typingHelpTabSentences` | Help tab (between How MLR works and Compare) | Sentences | ဝါကျများ | Translated |  |
+| `typingSentencesIntro` | Text above the sentences table | Common Burmese sentences in Unicode, with the MLR keys that type each one. | အသုံးများသော မြန်မာဝါကျများကို မြန်မာယူနီကုဒ်ဖြင့် ရေးထားပြီး တစ်ခုချင်းကို ရိုက်ရန် MLR ခလုတ်များနှင့် ယှဉ်၍ ပြထားသည်။ | Translated |  |
+| `typingSentencesMeaning` | Column heading of the sentences table | Meaning | အဓိပ္ပာယ် | Translated |  |
+| `typingSentencesBurmese` | Column heading | Burmese | မြန်မာ | Translated |  |
+| `typingSentencesMlr` | Column heading | MLR keys | MLR ခလုတ်များ | Translated |  |
 | `typingHelpTabGlossary` | Help tab 4 | Glossary | ဝေါဟာရစာရင်း | Translated |  |
 | `typingHelpGithub` | Link at the end of each Help tab (opens GitHub) | Read the full MLR specification on GitHub | MLR စံနှုန်းအပြည့်အစုံကို GitHub တွင် ဖတ်ရန် | Translated |  |
 | `typingHelpLearn` | Label before the Help links under the intro | Learn: | လေ့လာရန်- | Translated |  |
