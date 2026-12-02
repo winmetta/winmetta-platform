@@ -82,7 +82,9 @@ describe('key presses', () => {
     expect(pressFor('k')).toEqual({ id: 'k', shift: false });
     expect(pressFor('T')).toEqual({ id: 't', shift: true });
     expect(pressFor('f')).toEqual({ id: 'f', shift: false });
-    expect(pressFor('\\')).toBeNull();
+    // As on a US keyboard, the high tone is Shift + `;` and the separator is Shift + `\`.
+    expect(pressFor(':')).toEqual({ id: ';', shift: true });
+    expect(pressFor('|')).toEqual({ id: '\\', shift: true });
     expect(pressFor(' ')).toBeNull();
   });
 
@@ -91,7 +93,7 @@ describe('key presses', () => {
       { id: 'h', shift: true },
       { id: 't', shift: false },
     ]);
-    expect(pressesFor('kaa:').map((p) => p.id)).toEqual(['k', 'a', 'a', ':']);
+    expect(pressesFor('kaa:').map((p) => p.id)).toEqual(['k', 'a', 'a', ';']);
   });
 });
 

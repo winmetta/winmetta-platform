@@ -113,6 +113,8 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
   const [ready, setReady] = useState(false);
   const [view, setView] = useState<View>('keyboard');
   const [shift, setShift] = useState(false);
+  // The physical Shift key, held: the on-screen Shift follows it, and stays on while it is held.
+  const heldShift = useRef(false);
   const [free, setFree] = useState('');
   const [detail, setDetail] = useState<Detail | null>(null);
   const [marks, setMarks] = useState<Press[]>([]);
@@ -186,7 +188,7 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
     if (next === view) return;
     if (advance.current) clearTimeout(advance.current);
     setView(next);
-    setShift(false);
+    setShift(heldShift.current);
     setDetail(null);
     send(events.tab(next));
     if (next === 'practice') {
@@ -264,7 +266,7 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
       showDetail(ch, view === 'keyboard');
       if (view !== 'practice') {
         setMarks(pressesFor(f.mlr ?? ''));
-        setShift(false);
+        setShift(heldShift.current);
       }
       return;
     }
@@ -276,7 +278,7 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
     setFree((text) => (text.length < MAX_BUFFER ? text + ch : text));
     showDetail(ch, true);
     setMarks(/^[a-z]$/u.test(ch) ? followers(ch) : []);
-    setShift(false);
+    setShift(heldShift.current);
   };
 
   const backspace = () => {
@@ -317,8 +319,33 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
         pressRef.current(' ', 'physical');
       }
     };
+    const onShift = (down: boolean) => (event: KeyboardEvent) => {
+      if (event.key !== 'Shift') return;
+      if (
+        down &&
+        event.target instanceof HTMLElement &&
+        event.target.closest('select, input, textarea, [contenteditable]')
+      )
+        return;
+      heldShift.current = down;
+      setShift(down);
+    };
+    const shiftDown = onShift(true);
+    const shiftUp = onShift(false);
+    const release = () => {
+      heldShift.current = false;
+      setShift(false);
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', shiftDown);
+    window.addEventListener('keyup', shiftUp);
+    window.addEventListener('blur', release);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', shiftDown);
+      window.removeEventListener('keyup', shiftUp);
+      window.removeEventListener('blur', release);
+    };
   }, []);
 
   const toggle = (name: 'legend' | 'keys') => {
@@ -456,7 +483,7 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
           onPick={(cell) => {
             setDetail({ glyph: cell.glyph, keys: cell.mlr, partial: false });
             send(events.detail('chart'));
-            setShift(false);
+            setShift(heldShift.current);
             setMarks(pressesFor(cell.mlr));
           }}
         />
@@ -524,7 +551,7 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
         aria-label={labels.keyboardLabel}
       >
         {ROWS.map((row, r) => (
-          <div key={r} className="tp-row">
+          <div key={r} className={`tp-row tp-row--${r}`}>
             {r === 3 && (
               <button
                 type="button"
@@ -558,6 +585,8 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
                   className={
                     'tp-key' +
                     (f.kind === 'alias' ? ' tp-key--alias' : '') +
+                    (f.kind === 'special' ? ' tp-key--special' : '') +
+                    (ch === 'A' ? ' tp-key--double' : '') +
                     (next ? ' tp-key--next' : '')
                   }
                   lang="my"
@@ -578,7 +607,7 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
             })}
           </div>
         ))}
-        <div className="tp-row">
+        <div className="tp-row tp-row--bottom">
           <button
             type="button"
             className="tp-key tp-key--space"

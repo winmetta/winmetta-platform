@@ -124,17 +124,21 @@ export interface Key {
 const row = (chars: string): Key[] =>
   [...chars].map((c) => ({ id: c, base: c, shift: c.toUpperCase() }));
 
-/** A QWERTY layout. Keys that do nothing in MLR stay in place (blank), so fingers learn real positions. */
+/** A key whose Shift layer is the same character, such as a digit or `,`. */
+const plain = (chars: string): Key[] =>
+  [...chars].map((c) => ({ id: c, base: c, shift: c }));
+
+/**
+ * A US keyboard, as far as MLR uses it: the number row with `-`, QWERTY, the home row with `;`, and the
+ * bottom row with `,` and `.`. Two MLR keys sit where a US keyboard puts them: the high tone `:` is
+ * Shift + `;` and the separator `|` is Shift + `\`. Keys that do nothing in MLR stay in place (blank), so
+ * fingers learn real positions. The view staggers the rows like a US keyboard (docs/typing-practice.md §3).
+ */
 export const ROWS: readonly (readonly Key[])[] = [
-  row('1234567890'),
-  row('qwertyuiop'),
-  row('asdfghjkl'),
-  row('zxcvbnm'),
-  ['.', ':', '-', ',', '|'].map((c) => ({
-    id: c,
-    base: c,
-    shift: c,
-  })),
+  plain('1234567890-'),
+  [...row('qwertyuiop'), { id: '\\', base: '\\', shift: '|' }],
+  [...row('asdfghjkl'), { id: ';', base: ';', shift: ':' }],
+  [...row('zxcvbnm'), ...plain(',.')],
 ];
 
 export const keyChar = (key: Key, layer: Layer): string =>

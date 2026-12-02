@@ -192,6 +192,18 @@ test('the chart walks through each part of MLR', async ({ page }) => {
   await expect(page.locator('.tp-detail')).toContainText('Keys:');
 });
 
+test('the physical Shift key switches the on-screen layer while it is held', async ({
+  page,
+}) => {
+  await open(page);
+  const shift = page.getByRole('button', { name: 'Shift' });
+  await expect(shift).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.down('Shift');
+  await expect(shift).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.up('Shift');
+  await expect(shift).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('practice highlights the next key and refuses a wrong one', async ({
   page,
 }) => {
