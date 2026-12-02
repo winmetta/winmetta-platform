@@ -501,7 +501,8 @@ textarea.mini-field {
   border-inline-start: 0;
 }
 
-.mini-choice[aria-pressed='true'] {
+.mini-choice[aria-pressed='true'],
+.mini-choice[aria-selected='true'] {
   /* Pressed in: sunk into the control, darker, with the shadow on the inside top. */
   background: var(--mini-selected);
   box-shadow:
@@ -516,7 +517,8 @@ textarea.mini-field {
 }
 
 @media (hover: hover) {
-  .mini-choice[aria-pressed='false']:hover {
+  .mini-choice[aria-pressed='false']:hover,
+  .mini-choice[aria-selected='false']:hover {
     background: color-mix(in srgb, var(--mini-selected) 45%, var(--mini-tile));
   }
 }

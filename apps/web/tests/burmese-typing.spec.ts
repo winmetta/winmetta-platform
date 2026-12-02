@@ -259,12 +259,133 @@ test('the page works in Burmese and keeps its title bar', async ({ page }) => {
   );
 });
 
-test('the intro links MLR to its repository', async ({ page }) => {
+test('the intro title is the app name and its MLR link opens the Help', async ({
+  page,
+}) => {
   await open(page, '/en/mini-apps/burmese-typing/');
   await expect(page.locator('[data-mini-bar] h1')).toContainText(
     'MLR Burmese Typing',
   );
+  await page
+    .getByRole('link', { name: 'MLR (Myanmar Lossless Romanization)' })
+    .click();
+  await expect(page.getByRole('dialog', { name: 'Help' })).toBeVisible();
   await expect(
-    page.getByRole('link', { name: 'MLR (Myanmar Lossless Romanization)' }),
-  ).toHaveAttribute('href', 'https://github.com/winmetta/mlr');
+    page.getByRole('tab', { name: 'How MLR works' }),
+  ).toHaveAttribute('aria-selected', 'true');
+});
+
+test.describe('Help dialog', () => {
+  const dialog = (page: Page) => page.getByRole('dialog', { name: 'Help' });
+
+  test('opens on a topic, switches tabs and keeps the address in step', async ({
+    page,
+  }) => {
+    await open(page);
+    await page.getByRole('link', { name: 'Compare', exact: true }).click();
+    await expect(dialog(page)).toBeVisible();
+    await expect(page).toHaveURL(/#help=compare$/);
+    await expect(
+      dialog(page).getByRole('heading', {
+        name: 'MLR compared with other systems',
+      }),
+    ).toBeVisible();
+    await expect(
+      dialog(page).getByRole('cell', { name: 'MLCTS' }).first(),
+    ).toBeVisible();
+    await dialog(page).getByRole('tab', { name: 'Glossary' }).click();
+    await expect(page).toHaveURL(/#help=glossary$/);
+    await expect(dialog(page).getByRole('tabpanel')).toContainText(
+      'Organizations and short forms',
+    );
+    // Arrow keys move between tabs.
+    await dialog(page).getByRole('tab', { name: 'Glossary' }).focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(page).toHaveURL(/#help=compare$/);
+  });
+
+  test('closes with the button, Escape, Back and the backdrop', async ({
+    page,
+  }) => {
+    await open(page);
+    const link = page.getByRole('link', { name: 'Text basics' });
+    await link.click();
+    await expect(dialog(page)).toBeVisible();
+    await dialog(page).getByRole('button', { name: /Close/ }).click();
+    await expect(dialog(page)).toBeHidden();
+    await expect(page).toHaveURL(PATH);
+    await link.click();
+    await expect(dialog(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toBeHidden();
+    await expect(page).toHaveURL(PATH);
+    await link.click();
+    await expect(dialog(page)).toBeVisible();
+    await page.goBack();
+    await expect(dialog(page)).toBeHidden();
+    await expect(page).toHaveURL(PATH);
+  });
+
+  test('a link in one guide opens another guide', async ({ page }) => {
+    await open(page, `${PATH}#help=how`);
+    await expect(dialog(page)).toBeVisible();
+    await dialog(page)
+      .getByRole('link', { name: 'MLR compared with other systems' })
+      .click();
+    await expect(
+      dialog(page).getByRole('tab', { name: 'Compare' }),
+    ).toHaveAttribute('aria-selected', 'true');
+    await expect(page).toHaveURL(/#help=compare$/);
+  });
+
+  test('links into the repository open on GitHub in a new tab', async ({
+    page,
+  }) => {
+    await open(page, `${PATH}#help=how`);
+    await expect(
+      dialog(page).getByRole('link', { name: 'SPEC.md' }),
+    ).toHaveAttribute(
+      'href',
+      'https://github.com/winmetta/mlr/blob/main/spec/SPEC.md',
+    );
+  });
+
+  test('the round trip shows the MLR and the same Burmese back', async ({
+    page,
+  }) => {
+    await open(page, `${PATH}#help=how`);
+    // The example renders on the server first and hydrates when scrolled into view.
+    await dialog(page).locator('.help-try').scrollIntoViewIfNeeded();
+    await expect(
+      dialog(page).locator('astro-island:not([ssr])'),
+    ).toBeAttached();
+    const input = dialog(page).getByLabel('Type Burmese');
+    await expect(dialog(page).locator('.help-try-mlr')).toHaveText('dhamxma');
+    await expect(
+      dialog(page).getByText('✓ The same as what you typed'),
+    ).toBeVisible();
+    await dialog(page).getByRole('button', { name: 'ဏ', exact: true }).click();
+    await expect(input).toHaveValue('ဏ');
+    await expect(dialog(page).locator('.help-try-mlr')).toHaveText('Na');
+    await input.fill('ၵ');
+    await expect(
+      dialog(page).getByText(/cannot write one of these/),
+    ).toBeVisible();
+  });
+
+  test('works in Burmese', async ({ page }) => {
+    await open(page, '/my/mini-apps/burmese-typing/#help=compare');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(
+      page.getByRole('tab', { name: 'နှိုင်းယှဉ်ချက်' }),
+    ).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('dialog')).toContainText('MLCTS');
+  });
+
+  test('the Chart links to it', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Chart' }).click();
+    await page.getByRole('link', { name: 'How does MLR work?' }).click();
+    await expect(dialog(page)).toBeVisible();
+  });
 });

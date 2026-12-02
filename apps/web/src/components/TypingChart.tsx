@@ -278,6 +278,9 @@ export default function TypingChart({
               </button>
             ))}
           </div>
+          <a className="tp-ref-learn" href="#help=how">
+            {labels.learn}
+          </a>
         </div>
         <div className="tp-ref-body">
           <p className="mini-help">{labels[`intro-${section}`]}</p>

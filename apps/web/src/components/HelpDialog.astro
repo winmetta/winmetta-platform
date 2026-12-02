@@ -1,0 +1,271 @@
+---
+// The Help dialog of MLR Burmese Typing (docs/typing-practice.md §3b): four tabs (Text basics, How MLR works,
+// MLR compared with other systems, Glossary) over the guides vendored from winmetta/mlr, so a reader never
+// leaves the app. Open it with a link to #help=<topic> (basics, how, compare, glossary). The script
+// below keeps the address in step, so Back closes it and a topic can be shared.
+import { getEntry, render } from 'astro:content';
+import MlrRoundTrip from './MlrRoundTrip';
+import { t, type MessageKey } from '../i18n/messages';
+import type { Locale } from '../i18n/locales';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const text = (key: MessageKey) => t(locale, key);
+
+const TOPICS = [
+  { topic: 'basics', file: 'text-basics', label: text('typingHelpTabBasics') },
+  { topic: 'how', file: 'how-it-works', label: text('typingHelpTabHow') },
+  { topic: 'compare', file: 'compare', label: text('typingHelpTabCompare') },
+  { topic: 'glossary', file: 'glossary', label: text('typingHelpTabGlossary') },
+];
+const guides = await Promise.all(
+  TOPICS.map(async (entry) => {
+    const doc = await getEntry(
+      'mlrDocs',
+      locale === 'my' ? `my/${entry.file}` : entry.file,
+    );
+    if (!doc) throw new Error(`Missing MLR guide ${entry.file} (${locale})`);
+    const { Content } = await render(doc);
+    return { ...entry, Content };
+  }),
+);
+const roundTrip = {
+  title: text('typingHelpTryTitle'),
+  input: text('typingHelpTryInput'),
+  mlr: text('typingHelpTryMlr'),
+  back: text('typingHelpTryBack'),
+  same: text('typingHelpTrySame'),
+  cannot: text('typingHelpTryCannot'),
+  examples: text('typingHelpTryExamples'),
+};
+---
+
+<dialog id="mlr-help" class="help-dialog" aria-labelledby="mlr-help-title">
+  <div class="help-head">
+    <h2 id="mlr-help-title">{text('typingHelpTitle')}</h2>
+    <button
+      type="button"
+      class="mini-button mini-button--small"
+      data-help-close
+      aria-label={text('typingHelpClose')}
+    >
+      ✕ {text('typingHelpClose')}
+    </button>
+  </div>
+  <div
+    class="mini-choices help-tabs"
+    role="tablist"
+    aria-label={text('typingHelpTabs')}
+  >
+    {guides.map(({ topic, label }) => (
+      <button
+        type="button"
+        class="mini-choice"
+        role="tab"
+        id={`help-tab-${topic}`}
+        aria-controls={`help-panel-${topic}`}
+        aria-selected="false"
+        tabindex="-1"
+        data-topic={topic}
+      >
+        {label}
+      </button>
+    ))}
+  </div>
+  <div class="help-body">
+    {guides.map(({ topic, Content }) => (
+      <div
+        class="help-doc"
+        role="tabpanel"
+        id={`help-panel-${topic}`}
+        aria-labelledby={`help-tab-${topic}`}
+        data-topic={topic}
+        hidden
+        lang={locale}
+      >
+        <Content />
+        {topic === 'how' && <MlrRoundTrip client:visible labels={roundTrip} />}
+      </div>
+    ))}
+    <p class="help-foot">
+      <a href="https://github.com/winmetta/mlr" target="_blank" rel="noopener">
+        {text('typingHelpGithub')}
+      </a>
+    </p>
+  </div>
+</dialog>
+
+<script>
+  import { track } from '../lib/analytics';
+  import { helpOpen } from '../lib/typing-practice/events';
+
+  const dialog = document.querySelector<HTMLDialogElement>('#mlr-help');
+  if (dialog) {
+    const tabs = [
+      ...dialog.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+    ];
+    const panels = [
+      ...dialog.querySelectorAll<HTMLElement>('[role="tabpanel"]'),
+    ];
+    const body = dialog.querySelector<HTMLElement>('.help-body');
+    const topics = tabs.map((tab) => tab.dataset.topic ?? '');
+    // Opened by following a link (a history entry was added), so closing goes back rather than adding one.
+    let pushed = false;
+    let shown: string | null = null;
+
+    // The guides link to each other and to the repository relatively (`glossary.md#x`, `../spec/SPEC.md`):
+    // a link to another guide switches tab, one into the repository opens on GitHub, an anchor scrolls in the dialog.
+    const REPO = 'https://github.com/winmetta/mlr/blob/main/';
+    const GUIDES: Record<string, string> = {
+      'text-basics': 'basics',
+      'how-it-works': 'how',
+      compare: 'compare',
+      glossary: 'glossary',
+    };
+    for (const link of dialog.querySelectorAll<HTMLAnchorElement>(
+      '.help-doc a[href]',
+    )) {
+      const href = link.getAttribute('href') ?? '';
+      const guide =
+        /^(?:\.\.\/)?(text-basics|how-it-works|compare|glossary)\.md(?:#(.*))?$/.exec(
+          href,
+        );
+      if (guide) {
+        const topic = GUIDES[guide[1] ?? ''] ?? 'how';
+        link.setAttribute('href', `#help=${topic}`);
+        link.dataset.helpTopic = topic;
+        if (guide[2]) link.dataset.helpAnchor = guide[2];
+      } else if (href.startsWith('#')) {
+        link.dataset.helpAnchor = href.slice(1);
+      } else {
+        // `../spec/SPEC.md` and `../../spec/SPEC.md` both mean spec/SPEC.md in the repository.
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(href))
+          link.setAttribute('href', REPO + href.replace(/^(\.\.\/)+/, ''));
+        link.target = '_blank';
+        link.rel = 'noopener';
+      }
+    }
+
+    const topicOf = (hash: string): string | null => {
+      const topic = /^#help=([a-z]+)$/.exec(hash)?.[1];
+      return topic && topics.includes(topic) ? topic : null;
+    };
+
+    const scrollToAnchor = (panel: HTMLElement | undefined, id?: string) => {
+      const target = id
+        ? panel?.querySelector<HTMLElement>(`[id="${CSS.escape(id)}"]`)
+        : null;
+      if (target) target.scrollIntoView();
+      else if (body) body.scrollTop = 0;
+    };
+
+    const select = (topic: string, anchor?: string) => {
+      for (const tab of tabs) {
+        const on = tab.dataset.topic === topic;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+      }
+      for (const panel of panels) panel.hidden = panel.dataset.topic !== topic;
+      scrollToAnchor(
+        panels.find((p) => p.dataset.topic === topic),
+        anchor,
+      );
+      if (shown !== topic) {
+        shown = topic;
+        const event = helpOpen(topic);
+        track(event.name, event.data);
+      }
+    };
+
+    const open = (topic: string) => {
+      if (!dialog.open) dialog.showModal();
+      select(topic);
+    };
+
+    const switchTo = (topic: string, anchor?: string) => {
+      select(topic, anchor);
+      history.replaceState(null, '', `#help=${topic}`);
+    };
+
+    const sync = () => {
+      const topic = topicOf(location.hash);
+      if (topic) {
+        if (!dialog.open) pushed = true;
+        open(topic);
+      } else if (dialog.open) dialog.close();
+    };
+
+    window.addEventListener('hashchange', sync);
+    if (topicOf(location.hash)) {
+      open(topicOf(location.hash) ?? 'how');
+    }
+
+    dialog.addEventListener('close', () => {
+      shown = null;
+      if (topicOf(location.hash)) {
+        if (pushed) history.back();
+        else
+          history.replaceState(null, '', location.pathname + location.search);
+      }
+      pushed = false;
+    });
+
+    dialog.addEventListener('click', (event) => {
+      const target = event.target;
+      if (
+        target === dialog ||
+        (target as HTMLElement).closest('[data-help-close]')
+      ) {
+        dialog.close();
+        return;
+      }
+      const tab = (target as HTMLElement).closest<HTMLButtonElement>(
+        '[role="tab"]',
+      );
+      if (tab?.dataset.topic) {
+        switchTo(tab.dataset.topic);
+        return;
+      }
+      const link = (target as HTMLElement).closest<HTMLAnchorElement>(
+        'a[data-help-anchor], a[data-help-topic]',
+      );
+      if (link) {
+        event.preventDefault();
+        const topic = link.dataset.helpTopic ?? shown ?? 'how';
+        if (link.dataset.helpTopic) switchTo(topic, link.dataset.helpAnchor);
+        else
+          scrollToAnchor(
+            panels.find((p) => !p.hidden),
+            link.dataset.helpAnchor,
+          );
+      }
+    });
+
+    dialog.addEventListener('keydown', (event) => {
+      const tab = (event.target as HTMLElement).closest<HTMLButtonElement>(
+        '[role="tab"]',
+      );
+      if (!tab) return;
+      const at = tabs.indexOf(tab);
+      const next =
+        event.key === 'ArrowRight'
+          ? at + 1
+          : event.key === 'ArrowLeft'
+            ? at - 1
+            : event.key === 'Home'
+              ? 0
+              : event.key === 'End'
+                ? tabs.length - 1
+                : null;
+      if (next === null) return;
+      event.preventDefault();
+      const target = tabs[(next + tabs.length) % tabs.length];
+      if (target?.dataset.topic) {
+        switchTo(target.dataset.topic);
+        target.focus();
+      }
+    });
+  }
+</script>

@@ -46,6 +46,15 @@ The Chart view is a list of nine sections beside (on a narrow screen, above) the
 
 All of it is computed from the vendored `packages/mlr` spec and checked with the codec (`reference.ts`, `reference.test.ts`); the curated stack, mark, letter and word lists are spellings from the spec's test vectors. Only spellings that can be typed on the layout appear, so IME-only keys such as `hY` and `Yin:` are left out. Some combinations are not offered: the builder shows a note when the codec refuses one (`h` + `wut` reads as `hw` + `ut`).
 
+## 3b. Help
+
+A Help dialog explains MLR without leaving the app. It has four tabs, over four guides that live in `winmetta/mlr` and are vendored into `packages/mlr/docs/` by `npm run mlr:sync` (English in `docs/`, Burmese in `docs/my/`; `mlr:check` covers them like the code): **Text basics** (`text-basics.md`), **How MLR works** (`how-it-works.md`, with a live round-trip "Try it" built on the codec: `MlrRoundTrip.tsx`), **Compare** (`compare.md`: MLR against MLCTS, ALA-LC, Burglish and Google Input, Zawgyi, Win Innwa and Myanmar Unicode) and **Glossary** (`glossary.md`). Edit the guides in `winmetta/mlr`, never in the copy, and keep them self-contained (relative links only, no mention of the app).
+
+- **Build:** `content.config.ts` has an `mlrDocs` collection over the vendored folder. `HelpDialog.astro` renders every guide at build time into a native `<dialog>`, so there is no extra request and the text is in the page. Its script rewrites the guides' relative links: a link to another guide switches tab, a link into the repository opens on GitHub in a new tab, an anchor scrolls inside the dialog, and it hides the guides' `English | မြန်မာ` language line.
+- **Opening:** any link to `#help=basics`, `#help=how`, `#help=compare` or `#help=glossary`. The intro's "MLR (Myanmar Lossless Romanization)" link opens How MLR works; a "Learn:" line under the intro links to all four, and the Chart has a "How does MLR work?" link. The address follows the open tab (`replaceState`), so Back closes the dialog and a topic can be shared.
+- **Behaviour:** centred on a wide screen, the whole screen on a phone; Esc, the Close button, the backdrop and Back close it; the page behind does not scroll; the tabs are a real tablist with arrow keys. The Try it box hydrates when scrolled into view and shows its starting example without JavaScript.
+- **Analytics:** `typing_help_open` with the topic each time a tab is shown (`docs/analytics.md`).
+
 ## 4. Typing engine
 
 `lib/typing-practice/engine.ts`: the reader types MLR keys into a buffer, and the shown text is `decode(buffer)`. What the codec refuses (a consonant still waiting for its vowel, a key with nothing to attach to) stays Latin and dimmed, one key at a time, and the rest is shown as Burmese. In practice, `step` accepts only the next key of the target, so the buffer is always on the way to it.

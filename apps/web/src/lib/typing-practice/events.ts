@@ -40,6 +40,12 @@ export const chartSection = (section: SectionId): TypingEvent => ({
   data: { section },
 });
 
+/** A Help topic was shown (docs/typing-practice.md §3b). */
+export const helpOpen = (topic: string): TypingEvent => ({
+  name: 'typing_help_open',
+  data: { topic },
+});
+
 export const lessonStart = (lesson: LessonId): TypingEvent => ({
   name: 'typing_lesson_start',
   data: { lesson },

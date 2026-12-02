@@ -5,6 +5,7 @@ import {
   clear,
   detail,
   firstKey,
+  helpOpen,
   itemDone,
   lessonDone,
   lessonReset,
@@ -30,6 +31,10 @@ const FIXED = new Set([
   '3+',
   ...lessonIds,
   ...sectionIds,
+  'basics',
+  'how',
+  'compare',
+  'glossary',
 ]);
 
 describe('typing events', () => {
@@ -66,6 +71,10 @@ describe('typing events', () => {
 
   it('carries only values from a fixed list', () => {
     const all = [
+      helpOpen('basics'),
+      helpOpen('how'),
+      helpOpen('compare'),
+      helpOpen('glossary'),
       tab('keyboard'),
       tab('chart'),
       tab('practice'),

@@ -35,6 +35,11 @@ export const FILES = [
   ['spec/test-vectors.json', 'spec/test-vectors.json'],
   ['packages/ts/tests/mlr.test.ts', 'tests/mlr.test.ts'],
   ['LICENSE', 'LICENSE'],
+  // The guides the mini app shows in its Help dialog, in English and Burmese.
+  ...['text-basics', 'how-it-works', 'compare', 'glossary'].flatMap((name) => [
+    [`docs/${name}.md`, `docs/${name}.md`],
+    [`docs/my/${name}.md`, `docs/my/${name}.md`],
+  ]),
 ];
 
 // Declarations generated from the copy (`npm run mlr:sync`). The web app type-checks with stricter options
