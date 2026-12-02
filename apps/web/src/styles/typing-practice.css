@@ -424,7 +424,8 @@
   grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
 }
 
-.tp-chart .tp-cell {
+.tp-chart .tp-cell,
+.tp-list .tp-cell {
   grid-template-rows: auto auto;
   align-content: center;
   gap: 2px;
@@ -833,4 +834,28 @@ html:has(.help-dialog[open]) {
   color: var(--mini-accent);
   font-family: system-ui, sans-serif;
   font-size: 0.875rem;
+}
+
+/* The list of a lesson's examples: the Chart's cells, with the reader's place marked. */
+.tp-list-body .mini-help {
+  margin: 0 0 0.75rem;
+}
+
+.tp-cell--done {
+  position: relative;
+  opacity: 0.6;
+}
+
+.tp-cell--done::after {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 4px;
+  color: var(--mini-accent);
+  font-size: 0.75rem;
+  content: '✓';
+}
+
+.tp-cell--next {
+  border: 3px solid var(--mini-accent);
+  background: var(--mini-selected);
 }

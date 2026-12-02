@@ -220,6 +220,36 @@ test('practice highlights the next key and refuses a wrong one', async ({
   });
 });
 
+test('the list of examples shows the lesson and starts practice from a chosen one', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Practice' }).click();
+  await page.keyboard.type('ka');
+  await expect(page.getByText('Got it')).toBeVisible();
+  await expect(page.locator('.tp-target-glyph')).toHaveText('ခ', {
+    timeout: 3000,
+  });
+  await page.getByRole('button', { name: 'All examples' }).click();
+  const list = page.getByRole('dialog', { name: /Consonants: 99 examples/ });
+  await expect(list).toBeVisible();
+  await expect(list.locator('.tp-cell')).toHaveCount(99);
+  await expect(list.locator('.tp-cell--done')).toHaveCount(1);
+  await expect(list.locator('.tp-cell--next')).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  await list.getByRole('button', { name: /^ဂ \(ga\)$/ }).click();
+  await expect(list).toBeHidden();
+  await expect(page.locator('.tp-target-glyph')).toHaveText('ဂ');
+  await expect(page.getByText('2 of 99')).toBeVisible();
+  // Esc closes it without moving.
+  await page.getByRole('button', { name: 'All examples' }).click();
+  await page.keyboard.press('Escape');
+  await expect(list).toBeHidden();
+  await expect(page.locator('.tp-target-glyph')).toHaveText('ဂ');
+});
+
 test('counts what is used without sending what is typed', async ({ page }) => {
   await page.addInitScript(() => {
     const sent: { name: string; data: unknown }[] = [];

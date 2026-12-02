@@ -34,6 +34,7 @@ import {
   type Settings,
 } from '../lib/typing-practice/settings';
 import { ChevronDownIcon, CloseIcon, RetryIcon, SettingsIcon } from './icons';
+import PracticeList, { type ListLabels } from './PracticeList';
 import TypingChart, { type RefLabels } from './TypingChart';
 import '../styles/mini-app.css';
 import '../styles/typing-practice.css';
@@ -81,6 +82,7 @@ export interface Labels {
   lessonDone: string;
   practiceAgain: string;
   startOver: string;
+  list: ListLabels;
 }
 
 type View = 'keyboard' | 'chart' | 'practice';
@@ -122,6 +124,7 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
   const [progress, setProgress] = useState<Progress>(() => loadProgress());
   const [lesson, setLesson] = useState<LessonId>(() => loadProgress().lesson);
   const [index, setIndex] = useState(0);
+  const [listOpen, setListOpen] = useState(false);
   const [typed, setTyped] = useState('');
   const [message, setMessage] = useState<'idle' | 'got' | 'finished'>('idle');
   const [wrong, setWrong] = useState<string | null>(null);
@@ -132,6 +135,8 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
   const items = lessonById(lesson).items;
   const item = items[index] ?? '';
   const finished = message === 'finished';
+  /** Items done: all of them on the finished screen, and the one just typed during "Got it". */
+  const done = doneCount(finished, items.length, index, message === 'got');
   const buffer = view === 'practice' ? typed : free;
 
   const beginItem = useCallback((id: LessonId, at: number) => {
@@ -182,6 +187,20 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
     remember(lesson, 0);
     send(events.lessonReset(lesson));
     beginItem(lesson, 0);
+  };
+
+  const openList = () => {
+    setListOpen(true);
+    send(events.listOpen(lesson));
+  };
+
+  /** Practise from a chosen example: the ones before it count as done. */
+  const jumpTo = (at: number) => {
+    if (advance.current) clearTimeout(advance.current);
+    setListOpen(false);
+    remember(lesson, at);
+    send(events.listJump(lesson));
+    beginItem(lesson, at);
   };
 
   const chooseView = (next: View) => {
@@ -430,6 +449,13 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
                 <RetryIcon />
                 <span>{labels.practiceAgain}</span>
               </button>
+              <button
+                type="button"
+                className="mini-button mini-button--small"
+                onClick={openList}
+              >
+                {labels.list.open}
+              </button>
             </div>
           ) : (
             <div className="tp-target">
@@ -454,25 +480,30 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
                   <span>{item.slice(typed.length)}</span>
                 </p>
               )}
-              <div className="tp-progress">
-                <p className="mini-help mini-help--small">
-                  {format(labels.progress, {
-                    done: index + (message === 'got' ? 1 : 0),
-                    total: items.length,
-                  })}
-                </p>
-                <button
-                  type="button"
-                  className="mini-button mini-button--small"
-                  onClick={startOver}
-                  disabled={index === 0 && typed === '' && message === 'idle'}
-                >
-                  <RetryIcon />
-                  <span>{labels.startOver}</span>
-                </button>
-              </div>
+              <ProgressRow
+                labels={labels}
+                done={done}
+                total={items.length}
+                onList={openList}
+                onStartOver={startOver}
+                startOverDisabled={atStart(index, typed, message)}
+              />
             </div>
           )}
+          <PracticeList
+            open={listOpen}
+            labels={labels.list}
+            title={format(labels.list.title, {
+              lesson: labels.lessons[lesson],
+              total: items.length,
+            })}
+            items={items}
+            index={
+              finished ? items.length : index + (message === 'got' ? 1 : 0)
+            }
+            onPick={jumpTo}
+            onClose={() => setListOpen(false)}
+          />
         </section>
       )}
 
@@ -628,6 +659,58 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
       </div>
 
       <SettingsBox labels={labels} settings={settings} toggle={toggle} />
+    </div>
+  );
+}
+
+/** Nothing typed yet in the first item, so there is nothing to start over. */
+const atStart = (index: number, typed: string, message: string): boolean =>
+  index === 0 && typed === '' && message === 'idle';
+
+const doneCount = (
+  finished: boolean,
+  total: number,
+  index: number,
+  got: boolean,
+): number => (finished ? total : index + (got ? 1 : 0));
+
+/** Progress, the list of examples and Start over, under the item to type. */
+function ProgressRow({
+  labels,
+  done,
+  total,
+  onList,
+  onStartOver,
+  startOverDisabled,
+}: {
+  labels: Labels;
+  done: number;
+  total: number;
+  onList: () => void;
+  onStartOver: () => void;
+  startOverDisabled: boolean;
+}) {
+  return (
+    <div className="tp-progress">
+      <p className="mini-help mini-help--small">
+        {format(labels.progress, { done, total })}
+      </p>
+      <button
+        type="button"
+        className="mini-button mini-button--small"
+        onClick={onList}
+      >
+        {labels.list.open}
+      </button>
+      <button
+        type="button"
+        className="mini-button mini-button--small"
+        onClick={onStartOver}
+        disabled={startOverDisabled}
+      >
+        <RetryIcon />
+        <span>{labels.startOver}</span>
+      </button>
     </div>
   );
 }

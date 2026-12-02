@@ -6,6 +6,8 @@ import {
   detail,
   firstKey,
   helpOpen,
+  listJump,
+  listOpen,
   itemDone,
   lessonDone,
   lessonReset,
@@ -71,6 +73,8 @@ describe('typing events', () => {
 
   it('carries only values from a fixed list', () => {
     const all = [
+      listOpen('tones'),
+      listJump('words'),
       helpOpen('basics'),
       helpOpen('how'),
       helpOpen('compare'),

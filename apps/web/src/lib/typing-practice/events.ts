@@ -46,6 +46,17 @@ export const helpOpen = (topic: string): TypingEvent => ({
   data: { topic },
 });
 
+/** The reader opened the list of a lesson's examples, or picked one to practise from (docs/typing-practice.md §5). */
+export const listOpen = (lesson: LessonId): TypingEvent => ({
+  name: 'typing_list_open',
+  data: { lesson },
+});
+
+export const listJump = (lesson: LessonId): TypingEvent => ({
+  name: 'typing_list_jump',
+  data: { lesson },
+});
+
 export const lessonStart = (lesson: LessonId): TypingEvent => ({
   name: 'typing_lesson_start',
   data: { lesson },
