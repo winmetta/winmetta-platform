@@ -21,8 +21,8 @@ describe('lessons', () => {
       }
   });
 
-  it('takes the stacking items from the spec test vectors', () => {
-    for (const mlr of lessonById('stacking').items)
+  it('starts the stacking lesson with the spec test vectors', () => {
+    for (const mlr of lessonById('stacking').items.slice(0, 9))
       expect(vectorMlr.has(mlr), mlr).toBe(true);
   });
 
