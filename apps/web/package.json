@@ -13,17 +13,17 @@
     "test:smoke": "playwright test"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.4",
-    "@astrojs/sitemap": "^3.7.4",
+    "@astrojs/react": "^7.1.9",
+    "@astrojs/sitemap": "^3.7.7",
     "@fontsource/noto-sans-myanmar": "^5.2.8",
     "@radix-ui/react-slot": "^1.5.0",
-    "@tailwindcss/vite": "^4.3.4",
+    "@tailwindcss/vite": "^4.3.5",
     "@winmetta/mlr": "*",
     "@winmetta/myanmar-convert": "*",
     "@winmetta/myanmar-input": "*",
     "@winmetta/pali-text": "https://github.com/winmetta/pali-myanmar-dictionaries/releases/download/v0.2.1/winmetta-pali-text-0.1.0.tgz",
     "@winmetta/search-text": "*",
-    "astro": "^7.4.7",
+    "astro": "^7.4.14",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "luxon": "^3.7.2",
@@ -31,17 +31,17 @@
     "opencc-js": "^1.4.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwind-merge": "^3.5.0",
+    "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@playwright/test": "^1.65.0",
+    "@playwright/test": "^1.65.2",
     "@types/luxon": "^3.7.1",
-    "@types/node": "^24.19.2",
-    "@types/react": "^19.2.0",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.0",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }
