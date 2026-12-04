@@ -21,7 +21,7 @@
     "@winmetta/mlr": "*",
     "@winmetta/myanmar-convert": "*",
     "@winmetta/myanmar-input": "*",
-    "@winmetta/pali-text": "https://github.com/winmetta/pali-myanmar-dictionaries/releases/download/v0.2.0/winmetta-pali-text-0.1.0.tgz",
+    "@winmetta/pali-text": "https://github.com/winmetta/pali-myanmar-dictionaries/releases/download/v0.2.1/winmetta-pali-text-0.1.0.tgz",
     "@winmetta/search-text": "*",
     "astro": "^7.4.7",
     "class-variance-authority": "^0.7.1",
