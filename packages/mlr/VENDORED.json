@@ -1,14 +1,15 @@
 {
   "source": "https://github.com/winmetta/mlr",
-  "commit": "f48aacacd6b6e347da2bcdf9a4ac88363d0d8d28",
+  "commit": "f1be8b382a629988caadd747c2a36541223573ed",
   "files": {
-    "src/index.ts": "32c02613e0ae6eea14fa7758342026e1223d21cbe204e4ab277f010934e2aeb7",
+    "src/index.ts": "a59b4c7dbde8dd28951ca8f1eb90b8fa0f709e53a9e6a9c2746716a262d71bdd",
     "src/codec.ts": "1106fb42507231ee9d0f220eb0317e431074f781c894ef94eaf4aded8efb8a80",
     "src/spec.ts": "2a032331900e54a208d68f1330b70dc1cec87fac6bfc2eaffc128925d1cddfec",
     "src/ime.ts": "2afeca8af884a111379ba7c1250651429b32c101ed57ab365280ae42dbe8f60b",
-    "src/mlr-spec.json": "d49d47419a8cce0d32a41022083063564cf4a377bc3811ab7d2910e8d79914ff",
-    "spec/test-vectors.json": "5337ad7e8112fe41e928485478cdae87d17a9bf1d9df6c5364616edea910409f",
-    "tests/mlr.test.ts": "d773ed798c2c1a89505eb3b094364b9cfef3f66e5b606b33cf0165e208b5f0dd",
+    "src/validate.ts": "38c2f0b1b50e5f35ee088632a18b86dce7dea3a24bd7055ed08808988d5a01f6",
+    "src/mlr-spec.json": "43c8e34a987c29659a8aa8f82d36c1165148d94ab668612e659bf497b3206383",
+    "spec/test-vectors.json": "8858aeb45ea522ff98beac5e443a5e404baa86f37a526d05f3b08b9d4d262f1f",
+    "tests/mlr.test.ts": "fa555f35e45797cfd496711c9fbbc51010e16909aa4b4a2058a8b1e2fd562677",
     "LICENSE": "e820e5f44dabd328b1948238d87babc4c6791cb67ab847294c47a402bb622d9f",
     "docs/logo.svg": "f9afd71e018ddaa4a960ea1551a574aaf48e2f893b849eff3d94bc9e166f5e24",
     "docs/text-basics.md": "2ded76f6d9eafa32a4859c4295669b203d354cbc1dac53bede3c17061fb9f040",
@@ -19,9 +20,10 @@
     "docs/my/compare.md": "bc248a1f0a5b3b46fe05834baa26901c2e22c439ca2f2144c2814b1d2d45b1df",
     "docs/glossary.md": "068509f82479706e9d9be8e9559dedb8ccd7e7fd2ff198b75bafba72982278da",
     "docs/my/glossary.md": "eabdd18b181afdf09e9dcc8cf0efe5039a3c16091d064615ae1d99ebd347d8b9",
-    "types/index.d.ts": "a852e82564b06977fb14befbdf267c363f764810c651765fecce54e2af69a6a8",
+    "types/index.d.ts": "600ccdf1af79c464293ec1d44fdbb4040f6689748c18d0adee283035f48bb877",
     "types/codec.d.ts": "3c86abc091ae8474ad0efed6dcf9e80c4d201bf441b7ead4b1876e8d53f0d1bd",
     "types/spec.d.ts": "5e25baf0da14705043b1b1d9c29a05021ca9445228d72adfa289535e3c9e12c6",
-    "types/ime.d.ts": "132e4d5112a5a63d3d2d432941cb30bb888272d788b9ab38a63d15b722ed1208"
+    "types/ime.d.ts": "132e4d5112a5a63d3d2d432941cb30bb888272d788b9ab38a63d15b722ed1208",
+    "types/validate.d.ts": "33e30d9d25d4bd4a374a3b5569dd0c8a5c70149d0e7454f6ef0159e23a0d0a0a"
   }
 }

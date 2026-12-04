@@ -31,6 +31,7 @@ export const FILES = [
   ['packages/ts/src/codec.ts', 'src/codec.ts'],
   ['packages/ts/src/spec.ts', 'src/spec.ts'],
   ['packages/ts/src/ime.ts', 'src/ime.ts'],
+  ['packages/ts/src/validate.ts', 'src/validate.ts'],
   ['spec/mlr-spec.json', 'src/mlr-spec.json'],
   ['spec/test-vectors.json', 'spec/test-vectors.json'],
   ['packages/ts/tests/mlr.test.ts', 'tests/mlr.test.ts'],
@@ -46,7 +47,9 @@ export const FILES = [
 
 // Declarations generated from the copy (`npm run mlr:sync`). The web app type-checks with stricter options
 // than winmetta/mlr uses, so it reads these instead of the source; the source is what runs.
-const TYPES = ['index', 'codec', 'spec', 'ime'].map((n) => `types/${n}.d.ts`);
+const TYPES = ['index', 'codec', 'spec', 'ime', 'validate'].map(
+  (n) => `types/${n}.d.ts`,
+);
 
 const sha = (file) =>
   createHash('sha256').update(readFileSync(file)).digest('hex');

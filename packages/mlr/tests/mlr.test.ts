@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import vectors from "../spec/test-vectors.json" with { type: "json" };
-import { MlrError, decode, encode, spec, suggest } from "../src/index.js";
+import { MlrError, decode, encode, spec, suggest, validate } from "../src/index.js";
 
 const suggestUnicodes = (input: string): string[] =>
   suggest(input).map((s) => s.unicode);
@@ -545,5 +545,38 @@ describe("MLR Spec Conformance", () => {
       expect(performance.now() - start).toBeLessThan(3000);
       expect(decode(mlr)).toBe(text);
     });
+  });
+});
+
+describe("Syllable structure check (validate)", () => {
+  it.each(vectors.validate.valid)("accepts $unicode ($description)", ({ unicode }) => {
+    expect(validate(unicode)).toEqual([]);
+  });
+
+  it.each(vectors.validate.invalid)(
+    "reports $unicode ($description)",
+    ({ unicode, issues }) => {
+      const found = validate(unicode).map(({ index, length, code }) => ({ index, length, code }));
+      expect(found).toEqual(issues);
+    },
+  );
+
+  it("accepts every canonical round-trip vector", () => {
+    for (const { unicode } of vectors.roundTrip) {
+      expect(validate(unicode), unicode).toEqual([]);
+    }
+  });
+
+  it("names the problem text and gives a message", () => {
+    const [issue] = validate("ကိုိ");
+    expect("ကိုိ".slice(issue.index, issue.index + issue.length)).toBe("ိ");
+    expect(issue.message).toContain("U+102D");
+  });
+
+  it("agrees with encode: text encode rejects as non-canonical is reported", () => {
+    for (const text of ["ဒာ", "ကေ်", "ျမန်မာ"]) {
+      expect(() => encode(text), text).toThrow(MlrError);
+      expect(validate(text).length, text).toBeGreaterThan(0);
+    }
   });
 });
