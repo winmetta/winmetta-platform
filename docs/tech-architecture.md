@@ -114,7 +114,7 @@ winmetta-platform/
 │   └── setup-local-dev.sh
 ├── .env.example               # committed configuration documentation
 ├── .env.local                 # ignored developer-machine overrides
-├── .nvmrc                     # 24 (CI)
+├── .nvmrc                     # 26 (CI)
 ├── mise.toml                  # node = "26" (developers)
 ├── AGENTS.md
 ├── LICENSE                    # MIT
