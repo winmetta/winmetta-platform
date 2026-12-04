@@ -9,3 +9,4 @@ export {
   type OpenNasalRhyme,
   type StoppedRhyme,
 } from "./spec.js";
+export { validate, type ValidationCode, type ValidationIssue } from "./validate.js";

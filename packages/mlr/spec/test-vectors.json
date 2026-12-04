@@ -1160,6 +1160,18 @@
       "description": "Regression, early draft wi.pSna"
     },
     {
+      "group": "words",
+      "mlr": "adhipxpaayf",
+      "unicode": "အဓိပ္ပာယ်",
+      "description": "Special word: the standard spelling keeps the short ာ after the stack, where the rule would write ါ"
+    },
+    {
+      "group": "words",
+      "mlr": "adhipxpaa-yf",
+      "unicode": "အဓိပ္ပါယ်",
+      "description": "The same letters with the tall ါ follow the rule; the separator stops the special word matching"
+    },
+    {
       "group": "punctuation-and-literals",
       "mlr": "kaa|kaa,",
       "unicode": "ကာ။ကာ၊",
@@ -1605,5 +1617,238 @@
       "input": "abhidhamma",
       "expected": ["အဗိဓမ္မ"]
     }
-  ]
+  ],
+  "validate": {
+    "valid": [
+      {
+        "unicode": "မြန်မာ",
+        "description": "ordinary word"
+      },
+      {
+        "unicode": "အက်ပ် ဝက်ဘ်ဆိုက်",
+        "description": "loanwords: a second final after the first"
+      },
+      {
+        "unicode": "ဘေ့စ် ဆော့ဖ်ဝဲ",
+        "description": "loanwords: a final after a tone"
+      },
+      {
+        "unicode": "လင့်ခ် မက်ဆေ့ချ်",
+        "description": "loanwords: a final after a dot-below final, and a medial before the asat"
+      },
+      {
+        "unicode": "ကျွန်ုပ်တို့",
+        "description": "ု between two finals"
+      },
+      {
+        "unicode": "အဓိပ္ပာယ် ဓမ္မာ",
+        "description": "short ာ after a stack is accepted (အဓိပ္ပာယ်, ဓမ္မာ)"
+      },
+      {
+        "unicode": "မင်္ဂလာပါ။",
+        "description": "kinzi is not a final consonant"
+      },
+      {
+        "unicode": "ဓမ္မစကြာ",
+        "description": "stack, then medial"
+      },
+      {
+        "unicode": "ကျောင်းသား",
+        "description": "medial, vowel, final with visarga"
+      },
+      {
+        "unicode": "ကန့်",
+        "description": "dot below comes before the asat"
+      },
+      {
+        "unicode": "ကော် ကော့ ကော",
+        "description": "asat on the vowel, creaky tone, plain"
+      },
+      {
+        "unicode": "ဝိပဿနာ",
+        "description": "ဿ stands alone"
+      },
+      {
+        "unicode": "၎င်း",
+        "description": "၎ is only valid as ၎င်း"
+      },
+      {
+        "unicode": "ဒါ ပါ ဝါ ခါ",
+        "description": "tall aa after a round consonant"
+      },
+      {
+        "unicode": "မန်မာ",
+        "description": "well formed: a structure check does not find misspellings"
+      },
+      {
+        "unicode": "Win Metta ဓမ္မ 2026",
+        "description": "text outside the Myanmar block is ignored"
+      },
+      {
+        "unicode": "",
+        "description": "empty text"
+      }
+    ],
+    "invalid": [
+      {
+        "unicode": "က်က်",
+        "description": "asat with no consonant to carry it",
+        "issues": [
+          {
+            "index": 1,
+            "length": 1,
+            "code": "unexpected"
+          },
+          {
+            "index": 3,
+            "length": 1,
+            "code": "unexpected"
+          }
+        ]
+      },
+      {
+        "unicode": "ကိုိ",
+        "description": "a vowel sign repeated",
+        "issues": [
+          {
+            "index": 3,
+            "length": 1,
+            "code": "unexpected"
+          }
+        ]
+      },
+      {
+        "unicode": "ကာာ",
+        "description": "ာ repeated",
+        "issues": [
+          {
+            "index": 2,
+            "length": 1,
+            "code": "unexpected"
+          }
+        ]
+      },
+      {
+        "unicode": "ကေ်",
+        "description": "asat after ေ",
+        "issues": [
+          {
+            "index": 2,
+            "length": 1,
+            "code": "unexpected"
+          }
+        ]
+      },
+      {
+        "unicode": "ကိေ",
+        "description": "vowel signs out of canonical order",
+        "issues": [
+          {
+            "index": 2,
+            "length": 1,
+            "code": "unexpected"
+          }
+        ]
+      },
+      {
+        "unicode": "ျမန်မာ",
+        "description": "medial before its consonant",
+        "issues": [
+          {
+            "index": 0,
+            "length": 1,
+            "code": "unexpected"
+          }
+        ]
+      },
+      {
+        "unicode": "ကာ်ာ",
+        "description": "two marks with nothing to attach to are one issue",
+        "issues": [
+          {
+            "index": 2,
+            "length": 2,
+            "code": "unexpected"
+          }
+        ]
+      },
+      {
+        "unicode": "၎",
+        "description": "၎ alone",
+        "issues": [
+          {
+            "index": 0,
+            "length": 1,
+            "code": "unexpected"
+          }
+        ]
+      },
+      {
+        "unicode": "ဒာ",
+        "description": "short aa after a round consonant",
+        "issues": [
+          {
+            "index": 1,
+            "length": 1,
+            "code": "tall-aa"
+          }
+        ]
+      },
+      {
+        "unicode": "ကါ",
+        "description": "tall aa after a consonant that takes the short one",
+        "issues": [
+          {
+            "index": 1,
+            "length": 1,
+            "code": "tall-aa"
+          }
+        ]
+      },
+      {
+        "unicode": "ဒွါ",
+        "description": "tall aa after a medial",
+        "issues": [
+          {
+            "index": 2,
+            "length": 1,
+            "code": "tall-aa"
+          }
+        ]
+      },
+      {
+        "unicode": "ကီု",
+        "description": "ီ and ု never occur together",
+        "issues": [
+          {
+            "index": 1,
+            "length": 2,
+            "code": "vowel-combination"
+          }
+        ]
+      },
+      {
+        "unicode": "ဢ",
+        "description": "Shan letter",
+        "issues": [
+          {
+            "index": 0,
+            "length": 1,
+            "code": "unsupported"
+          }
+        ]
+      },
+      {
+        "unicode": "ကဳ",
+        "description": "Mon vowel sign",
+        "issues": [
+          {
+            "index": 1,
+            "length": 1,
+            "code": "unsupported"
+          }
+        ]
+      }
+    ]
+  }
 }
