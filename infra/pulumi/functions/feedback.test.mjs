@@ -60,7 +60,7 @@ test('feedback infrastructure has IAM-only URL access, scoped delivery and bound
   await pulumi.output(result).promise();
   const one = (type) => resources.find((r) => r.type === type).inputs;
   const fn = one('aws:lambda/function:Function');
-  assert.equal(fn.runtime, 'nodejs24.x');
+  assert.equal(fn.runtime, 'nodejs26.x');
   assert.equal(fn.timeout, 5);
   assert.equal(fn.memorySize, 128);
   assert.equal(fn.reservedConcurrentExecutions, 2);

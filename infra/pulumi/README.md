@@ -170,7 +170,7 @@ can publish only to the feedback topic and write only its own logs.
 
 ### Book search (`book-search.ts`)
 
-Behind the stack flag `bookSearchEnabled` (default `false`): a private, versioned, encrypted S3 bucket for released SQLite indexes (`releases/` is read-only for the function, and releases are never overwritten), the `winmetta-app-book-search` Lambda (Node 24, arm64, reserved concurrency, IAM-authenticated Function URL) and two CloudWatch alarms. The distribution gets two behaviors, `/api/search` and `/api/search/*`, for GET and HEAD only, with a CloudFront Function that refuses cross-site requests, and a cache policy keyed by query string (five minutes, no cookies or headers). No WAF and no public API: the route is for pages of this site. Design: [docs/book-search.md](../../docs/book-search.md) §12.
+Behind the stack flag `bookSearchEnabled` (default `false`): a private, versioned, encrypted S3 bucket for released SQLite indexes (`releases/` is read-only for the function, and releases are never overwritten), the `winmetta-app-book-search` Lambda (Node 26, arm64, reserved concurrency, IAM-authenticated Function URL) and two CloudWatch alarms. The distribution gets two behaviors, `/api/search` and `/api/search/*`, for GET and HEAD only, with a CloudFront Function that refuses cross-site requests, and a cache policy keyed by query string (five minutes, no cookies or headers). No WAF and no public API: the route is for pages of this site. Design: [docs/book-search.md](../../docs/book-search.md) §12.
 
 | Config | Default / purpose |
 | --- | --- |

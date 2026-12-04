@@ -20,7 +20,7 @@ Public GitHub repo [`winmetta/winmetta-platform`](https://github.com/winmetta/wi
 
 | Tool | Version (as of September 2026 — verify before kickoff) | Notes |
 | --- | --- | --- |
-| Node.js | 26.x (Active LTS, "Lithium"; 26.14.0 checked 2026-12-04) | Node 24 is Maintenance LTS. The Lambda functions still run Node 24 (tech-architecture.md §2). |
+| Node.js | 26.x (Active LTS, "Lithium"; 26.14.0 checked 2026-12-04) | Node 24 is Maintenance LTS. The Lambda functions use `nodejs26.x` too. |
 | npm | 11.x | Bundled with Node 26 (npm 11.21). |
 | TypeScript | ^6.0 | TS 7.0 is stable, but `typescript-eslint` supports only TypeScript below 6.1 (checked 2026-10-06), so stay on 6.x until it supports 7. |
 | Turborepo | ^2.11 | |
