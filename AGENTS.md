@@ -64,7 +64,7 @@ Versions verified on 2026-10-06 against the npm registry and GitHub releases —
 
 | Layer | Choice |
 | --- | --- |
-| Runtime / package manager | Node.js 24.x (Active LTS) / npm 11.x |
+| Runtime / package manager | Node.js 26.x (Active LTS "Lithium"; checked 2026-12-04) / npm 11.x |
 | Language | TypeScript ^6.0 (strict mode everywhere) |
 | Monorepo | Turborepo ^2.11 |
 | Web app | Astro ^7.3, React ^19.3 for islands, Tailwind ^4.3, shadcn/ui |

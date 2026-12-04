@@ -47,13 +47,13 @@ Core content must always work with **no account and no login** (PRD §4.6).
 
 ## 2. Technology Choices (v1)
 
-Versions were checked against the npm registry, the Node.js release schedule and GitHub releases on 2026-10-06; re-check before upgrading and never copy a version from memory. A newer major exists for npm (12.2, while Node 24 bundles npm 11); adopt it deliberately, not by default. Linting uses ESLint 10 with `typescript-eslint`, `eslint-plugin-astro` 3 and `eslint-plugin-jsx-a11y-x`, the maintained fork of `eslint-plugin-jsx-a11y` (the original's latest release, 6.10.2, does not support ESLint 10; the fork's rules are named `jsx-a11y-x/…`). Switch back to the original if it adds ESLint 10 support (checked 2026-10-06).
+Versions were checked against the npm registry, the Node.js release schedule and GitHub releases on 2026-10-06; re-check before upgrading and never copy a version from memory. A newer major exists for npm (12.2, while Node 26 bundles npm 11); adopt it deliberately, not by default. Linting uses ESLint 10 with `typescript-eslint`, `eslint-plugin-astro` 3 and `eslint-plugin-jsx-a11y-x`, the maintained fork of `eslint-plugin-jsx-a11y` (the original's latest release, 6.10.2, does not support ESLint 10; the fork's rules are named `jsx-a11y-x/…`). Switch back to the original if it adds ESLint 10 support (checked 2026-10-06).
 
 Phase 2 tooling, checked against npm and GitHub releases on 2026-10-07 (re-check at step 3 of the plan, and never copy these from memory): Pulumi CLI and `@pulumi/pulumi` 3.267.0, `@pulumi/aws` 7.48.0, `pulumi/actions` v7.0.0, `aws-actions/configure-aws-credentials` v6.3.0, `actions/upload-artifact` v7.0.1 (already used in `ci.yml`). The Pulumi CLI is not part of the repo's npm dependencies and is installed separately by each maintainer who runs `pulumi up`.
 
 | Layer | Selection | Version baseline | Why |
 | --- | --- | --- | --- |
-| Runtime | **Node.js** | 24.x (Active LTS) | Longest support runway. Node 22 is Maintenance LTS (EOL April 2027). |
+| Runtime | **Node.js** | 26.x (Active LTS, "Lithium"; 26.14.0 checked 2026-12-04) | Longest support runway. Node 24 is Maintenance LTS. The deployed Lambdas (feedback, book-search) stay on `nodejs24.x`; AWS lists `nodejs26.x`, so moving them is a separate infra change. |
 | Package manager | **npm** | 11.x (bundled) | No extra tool for contributors to learn. |
 | Monorepo | **Turborepo + npm workspaces** | ^2.11 | Lightweight, standard Node tooling. |
 | Language | **TypeScript** (strict) | ^6.0 | TypeScript 7.0 is stable (7.0.2 on npm as of 2026-10-06), but `typescript-eslint` 8.71 supports only TypeScript below 6.1, so stay on 6.x until it supports 7. |
@@ -115,7 +115,7 @@ winmetta-platform/
 ├── .env.example               # committed configuration documentation
 ├── .env.local                 # ignored developer-machine overrides
 ├── .nvmrc                     # 24 (CI)
-├── mise.toml                  # node = "24" (developers)
+├── mise.toml                  # node = "26" (developers)
 ├── AGENTS.md
 ├── LICENSE                    # MIT
 ├── package.json

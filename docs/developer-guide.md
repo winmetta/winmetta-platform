@@ -19,13 +19,13 @@ gh repo clone winmetta/.github
 ./.github/bootstrap-winmetta-dev.sh
 ```
 
-That one script links the shared workspace files (`AGENTS.md`, `.editorconfig`, `.markdownlint.json`), clones this repo and the related ones (`agent-skills`, `bootstrap-dev-env`, and `winmetta-platform-private` if you have access), runs [`bootstrap-dev-env`](https://github.com/winmetta/bootstrap-dev-env) (mise and the CLI tools, shared git settings, the shell prompt and helpers, editors and the terminal profile), and then runs this repo's own `./scripts/setup-local-dev.sh`. That installs Node 24 with mise (pinned in `mise.toml`, which must match `.nvmrc`), the npm version pinned in `package.json`, locked dependencies and the Playwright Chromium browser, then installs the git hooks (`lefthook install`). It also checks that this repo's agent skills (`add-dhamma-post` and `bash-scripting`) are installed. If it asks you to finish the Command Line Tools installer, do that and rerun it. Open a new terminal afterwards so mise is active. The [`bootstrap-dev-env` README](https://github.com/winmetta/bootstrap-dev-env#readme) lists what it installs and how to learn the tools (`explain-tools`).
+That one script links the shared workspace files (`AGENTS.md`, `.editorconfig`, `.markdownlint.json`), clones this repo and the related ones (`agent-skills`, `bootstrap-dev-env`, and `winmetta-platform-private` if you have access), runs [`bootstrap-dev-env`](https://github.com/winmetta/bootstrap-dev-env) (mise and the CLI tools, shared git settings, the shell prompt and helpers, editors and the terminal profile), and then runs this repo's own `./scripts/setup-local-dev.sh`. That installs Node 26 with mise (pinned in `mise.toml`, which must match `.nvmrc`), the npm version pinned in `package.json`, locked dependencies and the Playwright Chromium browser, then installs the git hooks (`lefthook install`). It also checks that this repo's agent skills (`add-dhamma-post` and `bash-scripting`) are installed. If it asks you to finish the Command Line Tools installer, do that and rerun it. Open a new terminal afterwards so mise is active. The [`bootstrap-dev-env` README](https://github.com/winmetta/bootstrap-dev-env#readme) lists what it installs and how to learn the tools (`explain-tools`).
 
 To set up only this repo once the machine is ready, run `./scripts/setup-local-dev.sh` from its root, or `./.github/bootstrap-winmetta-dev.sh --skip-tools` from the workspace root.
 
 The scripts are safe to re-run. The root `AGENTS.md` (linked by `bootstrap-winmetta-dev.sh`) holds the organization-wide rules for people and AI agents; this repo's `AGENTS.md` and this guide override it.
 
-**Other systems:** install Node 24 (see `mise.toml` and `.nvmrc`), install the npm version in the `packageManager` field of `package.json`, then run `npm ci`.
+**Other systems:** install Node 26 (see `mise.toml` and `.nvmrc`), install the npm version in the `packageManager` field of `package.json`, then run `npm ci`.
 
 No Docker, database or env file is needed. Run `npm run dev` and open <http://localhost:4321>.
 

@@ -9,9 +9,9 @@ Phase 0 contains only synthetic smoke pages; real content and deployments come l
 First set up the Win Metta workspace and tooling by following the org-wide
 [developer setup](https://github.com/winmetta/.github#developer-setup). On macOS, run
 `../bootstrap-dev-env/bootstrap.sh` once for shared tooling, then `./scripts/setup-local-dev.sh`,
-which installs Node 24, the npm version in `package.json`, locked dependencies and the
+which installs Node 26, the npm version in `package.json`, locked dependencies and the
 Playwright browser.
-For an existing Node 24 installation, install the declared npm version and run `npm ci`.
+For an existing Node 26 installation, install the declared npm version and run `npm ci`.
 Run `npm run dev`, then open http://localhost:4321. English and Burmese smoke pages
 live at `/en/` and `/my/`. Canonical URLs use `SITE_URL` (default localhost), and pages send `noindex`
 unless `PUBLIC_ALLOW_INDEXING=true`; see `.env.example`. Only the public production
