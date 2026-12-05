@@ -53,7 +53,7 @@ Phase 2 tooling, checked against npm and GitHub releases on 2026-10-07 (re-check
 
 | Layer | Selection | Version baseline | Why |
 | --- | --- | --- | --- |
-| Runtime | **Node.js** | 26.x (Active LTS, "Lithium"; 26.14.0 checked 2026-12-04) | Longest support runway. Node 24 is Maintenance LTS. The deployed Lambdas (feedback, book-search) stay on `nodejs24.x`; AWS lists `nodejs26.x`, so moving them is a separate infra change. |
+| Runtime | **Node.js** | 26.x (Active LTS, "Lithium"; 26.14.0 checked 2026-12-04) | Longest support runway. Node 24 is Maintenance LTS. The feedback and book-search Lambdas use `nodejs26.x` (listed in the AWS Lambda runtimes documentation, checked 2026-12-04). |
 | Package manager | **npm** | 11.x (bundled) | No extra tool for contributors to learn. |
 | Monorepo | **Turborepo + npm workspaces** | ^2.11 | Lightweight, standard Node tooling. |
 | Language | **TypeScript** (strict) | ^6.0 | TypeScript 7.0 is stable (7.0.2 on npm as of 2026-10-06), but `typescript-eslint` 8.71 supports only TypeScript below 6.1, so stay on 6.x until it supports 7. |

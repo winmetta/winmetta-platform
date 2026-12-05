@@ -177,7 +177,7 @@ export function createBookSearch(args: BookSearchArgs) {
     {
       name: 'winmetta-app-book-search',
       role: role.arn,
-      runtime: 'nodejs24.x',
+      runtime: 'nodejs26.x',
       architectures: ['arm64'],
       handler: 'index.handler',
       memorySize: 512,

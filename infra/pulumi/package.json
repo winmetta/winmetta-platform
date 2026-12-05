@@ -8,14 +8,14 @@
     "test": "node --test \"functions/*.test.mjs\""
   },
   "engines": {
-    "node": ">=24 <27"
+    "node": ">=26 <27"
   },
   "dependencies": {
     "@pulumi/aws": "7.53.0",
     "@pulumi/pulumi": "3.274.1"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.11",
     "typescript": "^6.0.0"
   }
 }

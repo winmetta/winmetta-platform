@@ -122,7 +122,7 @@ A passage is stored twice: exactly as read in `passages.display_text` (snippets 
 
 The golden queries (§9) run after the search core exists (plan step 5) and are used for the pilot (step 6), so the builder does not run them.
 
-The file is opened with Node's built-in `node:sqlite` (Node 24 on Lambda, Node 26 locally; its bundled SQLite 3.53.4 includes FTS5 on Node 24, checked 2026-11-20; Node 26.14.0 bundles 3.54.1, checked 2026-12-04). No native npm module is needed.
+The file is opened with Node's built-in `node:sqlite` (Node 26; the local 26.14.0 build bundles SQLite 3.54.1 with FTS5, checked 2026-12-04; the Lambda runtime's own build is not checked, the book-search tests need FTS5). No native npm module is needed.
 
 ## 6. Tokens and normalization
 

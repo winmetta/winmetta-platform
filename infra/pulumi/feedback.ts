@@ -74,7 +74,7 @@ export function createFeedback(args: FeedbackArgs) {
     {
       name: 'winmetta-app-feedback',
       role: role.arn,
-      runtime: 'nodejs24.x',
+      runtime: 'nodejs26.x',
       architectures: ['arm64'],
       handler: 'index.handler',
       memorySize: 128,

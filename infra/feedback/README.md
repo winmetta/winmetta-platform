@@ -1,6 +1,6 @@
 # Feedback endpoint
 
-A stateless Node.js 24 Lambda handler for the report dialog. Design and acceptance:
+A stateless Node.js 26 Lambda handler for the report dialog. Design and acceptance:
 [docs/feedback.md](../../docs/feedback.md). Infrastructure: `../pulumi/feedback.ts`.
 The feature is disabled unless the Pulumi stack and web build explicitly opt in.
 
