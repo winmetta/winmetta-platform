@@ -49,9 +49,9 @@ describe('library search', () => {
     expect(search.search('ဥပဒေ').exact.map((h) => h.record.id)).toEqual(
       search.search('ဉပဒေ').exact.map((h) => h.record.id),
     );
-    expect(
-      search.search('မဟာဗုဒ္ဓဝင် ၁').exact.map((h) => h.record.id),
-    ).toEqual(search.search('မဟာဗုဒ္ဓဝင် 1').exact.map((h) => h.record.id));
+    expect(search.search('မဟာဗုဒ္ဓဝင် ၁').exact.map((h) => h.record.id)).toEqual(
+      search.search('မဟာဗုဒ္ဓဝင် 1').exact.map((h) => h.record.id),
+    );
   });
   it('folds Latin diacritics', () => {
     expect(search.search('Pāḷi').exact.length).toBe(

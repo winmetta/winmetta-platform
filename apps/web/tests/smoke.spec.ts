@@ -141,9 +141,7 @@ test('root opens the saved language and Settings resets it', async ({
     'aria-pressed',
     'true',
   );
-  await page
-    .getByRole('button', { name: 'ဆက်တင်များကို မူလအတိုင်း ပြန်ထားမည်' })
-    .click();
+  await page.getByRole('button', { name: 'ဆက်တင်များကို မူလအတိုင်း ပြန်ထားမည်' }).click();
   await expect(page.getByText('✓')).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'ဆက်တင်များကို မူလအတိုင်း ပြန်ထားမည်' }),

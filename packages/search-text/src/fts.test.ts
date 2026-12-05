@@ -46,9 +46,7 @@ describe('FTS5 with ftsTokens', () => {
     expect(vocab('unicode61')).not.toContain('ဓမ္မ');
   });
   it('FTS_TOKENIZE keeps every syllable as one token', () => {
-    expect(vocab(FTS_TOKENIZE).sort()).toEqual(
-      ['ဒေ', 'ဓမ္မ', 'နာ', 'သ'].sort(),
-    );
+    expect(vocab(FTS_TOKENIZE).sort()).toEqual(['ဒေ', 'ဓမ္မ', 'နာ', 'သ'].sort());
   });
   it('finds a syllable phrase whatever spacing the book used', () => {
     const db = new DatabaseSync(':memory:');

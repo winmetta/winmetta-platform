@@ -693,9 +693,7 @@ test('Keep screen on is disabled while the schedule is off, explains its cost, a
     await wake.click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText(
-      code === 'en' ? 'more battery' : 'ဘက်ထရီ',
-    );
+    await expect(dialog).toContainText(code === 'en' ? 'more battery' : 'ဘက်ထရီ');
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(wake).not.toBeChecked();
     await wake.click();

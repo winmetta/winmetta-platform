@@ -188,10 +188,8 @@ const BOOKS: Record<string, Record<string, Book>> = {
 const SOURCE_BOOKS: Record<string, string> = {
   'sutethana-thayokpya':
     '၈။ ပါဠိမြန်မာ အဘိဓာန်/၃၀။ သုတေသနသရုပ်ပြအဘိဓာန် (အရှင်သြဘာသာဘိဝံသ).pdf',
-  'pitaka-thayokson':
-    '၈။ ပါဠိမြန်မာ အဘိဓာန်/၂၉။ ပိဋကတ်သုံးပုံသရုပ်စုံအဘိဓာန် (ဓမ္မဗိမာန်အဖွဲ့).pdf',
-  'u-hoke-sein':
-    '၈။ ပါဠိမြန်မာ အဘိဓာန်/၂၇။ ပါဠိမြန်မာအဘိဓာန် (ဦးဟုတ်စိန်).pdf',
+  'pitaka-thayokson': '၈။ ပါဠိမြန်မာ အဘိဓာန်/၂၉။ ပိဋကတ်သုံးပုံသရုပ်စုံအဘိဓာန် (ဓမ္မဗိမာန်အဖွဲ့).pdf',
+  'u-hoke-sein': '၈။ ပါဠိမြန်မာ အဘိဓာန်/၂၇။ ပါဠိမြန်မာအဘိဓာန် (ဦးဟုတ်စိန်).pdf',
 };
 
 export const bookKeys = (): string[] => [

@@ -21,12 +21,10 @@ describe('partsFromKey', () => {
     ).toEqual(['Ashin-Kelasa(Arizona)-ရေးပြီးကျမ်းများ']);
   });
   it('ignores zero-width characters and merges same-named folders', () => {
-    expect(partsFromKey('၄။​ ပါဠိတော် နိဿယ/a.pdf').tags).toEqual([
-      'ပါဠိတော် နိဿယ',
-    ]);
-    expect(
-      partsFromKey('၁၀။ မြန်မာ/၉။ ပါဠိစာပေ/၂၀။ ပါဠိစာပေ/a.pdf').tags,
-    ).toEqual(['မြန်မာ', 'ပါဠိစာပေ']);
+    expect(partsFromKey('၄။​ ပါဠိတော် နိဿယ/a.pdf').tags).toEqual(['ပါဠိတော် နိဿယ']);
+    expect(partsFromKey('၁၀။ မြန်မာ/၉။ ပါဠိစာပေ/၂၀။ ပါဠိစာပေ/a.pdf').tags).toEqual(
+      ['မြန်မာ', 'ပါဠိစာပေ'],
+    );
   });
   it('has no tags for a file in the bucket root', () => {
     expect(partsFromKey('a.pdf').tags).toEqual([]);
