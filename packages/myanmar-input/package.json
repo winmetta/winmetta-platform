@@ -18,9 +18,9 @@
     "@winmetta/myanmar-convert": "*"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.0",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "vite": "^8.3.6",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }
