@@ -11,8 +11,8 @@
     "node": ">=26 <27"
   },
   "dependencies": {
-    "@pulumi/aws": "7.53.0",
-    "@pulumi/pulumi": "3.274.1"
+    "@pulumi/aws": "7.55.0",
+    "@pulumi/pulumi": "3.278.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
