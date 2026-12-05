@@ -66,9 +66,7 @@ test('study apps are reachable from the library in both languages', async ({
   await expect(
     page.getByRole('heading', { name: 'ဓမ္မလေ့လာရေး Apps' }),
   ).toBeVisible();
-  await page
-    .getByRole('link', { name: '← ဓမ္မစာကြည့်တိုက်သို့ ပြန်သွားရန်' })
-    .click();
+  await page.getByRole('link', { name: '← ဓမ္မစာကြည့်တိုက်သို့ ပြန်သွားရန်' }).click();
   await expect(page).toHaveURL(/\/my\/dhamma-library\/$/);
 });
 

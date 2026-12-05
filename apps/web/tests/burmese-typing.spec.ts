@@ -497,9 +497,10 @@ test.describe('Help dialog', () => {
   test('works in Burmese', async ({ page }) => {
     await open(page, '/my/mini-apps/mlr-burmese-typing/#help=compare');
     await expect(page.getByRole('dialog')).toBeVisible();
-    await expect(
-      page.getByRole('tab', { name: 'နှိုင်းယှဉ်ချက်' }),
-    ).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: 'နှိုင်းယှဉ်ချက်' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     await expect(page.getByRole('dialog')).toContainText('MLCTS');
   });
 

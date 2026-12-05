@@ -23,6 +23,10 @@ updates:
       # typescript-eslint supports TypeScript <6.1.0 only; revisit when it supports 7.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
+      # 1.2.0 was published without its build_node/ folder, so the Zawgyi detector fails to load.
+      # Revisit when a newer release ships it.
+      - dependency-name: myanmar-tools
+        versions: ['1.2.0']
   - package-ecosystem: npm
     directory: /infra/pulumi
     schedule:

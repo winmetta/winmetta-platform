@@ -414,9 +414,7 @@ test.describe('Dhamma posts', () => {
       page,
     }) => {
       await page.goto('/my/dhamma-posts/?q=%E8%B2%AA');
-      await expect(page.getByLabel('ဆောင်းပါးများ ရှာဖွေရန်')).toHaveValue(
-        '貪',
-      );
+      await expect(page.getByLabel('ဆောင်းပါးများ ရှာဖွေရန်')).toHaveValue('貪');
       // Traditional 貪 finds the Simplified 贪 in every Lobha post.
       await expect
         .poll(async () => (await resultIds(page)).length)

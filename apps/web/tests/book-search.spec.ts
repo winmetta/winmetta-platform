@@ -50,13 +50,7 @@ test.describe('search inside PDFs enabled', () => {
 
   for (const [locale, button, openText, copyText, copiedText] of [
     ['en', 'Search', 'Open PDF at this page', 'Copy citation', 'Copied'],
-    [
-      'my',
-      'ရှာမည်',
-      'ဤစာမျက်နှာတွင် PDF ဖွင့်ရန်',
-      'ကိုးကားချက် ကူးယူရန်',
-      'ကူးယူပြီး',
-    ],
+    ['my', 'ရှာမည်', 'ဤစာမျက်နှာတွင် PDF ဖွင့်ရန်', 'ကိုးကားချက် ကူးယူရန်', 'ကူးယူပြီး'],
   ] as const) {
     test(`${locale}: shows pages with the PDF page, OCR mark and links, and copies a citation`, async ({
       page,

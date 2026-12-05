@@ -113,12 +113,7 @@ describe('cdnBackend', () => {
       ...shard,
       w: [
         ...shard.w,
-        [
-          toHeadwordNorm('ဓမ္မာနု'),
-          'ဓမ္မာနု',
-          'dhammānu',
-          [{ s: 'b', d: 'x' }],
-        ],
+        [toHeadwordNorm('ဓမ္မာနု'), 'ဓမ္မာနု', 'dhammānu', [{ s: 'b', d: 'x' }]],
       ],
     };
     const lookup = cdnBackend(
@@ -146,12 +141,7 @@ describe('cdnBackend', () => {
     const mixed = {
       ...shard,
       w: [
-        [
-          toHeadwordNorm('ဓမ္မ'),
-          'ဓမ္မ',
-          'dhamma',
-          [{ s: 'a', d: 'only in a' }],
-        ],
+        [toHeadwordNorm('ဓမ္မ'), 'ဓမ္မ', 'dhamma', [{ s: 'a', d: 'only in a' }]],
         [toHeadwordNorm('ဓမမ'), 'ဓမမ', 'dhama', [{ s: 'b', d: 'only in b' }]],
       ],
     };

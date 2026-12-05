@@ -144,9 +144,9 @@ describe('switching method', () => {
   });
 
   it('flags Latin letters going into Win Innwa', () => {
-    expect(
-      switchMethod('ok ဓမ္မ', 'unicode', 'win-innwa').notes,
-    ).toContainEqual({ code: 'latin-in-win-innwa' });
+    expect(switchMethod('ok ဓမ္မ', 'unicode', 'win-innwa').notes).toContainEqual(
+      { code: 'latin-in-win-innwa' },
+    );
   });
 
   it('Auto to As typed converts what Auto would have read as Zawgyi', () => {

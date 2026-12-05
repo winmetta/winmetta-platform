@@ -35,9 +35,7 @@ describe('run', () => {
 
   it('does not convert Pāḷi by itself: Auto asks the reader to choose', () => {
     // Stacked consonants score as Zawgyi but have no Zawgyi-only pattern.
-    expect(
-      run('ဓမ္မစက္ကပ္ပဝတ္တနသုတ္တ', 'auto', 'zawgyi', converter),
-    ).toMatchObject({
+    expect(run('ဓမ္မစက္ကပ္ပဝတ္တနသုတ္တ', 'auto', 'zawgyi', converter)).toMatchObject({
       output: '',
       source: null,
       issue: 'choose-source',

@@ -12,15 +12,12 @@ describe('unicodeToZawgyiStackedE', () => {
     expect(z2u(u2z('နိဒ္ဒေသ'))).toBe('နိဒ္ဒသေ');
   });
 
-  it.each([
-    'နိဒ္ဒေသ',
-    'အစိန္တေယျ',
-    'ဗုဒ္ဓဃောသ',
-    'ပါတိမောက္ခမေဒိနီ',
-    'ဓမ္မစေတီ',
-  ])('round-trips %s', (unicode) => {
-    expect(z2u(unicodeToZawgyiStackedE(unicode, u2z))).toBe(unicode);
-  });
+  it.each(['နိဒ္ဒေသ', 'အစိန္တေယျ', 'ဗုဒ္ဓဃောသ', 'ပါတိမောက္ခမေဒိနီ', 'ဓမ္မစေတီ'])(
+    'round-trips %s',
+    (unicode) => {
+      expect(z2u(unicodeToZawgyiStackedE(unicode, u2z))).toBe(unicode);
+    },
+  );
 
   it('puts ေ before the syllable in the Zawgyi output', () => {
     expect(unicodeToZawgyiStackedE('ဒ္ဒေ', u2z)).toBe('ေဒၵ');

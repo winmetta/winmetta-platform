@@ -223,12 +223,7 @@ describe('tag registry', () => {
   it('resolves the English name, its slug and every alias to one tag', () => {
     for (const name of ['Lobha', 'lobha', 'လောဘ', '贪', 'LOBHA'])
       expect(testTags.resolve(name)?.slug).toBe('lobha');
-    for (const name of [
-      'Pāḷi terms',
-      'Pali terms',
-      'pali-terms',
-      'ပါဠိ ဝေါဟာရ',
-    ])
+    for (const name of ['Pāḷi terms', 'Pali terms', 'pali-terms', 'ပါဠိ ဝေါဟာရ'])
       expect(testTags.resolve(name)?.slug).toBe('pali-terms');
   });
   it.each([
@@ -293,10 +288,7 @@ describe('tag registry', () => {
   });
   it('rejects a tag without all three names', () => {
     expect(() =>
-      parseTagRegistry(
-        [{ slug: 'kamma', en: 'Kamma', my: 'ကံ' }],
-        toSimplified,
-      ),
+      parseTagRegistry([{ slug: 'kamma', en: 'Kamma', my: 'ကံ' }], toSimplified),
     ).toThrow();
   });
   it('keeps the slug when the English name changes', () => {
