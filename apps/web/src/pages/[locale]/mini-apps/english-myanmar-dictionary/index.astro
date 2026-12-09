@@ -1,0 +1,55 @@
+---
+// The English–Myanmar Dictionary (docs/english-myanmar-dictionary.md): English words with Burmese
+// meanings drafted by Google Gemini and not yet checked by a person, found in this browser on static
+// letter files. Answers come from a mock with a few sample senses until a data release exists. Unlinked
+// and noindex until PUBLIC_MINI_APPS is on, like the other mini apps. The review features need the review
+// endpoint and stay off until PUBLIC_DICTIONARY_REVIEWS is on.
+import MiniAppShell from '../../../../layouts/MiniAppShell.astro';
+import MiniAppHeader from '../../../../components/MiniAppHeader.astro';
+import '../../../../styles/mini-app.css';
+import EnglishDictionaryIsland from '../../../../components/EnglishDictionaryIsland';
+import { localeCodes, type Locale } from '../../../../i18n/locales';
+import { t, type MessageKey } from '../../../../i18n/messages';
+import { labelsFor } from '../../../../lib/english-dictionary/labels';
+import { inputLabels } from '../../../../lib/myanmar-input-view';
+import {
+  dictionaryReviewsEnabled,
+  miniAppBySlug,
+} from '../../../../lib/mini-apps';
+export function getStaticPaths() {
+  return localeCodes.map((locale) => ({
+    params: { locale },
+    props: { locale },
+  }));
+}
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const app = miniAppBySlug('english-myanmar-dictionary')!;
+const name = t(locale, app.name);
+const text = (key: MessageKey) => t(locale, key);
+---
+
+<MiniAppShell
+  locale={locale}
+  title={name}
+  path="mini-apps/english-myanmar-dictionary/"
+>
+  <MiniAppHeader slot="app-header" {locale} title={name} icon={app.icon} />
+  <div class="mini-stack">
+    <p class="mini-help">{text('engDictIntro')}</p>
+    <noscript>
+      <p class="mini-panel">{text('engDictNeedsJs')}</p>
+    </noscript>
+    {/* An island renders as `display: contents`: a wrapper gives it the page's vertical spacing. */}
+    <div>
+      <EnglishDictionaryIsland
+        client:load
+        labels={labelsFor(text)}
+        inputLabels={inputLabels(text)}
+        reviewsEnabled={dictionaryReviewsEnabled}
+      />
+    </div>
+  </div>
+</MiniAppShell>

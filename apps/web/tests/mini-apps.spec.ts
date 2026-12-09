@@ -10,9 +10,9 @@ test('the listing shows a tile per mini app, each linking to its page', async ({
   await page.goto('/en/mini-apps/');
   await expect(page.locator('h1')).toHaveText('Mini Apps');
   const tiles = page.locator('ul.mini-grid > li');
-  await expect(tiles).toHaveCount(4);
+  await expect(tiles).toHaveCount(5);
   const links = page.locator('a.mini-tile');
-  await expect(links).toHaveCount(4);
+  await expect(links).toHaveCount(5);
   await expect(links.nth(0)).toHaveAttribute(
     'href',
     '/en/mini-apps/meditation-bell/',
@@ -30,9 +30,14 @@ test('the listing shows a tile per mini app, each linking to its page', async ({
   await expect(links.nth(2)).toContainText('Pāḷi Dictionary');
   await expect(links.nth(3)).toHaveAttribute(
     'href',
+    '/en/mini-apps/english-myanmar-dictionary/',
+  );
+  await expect(links.nth(3)).toContainText('English–Myanmar Dictionary');
+  await expect(links.nth(4)).toHaveAttribute(
+    'href',
     '/en/mini-apps/mlr-burmese-typing/',
   );
-  await expect(links.nth(3)).toContainText('MLR Burmese Typing');
+  await expect(links.nth(4)).toContainText('MLR Burmese Typing');
   // Normal site page: it keeps the header and footer.
   await expect(page.locator('.site-header')).toBeVisible();
 });

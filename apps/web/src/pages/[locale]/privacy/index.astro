@@ -1,6 +1,7 @@
 ---
 import { feedbackEnabled } from '../../../lib/feedback';
 import { bookSearchEnabled } from '../../../lib/book-search';
+import { dictionaryReviewsEnabled } from '../../../lib/mini-apps';
 import Shell from '../../../layouts/Shell.astro';
 import { locales, localeCodes, type Locale } from '../../../i18n/locales';
 import { t } from '../../../i18n/messages';
@@ -20,7 +21,7 @@ const updated = new Intl.DateTimeFormat(locales[locale].formatLocale, {
   dateStyle: 'long',
   numberingSystem: 'latn',
   timeZone: 'UTC',
-}).format(new Date('2026-11-30T00:00:00Z'));
+}).format(new Date('2026-12-09T00:00:00Z'));
 const sections = [
   ['privacyNoneTitle', 'privacyNone'],
   ['privacyAnalyticsTitle', 'privacyAnalytics'],
@@ -32,6 +33,9 @@ const sections = [
     : []),
   ...(bookSearchEnabled
     ? [['privacyBookSearchTitle', 'privacyBookSearch'] as const]
+    : []),
+  ...(dictionaryReviewsEnabled
+    ? [['privacyEnglishDictionaryTitle', 'privacyEnglishDictionary'] as const]
     : []),
   ['privacyStoredTitle', 'privacyStored'],
   ['privacyBellTitle', 'privacyBell'],
@@ -80,6 +84,7 @@ const [contactBefore, contactAfter] = text('privacyContact').split('{email}');
             <p>{text('privacyConverterAnalytics')}</p>
             <p>{text('privacyInputAnalytics')}</p>
             <p>{text('privacyDictionaryAnalytics')}</p>
+            <p>{text('privacyEnglishDictionaryAnalytics')}</p>
             <p>{text('privacyTypingAnalytics')}</p>
           </>
         )}

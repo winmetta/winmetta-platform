@@ -6,6 +6,8 @@ export const FEEDBACK_PORT = 4322;
 export const BOOK_SEARCH_PORT = 4323;
 /** The dictionary stub's port. */
 export const DICTIONARY_PORT = 4324;
+/** The English–Myanmar Dictionary review stub's port. */
+export const REVIEWS_PORT = 4325;
 
 /**
  * Splits the arguments into the two switches this script owns and the rest, which go to
@@ -53,6 +55,10 @@ export function devEnv({
     PUBLIC_PALI_DATA_URL: dictionaryTag
       ? `http://127.0.0.1:${ports.dictionary ?? DICTIONARY_PORT}`
       : '',
+    // The English–Myanmar Dictionary review endpoint does not exist yet: a local stand-in answers it, so
+    // the review features are always on in local dev (docs/english-myanmar-dictionary.md §11).
+    PUBLIC_DICTIONARY_REVIEWS: 'true',
+    REVIEWS_STUB_URL: `http://127.0.0.1:${ports.reviews ?? REVIEWS_PORT}`,
     PUBLIC_DONATE: 'true',
     PUBLIC_MINI_APPS: 'true',
   };

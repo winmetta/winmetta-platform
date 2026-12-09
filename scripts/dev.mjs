@@ -4,6 +4,8 @@
 //   - the feedback endpoint (scripts/feedback-stub.mjs: the real handler, prints each report)
 //   - the Pāḷi dictionary lookup, from the cache `just dictionary-build` makes in
 //     .cache/pali-dictionary (without it the page shows its sample entries)
+//   - the English–Myanmar Dictionary review endpoint (scripts/reviews-stub.mjs: checks the proof of work,
+//     prints each review, stores nothing)
 //   - the book-search API (the real handler on your newest built index in
 //     .cache/book-search/dist, see docs/book-search.md; a small one is built on the first run)
 // and say plainly if a dev server is already running (Astro allows one per project, and its own
@@ -25,6 +27,7 @@ import {
   BOOK_SEARCH_PORT,
   DICTIONARY_PORT,
   FEEDBACK_PORT,
+  REVIEWS_PORT,
   devEnv,
   parseDevArgs,
 } from './dev-options.mjs';
@@ -82,6 +85,7 @@ const ports = {
   feedback: Number(process.env.FEEDBACK_STUB_PORT ?? FEEDBACK_PORT),
   bookSearch: Number(process.env.BOOK_SEARCH_STUB_PORT ?? BOOK_SEARCH_PORT),
   dictionary: Number(process.env.DICTIONARY_STUB_PORT ?? DICTIONARY_PORT),
+  reviews: Number(process.env.REVIEWS_STUB_PORT ?? REVIEWS_PORT),
 };
 
 /** The built dictionary cache (`just dictionary-build`): its release tag and folder, or null. */
@@ -152,6 +156,7 @@ function startStub(name, command, commandArgs, port) {
     env: {
       ...process.env,
       FEEDBACK_STUB_PORT: String(ports.feedback),
+      REVIEWS_STUB_PORT: String(ports.reviews),
     },
   });
   stub.on('exit', (code, signal) => {
@@ -179,6 +184,13 @@ if (feedback)
     ['scripts/feedback-stub.mjs'],
     ports.feedback,
   );
+// The English–Myanmar Dictionary review endpoint does not exist yet; its stand-in prints each review.
+startStub(
+  'reviews',
+  process.execPath,
+  ['scripts/reviews-stub.mjs'],
+  ports.reviews,
+);
 if (bookSearch && hasIndex)
   startStub(
     'book-search',

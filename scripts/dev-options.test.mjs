@@ -50,6 +50,8 @@ test('the default environment turns both features on and points at the stubs', (
       PUBLIC_BOOK_SEARCH: 'true',
       BOOK_SEARCH_STUB_URL: 'http://127.0.0.1:4323',
       PUBLIC_PALI_DATA_URL: '',
+      PUBLIC_DICTIONARY_REVIEWS: 'true',
+      REVIEWS_STUB_URL: 'http://127.0.0.1:4325',
       PUBLIC_DONATE: 'true',
       PUBLIC_MINI_APPS: 'true',
     },
@@ -108,4 +110,15 @@ test('a served dictionary cache points the page at the stub, none leaves the sam
     ports,
   });
   assert.equal(off.PUBLIC_PALI_DATA_URL, '');
+});
+
+test('the dictionary review stub is always on locally, on its own port', () => {
+  const env = devEnv({
+    feedback: false,
+    bookSearch: false,
+    hasIndex: false,
+    ports: { ...ports, reviews: 4400 },
+  });
+  assert.equal(env.PUBLIC_DICTIONARY_REVIEWS, 'true');
+  assert.equal(env.REVIEWS_STUB_URL, 'http://127.0.0.1:4400');
 });
