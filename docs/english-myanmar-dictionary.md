@@ -1,6 +1,6 @@
 # English–Myanmar Dictionary (mini app)
 
-**Status:** proposed 2026-12-08, updated 2026-12-09 (contributor code, Parameter Store key, retention, manual export). Nothing is built. This is the design for an English → Myanmar (Burmese) dictionary mini app, with an optional, opt-in way for readers to review the Burmese meanings. The data comes from [`winmetta/english-myanmar-dictionary-data`](https://github.com/winmetta/english-myanmar-dictionary-data), which has no release yet. The app follows the mini-app rules in [design-guide.md](design-guide.md) §9 and the foundation in [meditation-bell.md](meditation-bell.md) §2. Its sibling is the [Pāḷi Dictionary](pali-dictionary.md); the review endpoint copies the pattern of the [feedback form](feedback.md).
+**Status:** proposed 2026-12-08, updated 2026-12-09 (contributor code, Parameter Store key, retention, manual export). Implementation started 2026-12-09 (staged plan in §11, stages 2 to 4: contract, mock, read-only page and review UI against a mock endpoint; nothing deployed, no cloud change). This is the design for an English → Myanmar (Burmese) dictionary mini app, with an optional, opt-in way for readers to review the Burmese meanings. The data comes from [`winmetta/english-myanmar-dictionary-data`](https://github.com/winmetta/english-myanmar-dictionary-data), which has no release yet. The app follows the mini-app rules in [design-guide.md](design-guide.md) §9 and the foundation in [meditation-bell.md](meditation-bell.md) §2. Its sibling is the [Pāḷi Dictionary](pali-dictionary.md); the review endpoint copies the pattern of the [feedback form](feedback.md).
 
 **Why:** Burmese-speaking learners of English, and English speakers learning Burmese, need everyday word meanings in both scripts. Win Metta's data repository drafts about 28,000 senses of common English words with Google Gemini. A person has not yet checked any of them. Readers who know Burmese are the best reviewers, so the app lets them say, word by word, whether a meaning is good and what it should be, without an account.
 
@@ -22,7 +22,7 @@
 | Abuse control | **Proof-of-work token, reserved concurrency and a kill switch.** No WAF, no CAPTCHA | Decided 2026-12-08 (section 7.3). The token's HMAC key lives in **AWS Systems Manager Parameter Store as a SecureString** (decided 2026-12-09). |
 | Retention | **Raw reviews are deleted 90 days after the day they were exported**, with a backstop for a lapsed export | Decided 2026-12-09; mechanism and backstop in section 8.3. |
 | Export | **Manual** | Automate only when the volume or the number of reviewers makes the manual run a real burden (section 8). |
-| Local data | **The reader's own reviews and contributor code stay in this browser** (reviews up to a cap); the dictionary files come from the HTTP cache | Section 3.3. |
+| Local data | **The reader's own reviews and contributor code stay in this browser** (reviews up to a cap); the dictionary files are kept in the browser's Cache Storage, which Settings > Clear removes | Section 3.3. |
 | Language | **Fully translated** (`en`, `my`); Burmese flagged for review | Its readers are Burmese and English speakers. |
 
 Out of scope for now: reverse lookup, inflected forms ("running" does not find "run"), search inside meanings, audio, a public list or count of reviews, accounts, contributor rankings, streaks, badges and progress percentages ([design-guide.md](design-guide.md) §7).
@@ -92,7 +92,7 @@ With reviewing on, each card has a **Rate** text action. It opens a panel **insi
 
 ### 3.3 What stays in this browser
 
-Only small things go in `localStorage`; the dictionary does not (it is about 7 MB, which does not fit the usual quota; the quota figure is general knowledge, not checked here). The dictionary files are cached by the browser's HTTP cache under versioned URLs.
+Only small things go in `localStorage`; the dictionary does not (it is about 7 MB, which does not fit the usual quota; the quota figure is general knowledge, not checked here). The dictionary files are kept in the browser's Cache Storage (cache `winmetta-english-myanmar-dictionary`) under versioned URLs, so Settings > Clear can remove them; a file is cached only after it parses as JSON.
 
 | Key | Holds | Notes |
 | --- | --- | --- |
