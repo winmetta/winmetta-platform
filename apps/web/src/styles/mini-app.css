@@ -763,3 +763,25 @@ textarea.mini-field {
   background: var(--mini-selected);
   color: var(--mini-accent);
 }
+
+/* The A–Z index of the English–Myanmar Dictionary: small equal buttons that share the width, so 27 of
+   them fit a 320 px phone in rows. The open letter is marked by a pressed look and bold text. */
+.mini-letters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  gap: 0.5rem;
+}
+
+.mini-letters .mini-button {
+  width: 100%;
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.mini-letters .mini-button[aria-current='true'] {
+  border-color: var(--mini-accent);
+  background: var(--mini-selected);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.18);
+  color: var(--mini-accent);
+  font-weight: 700;
+}

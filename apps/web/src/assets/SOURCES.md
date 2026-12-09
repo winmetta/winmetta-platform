@@ -31,11 +31,12 @@ Teacher images below are copied from winmetta.org (the organization's own publis
 
 Drawn for Win Metta from basic shapes (a rounded square with one simple symbol; the meditation bell is warm bronze with soft shading, as icons need not follow the palette); no stock elements. The plan (docs/meditation-bell.md §2.1) asks for the final set to be redone in Canva from the same basic shapes. These are the working versions until then.
 
-| File                                 | Source                                                                                                                                                                      |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| mini-apps/meditation-bell.svg        | Designed for Win Metta (basic shapes)                                                                                                                                       |
-| mini-apps/burmese-text-converter.svg | Designed for Win Metta (basic shapes and Burmese letters); ဇော်ဂျီ is outlined from Noto Sans Myanmar Bold (SIL OFL 1.1), a Burmese reader should check it                    |
-| mini-apps/pali-dictionary.svg        | Designed for Win Metta (basic shapes and Burmese words); the words ပါဠိ and အဘိဓာန် are outlined from Noto Sans Myanmar Bold (SIL OFL 1.1), a Burmese reader should check them |
+| File                                     | Source                                                                                                                                                                                         |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| mini-apps/meditation-bell.svg            | Designed for Win Metta (basic shapes)                                                                                                                                                          |
+| mini-apps/burmese-text-converter.svg     | Designed for Win Metta (basic shapes and Burmese letters); ဇော်ဂျီ is outlined from Noto Sans Myanmar Bold (SIL OFL 1.1), a Burmese reader should check it                                       |
+| mini-apps/pali-dictionary.svg            | Designed for Win Metta (basic shapes and Burmese words); the words ပါဠိ and အဘိဓာန် are outlined from Noto Sans Myanmar Bold (SIL OFL 1.1), a Burmese reader should check them                    |
+| mini-apps/english-myanmar-dictionary.svg | Designed for Win Metta (a rounded square and the words English, မြန်မာ and Dictionary); the letters are outlined from Noto Sans Myanmar Bold (SIL OFL 1.1), a Burmese reader should check မြန်မာ |
 
 ## Zoom help guides
 

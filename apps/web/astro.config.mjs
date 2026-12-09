@@ -71,7 +71,31 @@ async function forwardBookSearch(req, res, target) {
     .end(Buffer.from(await reply.arrayBuffer()));
 }
 
+async function forwardReviews(req, res, target) {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const reply = await fetch(`${target}${req.url}`, {
+    method: req.method,
+    headers: { 'content-type': 'application/json' },
+    body: ['GET', 'HEAD'].includes(req.method)
+      ? undefined
+      : Buffer.concat(chunks),
+  });
+  res
+    .writeHead(reply.status, {
+      'content-type': reply.headers.get('content-type') ?? 'application/json',
+      'cache-control': 'no-store',
+    })
+    .end(Buffer.from(await reply.arrayBuffer()));
+}
+
 const devStubs = () => [
+  ...stubProxy(
+    'reviews-stub',
+    process.env.REVIEWS_STUB_URL,
+    (req) => pathOf(req).startsWith('/api/reviews'),
+    forwardReviews,
+  ),
   ...stubProxy(
     'feedback-stub',
     process.env.FEEDBACK_STUB_URL,

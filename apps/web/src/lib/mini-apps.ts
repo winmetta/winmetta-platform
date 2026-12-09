@@ -9,6 +9,14 @@ import type { MessageKey } from '../i18n/messages';
  */
 export const miniAppsEnabled = import.meta.env.PUBLIC_MINI_APPS === 'true';
 
+/**
+ * The review features of the English–Myanmar Dictionary (opt-in card, Settings rows, Rate buttons, the
+ * Privacy paragraph) need the review endpoint, which does not exist yet (docs/english-myanmar-dictionary.md
+ * §11 stage 5). Off until it does; `npm run dev` turns it on with a local stand-in.
+ */
+export const dictionaryReviewsEnabled =
+  import.meta.env.PUBLIC_DICTIONARY_REVIEWS === 'true';
+
 export type MiniAppStatus = 'beta' | 'live' | 'coming';
 
 export interface MiniApp {
@@ -46,6 +54,14 @@ export const miniApps: readonly MiniApp[] = [
     icon: 'pali-dictionary',
     name: 'miniAppPaliDictionaryName',
     description: 'miniAppPaliDictionaryDescription',
+    status: 'beta',
+  },
+  {
+    id: 'english-myanmar-dictionary',
+    slug: 'english-myanmar-dictionary',
+    icon: 'english-myanmar-dictionary',
+    name: 'miniAppEnglishDictionaryName',
+    description: 'miniAppEnglishDictionaryDescription',
     status: 'beta',
   },
   {

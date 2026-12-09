@@ -1,0 +1,211 @@
+---
+// The English–Myanmar Dictionary rows for /<locale>/settings/ (docs/english-myanmar-dictionary.md §3.1):
+// the review switch and the data on this device with Clear. Hidden until mini apps and the review
+// features are on, because only the dictionary page uses them.
+import { t } from '../i18n/messages';
+import type { Locale } from '../i18n/locales';
+import { dictionaryReviewsEnabled, miniAppsEnabled } from '../lib/mini-apps';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const shown = miniAppsEnabled && dictionaryReviewsEnabled;
+---
+
+<div
+  class="settings-row"
+  data-dict-review-row
+  data-saved-message={t(locale, 'settingsSaved')}
+  data-blocked-message={t(locale, 'settingsNoStorage')}
+  hidden={!shown}
+>
+  <div class="settings-text">
+    <h2 id="settings-dict-review-title">
+      {t(locale, 'settingsEngDictReviewTitle')}
+    </h2>
+    <p>{t(locale, 'settingsEngDictReviewHelp')}</p>
+  </div>
+  <div class="settings-action">
+    <div
+      class="segmented settings-choice"
+      role="group"
+      aria-labelledby="settings-dict-review-title"
+    >
+      <button type="button" value="on" aria-pressed="false" data-dict-review>
+        {t(locale, 'settingsOn')}
+      </button>
+      <button type="button" value="off" aria-pressed="true" data-dict-review>
+        {t(locale, 'settingsOff')}
+      </button>
+    </div>
+    <span role="status" class="settings-done" data-dict-review-status></span>
+  </div>
+  <dialog
+    class="settings-confirm space-y-4"
+    role="alertdialog"
+    aria-labelledby="settings-dict-on-title"
+    aria-describedby="settings-dict-on-description"
+    data-dict-on-dialog
+  >
+    <h2 id="settings-dict-on-title" class="text-xl font-bold">
+      {t(locale, 'settingsEngDictReviewConfirmTitle')}
+    </h2>
+    <div id="settings-dict-on-description" class="space-y-3">
+      <p>{t(locale, 'engDictPromptBody')}</p>
+      <p>{t(locale, 'engDictPromptCode')}</p>
+    </div>
+    <form method="dialog" class="flex flex-wrap justify-end gap-2">
+      <button type="submit" value="cancel" class="btn btn-outline" autofocus>
+        {t(locale, 'settingsEngDictReviewCancel')}
+      </button>
+      <button type="submit" value="on" class="btn btn-primary">
+        {t(locale, 'settingsEngDictReviewConfirmYes')}
+      </button>
+    </form>
+  </dialog>
+</div>
+<div
+  class="settings-row"
+  data-dict-data-row
+  data-cleared-message={t(locale, 'settingsEngDictDataCleared')}
+  data-blocked-message={t(locale, 'settingsNoStorage')}
+  hidden={!shown}
+>
+  <div class="settings-text">
+    <h2 id="settings-dict-data-title">
+      {t(locale, 'settingsEngDictDataTitle')}
+    </h2>
+    <p>{t(locale, 'settingsEngDictDataHelp')}</p>
+  </div>
+  <div class="settings-action">
+    <button type="button" class="btn btn-danger" data-dict-data-open disabled>
+      {t(locale, 'settingsEngDictDataClear')}
+    </button>
+    <span role="status" class="settings-done" data-dict-data-status></span>
+  </div>
+  <dialog
+    class="settings-confirm space-y-4"
+    role="alertdialog"
+    aria-labelledby="settings-dict-clear-title"
+    aria-describedby="settings-dict-clear-description"
+    data-dict-data-dialog
+  >
+    <h2 id="settings-dict-clear-title" class="text-xl font-bold">
+      {t(locale, 'settingsEngDictDataConfirmTitle')}
+    </h2>
+    <p id="settings-dict-clear-description">
+      {t(locale, 'settingsEngDictDataConfirmDescription')}
+    </p>
+    <form method="dialog" class="flex flex-wrap justify-end gap-2">
+      <button type="submit" value="cancel" class="btn btn-outline" autofocus>
+        {t(locale, 'settingsEngDictDataCancel')}
+      </button>
+      <button type="submit" value="clear" class="btn btn-danger">
+        {t(locale, 'settingsEngDictDataClear')}
+      </button>
+    </form>
+  </dialog>
+</div>
+
+<script>
+  import { track } from '../lib/analytics';
+  import {
+    CACHE_NAME,
+    clearDictionaryCache,
+  } from '../lib/english-dictionary/cdn';
+  import * as events from '../lib/english-dictionary/events';
+  import { store } from '../lib/english-dictionary/store';
+
+  const send = (event: events.DictionaryEvent) => track(event.name, event.data);
+  const saved = store();
+
+  const reviewRow = document.querySelector<HTMLElement>(
+    '[data-dict-review-row]',
+  );
+  if (reviewRow) {
+    const buttons =
+      reviewRow.querySelectorAll<HTMLButtonElement>('[data-dict-review]');
+    const status = reviewRow.querySelector<HTMLElement>(
+      '[data-dict-review-status]',
+    )!;
+    const dialog = reviewRow.querySelector<HTMLDialogElement>(
+      '[data-dict-on-dialog]',
+    )!;
+    const show = () =>
+      buttons.forEach((button) =>
+        button.setAttribute(
+          'aria-pressed',
+          String(button.value === (saved.choice() === 'on' ? 'on' : 'off')),
+        ),
+      );
+    const done = (ok: boolean) =>
+      (status.textContent =
+        (ok
+          ? reviewRow.dataset.savedMessage
+          : reviewRow.dataset.blockedMessage) ?? '');
+    show();
+    saved.subscribe(show);
+    buttons.forEach((button) =>
+      button.addEventListener('click', () => {
+        const on = button.value === 'on';
+        if ((saved.choice() === 'on') === on) return;
+        status.textContent = '';
+        if (on) {
+          // Turning it on explains what is sent first; turning it off is immediate.
+          dialog.returnValue = 'cancel';
+          dialog.showModal();
+          return;
+        }
+        send(events.reviewSetting('off', 'settings'));
+        done(saved.setChoice('off'));
+      }),
+    );
+    dialog.addEventListener('close', () => {
+      if (dialog.returnValue !== 'on') return;
+      send(events.reviewSetting('on', 'settings'));
+      done(saved.setChoice('on'));
+    });
+  }
+
+  const dataRow = document.querySelector<HTMLElement>('[data-dict-data-row]');
+  if (dataRow) {
+    const open = dataRow.querySelector<HTMLButtonElement>(
+      '[data-dict-data-open]',
+    )!;
+    const dialog = dataRow.querySelector<HTMLDialogElement>(
+      '[data-dict-data-dialog]',
+    )!;
+    const status = dataRow.querySelector<HTMLElement>(
+      '[data-dict-data-status]',
+    )!;
+    // Something to clear: the choice, the code, a review, or saved dictionary files.
+    const sync = async () => {
+      let cached = false;
+      try {
+        cached =
+          typeof caches !== 'undefined' && (await caches.has(CACHE_NAME));
+      } catch {
+        /* Cache Storage is optional. */
+      }
+      open.disabled = !(saved.hasData() || cached);
+    };
+    void sync();
+    saved.subscribe(() => void sync());
+    open.addEventListener('click', () => {
+      dialog.returnValue = 'cancel';
+      dialog.showModal();
+    });
+    dialog.addEventListener('close', async () => {
+      if (dialog.returnValue !== 'clear') return;
+      const dataCleared = saved.clearAll();
+      const cacheCleared = await clearDictionaryCache();
+      send(events.dataClear());
+      status.textContent =
+        (dataCleared && cacheCleared
+          ? dataRow.dataset.clearedMessage
+          : dataRow.dataset.blockedMessage) ?? '';
+      void sync();
+    });
+  }
+</script>

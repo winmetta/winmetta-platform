@@ -1,6 +1,7 @@
 ---
 import BellDataSetting from '../../../components/meditation-bell/BellDataSetting.astro';
 import InputSetting from '../../../components/InputSetting.astro';
+import DictionarySetting from '../../../components/DictionarySetting.astro';
 import GearIcon from '../../../components/GearIcon.astro';
 import Shell from '../../../layouts/Shell.astro';
 import { locales, localeCodes, type Locale } from '../../../i18n/locales';
@@ -56,6 +57,7 @@ const text = (key: Parameters<typeof t>[1]) => t(locale, key);
       </div>
       <InputSetting {locale} />
       <BellDataSetting {locale} />
+      <DictionarySetting {locale} />
       {/* Reset to default is always the last row: add a new setting above it. */}
       <div class="settings-row">
         <div class="settings-text">
@@ -83,6 +85,7 @@ const text = (key: Parameters<typeof t>[1]) => t(locale, key);
     inputKey,
     subscribeInputSetting,
   } from '../../../lib/input-method';
+  import { store as dictionaryStore } from '../../../lib/english-dictionary/store';
   import {
     readLocalePreference,
     saveLocalePreference,
@@ -105,7 +108,8 @@ const text = (key: Parameters<typeof t>[1]) => t(locale, key);
         return (
           readLocalePreference() !== undefined ||
           localStorage.getItem(postsKey) !== null ||
-          localStorage.getItem(inputKey) !== null
+          localStorage.getItem(inputKey) !== null ||
+          dictionaryStore().hasChoice()
         );
       } catch {
         return false;
@@ -121,6 +125,7 @@ const text = (key: Parameters<typeof t>[1]) => t(locale, key);
     sync();
     // A typing row changed or was reset: the Reset button follows what is saved.
     subscribeInputSetting(sync);
+    dictionaryStore().subscribe(sync);
     choices.forEach((button) =>
       button.addEventListener('click', () => {
         const value = button.value;
@@ -143,6 +148,8 @@ const text = (key: Parameters<typeof t>[1]) => t(locale, key);
         ok = false;
       }
       if (!clearInputSetting()) ok = false;
+      // The dictionary review choice goes back to "not asked yet"; saved reviews and the code stay.
+      if (!dictionaryStore().clearChoice()) ok = false;
       show('');
       status.textContent = '';
       resetStatus.textContent = message(ok ? 'done' : 'blocked');

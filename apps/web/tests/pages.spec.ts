@@ -95,10 +95,15 @@ test('Privacy states what the site does and shows a Latin-digit date', async ({
   const feedback = process.env.PUBLIC_FEEDBACK === 'true';
   const ipLogging = process.env.PUBLIC_ANALYTICS_IP_LOGGING === 'true';
   const bookSearch = process.env.PUBLIC_BOOK_SEARCH === 'true';
+  const reviews = process.env.PUBLIC_DICTIONARY_REVIEWS === 'true';
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(
-    8 + Number(feedback) + Number(ipLogging) + Number(bookSearch),
+    8 +
+      Number(feedback) +
+      Number(ipLogging) +
+      Number(bookSearch) +
+      Number(reviews),
   );
-  await expect(page.locator('main')).toContainText('November 30, 2026');
+  await expect(page.locator('main')).toContainText('December 9, 2026');
   await expect(page.locator('main')).toContainText('Website analytics');
   await expect(page.locator('#privacyAnalyticsIpTitle')).toHaveCount(
     Number(ipLogging),
