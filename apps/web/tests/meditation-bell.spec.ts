@@ -260,18 +260,14 @@ test('the bell settings panel saves a choice, plays it and shows a notice', asyn
   page,
 }) => {
   await open(page);
-  await page
-    .getByRole('button', { name: 'Bells Settings', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page
     .getByRole('group', { name: 'Rings' })
     .getByRole('button', { name: '2x', exact: true })
     .click();
   await expect(page.locator('.bell-notice')).toBeVisible();
   await page.reload();
-  await page
-    .getByRole('button', { name: 'Bells Settings', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await expect(
     page
       .getByRole('group', { name: 'Rings' })
@@ -279,9 +275,7 @@ test('the bell settings panel saves a choice, plays it and shows a notice', asyn
   ).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#bell-start-sound').selectOption('off');
   await page.reload();
-  await page
-    .getByRole('button', { name: 'Bells Settings', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await expect(page.locator('#bell-start-sound')).toHaveValue('off');
 });
 
@@ -403,15 +397,11 @@ test('the bell controls fit at 320 px and leave space above Ring now', async ({
   await expect(ring).toHaveCSS('margin-top', '24px');
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
-    await page
-      .getByRole('button', { name: 'Bells Settings', exact: true })
-      .click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(320);
-    await page
-      .getByRole('button', { name: 'Bells Settings', exact: true })
-      .click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByRole('button', { name: 'Set alarm', exact: true }).click();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -717,9 +707,7 @@ test('a sound preview turns Play into Stop, and Stop ends it', async ({
   page,
 }) => {
   await open(page);
-  await page
-    .getByRole('button', { name: 'Bells Settings', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   // The Start button bell is Off by default, so its Play is disabled until a sound is chosen.
   await expect(
     page.getByRole('button', { name: 'Play: Start button bell' }),
@@ -736,11 +724,9 @@ test('a sound preview turns Play into Stop, and Stop ends it', async ({
   await expect(play).toBeVisible();
 });
 
-test('the cross at the top right of Bells Settings closes it', async ({
-  page,
-}) => {
+test('the cross at the top right of Settings closes it', async ({ page }) => {
   await open(page);
-  const toggle = page.getByRole('button', { name: 'Bells Settings' });
+  const toggle = page.getByRole('button', { name: 'Settings', exact: true });
   await toggle.click();
   await expect(page.locator('#bell-panel')).toBeVisible();
   await page.getByRole('button', { name: 'Close', exact: true }).click();
@@ -748,17 +734,19 @@ test('the cross at the top right of Bells Settings closes it', async ({
   await expect(toggle).toBeFocused();
 });
 
-test('opening Bells Settings scrolls so the whole panel and its toggle are in view', async ({
+test('opening Settings scrolls so the whole panel and its toggle are in view', async ({
   page,
 }) => {
   await open(page);
-  await page.getByRole('button', { name: 'Bells Settings' }).click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await expect
     .poll(async () =>
-      page.getByRole('button', { name: 'Bells Settings' }).evaluate((el) => {
-        const r = el.getBoundingClientRect();
-        return r.top >= 0 && r.bottom <= window.innerHeight;
-      }),
+      page
+        .getByRole('button', { name: 'Settings', exact: true })
+        .evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return r.top >= 0 && r.bottom <= window.innerHeight;
+        }),
     )
     .toBe(true);
 });
@@ -879,13 +867,11 @@ test('the Weekend shortcut picks Saturday and Sunday, and field names are bold',
   );
 });
 
-test('the Schedule tab leaves the Start button bell out of Bells Settings', async ({
+test('the Schedule tab leaves the Start button bell out of Settings', async ({
   page,
 }) => {
   await open(page);
-  await page
-    .getByRole('button', { name: 'Bells Settings', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await expect(page.locator('#bell-start-sound')).toBeVisible();
   await page.getByRole('button', { name: /^Schedule/ }).click();
   await expect(page.locator('#bell-start-sound')).toHaveCount(0);

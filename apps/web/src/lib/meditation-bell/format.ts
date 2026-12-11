@@ -1,4 +1,5 @@
 // Display helpers (docs/meditation-bell.md §3.1, §7.2). Western digits in both locales.
+import { DateTime } from 'luxon';
 import { days as allDays, weekdays, weekend, type Day } from './days';
 
 /** Minutes and seconds, with up to three minute digits and optional millisecond precision. */
@@ -86,4 +87,28 @@ export function summarizeDays(selected: readonly Day[]): DaySummary {
     i = end + 1;
   }
   return { kind: 'list', text: parts.join(', ') };
+}
+
+export interface ClockParts {
+  /** `Thu Dec 10 2026`. */
+  date: string;
+  /** `11:22:05 PM`. */
+  time: string;
+  /** `GMT-0800 (Pacific Standard Time)`. */
+  zone: string;
+}
+
+/**
+ * The current date, time and time zone as the Timer shows them. English and Western digits in both
+ * locales, like the other buttons and labels (§7.1). `zone` is an IANA name; the default is the
+ * device's own time zone.
+ */
+export function formatClock(ms: number, zone?: string): ClockParts {
+  let moment = DateTime.fromMillis(ms, { locale: 'en-US' });
+  if (zone) moment = moment.setZone(zone);
+  return {
+    date: moment.toFormat('ccc LLL d yyyy'),
+    time: moment.toFormat('h:mm:ss a'),
+    zone: `GMT${moment.toFormat('ZZZ')} (${moment.toFormat('ZZZZZ')})`,
+  };
 }
