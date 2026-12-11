@@ -19,6 +19,8 @@ export interface ReviewContext {
   /** The reader said yes, and reviews are not paused: Rate and Edit are offered. */
   canRate: boolean;
   release: string;
+  /** The view the card is in, so analytics can tell where reviews are made. */
+  from: events.Direction;
   onPaused: () => void;
 }
 
@@ -41,7 +43,8 @@ export default function SenseCard({
   const open = () => {
     setThanks(false);
     setRating(true);
-    track(events.rateOpen().name, events.rateOpen().data);
+    const event = events.rateOpen(review?.from);
+    track(event.name, event.data);
   };
   return (
     <article className="mini-panel grid gap-3" data-sense={sense.id}>
@@ -102,6 +105,7 @@ export default function SenseCard({
           <RatePanel
             sense={sense}
             release={review.release}
+            from={review.from}
             labels={labels}
             inputLabels={inputLabels}
             initialVerdict={rated?.verdict ?? null}

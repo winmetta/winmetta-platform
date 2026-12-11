@@ -50,6 +50,7 @@ const errorText = (labels: Labels, kind: ReviewErrorKind): string =>
 export default function RatePanel({
   sense,
   release,
+  from,
   labels,
   inputLabels,
   initialVerdict,
@@ -59,6 +60,7 @@ export default function RatePanel({
 }: {
   sense: Sense;
   release: string;
+  from: events.Direction;
   labels: Labels;
   inputLabels: InputLabels;
   /** The verdict already given, when the reader edits a review. */
@@ -114,7 +116,7 @@ export default function RatePanel({
     });
     const result = await sendReview(fields, { signal: abort.current.signal });
     if (abort.current.signal.aborted) return;
-    send(events.rateSubmit(verdict, result.ok));
+    send(events.rateSubmit(verdict, result.ok, from));
     if (result.ok) {
       store().rate(sense.id, verdict, fields.text);
       onSent(verdict);

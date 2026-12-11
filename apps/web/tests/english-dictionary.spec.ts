@@ -541,6 +541,7 @@ test.describe('reviewing', () => {
       expect(everything).not.toContain(secret);
     for (const event of seen.events) expect(event.name).toMatch(/^dict_/);
     expect(seen.events.find((e) => e.name === 'dict_lookup')?.data).toEqual({
+      dir: 'en-my',
       match: 'none',
       length: '6-15',
       results: '0',
@@ -548,6 +549,7 @@ test.describe('reviewing', () => {
     expect(
       seen.events.find((e) => e.name === 'dict_rate_submit')?.data,
     ).toEqual({
+      from: 'en-my',
       verdict: 'fix',
       ok: true,
     });
@@ -568,4 +570,117 @@ test.describe('the page in Burmese', () => {
     expect(text).not.toContain('Look up');
     expect(text).not.toContain('Browse by letter');
   });
+});
+
+// The Burmese → English direction (docs/english-myanmar-dictionary.md §13), answered by the mock's
+// sample senses. Only in a build made with PUBLIC_DICTIONARY_REVERSE=true.
+const reverseOn = process.env.PUBLIC_DICTIONARY_REVERSE === 'true';
+
+test.describe('Burmese to English', () => {
+  test.skip(live, SAMPLES);
+  test.skip(!reverseOn, 'built without PUBLIC_DICTIONARY_REVERSE');
+
+  const box = (page: Page) => page.locator('#eng-dict-input-my');
+  // The field can reset itself once while it mounts, so type and search again until the click lands.
+  const search = (page: Page, word: string) =>
+    expect(async () => {
+      // React ignores an input event that leaves the value unchanged, so empty the box first.
+      await box(page).fill('');
+      await box(page).fill(word);
+      await page
+        .getByRole('button', { name: 'Look up' })
+        .click({ timeout: 1000 });
+    }).toPass();
+  const switchToBurmese = (page: Page) =>
+    page.getByRole('button', { name: 'Burmese → English' }).click();
+
+  test('the switch opens a Burmese box and finds the English word of an exact meaning', async ({
+    page,
+  }) => {
+    const seen = await open(page);
+    await switchToBurmese(page);
+    await expect(page).toHaveURL(/\?dir=my$/);
+    await expect(page.locator('#eng-dict-input')).toHaveCount(0);
+    await search(page, 'ဘဏ်');
+    await expect(
+      page.getByRole('heading', { name: 'bank', level: 2 }),
+    ).toBeVisible();
+    await expect(page.locator('article').first()).toContainText('ဘဏ်');
+    await expect(page.locator('[data-tier="1"]')).toHaveCount(1);
+    await expect(page).toHaveURL(/\?dir=my&q=/);
+    // Counted without the typed word, a headword or a result.
+    const lookup = seen.events.find((e) => e.name === 'dict_lookup');
+    expect(lookup?.data).toMatchObject({ dir: 'my-en', match: 'exact' });
+    expect(JSON.stringify(seen.events)).not.toMatch(/ဘဏ်|bank/);
+    expect(seen.outside.join('\n')).not.toMatch(/ဘဏ်|%E1%80%98/);
+  });
+
+  test('a longer ending still finds the word, and "See all meanings" opens the English view', async ({
+    page,
+  }) => {
+    await open(page, `${PATH}?dir=my&q=${encodeURIComponent('ရေလောင်း')}`);
+    await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+    await page
+      .getByRole('button', { name: /See all meanings of/ })
+      .first()
+      .click();
+    await expect(page.locator('#eng-dict-input')).toBeVisible();
+    await expect(page).not.toHaveURL(/dir=my/);
+  });
+
+  test('a word that is too short is refused and one nobody knows says so', async ({
+    page,
+  }) => {
+    await open(page);
+    await switchToBurmese(page);
+    await search(page, 'က');
+    await expect(page.getByText('Type at least two letters.')).toBeVisible();
+    await search(page, 'ဇဇဇဇ');
+    await expect(page.getByText(/No English word found/)).toBeVisible();
+  });
+
+  test('a review sent from a reverse card carries the sense id of the English card', async ({
+    page,
+  }) => {
+    test.skip(!reviewsOn, 'built without PUBLIC_DICTIONARY_REVIEWS');
+    const seen = await open(page);
+    await stubReviews(page, seen);
+    await page
+      .getByRole('region', { name: 'Help review this dictionary' })
+      .getByRole('button', { name: 'Yes, I’ll help' })
+      .click();
+    await switchToBurmese(page);
+    await search(page, 'ဘဏ်');
+    const card = page.locator('article[data-sense="62616e6b-0"]');
+    await card.getByRole('button', { name: 'Rate' }).click();
+    await card.getByRole('button', { name: 'Good' }).click();
+    await card.getByRole('button', { name: 'Send' }).click();
+    await expect(card.getByText('Rated: Good')).toBeVisible();
+    expect(seen.reviewPosts).toHaveLength(1);
+    expect(seen.reviewPosts[0]).toMatchObject({ sense: '62616e6b-0' });
+    const submit = seen.events.find((e) => e.name === 'dict_rate_submit');
+    expect(submit?.data).toMatchObject({ from: 'my-en' });
+  });
+
+  for (const viewport of [
+    { width: 320, height: 700 },
+    { width: 375, height: 800 },
+    { width: 1280, height: 800 },
+  ]) {
+    test(`the Burmese box does not overflow at ${viewport.width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await open(page, `${PATH}?dir=my&q=${encodeURIComponent('ဘဏ်')}`);
+      await expect(
+        page.getByRole('heading', { name: 'bank', level: 2 }),
+      ).toBeVisible();
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth >
+          document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(false);
+    });
+  }
 });

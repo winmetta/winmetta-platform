@@ -51,6 +51,7 @@ test('the default environment turns both features on and points at the stubs', (
       BOOK_SEARCH_STUB_URL: 'http://127.0.0.1:4323',
       PUBLIC_PALI_DATA_URL: '',
       PUBLIC_DICTIONARY_REVIEWS: 'true',
+      PUBLIC_DICTIONARY_REVERSE: 'true',
       REVIEWS_STUB_URL: 'http://127.0.0.1:4325',
       PUBLIC_DONATE: 'true',
       PUBLIC_MINI_APPS: 'true',

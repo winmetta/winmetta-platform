@@ -43,10 +43,30 @@ export function withPlace(href: string, place: Place): string | null {
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
-/** The shareable address of a lookup: only `q`. */
-export function shareUrl(href: string, word: string): string {
+/** The direction the address asks for: `?dir=my` is Burmese → English, anything else English → Burmese. */
+export type Dir = 'en' | 'my';
+export const directionOf = (search: string): Dir =>
+  new URLSearchParams(search).get('dir') === 'my' ? 'my' : 'en';
+
+/**
+ * The address for a direction, with no word, letter or page (they belong to the other direction), or null
+ * when it already says that. Other parameters stay.
+ */
+export function withDirection(href: string, dir: Dir): string | null {
+  const url = new URL(href);
+  const before = `${url.pathname}${url.search}${url.hash}`;
+  for (const name of ['q', 'letter', 'page', 'dir'])
+    url.searchParams.delete(name);
+  if (dir === 'my') url.searchParams.set('dir', 'my');
+  const after = `${url.pathname}${url.search}${url.hash}`;
+  return after === before ? null : after;
+}
+
+/** The shareable address of a lookup: `q`, and `dir=my` for a Burmese → English one. */
+export function shareUrl(href: string, word: string, dir: Dir = 'en'): string {
   const url = new URL(href);
   url.search = '';
+  if (dir === 'my') url.searchParams.set('dir', 'my');
   url.searchParams.set('q', word.trim());
   url.hash = '';
   return url.toString();

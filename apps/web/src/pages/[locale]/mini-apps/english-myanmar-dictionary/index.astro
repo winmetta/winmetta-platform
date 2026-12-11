@@ -13,6 +13,7 @@ import { t, type MessageKey } from '../../../../i18n/messages';
 import { labelsFor } from '../../../../lib/english-dictionary/labels';
 import { inputLabels } from '../../../../lib/myanmar-input-view';
 import {
+  dictionaryReverseEnabled,
   dictionaryReviewsEnabled,
   miniAppBySlug,
 } from '../../../../lib/mini-apps';
@@ -38,7 +39,6 @@ const text = (key: MessageKey) => t(locale, key);
 >
   <MiniAppHeader slot="app-header" {locale} title={name} icon={app.icon} />
   <div class="mini-stack">
-    <p class="mini-help">{text('engDictIntro')}</p>
     <noscript>
       <p class="mini-panel">{text('engDictNeedsJs')}</p>
     </noscript>
@@ -49,6 +49,7 @@ const text = (key: MessageKey) => t(locale, key);
         labels={labelsFor(text)}
         inputLabels={inputLabels(text)}
         reviewsEnabled={dictionaryReviewsEnabled}
+        reverseEnabled={dictionaryReverseEnabled}
       />
     </div>
   </div>

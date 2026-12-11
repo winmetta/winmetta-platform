@@ -19,6 +19,7 @@ name: Deploy web
 #   PUBLIC_DONATE               optional; links and indexes the Dāna page once its wording is approved
 #   PUBLIC_MINI_APPS            optional; links and indexes the Mini apps pages once reviewed (docs/meditation-bell.md)
 #   PUBLIC_DICTIONARY_REVIEWS   optional; turns on the English–Myanmar Dictionary's opt-in review features (needs the /api/reviews service)
+#   PUBLIC_DICTIONARY_REVERSE   optional; turns on the dictionary's Burmese → English direction once the release's reverse/ files are published (docs/english-myanmar-dictionary.md §13)
 #   PUBLIC_ENGLISH_DICT_DATA_URL optional; the folder of the dictionary's letter files, e.g. https://app.winmetta.org/dict-data/english-myanmar/v0.1.0 (empty serves a few sample senses)
 #   PUBLIC_ANALYTICS            true turns on the cookieless Umami tracker (optional; off when unset)
 #   PUBLIC_ANALYTICS_WEBSITE_ID the website id from the Umami settings (public, not a secret)
@@ -72,6 +73,7 @@ jobs:
       PUBLIC_MINI_APPS: ${{ vars.PUBLIC_MINI_APPS }}
       PUBLIC_PALI_DATA_URL: ${{ vars.PUBLIC_PALI_DATA_URL }}
       PUBLIC_DICTIONARY_REVIEWS: ${{ vars.PUBLIC_DICTIONARY_REVIEWS }}
+      PUBLIC_DICTIONARY_REVERSE: ${{ vars.PUBLIC_DICTIONARY_REVERSE }}
       PUBLIC_ENGLISH_DICT_DATA_URL: ${{ vars.PUBLIC_ENGLISH_DICT_DATA_URL }}
       PUBLIC_ANALYTICS: ${{ vars.PUBLIC_ANALYTICS }}
       PUBLIC_ANALYTICS_WEBSITE_ID: ${{ vars.PUBLIC_ANALYTICS_WEBSITE_ID }}

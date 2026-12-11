@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { placeOf, shareUrl, withPlace } from './url';
+import {
+  directionOf,
+  placeOf,
+  shareUrl,
+  withDirection,
+  withPlace,
+} from './url';
 
 const PAGE =
   'https://app.winmetta.org/en/mini-apps/english-myanmar-dictionary/';
@@ -55,5 +61,28 @@ describe('shareUrl', () => {
     expect(shareUrl(`${PAGE}?letter=s&mock=error#x`, 'bad')).toBe(
       `${PAGE}?q=bad`,
     );
+  });
+});
+
+describe('the direction in the address', () => {
+  it('reads dir=my and defaults to English', () => {
+    expect(directionOf('?dir=my&q=%E1%80%98')).toBe('my');
+    expect(directionOf('?dir=en')).toBe('en');
+    expect(directionOf('?q=bad')).toBe('en');
+  });
+  it('changes direction without keeping the other direction’s word, letter or page', () => {
+    expect(withDirection(`${PAGE}?q=bad&page=2&x=1`, 'my')).toBe(
+      '/en/mini-apps/english-myanmar-dictionary/?x=1&dir=my',
+    );
+    expect(withDirection(`${PAGE}?dir=my&q=x`, 'en')).toBe(
+      '/en/mini-apps/english-myanmar-dictionary/',
+    );
+    expect(withDirection(PAGE, 'en')).toBeNull();
+  });
+  it('shares a Burmese lookup with its direction', () => {
+    expect(shareUrl(`${PAGE}?x=1#h`, ' ရေ ', 'my')).toBe(
+      `${PAGE}?dir=my&q=%E1%80%9B%E1%80%B1`,
+    );
+    expect(shareUrl(PAGE, 'bad')).toBe(`${PAGE}?q=bad`);
   });
 });
