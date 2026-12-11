@@ -165,7 +165,7 @@ never creates or reads. Design: [docs/english-myanmar-dictionary.md](../../docs/
 
 | Config key | Meaning |
 | --- | --- |
-| `reviewsEnabled` | Defaults to `false`; no resource exists until an approved apply |
+| `reviewsEnabled` | Defaults to `false`; the production stack sets it and the service was applied on 2026-12-11 |
 | `reviewsConcurrency` | `2`; accepted values `0`, `1`, `2`; zero is the kill switch |
 | `reviewsBucketName` | Defaults to `winmetta-app-production-dictionary-reviews` |
 | `reviewsKeyParameter` | Parameter Store name of the proof-of-work key, default `/winmetta/app/reviews/pow-key` |
