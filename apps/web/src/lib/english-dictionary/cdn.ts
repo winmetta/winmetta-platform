@@ -3,6 +3,8 @@
 // under their versioned address, so "Clear" in Settings can really remove them.
 import type { Backend } from './client';
 import type { ManifestFile } from './contract';
+import type { ReverseManifestFile } from './reverse/contract';
+import type { ReverseBackend } from './reverse/client';
 
 export const CACHE_NAME = 'winmetta-english-myanmar-dictionary';
 
@@ -18,14 +20,9 @@ export interface CacheStorageLike {
 const join = (base: string, file: string) =>
   `${base.replace(/\/+$/, '')}/${file}`;
 
-export function cdnBackend(
-  base: string,
-  fetcher: typeof fetch = (...args) => fetch(...args),
-  storage: CacheStorageLike | null = typeof caches === 'undefined'
-    ? null
-    : caches,
-): Backend {
-  const get = async (url: string): Promise<unknown> => {
+/** A fetch that keeps a file in the Cache Storage under its address (shared by both directions). */
+function cachedGetter(fetcher: typeof fetch, storage: CacheStorageLike | null) {
+  return async (url: string): Promise<unknown> => {
     let cache: CacheLike | null;
     try {
       cache = (await storage?.open(CACHE_NAME)) ?? null;
@@ -45,9 +42,38 @@ export function cdnBackend(
     }
     return data;
   };
+}
+
+const defaultFetch: typeof fetch = (...args) => fetch(...args);
+const defaultStorage = (): CacheStorageLike | null =>
+  typeof caches === 'undefined' ? null : caches;
+
+export function cdnBackend(
+  base: string,
+  fetcher: typeof fetch = defaultFetch,
+  storage: CacheStorageLike | null = defaultStorage(),
+): Backend {
+  const get = cachedGetter(fetcher, storage);
   return {
     manifest: () => get(join(base, 'manifest.json')),
     letter: (file: ManifestFile) => get(join(base, file.file)),
+  };
+}
+
+/**
+ * The Burmese → English files, in the release folder's `reverse/` (docs §13). A request names a shard (the
+ * first one or two code points of the typed key), never the typed word.
+ */
+export function reverseCdnBackend(
+  base: string,
+  fetcher: typeof fetch = defaultFetch,
+  storage: CacheStorageLike | null = defaultStorage(),
+): ReverseBackend {
+  const get = cachedGetter(fetcher, storage);
+  return {
+    manifest: () => get(join(base, 'reverse/manifest.json')),
+    shard: (file: ReverseManifestFile) =>
+      get(join(base, `reverse/${file.file}`)),
   };
 }
 
