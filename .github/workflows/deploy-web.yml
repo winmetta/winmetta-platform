@@ -18,6 +18,8 @@ name: Deploy web
 #   PUBLIC_BOOK_SEARCH          optional; shows Search inside PDFs once the /api/search service is verified
 #   PUBLIC_DONATE               optional; links and indexes the Dāna page once its wording is approved
 #   PUBLIC_MINI_APPS            optional; links and indexes the Mini apps pages once reviewed (docs/meditation-bell.md)
+#   PUBLIC_DICTIONARY_REVIEWS   optional; turns on the English–Myanmar Dictionary's opt-in review features (needs the /api/reviews service)
+#   PUBLIC_ENGLISH_DICT_DATA_URL optional; the folder of the dictionary's letter files, e.g. https://app.winmetta.org/dict-data/english-myanmar/v0.1.0 (empty serves a few sample senses)
 #   PUBLIC_ANALYTICS            true turns on the cookieless Umami tracker (optional; off when unset)
 #   PUBLIC_ANALYTICS_WEBSITE_ID the website id from the Umami settings (public, not a secret)
 #   SITE_BUCKET                 the `siteBucket` stack output
@@ -69,6 +71,8 @@ jobs:
       PUBLIC_DONATE: ${{ vars.PUBLIC_DONATE }}
       PUBLIC_MINI_APPS: ${{ vars.PUBLIC_MINI_APPS }}
       PUBLIC_PALI_DATA_URL: ${{ vars.PUBLIC_PALI_DATA_URL }}
+      PUBLIC_DICTIONARY_REVIEWS: ${{ vars.PUBLIC_DICTIONARY_REVIEWS }}
+      PUBLIC_ENGLISH_DICT_DATA_URL: ${{ vars.PUBLIC_ENGLISH_DICT_DATA_URL }}
       PUBLIC_ANALYTICS: ${{ vars.PUBLIC_ANALYTICS }}
       PUBLIC_ANALYTICS_WEBSITE_ID: ${{ vars.PUBLIC_ANALYTICS_WEBSITE_ID }}
       PUBLIC_ANALYTICS_IP_LOGGING: ${{ vars.PUBLIC_ANALYTICS_IP_LOGGING }}
@@ -84,7 +88,7 @@ jobs:
         env:
           REF: ${{ inputs.ref }}
         run: |
-          if printf '%s' "$REF" | grep -qE '^[0-9a-fA-F]{7,39}$'; then
+          if grep -qE '^[0-9a-fA-F]{7,39}$' <<<"$REF"; then
             echo "::error::The ref looks like an abbreviated commit SHA, which checkout cannot resolve. Use the full 40-character SHA (git rev-parse <short sha>), a branch or a tag."
             exit 1
           fi
