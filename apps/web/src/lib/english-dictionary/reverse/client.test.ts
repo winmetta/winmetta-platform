@@ -1,0 +1,154 @@
+import { describe, expect, it, vi } from 'vitest';
+import { reverseCdnBackend } from '../cdn';
+import { DictionaryError } from '../contract';
+import { MOCK_RELEASE } from '../fixtures';
+import { createReverseClient, type ReverseBackend } from './client';
+import { alternatives, entriesOf, mockReverseBackend } from './mock';
+
+const release = () => Promise.resolve(MOCK_RELEASE);
+const client = (scenario: 'ok' | 'error' | 'flaky' = 'ok') =>
+  createReverseClient(mockReverseBackend({ scenario, delayMs: 0 }), release);
+
+describe('the reverse client on the sample data', () => {
+  it('finds a word by its Burmese meaning', async () => {
+    const answer = await client().lookup('ဘဏ်');
+    expect(answer.match.kind).toBe('exact');
+    expect(answer.match.groups[0]?.headword).toBe('bank');
+    expect(answer.mock).toBe(true);
+    expect(answer.release).toBe(MOCK_RELEASE);
+  });
+
+  it('finds a longer meaning by its beginning', async () => {
+    const answer = await client().lookup('ရေ');
+    expect(answer.match.groups.map((g) => g.headword)).toContain('water');
+    expect(answer.match.related).toContain('ရေလောင်းသည်');
+  });
+
+  it('answers none for a word that is too short, without reading a shard', async () => {
+    const backend = mockReverseBackend({ delayMs: 0 });
+    const shard = vi.spyOn(backend, 'shard');
+    const answer = await createReverseClient(backend, release).lookup('ရ');
+    expect(answer.match.kind).toBe('none');
+    expect(shard).not.toHaveBeenCalled();
+  });
+
+  it('refuses over 64 characters before asking for data', async () => {
+    const backend: ReverseBackend = { manifest: vi.fn(), shard: vi.fn() };
+    await expect(
+      createReverseClient(backend, release).lookup('က'.repeat(65)),
+    ).rejects.toMatchObject({ kind: 'too-long' });
+    expect(backend.manifest).not.toHaveBeenCalled();
+  });
+
+  it('reads a shard once', async () => {
+    const backend = mockReverseBackend({ delayMs: 0 });
+    const shard = vi.spyOn(backend, 'shard');
+    const c = createReverseClient(backend, release);
+    await c.lookup('ရေ');
+    await c.lookup('ရေလောင်း');
+    expect(shard).toHaveBeenCalledTimes(1);
+  });
+
+  it('turns a failure into an error and asks again next time', async () => {
+    const c = client('flaky');
+    await expect(c.lookup('ဘဏ်')).rejects.toBeInstanceOf(DictionaryError);
+    await expect(c.lookup('ဘဏ်')).resolves.toMatchObject({
+      match: { kind: 'exact' },
+    });
+    await expect(client('error').lookup('ဘဏ်')).rejects.toMatchObject({
+      kind: 'error',
+    });
+  });
+
+  it('is unavailable, not an error, when the manifest cannot be read', async () => {
+    expect(await client('error').available()).toBe(false);
+    expect(await client().available()).toBe(true);
+  });
+
+  it('refuses reverse files of another release than the English files', async () => {
+    const c = createReverseClient(mockReverseBackend({ delayMs: 0 }), () =>
+      Promise.resolve('v9.9.9'),
+    );
+    expect(await c.available()).toBe(false);
+    await expect(c.lookup('ဘဏ်')).rejects.toMatchObject({ kind: 'error' });
+  });
+
+  it('refuses a shard of another release', async () => {
+    const mock = mockReverseBackend({ delayMs: 0 });
+    const backend: ReverseBackend = {
+      manifest: () => mock.manifest(),
+      shard: async (file) => ({
+        ...((await mock.shard(file)) as object),
+        release: 'v9',
+      }),
+    };
+    await expect(
+      createReverseClient(backend, release).lookup('ဘဏ်'),
+    ).rejects.toMatchObject({ kind: 'error' });
+  });
+});
+
+describe('the sample entries follow the build', () => {
+  it('splits alternatives, drops a trailing note and adds word starts', () => {
+    expect(alternatives('ကျောင်း / ကျောင်းသား (ရိုးရိုး)')).toEqual([
+      'ကျောင်း',
+      'ကျောင်းသား',
+    ]);
+    expect(alternatives('ပထမ၊ ဒုတိယ')).toEqual(['ပထမ', 'ဒုတိယ']);
+    expect(entriesOf('ပြင်သစ် ကက်သလစ်ဘုန်းကြီး').map((e) => e[2])).toEqual([0, 1]);
+    expect(entriesOf('ပြေးသည်')).toEqual([['ပြေးသည်', 'ပြေး', 0]]);
+  });
+});
+
+describe('the reverse CDN backend', () => {
+  const ok = (body: unknown) =>
+    Promise.resolve(new Response(JSON.stringify(body)));
+  const memory = () => {
+    const store = new Map<string, Response>();
+    return {
+      store,
+      storage: {
+        open: () =>
+          Promise.resolve({
+            match: (url: string) => Promise.resolve(store.get(url)?.clone()),
+            put: (url: string, response: Response) => {
+              store.set(url, response);
+              return Promise.resolve();
+            },
+          }),
+        delete: () => Promise.resolve(true),
+      },
+    };
+  };
+
+  it('reads reverse/ in the release folder and names only a shard', async () => {
+    const fetcher = vi.fn((url: RequestInfo | URL) => ok({ url: String(url) }));
+    const { storage } = memory();
+    const backend = reverseCdnBackend(
+      'https://x.test/dict/v1/',
+      fetcher,
+      storage,
+    );
+    await backend.manifest();
+    await backend.shard({ prefix: 'က', file: 'u1000.json', senses: 1 });
+    expect(fetcher.mock.calls.map((c) => String(c[0]))).toEqual([
+      'https://x.test/dict/v1/reverse/manifest.json',
+      'https://x.test/dict/v1/reverse/u1000.json',
+    ]);
+  });
+
+  it('keeps a shard in the shared cache and does not keep a bad answer', async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('no', { status: 404 }))
+      .mockImplementation(() => ok({ a: 1 }));
+    const { storage, store } = memory();
+    const backend = reverseCdnBackend('https://x.test/d', fetcher, storage);
+    await expect(backend.manifest()).rejects.toThrow('404');
+    expect(store.size).toBe(0);
+    await backend.manifest();
+    await backend.manifest();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(store.size).toBe(1);
+  });
+});

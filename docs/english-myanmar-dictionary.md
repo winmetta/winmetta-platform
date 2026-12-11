@@ -348,3 +348,15 @@ Not found in this version: a word in the middle of a gloss with no space, colloq
 **Wording and licence.** The Gemini notice is unchanged and the empty state says that matches are found in those meanings. The files are a re-ordering of the same CC BY-SA 4.0 data and carry its licence file. English labels say "Burmese → English" (the language's English name); Burmese labels name the language မြန်မာ. New Burmese strings are flagged for a native reader's review in the pull request, and the feature goes live only after that review.
 
 **Unverified, and how each is checked.** (1) The canonical order of `ယောက်ျား`: the shared canonicalizer rewrites it to `ယောကျာ်း`; matching stays consistent because both sides use it, and the display is never altered, but a native reader and Unicode UTN #11 must confirm it. (2) Zawgyi detection on short words: measure on about 300 glosses converted to Zawgyi. (3) Whether glosses use the words readers type, and how consistently spaces separate words: a native reader tries about 100 everyday words. (4) Transfer size: the gzip size of the shards and what the CDN sends.
+
+**Local data.** Without `PUBLIC_ENGLISH_DICT_DATA_URL` the page answers from a few sample senses (the mock builds its reverse shards from them). To try the real files, put the English letter files and the reverse build in one folder, serve it with the existing stub, and point the page at it:
+
+```sh
+mkdir -p .cache/english-dictionary/v0.1.0
+cp ../english-myanmar-dictionary-data/dist/web-v0.1.0/*.json .cache/english-dictionary/v0.1.0/
+cp -R ../english-myanmar-dictionary-data/dist/web-reverse-v0.1.0 .cache/english-dictionary/v0.1.0/reverse
+node scripts/dictionary-stub.mjs .cache/english-dictionary
+PUBLIC_ENGLISH_DICT_DATA_URL=http://127.0.0.1:4324/v0.1.0 npm run dev
+```
+
+(`.cache/` is ignored by git; start the stub in its own terminal and stop it afterwards. The stub's port is `DICTIONARY_STUB_PORT`.)
