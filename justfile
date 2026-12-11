@@ -170,6 +170,11 @@ reviews-lambda: reviews-deps
     npm run reviews:test
     npm run reviews:build
 
+# DRY RUN of the dictionary review export: `just reviews-export v0.1.0` lists which completed days would be exported and which objects the 90-day rule would delete, and changes nothing. Needs AWS credentials for the Win Metta account (it checks the account) and REVIEWS_BUCKET. The real run (--apply, --delete) writes to S3 and is not a recipe: see infra/reviews/README.md and the private runbook.
+[group('reviews')]
+reviews-export release: reviews-deps
+    npm run reviews:export -- --release {{ release }}
+
 # Type-check and test the Pulumi program and its Lambda functions (no AWS access, changes nothing). Builds the feedback bundle first: its tests need it.
 [group('infra')]
 pulumi-check: feedback-build

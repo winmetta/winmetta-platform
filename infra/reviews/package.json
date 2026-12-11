@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1189.0",
-    "@aws-sdk/client-ssm": "3.1189.0"
+    "@aws-sdk/client-ssm": "3.1189.0",
+    "@aws-sdk/client-sts": "3.1189.0"
   },
   "devDependencies": {
     "esbuild": "0.28.2"
