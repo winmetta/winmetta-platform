@@ -167,9 +167,7 @@ test('the sound preview unlocks a restored schedule and sound edits retain check
   );
   await enable.click();
   await expect(enable).toBeHidden();
-  await page
-    .getByRole('button', { name: 'Bells Settings', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
 
   const other = await context.newPage();
   await other.goto('/en/about/');

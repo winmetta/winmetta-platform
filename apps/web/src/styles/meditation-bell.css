@@ -174,6 +174,23 @@
   gap: 12px;
 }
 
+/* The ring colour the Settings panel offers; Ocean is the app's own accent. */
+.bell-app {
+  --bell-ring: var(--bell-accent);
+}
+
+.bell-app[data-ring-color='forest'] {
+  --bell-ring: #2f6b4f;
+}
+
+.bell-app[data-ring-color='amber'] {
+  --bell-ring: #b45309;
+}
+
+.bell-app[data-ring-color='rose'] {
+  --bell-ring: #b03a5b;
+}
+
 .bell-top,
 .bell-views,
 .bell-actions {
@@ -355,7 +372,7 @@
 }
 
 /* Keep the first title clear of the close button. */
-.bell-panel > .bell-row:first-of-type > label {
+.bell-panel > .bell-row:first-of-type > :is(label, p) {
   padding-inline-end: 40px;
 }
 
@@ -423,9 +440,22 @@ select.bell-field {
 }
 
 .bell-ring__bar {
-  stroke: var(--bell-accent);
-  stroke-width: 6;
+  stroke: var(--bell-ring);
   stroke-linecap: round;
+}
+
+.bell-ring__tick {
+  stroke: var(--bell-line);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.bell-ring__tick[data-major] {
+  stroke-width: 3;
+}
+
+.bell-ring__tick[data-left] {
+  stroke: var(--bell-ring);
 }
 
 .bell-ring__status {
@@ -773,7 +803,7 @@ select.bell-field {
   background: var(--bell-selected);
   color: var(--bell-accent);
 }
-/* The note has its own cross, like Bells Settings, and keeps its text clear of it. */
+/* The note has its own cross, like Settings, and keeps its text clear of it. */
 .bell-help-note > p {
   margin: 0;
   padding-inline-end: 40px;
@@ -1059,4 +1089,95 @@ html[data-mini-app-input='pointer'] .bell-choice:focus-visible {
 .bell-schedule-shortcuts .bell-button {
   padding-inline: 6px;
   white-space: nowrap;
+}
+
+/* The current date and time under the Timer display: date and time in the ink colour, the zone quiet. */
+.bell-now {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin: 12px 0 0;
+  /* Reserve the height so the page does not jump when the clock appears. */
+  min-height: 3.5rem;
+  text-align: center;
+}
+
+.bell-now__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 0.65rem;
+}
+
+.bell-now__date {
+  color: var(--bell-quiet);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.bell-now__time {
+  color: var(--bell-ink);
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.bell-now__meridiem {
+  margin-inline-start: 0.2em;
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.bell-now__zone {
+  color: var(--bell-quiet);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  opacity: 0.85;
+}
+
+/* Ring style and colour choices in Settings. */
+.bell-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bell-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 12px;
+}
+
+.bell-swatch__dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+.bell-swatch[data-color='ocean'] {
+  --swatch: var(--brand-strong);
+}
+
+.bell-swatch[data-color='forest'] {
+  --swatch: #2f6b4f;
+}
+
+.bell-swatch[data-color='amber'] {
+  --swatch: #b45309;
+}
+
+.bell-swatch[data-color='rose'] {
+  --swatch: #b03a5b;
+}
+
+/* A chosen swatch looks like a chosen preset: .bell-choice[aria-pressed='true'] above. */
+
+.bell-row--ring > * {
+  grid-column: 1 / -1;
 }

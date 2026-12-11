@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   dayName,
   format12Hour,
+  formatClock,
   formatCountdown,
   formatUntil,
   summarizeDays,
@@ -79,5 +80,23 @@ describe('summarizeDays', () => {
       kind: 'list',
       text: 'Mon, Sat, Sun',
     });
+  });
+});
+
+describe('formatClock', () => {
+  // 2026-12-11T07:22:05Z is 11:22:05 PM on Thu Dec 10 in Pacific Standard Time.
+  const at = Date.UTC(2026, 11, 11, 7, 22, 5);
+  it('writes the weekday, month, year, 12-hour time and zone', () => {
+    expect(formatClock(at, 'America/Los_Angeles')).toEqual({
+      date: 'Thu Dec 10 2026',
+      time: '11:22:05 PM',
+      zone: 'GMT-0800 (Pacific Standard Time)',
+    });
+  });
+  it('follows the zone, including half-hour offsets and the next day', () => {
+    const yangon = formatClock(at, 'Asia/Yangon');
+    expect(yangon.date).toBe('Fri Dec 11 2026');
+    expect(yangon.time).toBe('1:52:05 PM');
+    expect(yangon.zone).toBe('GMT+0630 (Myanmar Time)');
   });
 });

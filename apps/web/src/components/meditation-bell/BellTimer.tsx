@@ -16,9 +16,14 @@ import {
   type Week,
 } from '../../lib/meditation-bell/schedule';
 import {
+  defaultRingColor,
+  defaultRingStyle,
   defaultState,
+  ringColors,
+  ringStyles,
   storageKey,
   type BellState,
+  type RingStyle,
 } from '../../lib/meditation-bell/schema';
 import { sounds } from '../../lib/meditation-bell/sounds';
 import * as timers from '../../lib/meditation-bell/timer';
@@ -35,6 +40,7 @@ import {
   StopIcon,
   VolumeIcon,
 } from './icons';
+import BellClock from './BellClock';
 import BellSchedule, { type ScheduleConfirmation } from './BellSchedule';
 import { fill, type Labels } from './labels';
 import { useWeeklyBells } from './use-weekly-bells';
@@ -65,12 +71,15 @@ type SoundSettings = Pick<BellState, 'startBell' | 'endBell'>;
 interface PanelProps {
   labels: Labels;
   soundNames: Record<string, string>;
-  bell: SoundSettings;
+  bell: SoundSettings & Pick<BellState, 'ringStyle' | 'ringColor'>;
   preview: (role: PreviewRole, sound: string, rings?: number) => void;
   stop: () => void;
   playing: Playing | undefined;
   /** The Start button bell only applies to the Timer: the Schedule page leaves it out. */
   showStart: boolean;
+  /** The ring's look only applies to the Timer: the Schedule page leaves it out. */
+  showRing: boolean;
+  setRing: (choice: Pick<BellState, 'ringStyle' | 'ringColor'>) => void;
   close: () => void;
   change: (
     next: Partial<SoundSettings>,
@@ -78,6 +87,83 @@ interface PanelProps {
     sound: string,
     rings?: number,
   ) => void;
+}
+
+/** The saved ring style and colour, or the defaults for a save that has none. */
+const ringLook = (bell: Pick<BellState, 'ringStyle' | 'ringColor'>) => ({
+  style: bell.ringStyle ?? defaultRingStyle,
+  color: bell.ringColor ?? defaultRingColor,
+});
+
+const ringStyleLabel = {
+  ticks: 'bellRingTicks',
+  line: 'bellRingLine',
+} as const;
+
+const ringColorLabel = {
+  ocean: 'bellColorOcean',
+  forest: 'bellColorForest',
+  amber: 'bellColorAmber',
+  rose: 'bellColorRose',
+} as const;
+
+/** The countdown ring's style (a toggle) and colour (swatches), saved with the other settings. */
+function RingChoices({
+  labels,
+  bell,
+  setRing,
+}: Pick<PanelProps, 'labels' | 'bell' | 'setRing'>) {
+  const { style, color } = ringLook(bell);
+  return (
+    <>
+      <div className="bell-row bell-row--ring">
+        <p className="font-semibold" id="bell-ring-style">
+          {labels.bellRingStyle}
+        </p>
+        <div
+          className="bell-swatches"
+          role="group"
+          aria-labelledby="bell-ring-style"
+        >
+          {ringStyles.map((choice) => (
+            <button
+              key={choice}
+              type="button"
+              className="bell-choice bell-swatch"
+              aria-pressed={style === choice}
+              onClick={() => setRing({ ringStyle: choice })}
+            >
+              {labels[ringStyleLabel[choice]]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="bell-row bell-row--ring">
+        <p className="font-semibold" id="bell-ring-color">
+          {labels.bellRingColor}
+        </p>
+        <div
+          className="bell-swatches"
+          role="group"
+          aria-labelledby="bell-ring-color"
+        >
+          {ringColors.map((choice) => (
+            <button
+              key={choice}
+              type="button"
+              className="bell-choice bell-swatch"
+              data-color={choice}
+              aria-pressed={color === choice}
+              onClick={() => setRing({ ringColor: choice })}
+            >
+              <span className="bell-swatch__dot" aria-hidden="true" />
+              {labels[ringColorLabel[choice]]}
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  );
 }
 
 function SettingsPanel({
@@ -88,6 +174,8 @@ function SettingsPanel({
   stop,
   playing,
   showStart,
+  showRing,
+  setRing,
   close,
   change,
 }: PanelProps) {
@@ -101,6 +189,9 @@ function SettingsPanel({
       >
         <ClearIcon />
       </button>
+      {showRing && (
+        <RingChoices labels={labels} bell={bell} setRing={setRing} />
+      )}
       {showStart && (
         <div className="bell-row">
           <label htmlFor="bell-start-sound" className="font-semibold">
@@ -237,6 +328,7 @@ interface DisplayProps {
   visible: boolean;
   status: string | undefined;
   alarmText: string;
+  ringStyle: RingStyle;
 }
 
 interface SoundPromptProps {
@@ -284,6 +376,65 @@ function CountdownDigits({ left }: { left: number }) {
   );
 }
 
+const round = (n: number) => Math.round(n * 100) / 100;
+
+/** 60 ticks around the ring, a longer one every fifth. The SVG is turned so the first is at the top. */
+const ringTicks = Array.from({ length: 60 }, (_, i) => {
+  const major = i % 5 === 0;
+  const angle = (i * 6 * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  const [inner, outer] = [major ? 43 : 46, 54];
+  return {
+    id: i,
+    major,
+    line: {
+      x1: round(60 + inner * cos),
+      y1: round(60 + inner * sin),
+      x2: round(60 + outer * cos),
+      y2: round(60 + outer * sin),
+    },
+  };
+});
+
+/** The ring: 60 ticks, one lit per sixtieth of the length still to run, or one smooth line. */
+function RingGraphic({
+  style,
+  progress,
+}: {
+  style: RingStyle;
+  progress: number;
+}) {
+  const lit = Math.ceil(progress * ringTicks.length);
+  const circumference = 2 * Math.PI * 52;
+  return (
+    <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      {style === 'line' ? (
+        <>
+          <circle cx="60" cy="60" r="52" className="bell-ring__track" />
+          <circle
+            cx="60"
+            cy="60"
+            r="52"
+            className="bell-ring__bar"
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference * (1 - progress)}
+          />
+        </>
+      ) : (
+        ringTicks.map((tick, i) => (
+          <line
+            key={tick.id}
+            {...tick.line}
+            className="bell-ring__tick"
+            data-major={tick.major || undefined}
+            data-left={i < lit || undefined}
+          />
+        ))
+      )}
+    </svg>
+  );
+}
+
 /** Repaint the readout independently from the timer controls and the scheduler. */
 function Display({
   labels,
@@ -292,6 +443,7 @@ function Display({
   visible,
   status,
   alarmText,
+  ringStyle,
 }: DisplayProps) {
   const endAt = timer.status === 'running' && visible ? timer.endAt : null;
   const [frame, setFrame] = useState<{ endAt: number; now: number }>();
@@ -316,7 +468,6 @@ function Display({
   // A paused alarm has no ring time: Resume works it out again from the time left.
   const alarmEnd = paused ? undefined : (timer.endAt ?? undefined);
   const progress = timer.lengthMs > 0 ? Math.min(1, left / timer.lengthMs) : 0;
-  const circumference = 2 * Math.PI * 52;
   return (
     <div className="bell-display" data-status={timer.status}>
       {mode === 'countdown' ? (
@@ -325,17 +476,7 @@ function Display({
           role="timer"
           aria-label={labels.bellRingAria}
         >
-          <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-            <circle cx="60" cy="60" r="52" className="bell-ring__track" />
-            <circle
-              cx="60"
-              cy="60"
-              r="52"
-              className="bell-ring__bar"
-              strokeDasharray={circumference}
-              strokeDashoffset={circumference * (1 - progress)}
-            />
-          </svg>
+          <RingGraphic style={ringStyle} progress={progress} />
           <div className="bell-ring__readout">
             <span
               className="bell-ring__time"
@@ -1061,7 +1202,12 @@ function BellTimerSession({
   const selectedMinutes = selectedPreset(timer, countdownSource, alarmPreset);
 
   return (
-    <div className="bell-app" data-bell-timer data-ready={loaded}>
+    <div
+      className="bell-app"
+      data-bell-timer
+      data-ready={loaded}
+      data-ring-color={ringLook(bell).color}
+    >
       <div
         className="bell-views"
         role="group"
@@ -1184,7 +1330,10 @@ function BellTimerSession({
           visible={view === 'timer'}
           status={status}
           alarmText={alarmText}
+          ringStyle={ringLook(bell).style}
         />
+
+        <BellClock />
 
         <Presets
           labels={labels}
@@ -1301,6 +1450,10 @@ function BellTimerSession({
                 stop={stop}
                 playing={playing}
                 showStart={view !== 'schedule'}
+                showRing={view !== 'schedule'}
+                setRing={(choice) =>
+                  updateBell((current) => ({ ...current, ...choice }))
+                }
                 close={() => {
                   setPanel(false);
                   document.getElementById('bell-settings-toggle')?.focus();

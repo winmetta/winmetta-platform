@@ -1,4 +1,4 @@
-// Sound previews you can stop: the Play buttons in Bells Settings, Ring now and the schedule form's
+// Sound previews you can stop: the Play buttons in Settings, Ring now and the schedule form's
 // Play button next to its Sound. One preview plays at a time; `playing` says which button shows Stop.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { onPreviewEnd, ring, stopPreview } from './web-player';

@@ -10,6 +10,14 @@ export const storageKey = 'winmetta.meditationBell';
 export const backupKey = 'winmetta.meditationBell.backup';
 export const stateVersion = 1;
 
+/** How the countdown ring is drawn, and its colour: Timer appearance choices (§3.5). */
+export const ringStyles = ['ticks', 'line'] as const;
+export const ringColors = ['ocean', 'forest', 'amber', 'rose'] as const;
+export type RingStyle = (typeof ringStyles)[number];
+export type RingColor = (typeof ringColors)[number];
+export const defaultRingStyle: RingStyle = 'ticks';
+export const defaultRingColor: RingColor = 'ocean';
+
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const rings = z.number().int().min(minRings).max(maxRings);
 
@@ -63,6 +71,9 @@ export const stateSchema = z.object({
   customActive: z.boolean().optional(),
   /** The tab left open last time (Timer or Schedule), so the app returns to it. */
   view: z.enum(['timer', 'schedule']).optional(),
+  /** The countdown ring's look; absent means ticks in the ocean colour. */
+  ringStyle: z.enum(ringStyles).optional(),
+  ringColor: z.enum(ringColors).optional(),
 });
 export type BellState = z.infer<typeof stateSchema>;
 
