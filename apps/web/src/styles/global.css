@@ -183,13 +183,13 @@
     @apply order-last flex w-full flex-wrap items-center gap-1 pb-1;
   }
   @media (width < 48rem) {
-    html.js .menu-button {
+    html[data-menu-ready] .menu-button {
       @apply inline-flex;
     }
     .site-nav {
       @apply flex-col items-stretch pb-2;
     }
-    html.js .site-nav:not([data-open]) {
+    html[data-menu-ready] .site-nav:not([data-open]) {
       @apply hidden;
     }
     .site-nav .nav-link {
@@ -217,10 +217,10 @@
     @apply gap-2.5;
   }
   @media (width < 48rem) {
-    html.js .nav-link.nav-settings {
+    html[data-menu-ready] .nav-link.nav-settings {
       @apply inline-flex;
     }
-    html.js .header-icon {
+    html[data-menu-ready] .header-icon {
       @apply hidden;
     }
   }
@@ -294,16 +294,16 @@
   }
   @media (width < 48rem) {
     /* Logo, name, Beta and Menu stay on one row on a 375 px phone, also in Burmese. */
-    html.js .site-header__inner {
+    html[data-menu-ready] .site-header__inner {
       @apply gap-x-2;
     }
-    html.js .brand {
+    html[data-menu-ready] .brand {
       @apply gap-2 pe-1;
     }
-    html.js .header-tools .lang-switcher {
+    html[data-menu-ready] .header-tools .lang-switcher {
       @apply hidden;
     }
-    html.js .nav-lang {
+    html[data-menu-ready] .nav-lang {
       @apply flex justify-start px-1 pt-2;
     }
   }
