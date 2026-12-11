@@ -154,6 +154,27 @@ then hold a lock and block `pulumi up`. Only maintainers run `pulumi up`, after 
 Never put the account ID, keys or other secrets in config or code.
 
 
+## Reviews component (English–Myanmar Dictionary)
+
+`reviews.ts` defines the private reviews bucket (Block Public Access, encryption, TLS
+only, a lifecycle backstop), the Lambda behind an IAM-authenticated Function URL
+reached through CloudFront OAC at `/api/reviews` and `/api/reviews/challenge`, a 14-day
+log group and two daily alarms. The function's role can only put objects under
+`reviews/` and read one Parameter Store parameter, which Pulumi refers to by name and
+never creates or reads. Design: [docs/english-myanmar-dictionary.md](../../docs/english-myanmar-dictionary.md) §7.
+
+| Config key | Meaning |
+| --- | --- |
+| `reviewsEnabled` | Defaults to `false`; no resource exists until an approved apply |
+| `reviewsConcurrency` | `2`; accepted values `0`, `1`, `2`; zero is the kill switch |
+| `reviewsBucketName` | Defaults to `winmetta-app-production-dictionary-reviews` |
+| `reviewsKeyParameter` | Parameter Store name of the proof-of-work key, default `/winmetta/app/reviews/pow-key` |
+| `reviewsBackstopDays` | Days until any review object expires, default `180` (to be confirmed) |
+| `feedbackAlertTopicArn` | Reused for the alarms when analytics is off |
+
+Build the bundle first: `npm ci --prefix ../reviews`, then `npm run reviews:build` from the
+repository root, with a filled `infra/reviews/releases.json` (see `infra/reviews/README.md`).
+
 ## Feedback component
 
 `feedback.ts` defines the Lambda, an IAM-authenticated Function URL accessed using CloudFront OAC, the feedback SNS topic, a 14-day log group and a daily volume

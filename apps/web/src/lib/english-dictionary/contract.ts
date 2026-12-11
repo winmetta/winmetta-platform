@@ -72,8 +72,11 @@ export type ManifestFile = Manifest['files'][number];
 export type IssueKind = 'error' | 'too-long';
 
 export class DictionaryError extends Error {
-  constructor(readonly kind: IssueKind) {
+  readonly kind: IssueKind;
+  // No parameter property: the reviews Lambda's tests load this file with Node's type stripping.
+  constructor(kind: IssueKind) {
     super(`dictionary failed: ${kind}`);
+    this.kind = kind;
   }
 }
 

@@ -45,7 +45,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           files="$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)')"
-          if printf '%s\n' "$files" | grep -qE '^(infra/pulumi/|infra/feedback/|infra/book-search/|apps/book-search/src/|apps/web/src/lib/feedback-schema\.ts$|\.github/workflows/pulumi-preview\.yml$)'; then
+          if grep -qE '^(infra/pulumi/|infra/feedback/|infra/book-search/|infra/reviews/|apps/book-search/src/|apps/web/src/lib/feedback-schema\.ts$|apps/web/src/lib/english-dictionary/(review|pow|store|contract)\.ts$|\.github/workflows/pulumi-preview\.yml$)' <<<"$files"; then
             echo "infra=true" >> "$GITHUB_OUTPUT"
           else
             echo "infra=false" >> "$GITHUB_OUTPUT"
@@ -80,6 +80,8 @@ jobs:
           npm run feedback:build
           npm ci --prefix infra/book-search
           npm run book-search-lambda:build
+          npm ci --prefix infra/reviews
+          npm run reviews:build
       - name: Sign in to AWS with the preview role
         if: steps.changes.outputs.infra == 'true'
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
