@@ -309,7 +309,7 @@ const postLanguageScript = postLanguagesHeadScript(defaultPostLanguage(locale));
     </footer>
     {feedbackEnabled && <FeedbackDialog locale={locale} />}
     <script>
-      // Phones: the menu button shows and hides the navigation. Without JavaScript the links stay visible.
+      // Keep the links visible until the mobile menu can respond.
       const button = document.querySelector<HTMLButtonElement>('[data-menu]');
       const nav = document.getElementById('site-nav');
       if (button && nav) {
@@ -326,6 +326,7 @@ const postLanguageScript = postLanguagesHeadScript(defaultPostLanguage(locale));
             button.focus();
           }
         });
+        document.documentElement.toggleAttribute('data-menu-ready', true);
       }
     </script>
   </body>

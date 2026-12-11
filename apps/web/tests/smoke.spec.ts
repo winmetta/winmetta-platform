@@ -42,6 +42,32 @@ test('locale routes, layout and local Burmese font', async ({ page }) => {
   ).toBe(true);
   expect(errors).toEqual([]);
 });
+test('mobile navigation stays available while its script loads', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'only the mobile layout collapses navigation');
+  let releaseScripts = () => {};
+  const scriptsReady = new Promise<void>((resolve) => {
+    releaseScripts = resolve;
+  });
+  await page.route('**/*', async (route) => {
+    if (route.request().resourceType() === 'script') await scriptsReady;
+    await route.continue();
+  });
+
+  try {
+    await page.goto('/my/', { waitUntil: 'commit' });
+    await expect(page.locator('a[data-locale="en"]:visible')).toBeVisible();
+    await expect(page.locator('[data-menu]')).toBeHidden();
+  } finally {
+    releaseScripts();
+  }
+
+  await chooseLanguage(page, 'en');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
 test('switching preserves query/hash when preference storage is blocked', async ({
   page,
 }) => {
