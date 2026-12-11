@@ -16,7 +16,7 @@ import { t } from '../i18n/messages';
 import { allowIndexing, isBeta } from '../lib/site';
 interface Props {
   locale: Locale;
-  /** The mini app's name; also the "item" of a feedback report. */
+  /** The localized mini app name. */
   title: string;
   /** Path after the locale, e.g. mini-apps/meditation-bell/. */
   path: string;
@@ -29,6 +29,7 @@ const { locale, title, path, noindex = false, wide = false } = Astro.props;
 const href = (code: Locale) => `/${code}/${path}`;
 const canonical = new URL(href(locale), Astro.site);
 const page = Astro.url.pathname;
+const feedbackItem = path.split('/')[1];
 const customHeader = Astro.slots.has('app-header');
 ---
 
@@ -121,7 +122,8 @@ const customHeader = Astro.slots.has('app-header');
           href={feedbackMailto(page, title)}
           data-feedback="general"
           data-feedback-page={page}
-          data-feedback-item={title}
+          data-feedback-item={feedbackItem}
+          data-feedback-label={title}
           data-feedback-love={path}
           aria-label={t(locale, 'feedbackLink')}
         >
