@@ -10,7 +10,7 @@
 
 | Decision | Choice | Notes |
 | --- | --- | --- |
-| Scope for now | **English headwords → Burmese meanings** | One card per sense: part of speech, English sense, Burmese translation, Burmese explanation, usage note. No reverse direction, no pronunciation, no examples (the data has none). |
+| Scope for now | **English headwords → Burmese meanings** | One card per sense: part of speech, English sense, Burmese translation, Burmese explanation, usage note. No pronunciation, no examples (the data has none). The reverse direction (Burmese → English) is designed in section 13. |
 | Name | **English–Myanmar Dictionary**; slug `english-myanmar-dictionary`; message key `miniAppEnglishDictionaryName` | "Myanmar" in the name, as the language rule in [AGENTS.md](../AGENTS.md) prefers. The Burmese name needs a reader's review. |
 | Lookup | **Static files on the CDN**, no server | Same approach as the Pāḷi shards (section 6). Nothing the reader types is sent anywhere. |
 | Browsing | **A–Z index, then pages of senses**, like a book | Same files as lookup (section 2.2). |
@@ -25,7 +25,7 @@
 | Local data | **The reader's own reviews and contributor code stay in this browser** (reviews up to a cap); the dictionary files are kept in the browser's Cache Storage, which Settings > Clear removes | Section 3.3. |
 | Language | **Fully translated** (`en`, `my`); Burmese flagged for review | Its readers are Burmese and English speakers. |
 
-Out of scope for now: reverse lookup, inflected forms ("running" does not find "run"), search inside meanings, audio, a public list or count of reviews, accounts, contributor rankings, streaks, badges and progress percentages ([design-guide.md](design-guide.md) §7).
+Out of scope for now: inflected forms ("running" does not find "run"), search inside meanings, audio, a public list or count of reviews, accounts, contributor rankings, streaks, badges and progress percentages ([design-guide.md](design-guide.md) §7).
 
 ---
 
@@ -315,9 +315,36 @@ In the data repository (a separate change): the build step for the slim letter f
 8. **Recipients of exports and the retention of exported files** (private repository).
 9. **When does the export stop being manual?** Proposed signal: the manual run takes real effort, or reviews or reviewers grow past what one person can triage.
 10. **Which words are looked up?** Not collected. Collecting it would change the analytics rules (section 9).
-11. **Inflected forms** ("running" → "run"), lookup of multi-word headwords and a reverse direction: later, if readers ask.
+11. **Inflected forms** ("running" → "run") and lookup of multi-word headwords: later, if readers ask. The reverse direction is section 13.
 12. **Burmese name, interface text, the opt-in card and the Privacy paragraph** are reviewed by a Burmese reader in the pull request. The Gemini notice wording needs a reader's check too.
 13. **Does the data repository's release carry the slim files,** or does this repository build them from a release database? Proposed: the data repository builds them, so the rules about licence and review status stay in one place.
 14. **How a corrected translation re-enters the data:** as an editorial change in the data repository with the review ID as provenance and never the contributor code, keeping the original model response ([english-myanmar-dictionary-data](https://github.com/winmetta/english-myanmar-dictionary-data) rules). The process is that repository's decision.
 15. **Retry key (resolved 2026-12-11).** The key holds the server's time, so a retry with the same review ID writes a second object, not the same key as §7.1 once said. Accepted: the export keeps the latest review per contributor, sense and release (§8.2), which also dedupes a retry, so it costs only a duplicate object until deletion.
 16. **Honeypot.** §7.3 lists a hidden honeypot field; the page does not send one and the service does not check one. Add both or drop the line.
+
+---
+
+## 13. Reverse direction: Myanmar → English (planned 2026-12-11)
+
+The same senses, looked up by their Burmese meaning. A reader chooses "Burmese → English", types a Burmese word with the shared Burmese field and sees the English headwords whose Burmese meaning (the **gloss**) matches. Decided 2026-12-11: the switch is explicit (no script detection), there is no Burmese browse in the first version, the files live in the same release folder, and text inside explanations is not searched. The build is behind `PUBLIC_DICTIONARY_REVERSE` (default off). Built in stages: the data repository first, then the page.
+
+**Matching.** The typed text and every gloss become a *match key*: the canonical mark order of `canonicalize` (`packages/myanmar-input`), then `normalizeSearch` (`packages/search-text`: NFC, zero-width removal, ဥ folded to ဉ, Burmese digits to ASCII, Latin diacritics folded, lower case), then all spaces removed. ၀ (digit) and ဝ (letter) stay different. The data repository computes the same key (`src/match_key.py`); both sides are tested against one vector file, and the manifest carries `keyVersion`, which the page checks. A gloss written as several alternatives (` / `, `၊`, `;`, a trailing note in brackets dropped) is indexed once per alternative. A word is found in four tiers, best first:
+
+1. **exact**: the same key as an alternative;
+2. **stem**: the same key after one trailing `သည်`, `သော`, `ခြင်း` or `များ` is removed from both (at least two code points stay), so `ပြေး` finds `ပြေးသည်` and the reverse;
+3. **prefix**: an alternative starts with the typed key;
+4. **word start**: the typed key starts a space-separated word after the first of an alternative (the data's spacing is uneven, so this tier is cheap and last).
+
+Not found in this version: a word in the middle of a gloss with no space, colloquial forms (`တယ်` for `သည်`; 26 glosses of 28,085 use them), and text inside explanations. A query needs at least 2 code points and at most 64; a short or empty query shows a hint.
+
+**Results.** Matching senses are grouped by headword (ignoring case) and ordered by best tier, then single-word headwords before phrases, then sense order, then alphabet. Only the matching senses are shown (a headword's other senses sit in other shards), with a **See all meanings** text action that opens the headword in the English → Burmese view. The first 8 headwords show, **Show more** up to 40; a muted "Also matches" row offers other glosses that start with the typed text. Cards, the status line and Rate are the English view's, with the same sense IDs and release tag, so the review service and the saved "Rated" marks need no change.
+
+**Typing.** The box is the shared Burmese field with the site-wide typing method. When nothing is found, the page tries the other reading of the same input once (Zawgyi to Unicode) and offers "Did you mean …?", as the Pāḷi page does.
+
+**Files.** The data repository builds `reverse/manifest.json` and shards from the same release (`python3 -m src.reverse_files`), published at `dict-data/english-myanmar/<release>/reverse/`; the English files and manifest are not touched, and no new release tag is needed, so `infra/reviews/releases.json` stays as it is. A shard is named by the hexadecimal code points of a prefix of the key and splits by the next code point while it is over 300 KB. Measured on `v0.1.0` (2026-12-11): 430 files, 14.8 MB unpacked, 2.4 MB as `.tar.gz`, the largest file 295 KB, at most two code points deep; each file holds complete sense records, so one request answers a lookup. If `reverse/manifest.json` is missing, the switch is hidden. **What the CDN sees:** a shard name, which is the first one or two letters of the typed word, never the word. The browser caches shards with the English files, so Clear in Settings removes them too.
+
+**Analytics** (fixed values only; added to [analytics.md](analytics.md) §3 before the code). `dict_lookup` gains `dir` (`en-my`, `my-en`); for `my-en` its `match` is `exact`, `stem`, `prefix`, `word` or `none`, and it adds `method` (`auto-correct`, `unicode`, `win-innwa`) and `retry` (`none`, `offered`, `used`). New: `dict_direction` (`to`, `via`: `switch`, `hint`), `dict_show_more`, `dict_open_forward`. `dict_rate_open` and `dict_rate_submit` gain `from` (`en-my`, `my-en`). Never the typed text, a headword, a gloss, a sense ID or a prefix.
+
+**Wording and licence.** The Gemini notice is unchanged and the empty state says that matches are found in those meanings. The files are a re-ordering of the same CC BY-SA 4.0 data and carry its licence file. English labels say "Burmese → English" (the language's English name); Burmese labels name the language မြန်မာ. New Burmese strings are flagged for a native reader's review in the pull request, and the feature goes live only after that review.
+
+**Unverified, and how each is checked.** (1) The canonical order of `ယောက်ျား`: the shared canonicalizer rewrites it to `ယောကျာ်း`; matching stays consistent because both sides use it, and the display is never altered, but a native reader and Unicode UTN #11 must confirm it. (2) Zawgyi detection on short words: measure on about 300 glosses converted to Zawgyi. (3) Whether glosses use the words readers type, and how consistently spaces separate words: a native reader tries about 100 everyday words. (4) Transfer size: the gzip size of the shards and what the CDN sends.
