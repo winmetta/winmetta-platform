@@ -11,8 +11,8 @@ export const miniAppsEnabled = import.meta.env.PUBLIC_MINI_APPS === 'true';
 
 /**
  * The review features of the English–Myanmar Dictionary (opt-in card, Settings rows, Rate buttons, the
- * Privacy paragraph) need the review endpoint, which does not exist yet (docs/english-myanmar-dictionary.md
- * §11 stage 5). Off until it does; `npm run dev` turns it on with a local stand-in.
+ * Privacy paragraph) need the review endpoint, /api/reviews (docs/english-myanmar-dictionary.md §7, applied
+ * 2026-12-11). Off where it does not exist; `npm run dev` turns it on with a local stand-in.
  */
 export const dictionaryReviewsEnabled =
   import.meta.env.PUBLIC_DICTIONARY_REVIEWS === 'true';
