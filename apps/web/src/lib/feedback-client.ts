@@ -83,6 +83,7 @@ export function initFeedback(dialog: HTMLDialogElement): void {
     page = path;
     item = link.dataset.feedbackItem ?? '';
     lang = link.dataset.feedbackLang ?? '';
+    const label = link.dataset.feedbackLabel ?? item;
     opener = link;
     showLove(link.dataset.feedbackLove ?? '');
     clearTimeout(readyTimer);
@@ -95,12 +96,12 @@ export function initFeedback(dialog: HTMLDialogElement): void {
     );
     dialog.querySelector<HTMLElement>('[data-feedback-about]')!.textContent = [
       page,
-      item,
+      label,
       lang,
     ]
       .filter(Boolean)
       .join(' · ');
-    fallback.href = feedbackMailto(page, item, lang);
+    fallback.href = feedbackMailto(page, label, lang);
     began = performance.now();
     // Do not silently drop an honest, quick submission through the bot heuristic.
     readyTimer = setTimeout(() => {
