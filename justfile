@@ -158,6 +158,18 @@ feedback-test: feedback-deps
 feedback-typecheck: feedback-deps
     npm run feedback:typecheck
 
+# Install the reviews Lambda's own dependencies when missing.
+[private]
+reviews-deps:
+    [ -d infra/reviews/node_modules ] || npm ci --prefix infra/reviews
+
+# Type-check, test and bundle the English–Myanmar Dictionary review Lambda (infra/reviews; synthetic requests, no AWS).
+[group('reviews')]
+reviews-lambda: reviews-deps
+    npm run reviews:typecheck
+    npm run reviews:test
+    npm run reviews:build
+
 # Type-check and test the Pulumi program and its Lambda functions (no AWS access, changes nothing). Builds the feedback bundle first: its tests need it.
 [group('infra')]
 pulumi-check: feedback-build
@@ -171,4 +183,4 @@ pulumi-check: feedback-build
 [confirm('Delete build output and caches?')]
 [group('housekeeping')]
 clean:
-    rm -rf .turbo apps/web/dist apps/web/.astro infra/feedback/dist
+    rm -rf .turbo apps/web/dist apps/web/.astro infra/feedback/dist infra/reviews/dist

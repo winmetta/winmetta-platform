@@ -8,7 +8,7 @@
 
 ## 0. Scope: v1 Is a Static Web App
 
-Per [prd.md](prd.md) §4.7 and §7, v1 is **one responsive web app designed for mobile and desktop, built with Astro** (static-first, React islands for interactive pieces). Most content — LLB curriculum, Dhamma Library metadata, class directory — is static and lives in the repo as content collections. That means **no backend server and no database in Phases 0–2**: fewer moving parts for a volunteer team to run, cheaper, and easier to move. Two small, deliberate exceptions follow without changing that: the analytics-only server of Phase 4 (§4.4) and the planned feedback endpoint (§4.5), neither of which holds learner accounts or content. Book search (§4.6) adds a third, again stateless: a read-only search Lambda over a private SQLite index.
+Per [prd.md](prd.md) §4.7 and §7, v1 is **one responsive web app designed for mobile and desktop, built with Astro** (static-first, React islands for interactive pieces). Most content — LLB curriculum, Dhamma Library metadata, class directory — is static and lives in the repo as content collections. That means **no backend server and no database in Phases 0–2**: fewer moving parts for a volunteer team to run, cheaper, and easier to move. Two small, deliberate exceptions follow without changing that: the analytics-only server of Phase 4 (§4.4) and the planned feedback endpoint (§4.5), neither of which holds learner accounts or content. Book search (§4.6) adds a third, again stateless: a read-only search Lambda over a private SQLite index. The English–Myanmar Dictionary's opt-in reviews (§4.7) add a fourth and the first that stores anything: user-written text and a random contributor code in a private bucket, with no accounts.
 
 A backend (Fastify + PostgreSQL), accounts, offline support and native apps are all documented as [future work](#10-future-directions-tentative), added only when a real need appears.
 
@@ -235,6 +235,15 @@ Readers will be able to search the text inside library PDFs and cite the exact p
 * **Not in stage 1:** AWS resources, the website UI and other OCR engines. Possible later stages (Google Cloud Vision, an engine comparison, a same-origin Lambda at `app.winmetta.org/api/search`, a Dhamma Library "Search inside PDFs" mode) are notes in [book-search.md](book-search.md) §12, not designs. A deployed search endpoint would be a third exception to "no backend" (§0) and needs its own decision.
 
 ---
+
+### 4.7. English–Myanmar Dictionary reviews (code written 2026-12-10; nothing applied)
+
+Readers of the English–Myanmar Dictionary mini app can opt in to rate a Burmese meaning and suggest a fix. The design, the request format, the abuse controls and the export are in [english-myanmar-dictionary.md](english-myanmar-dictionary.md) §4, §7 and §8. The summary:
+
+* **Fourth small, deliberate exception to "no backend" (§0), and the first that stores something:** a random contributor code and user-written Myanmar text, with no name, address, account or IP. Everything else matches the feedback endpoint (§4.5): an AWS Lambda (`infra/reviews`) behind an IAM-authenticated Function URL, reached through the existing distribution at `/api/reviews` and `/api/reviews/challenge`, signed by origin access control. No CORS, no API Gateway, no WAF, no hosted CAPTCHA.
+* **Storage:** a private S3 bucket (Block Public Access, encrypted, TLS only), one object per review under `reviews/<release>/<yyyy>/<mm>/<dd>/`. The function's role can only `PutObject` under `reviews/` and read one Parameter Store parameter; it cannot read what it wrote. A lifecycle rule expires objects after 180 days (backstop, to be confirmed); the 90-day deletion after an export is done by the export script.
+* **Abuse control:** validation first, then a proof of work whose HMAC key is a Parameter Store `SecureString` that Pulumi refers to by name only. Reserved concurrency 2 (0 is the kill switch), a 5,000-invocation and a 100-throttle daily alarm.
+* **Pulumi:** `infra/pulumi/reviews.ts`, behind `reviewsEnabled` (default off). CI builds and tests the Lambda and the Pulumi program with mocks; no resource exists until an approved apply.
 
 ## 5. Internationalization & Burmese Text
 

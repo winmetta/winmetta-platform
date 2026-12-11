@@ -1,6 +1,6 @@
 // The review request (docs/english-myanmar-dictionary.md §4): the fields, the rules the service will
 // also check, and the body the proof of work is computed over. Pure, so it is unit tested.
-import { isUuidV4, VERDICTS, type Verdict } from './store';
+import { isUuidV4, VERDICTS, type Verdict } from './store.ts';
 
 export const MAX_SHOWN_CHARS = 200;
 export const MAX_TEXT_CHARS = 300;
@@ -66,8 +66,11 @@ export function draftProblem(draft: ReviewDraft): DraftProblem | null {
 }
 
 export class ReviewInvalid extends Error {
-  constructor(readonly problem: DraftProblem) {
+  readonly problem: DraftProblem;
+  // No parameter property: the reviews Lambda's tests load this file with Node's type stripping.
+  constructor(problem: DraftProblem) {
     super(`review not valid: ${problem}`);
+    this.problem = problem;
   }
 }
 

@@ -16,6 +16,7 @@ import * as pulumi from '@pulumi/pulumi';
 import { createAnalytics } from './analytics';
 import { createBookSearch } from './book-search';
 import { createFeedback } from './feedback';
+import { createReviews } from './reviews';
 
 const config = new pulumi.Config();
 const domain = config.get('domain') ?? 'app.winmetta.org';
@@ -113,6 +114,47 @@ export const feedback = feedbackResources
       functionName: feedbackResources.functionName,
     }
   : 'not created (feedbackEnabled is false)';
+
+// --- English–Myanmar Dictionary reviews (docs/english-myanmar-dictionary.md §7): off until `reviewsEnabled` ----
+const reviewsEnabled = config.getBoolean('reviewsEnabled') ?? false;
+if (reviewsEnabled && !delegationConfirmed)
+  throw new Error('Reviews require the site distribution.');
+const reviewsConcurrency = config.getNumber('reviewsConcurrency') ?? 2;
+if (![0, 1, 2].includes(reviewsConcurrency))
+  throw new Error('reviewsConcurrency must be 0, 1 or 2.');
+const reviewsResources = reviewsEnabled
+  ? createReviews({
+      provider,
+      alertTopicArn:
+        analyticsResources?.alertTopicArn ??
+        config.require('feedbackAlertTopicArn'),
+      bucketName:
+        config.get('reviewsBucketName') ??
+        'winmetta-app-production-dictionary-reviews',
+      keyParameter:
+        config.get('reviewsKeyParameter') ?? '/winmetta/app/reviews/pow-key',
+      concurrency: reviewsConcurrency,
+      backstopDays: config.getNumber('reviewsBackstopDays') ?? 180,
+    })
+  : undefined;
+const reviewsOac = reviewsResources
+  ? new aws.cloudfront.OriginAccessControl(
+      'reviews',
+      {
+        originAccessControlOriginType: 'lambda',
+        signingBehavior: 'always',
+        signingProtocol: 'sigv4',
+        description: 'Authenticated CloudFront access to the reviews Lambda',
+      },
+      opts,
+    )
+  : undefined;
+export const reviews = reviewsResources
+  ? {
+      bucket: reviewsResources.bucketName,
+      functionName: reviewsResources.functionName,
+    }
+  : 'not created (reviewsEnabled is false)';
 
 // --- Book search (docs/book-search.md): index bucket and Lambda behind /api/search ----
 const bookSearchEnabled = config.getBoolean('bookSearchEnabled') ?? false;
@@ -403,6 +445,21 @@ if (delegationConfirmed) {
               },
             ]
           : []),
+        ...(reviewsResources && reviewsOac
+          ? [
+              {
+                originId: 'reviews',
+                domainName: reviewsResources.originDomain,
+                originAccessControlId: reviewsOac.id,
+                customOriginConfig: {
+                  httpPort: 80,
+                  httpsPort: 443,
+                  originProtocolPolicy: 'https-only',
+                  originSslProtocols: ['TLSv1.2'],
+                },
+              },
+            ]
+          : []),
         ...(bookSearchResources && bookSearchOac
           ? [
               {
@@ -448,6 +505,27 @@ if (delegationConfirmed) {
                 responseHeadersPolicyId: headersPolicy.id,
               },
             ]
+          : []),
+        // The challenge is a GET and the review a POST; both are IAM-signed by the origin access control.
+        ...(reviewsResources
+          ? ['/api/reviews', '/api/reviews/challenge'].map((pathPattern) => ({
+              pathPattern,
+              targetOriginId: 'reviews',
+              viewerProtocolPolicy: 'https-only',
+              allowedMethods: [
+                'GET',
+                'HEAD',
+                'OPTIONS',
+                'PUT',
+                'PATCH',
+                'POST',
+                'DELETE',
+              ],
+              cachedMethods: ['GET', 'HEAD'],
+              // Managed CachingDisabled: no cookies or query strings, and nothing cached.
+              cachePolicyId: '4135ea2d-6df8-44a3-9df3-4b5a84be39ad',
+              responseHeadersPolicyId: headersPolicy.id,
+            }))
           : []),
         ...(bookSearchResources && bookSearchGuard && bookSearchCachePolicy
           ? ['/api/search', '/api/search/*'].map((pathPattern) => ({
@@ -566,6 +644,27 @@ if (delegationConfirmed) {
         name,
         {
           function: feedbackResources.functionResource.name,
+          action,
+          principal: 'cloudfront.amazonaws.com',
+          sourceArn: distribution.arn,
+          ...(action === 'lambda:InvokeFunctionUrl'
+            ? { functionUrlAuthType: 'AWS_IAM' }
+            : { invokedViaFunctionUrl: true }),
+        },
+        opts,
+      );
+    }
+  }
+
+  if (reviewsResources) {
+    for (const [name, action] of [
+      ['reviews-url', 'lambda:InvokeFunctionUrl'],
+      ['reviews-invoke', 'lambda:InvokeFunction'],
+    ] as const) {
+      new aws.lambda.Permission(
+        name,
+        {
+          function: reviewsResources.functionResource.name,
           action,
           principal: 'cloudfront.amazonaws.com',
           sourceArn: distribution.arn,

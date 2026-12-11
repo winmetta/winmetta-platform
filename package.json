@@ -38,6 +38,10 @@
     "feedback:build": "npm run build --prefix infra/feedback",
     "feedback:test": "npm test --prefix infra/feedback",
     "feedback:typecheck": "npm run typecheck --prefix infra/feedback",
+    "reviews:build": "npm run build --prefix infra/reviews",
+    "reviews:test": "npm test --prefix infra/reviews",
+    "reviews:typecheck": "npm run typecheck --prefix infra/reviews",
+    "reviews:releases": "npm run releases --prefix infra/reviews --",
     "book-search-lambda:build": "npm run build --prefix infra/book-search",
     "book-search-lambda:test": "npm test --prefix infra/book-search",
     "book-search-lambda:typecheck": "npm run typecheck --prefix infra/book-search"
