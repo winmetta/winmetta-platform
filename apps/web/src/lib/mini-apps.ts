@@ -17,6 +17,14 @@ export const miniAppsEnabled = import.meta.env.PUBLIC_MINI_APPS === 'true';
 export const dictionaryReviewsEnabled =
   import.meta.env.PUBLIC_DICTIONARY_REVIEWS === 'true';
 
+/**
+ * The Burmese → English direction of the English–Myanmar Dictionary (docs/english-myanmar-dictionary.md §13).
+ * It needs the release's `reverse/` files on the CDN (or the mock, in dev); off by default, so the page
+ * has no direction switch until the files are published.
+ */
+export const dictionaryReverseEnabled =
+  import.meta.env.PUBLIC_DICTIONARY_REVERSE === 'true';
+
 export type MiniAppStatus = 'beta' | 'live' | 'coming';
 
 export interface MiniApp {
