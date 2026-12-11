@@ -243,7 +243,7 @@ Readers of the English–Myanmar Dictionary mini app can opt in to rate a Burmes
 * **Fourth small, deliberate exception to "no backend" (§0), and the first that stores something:** a random contributor code and user-written Myanmar text, with no name, address, account or IP. Everything else matches the feedback endpoint (§4.5): an AWS Lambda (`infra/reviews`) behind an IAM-authenticated Function URL, reached through the existing distribution at `/api/reviews` and `/api/reviews/challenge`, signed by origin access control. No CORS, no API Gateway, no WAF, no hosted CAPTCHA.
 * **Storage:** a private S3 bucket (Block Public Access, encrypted, TLS only), one object per review under `reviews/<release>/<yyyy>/<mm>/<dd>/`. The function's role can only `PutObject` under `reviews/` and read one Parameter Store parameter; it cannot read what it wrote. A lifecycle rule expires objects after 180 days (backstop, to be confirmed); the 90-day deletion after an export is done by the export script.
 * **Abuse control:** validation first, then a proof of work whose HMAC key is a Parameter Store `SecureString` that Pulumi refers to by name only. Reserved concurrency 2 (0 is the kill switch), a 5,000-invocation and a 100-throttle daily alarm.
-* **Pulumi:** `infra/pulumi/reviews.ts`, behind `reviewsEnabled` (default off). CI builds and tests the Lambda and the Pulumi program with mocks; no resource exists until an approved apply.
+* **Pulumi:** `infra/pulumi/reviews.ts`, behind `reviewsEnabled` (default off; the production stack sets it, applied by hand on 2026-12-11). CI builds and tests the Lambda and the Pulumi program with mocks.
 
 ## 5. Internationalization & Burmese Text
 

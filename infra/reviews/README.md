@@ -4,7 +4,9 @@ A Node.js 26 Lambda handler for the dictionary's review feature. Design, request
 format and abuse controls:
 [docs/english-myanmar-dictionary.md](../../docs/english-myanmar-dictionary.md)
 §4, §7 and §8. Infrastructure: `../pulumi/reviews.ts`. It is disabled unless the
-Pulumi stack sets `reviewsEnabled`, and no resource has been applied.
+Pulumi stack sets `reviewsEnabled`. The production stack sets it and the service was applied on
+2026-12-11; the web page's review features stay off until `PUBLIC_DICTIONARY_REVIEWS` is set at
+build time.
 
 Two routes behind one IAM-authenticated Function URL: `GET /api/reviews/challenge`
 returns a signed proof-of-work token, and `POST /api/reviews` checks the fields, the
