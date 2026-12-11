@@ -324,7 +324,7 @@ In the data repository (a separate change): the build step for the slim letter f
 
 ---
 
-## 13. Reverse direction: Myanmar → English (planned 2026-12-11)
+## 13. Reverse direction: Myanmar → English (built 2026-12-11, behind `PUBLIC_DICTIONARY_REVERSE`)
 
 The same senses, looked up by their Burmese meaning. A reader chooses "Burmese → English", types a Burmese word with the shared Burmese field and sees the English headwords whose Burmese meaning (the **gloss**) matches. Decided 2026-12-11: the switch is explicit (it never changes by itself; when a lookup finds nothing and the text is in the other script, a one-line hint offers to switch), there is no Burmese browse in the first version, the files live in the same release folder, and text inside explanations is not searched. The build is behind `PUBLIC_DICTIONARY_REVERSE` (default off). Built in stages: the data repository first, then the page.
 
