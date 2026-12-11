@@ -164,7 +164,7 @@ A copy of the feedback endpoint ([feedback.md](feedback.md), its decisions and L
 
 - **Lambda:** Node (the repo's version), arm64, 128 MB, 5 second timeout, behind an **IAM-authenticated Function URL** reached through the site's CloudFront distribution at `/api/reviews`, with **origin access control** and the SHA-256 body hash the feedback endpoint uses for `POST`. Same origin, no CORS, no API Gateway, no Clerk.
 - **Storage:** a **private S3 bucket**, Block Public Access on. The Lambda's role allows `s3:PutObject` on the reviews prefix only, so even a compromised endpoint cannot read what was written.
-- **One object per review**, because S3 objects cannot be appended to: `reviews/<release tag>/<yyyy>/<mm>/<dd>/<hhmmssSSS>-<review id>.json`, with the date from the server's UTC clock. A retry with the same review ID writes the same key. The object holds the fields of section 4 (including the contributor code) and the server time.
+- **One object per review**, because S3 objects cannot be appended to: `reviews/<release tag>/<yyyy>/<mm>/<dd>/<hhmmssSSS>-<review id>.json`, with the date from the server's UTC clock. A retry with the same review ID writes a second object (the key holds the server time); the export dedupes it (section 8.2). The object holds the fields of section 4 (including the contributor code) and the server time.
 - **Proof-of-work key:** one Parameter Store `SecureString` parameter (section 7.3). The Lambda's role may read that single parameter (`ssm:GetParameter` on its ARN) and nothing else in Parameter Store. The Lambda reads it once per instance and keeps it in memory. If it cannot be read, the endpoint fails closed: it writes nothing.
 - **Logging:** a 14-day log group; the code never logs a request body or header.
 - **Infrastructure:** Pulumi, behind a flag like the feedback endpoint, with no resource created until an approved apply (AWS writes need explicit approval under the workspace rules). Pulumi refers to the parameter by name only; the value never enters code, config or Pulumi state.
@@ -210,11 +210,11 @@ The export is **manual** for now. Automate it (for example a scheduled job that 
 
 ### 8.1 Incremental by day
 
-For each **completed** UTC day not already exported, the script lists that day's prefix, downloads its objects and concatenates them into `exports/<yyyy-mm-dd>.jsonl`. A day is closed only after midnight UTC plus a small margin, because a request just before midnight can land seconds later. Cached days are never exported again. When a day is safely downloaded, the script writes a small **export marker** object, `exported/<release tag>/<yyyy-mm-dd>`, in the same bucket. The marker's own modification time is the export time. The Lambda's role cannot read or write the marker prefix.
+For each **completed** UTC day not already exported, the script (`infra/reviews/scripts/export-reviews.mjs`, usage in `infra/reviews/README.md`) lists the release's objects, downloads those days and writes **one file per run**, `exports/reviews/<release tag>/<first day>_<last day>.jsonl` and `.csv`, so the latest-review rule can see all the days of the run together. A day is closed only after midnight UTC plus a small margin, because a request just before midnight can land seconds later. Cached days are never exported again. Only after both local files are written, the script writes a small **export marker** object, `exported/<release tag>/<yyyy-mm-dd>`, in the same bucket. The marker's own modification time is the export time. The Lambda's role cannot read or write the marker prefix. The script is a dry run unless `--apply` (export) or `--delete` (section 8.3) is given, and stops unless the caller's AWS account is the Win Metta account.
 
 ### 8.2 Re-submissions and consistency checks
 
-- **Current review.** The rows are grouped by contributor code, sense and release. The latest review by server time is the current one; earlier ones stay in the file, marked `superseded`.
+- **Current review.** The rows are grouped by contributor code, sense and release. The latest review by server time is the current one; earlier ones stay in the file, marked `superseded`. Only the days of one run are compared: a review that revises one exported earlier does not mark the old row, so reviewers merge runs by contributor, sense and release and take the latest server time.
 - **Consistency checks** (prompts to read, not verdicts; nothing is dropped automatically):
   - one contributor giving the same verdict to a long run of senses, or the same text to several senses;
   - many reviews in a very short time, or bursts in the same second;
@@ -228,7 +228,7 @@ For each **completed** UTC day not already exported, the script lists that day's
 **Raw review objects are deleted 90 days after the day they were exported** (decided 2026-12-09). S3 lifecycle rules count from an object's creation, not from an export, so the script does it:
 
 1. It lists the export markers older than 90 days (by the marker's modification time).
-2. For each, it prints the review objects of that day it would delete and the marker, and deletes them **only when run with an explicit flag**. Deleting production objects is a confirmed action: the run is never silent.
+2. For each, it prints the review objects of that day it would delete and the marker, and deletes them (objects first, the marker last) **only when run with `--delete`**. A marker older than its own day is refused. Deleting production objects is a confirmed action: the run is never silent.
 3. A day without a marker is never deleted by the script.
 
 **Backstop (proposal, to confirm):** a lifecycle rule expires any review object **180 days after it was created**, so a lapsed export cannot keep reviews forever. With the 90-day rule this means a review is kept at most 90 days after export and at most 180 days in all. If an export is overdue by more than 180 days, the unexported reviews are lost.
@@ -298,7 +298,7 @@ In the data repository (a separate change): the build step for the slim letter f
 3. **The page, read-only,** with lookup and A–Z browsing, the notice and the "About this data" disclosure, behind `PUBLIC_MINI_APPS`.
 4. **Review UI** against a mock endpoint: opt-in card, Settings rows, inline rating, local store and contributor code.
 5. **Infrastructure,** behind a flag, with an approved apply, the kill-switch and alarm drill and one test review. Steps that change AWS, including setting the key parameter, are in the private runbook.
-6. **Export script** and a first dry run on test objects, including the deletion step on test markers.
+6. **Export script** (built, tests use an in-memory bucket; no AWS call has been made) and a first dry run on test objects after stage 5's apply, including the deletion step on test markers.
 7. **Go live as Beta** after a Burmese reader has reviewed the interface text, the opt-in card and the Privacy paragraph, and the private decisions on recipients and the retention of exported files are made.
 
 ---
@@ -319,5 +319,5 @@ In the data repository (a separate change): the build step for the slim letter f
 12. **Burmese name, interface text, the opt-in card and the Privacy paragraph** are reviewed by a Burmese reader in the pull request. The Gemini notice wording needs a reader's check too.
 13. **Does the data repository's release carry the slim files,** or does this repository build them from a release database? Proposed: the data repository builds them, so the rules about licence and review status stay in one place.
 14. **How a corrected translation re-enters the data:** as an editorial change in the data repository with the review ID as provenance and never the contributor code, keeping the original model response ([english-myanmar-dictionary-data](https://github.com/winmetta/english-myanmar-dictionary-data) rules). The process is that repository's decision.
-15. **Retry key.** §7.1 says a retry with the same review ID writes the same key, but the key holds the server's time, so a retry writes a second object. The export already keeps the latest review per contributor, sense and release (§8.2), so this costs only a duplicate object. Decide whether to accept it or to drop the time from the key.
+15. **Retry key (resolved 2026-12-11).** The key holds the server's time, so a retry with the same review ID writes a second object, not the same key as §7.1 once said. Accepted: the export keeps the latest review per contributor, sense and release (§8.2), which also dedupes a retry, so it costs only a duplicate object until deletion.
 16. **Honeypot.** §7.3 lists a hidden honeypot field; the page does not send one and the service does not check one. Add both or drop the line.

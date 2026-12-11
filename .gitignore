@@ -19,3 +19,6 @@ infra/pulumi/node_modules/
 
 # Book search work folder: PDFs, OCR models, state store, built indexes (docs/book-search.md)
 .cache/
+
+# Review exports: contributor codes and reviewers' text, never committed (docs/english-myanmar-dictionary.md §8)
+/exports/
