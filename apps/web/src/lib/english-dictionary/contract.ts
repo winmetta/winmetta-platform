@@ -21,7 +21,7 @@ export type Letter = (typeof LETTERS)[number];
 export const isLetter = (value: string): value is Letter =>
   (LETTERS as readonly string[]).includes(value);
 
-const senseSchema = z.object({
+export const senseSchema = z.object({
   /** The lowercase hexadecimal of the headword's UTF-8 bytes, a dash and the sense index (docs §4). */
   id: z.string().regex(/^[0-9a-f]+-\d+$/),
   headword: z.string().min(1),
