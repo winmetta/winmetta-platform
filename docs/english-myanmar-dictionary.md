@@ -321,3 +321,15 @@ In the data repository (a separate change): the build step for the slim letter f
 14. **How a corrected translation re-enters the data:** as an editorial change in the data repository with the review ID as provenance and never the contributor code, keeping the original model response ([english-myanmar-dictionary-data](https://github.com/winmetta/english-myanmar-dictionary-data) rules). The process is that repository's decision.
 15. **Retry key (resolved 2026-12-11).** The key holds the server's time, so a retry with the same review ID writes a second object, not the same key as §7.1 once said. Accepted: the export keeps the latest review per contributor, sense and release (§8.2), which also dedupes a retry, so it costs only a duplicate object until deletion.
 16. **Honeypot.** §7.3 lists a hidden honeypot field; the page does not send one and the service does not check one. Add both or drop the line.
+
+**Local data.** Without `PUBLIC_ENGLISH_DICT_DATA_URL` the page answers from a few sample senses (the mock builds its reverse shards from them). To try the real files, put the English letter files and the reverse build in one folder, serve it with the existing stub, and point the page at it:
+
+```sh
+mkdir -p .cache/english-dictionary/v0.1.0
+cp ../english-myanmar-dictionary-data/dist/web-v0.1.0/*.json .cache/english-dictionary/v0.1.0/
+cp -R ../english-myanmar-dictionary-data/dist/web-reverse-v0.1.0 .cache/english-dictionary/v0.1.0/reverse
+node scripts/dictionary-stub.mjs .cache/english-dictionary
+PUBLIC_ENGLISH_DICT_DATA_URL=http://127.0.0.1:4324/v0.1.0 npm run dev
+```
+
+(`.cache/` is ignored by git; start the stub in its own terminal and stop it afterwards. The stub's port is `DICTIONARY_STUB_PORT`.)
