@@ -58,7 +58,9 @@ test('mobile navigation stays available while its script loads', async ({
 
   try {
     await page.goto('/my/', { waitUntil: 'commit' });
-    await expect(page.locator('a[data-locale="en"]:visible')).toBeVisible();
+    await expect(
+      page.locator('.header-tools a[data-locale="en"]:visible'),
+    ).toBeVisible();
     await expect(page.locator('[data-menu]')).toBeHidden();
   } finally {
     releaseScripts();
