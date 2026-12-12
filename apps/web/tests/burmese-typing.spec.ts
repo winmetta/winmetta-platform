@@ -39,7 +39,7 @@ test('the Convert view turns Burmese into MLR and back', async ({ page }) => {
   await page.getByRole('button', { name: 'Convert' }).click();
   // The keyboard is not shown here, so typing in the box goes to the box only.
   await expect(page.locator('.tp-board')).toBeHidden();
-  const input = page.getByLabel('Burmese (Unicode)');
+  const input = page.getByLabel('Myanmar (Unicode)');
   await input.fill('ကျေးဇူးတင်ပါတယ်');
   const result = page.locator('.tp-convert-result');
   await expect(result).toHaveText('kye:zuu:tingpaatae');
