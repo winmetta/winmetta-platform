@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { reverseCdnBackend } from '../cdn';
-import { DictionaryError } from '../contract';
+import { DictionaryError, senseId } from '../contract';
 import { MOCK_RELEASE } from '../fixtures';
 import { createReverseClient, type ReverseBackend } from './client';
+import type { ReverseManifestFile, ReverseSense } from './contract';
 import { alternatives, entriesOf, mockReverseBackend } from './mock';
 
 const release = () => Promise.resolve(MOCK_RELEASE);
@@ -47,6 +48,80 @@ describe('the reverse client on the sample data', () => {
     await c.lookup('ရေ');
     await c.lookup('ရေလောင်း');
     expect(shard).toHaveBeenCalledTimes(1);
+  });
+
+  it('ranks matches from every shard and caps concurrent downloads across lookups', async () => {
+    const broad = 'ပြ';
+    const split: ReverseManifestFile[] = Array.from({ length: 6 }, (_, i) => ({
+      prefix: broad + i,
+      file: `u1015_103c_003${i}.json`,
+      senses: 1,
+    }));
+    const exact = {
+      prefix: broad,
+      file: 'u1015_103c_rest.json',
+      rest: true,
+      senses: 1,
+    };
+    const other = { prefix: 'xy', file: 'u0078_0079.json', senses: 1 };
+    const files = [...split, exact, other];
+    const sense = (headword: string, key: string): ReverseSense => ({
+      id: senseId(headword, 0),
+      headword,
+      index: 0,
+      pos: 'noun',
+      english: headword,
+      burmese: key,
+      explanation: null,
+      note: null,
+      status: 'unreviewed',
+      m: [[key, key, 0]],
+    });
+    let active = 0;
+    let peak = 0;
+    const shard = vi.fn(async (file: ReverseManifestFile) => {
+      active++;
+      peak = Math.max(peak, active);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      active--;
+      return {
+        v: 1,
+        keyVersion: 1,
+        release: MOCK_RELEASE,
+        prefix: file.prefix,
+        senses: [
+          sense(file.file === other.file ? 'other' : 'shared', file.prefix),
+        ],
+      };
+    });
+    const c = createReverseClient(
+      {
+        manifest: async () => ({
+          v: 1,
+          keyVersion: 1,
+          release: MOCK_RELEASE,
+          minQuery: 2,
+          files,
+        }),
+        shard,
+      },
+      release,
+    );
+    const [answer, otherAnswer] = await Promise.all([
+      c.lookup(broad),
+      c.lookup('xy'),
+    ]);
+    expect(shard.mock.calls.map(([file]) => file.file)).toEqual(
+      files.map((file) => file.file),
+    );
+    expect(peak).toBe(4);
+    expect(answer.match.kind).toBe('exact');
+    expect(answer.match.groups.map((group) => group.headword)).toEqual([
+      'shared',
+    ]);
+    expect(answer.match.groups[0]?.hits).toHaveLength(1);
+    expect(answer.match.groups[0]?.hits[0]?.sense.m).toHaveLength(7);
+    expect(otherAnswer.match.kind).toBe('exact');
   });
 
   it('turns a failure into an error and asks again next time', async () => {

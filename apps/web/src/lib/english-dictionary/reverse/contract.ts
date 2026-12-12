@@ -7,10 +7,8 @@ import { DictionaryError, senseSchema } from '../contract';
 
 /** The match key rule this page was built for (`match-key.ts`, `src/match_key.py` in the data repository). */
 export const KEY_VERSION = 1;
-/** Fewest code points of a typed key that pick one shard. */
+/** Fewest code points in a lookup key. */
 export const MIN_QUERY = 2;
-/** Most shards one lookup reads (a key shorter than a shard's prefix could span several). */
-export const MAX_FILES = 4;
 /** Headwords shown first, and the most after "Show more" (docs §13). */
 export const FIRST_GROUPS = 8;
 export const MAX_GROUPS = 40;
@@ -46,7 +44,7 @@ const reverseManifestSchema = z.object({
       z.object({
         /** What the keys of this shard start with. */
         prefix: z.string().min(1),
-        /** Keys exactly as long as `prefix`, in a split prefix; a lookup never needs it. */
+        /** The shard for keys equal to `prefix` when longer keys are split into other shards. */
         rest: z.boolean().optional(),
         file: z.string().regex(/^[0-9a-z_]+\.json$/),
         senses: z.number().int().min(0),

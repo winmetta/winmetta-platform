@@ -6,6 +6,7 @@ import { reverseCdnBackend } from '../cdn';
 import { mockReverseBackend } from './mock';
 import { scenarioFromSearch } from '../client';
 import {
+  MIN_QUERY,
   parseReverseFile,
   parseReverseManifest,
   type ReverseManifest,
@@ -13,8 +14,9 @@ import {
   type ReverseSense,
 } from './contract';
 import { matchKey, keyLength } from './match-key';
-import { MIN_QUERY } from './contract';
 import { filesForKey, matchReverse, type ReverseMatch } from './match';
+
+const MAX_PARALLEL_DOWNLOADS = 4;
 
 export interface ReverseBackend {
   manifest(): Promise<unknown>;
@@ -43,6 +45,23 @@ export function createReverseClient(
 ): ReverseClient {
   let manifestPromise: Promise<ReverseManifest> | null = null;
   const files = new Map<string, Promise<ReverseSense[]>>();
+  let activeDownloads = 0;
+  const waiting: Array<() => void> = [];
+
+  // All lookups on this client share the limit, including lookups started before an earlier one finishes.
+  const download = async (file: ReverseManifestFile) => {
+    if (activeDownloads === MAX_PARALLEL_DOWNLOADS)
+      await new Promise<void>((resume) => waiting.push(resume));
+    else activeDownloads++;
+    try {
+      return await backend.shard(file);
+    } finally {
+      const next = waiting.shift();
+      if (next)
+        next(); // Pass this slot directly to the next queued download.
+      else activeDownloads--;
+    }
+  };
 
   const manifest = () => {
     manifestPromise ??= Promise.all([backend.manifest(), release()])
@@ -63,8 +82,7 @@ export function createReverseClient(
   const load = (file: ReverseManifestFile, expected: string) => {
     let promise = files.get(file.file);
     if (!promise) {
-      promise = backend
-        .shard(file)
+      promise = download(file)
         .then((data) => {
           const parsed = parseReverseFile(data);
           if (parsed.release !== expected) throw new DictionaryError('error');
