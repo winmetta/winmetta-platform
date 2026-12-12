@@ -90,7 +90,7 @@
   font-weight: 600;
 }
 
-/* Narrow phones keep the arrow only; the words stay as the accessible name. */
+/* Narrow phones show only the icon. The words stay as the accessible name. */
 @media (max-width: 22.5rem) {
   .mini-back-text {
     position: absolute;

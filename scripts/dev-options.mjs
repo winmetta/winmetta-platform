@@ -58,6 +58,9 @@ export function devEnv({
     // The English–Myanmar Dictionary review endpoint does not exist yet: a local stand-in answers it, so
     // the review features are always on in local dev (docs/english-myanmar-dictionary.md §11).
     PUBLIC_DICTIONARY_REVIEWS: 'true',
+    // The Burmese → English direction (docs/english-myanmar-dictionary.md §13) answers from the sample data
+    // or from the local files; it is always on in local dev.
+    PUBLIC_DICTIONARY_REVERSE: 'true',
     REVIEWS_STUB_URL: `http://127.0.0.1:${ports.reviews ?? REVIEWS_PORT}`,
     PUBLIC_DONATE: 'true',
     PUBLIC_MINI_APPS: 'true',

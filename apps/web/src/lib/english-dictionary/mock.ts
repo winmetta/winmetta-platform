@@ -5,9 +5,17 @@ import { letterOf } from './match';
 import { MOCK_RELEASE, senses } from './fixtures';
 import type { Backend } from './client';
 
-/** `flaky` fails the first request only, so Try again can be tested. */
-export type Scenario = 'ok' | 'error' | 'slow' | 'flaky';
-export const SCENARIOS: readonly Scenario[] = ['ok', 'error', 'slow', 'flaky'];
+/** `flaky` fails once. `missing` means only the reverse manifest is absent. */
+export type Scenario =
+  'ok' | 'error' | 'slow' | 'flaky' | 'missing' | 'reverse-error';
+export const SCENARIOS: readonly Scenario[] = [
+  'ok',
+  'error',
+  'slow',
+  'flaky',
+  'missing',
+  'reverse-error',
+];
 
 export interface MockOptions {
   scenario?: Scenario;
@@ -40,6 +48,7 @@ export function mockBackend({
         v: 1,
         release: MOCK_RELEASE,
         mock: true,
+        reverse: scenario !== 'missing',
         files: letters.map((letter) => ({
           letter,
           file: fileOf(letter),

@@ -21,7 +21,7 @@ export type Letter = (typeof LETTERS)[number];
 export const isLetter = (value: string): value is Letter =>
   (LETTERS as readonly string[]).includes(value);
 
-const senseSchema = z.object({
+export const senseSchema = z.object({
   /** The lowercase hexadecimal of the headword's UTF-8 bytes, a dash and the sense index (docs §4). */
   id: z.string().regex(/^[0-9a-f]+-\d+$/),
   headword: z.string().min(1),
@@ -50,6 +50,8 @@ const manifestSchema = z.object({
   release: z.string().min(1),
   /** True for the sample data of the mock; the page says so. */
   mock: z.boolean().default(false),
+  /** Present in releases that declare whether the reverse index is published. */
+  reverse: z.boolean().optional(),
   files: z
     .array(
       z.object({
