@@ -8,6 +8,7 @@ import '../styles/global.css';
 import Analytics from '../components/Analytics.astro';
 import FeedbackDialog from '../components/FeedbackDialog.astro';
 import LanguageSwitcher from '../components/LanguageSwitcher.astro';
+import NavIcon from '../components/NavIcon.astro';
 import { feedbackEnabled, feedbackMailto } from '../lib/feedback';
 import { miniAppsEnabled } from '../lib/mini-apps';
 import { locales, localeCodes, type Locale } from '../i18n/locales';
@@ -77,12 +78,10 @@ const customHeader = Astro.slots.has('app-header');
         <div class="mini-bar__inner">
           <a
             href={route(locale, 'miniApps')}
-            class="footer-link"
+            class="footer-link gap-1"
             aria-label={t(locale, 'miniAppBackLabel')}
           >
-            <span aria-hidden="true" class="me-1 rtl:rotate-180">
-              ←
-            </span>
+            <NavIcon name="miniApps" />
             {t(locale, 'miniAppBack')}
           </a>
           {isBeta && (
