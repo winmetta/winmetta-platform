@@ -16,6 +16,52 @@ interface Props {
 }
 const { locale } = Astro.props;
 const text = (key: Parameters<typeof t>[1]) => t(locale, key);
+const myanmarTopics = [
+  {
+    id: 'country',
+    title: 'aboutCountryTitle',
+    paragraphs: ['aboutCountryGeography', 'aboutCountryHistory'],
+  },
+  {
+    id: 'names',
+    title: 'aboutNamesTitle',
+    paragraphs: ['aboutNamesCountry', 'aboutNamesLanguage'],
+  },
+  {
+    id: 'script',
+    title: 'aboutScriptTitle',
+    paragraphs: ['aboutScriptWhat', 'aboutScriptOthers'],
+  },
+  {
+    id: 'pali',
+    title: 'aboutPaliTitle',
+    paragraphs: ['aboutPaliWhat', 'aboutPaliScript', 'aboutPaliInfluence'],
+  },
+] as const;
+const myanmarSources = [
+  {
+    label: 'aboutSourceHistory',
+    href: 'https://en.wikipedia.org/wiki/History_of_Myanmar',
+  },
+  {
+    label: 'aboutSourceNames',
+    href: 'https://en.wikipedia.org/wiki/Names_of_Myanmar',
+  },
+  {
+    label: 'aboutSourceBurmese',
+    href: 'https://en.wikipedia.org/wiki/Burmese_language',
+  },
+  {
+    label: 'aboutSourceAlphabet',
+    href: 'https://en.wikipedia.org/wiki/Burmese_alphabet',
+  },
+  { label: 'aboutSourceMon', href: 'https://en.wikipedia.org/wiki/Mon_script' },
+  { label: 'aboutSourcePali', href: 'https://en.wikipedia.org/wiki/Pali' },
+  {
+    label: 'aboutSourceCouncil',
+    href: 'https://en.wikipedia.org/wiki/Sixth_Buddhist_council',
+  },
+] as const;
 ---
 
 <Shell locale={locale} title={text('aboutTitle')} page="about">
@@ -46,6 +92,39 @@ const text = (key: Parameters<typeof t>[1]) => t(locale, key);
         {text('aboutFreeTitle')}
       </h2>
       <p>{text('aboutFree')}</p>
+    </section>
+    <section class="card space-y-6 md:col-span-2" aria-labelledby="myanmar">
+      <div class="space-y-3">
+        <h2 id="myanmar" class="text-xl font-bold">
+          {text('aboutMyanmarTitle')}
+        </h2>
+        <p class="max-w-prose">{text('aboutMyanmarLead')}</p>
+      </div>
+      {myanmarTopics.map((topic) => (
+        <div class="space-y-3">
+          <h3 id={topic.id} class="text-lg font-bold">
+            {text(topic.title)}
+          </h3>
+          {topic.paragraphs.map((key) => (
+            <p class="max-w-prose">{text(key)}</p>
+          ))}
+        </div>
+      ))}
+      <div class="space-y-3">
+        <h3 id="myanmar-sources" class="text-lg font-bold">
+          {text('aboutMyanmarSourcesTitle')}
+        </h3>
+        <p class="max-w-prose">{text('aboutMyanmarSourcesIntro')}</p>
+        <ul class="max-w-prose list-disc space-y-1 ps-6">
+          {myanmarSources.map((source) => (
+            <li>
+              <a class="link" href={source.href} rel="noopener">
+                {text(source.label)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
     <section class="card space-y-3 md:col-span-2" aria-labelledby="legal">
       <h2 id="legal" class="text-xl font-bold">
