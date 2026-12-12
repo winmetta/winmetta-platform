@@ -1,6 +1,6 @@
 // The Burmese → English data source and client (docs/english-myanmar-dictionary.md §13), the counterpart of
-// `../client.ts`. A backend gives the raw manifest and shard files; everything is parsed here. The manifest
-// is probed first: a missing one means the release has no reverse files and the page hides the switch.
+// `../client.ts`. A backend gives the raw manifest and shard files; everything is parsed here. Only an
+// explicit `reverse: false` in the English manifest confirms absence; other manifest failures can be retried.
 import { DictionaryError, MAX_QUERY_CHARS } from '../contract';
 import { reverseCdnBackend } from '../cdn';
 import { mockReverseBackend } from './mock';
@@ -19,7 +19,7 @@ import { filesForKey, matchReverse, type ReverseMatch } from './match';
 const MAX_PARALLEL_DOWNLOADS = 4;
 
 export interface ReverseBackend {
-  /** Resolves to undefined only when the data source confirms the manifest is missing. */
+  /** An undefined response is unconfirmed and stays retryable; only the release flag confirms absence. */
   manifest(): Promise<unknown>;
   shard(file: ReverseManifestFile): Promise<unknown>;
 }
@@ -69,9 +69,11 @@ export function createReverseClient(
     manifestPromise ??= release()
       .then((published) => {
         if (published.reverse === false) return null;
-        if (published.reverse !== true) throw new DictionaryError('error');
         return backend.manifest().then((raw) => {
-          if (raw === undefined) return null;
+          // Older releases do not declare reverse availability. Probe them so
+          // an already-published index remains usable, but never infer absence
+          // from a missing manifest response (CDN 403s may be rewritten to 404).
+          if (raw === undefined) throw new DictionaryError('error');
           const parsed = parseReverseManifest(raw);
           if (parsed.release !== published.release)
             throw new DictionaryError('error');

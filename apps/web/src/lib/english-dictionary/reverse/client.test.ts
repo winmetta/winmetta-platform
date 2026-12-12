@@ -256,13 +256,23 @@ describe('the reverse CDN backend', () => {
     expect(manifest).not.toHaveBeenCalled();
   });
 
-  it('keeps a release with no reverse declaration retryable', async () => {
-    const manifest = vi.fn();
+  it('probes a legacy release without a reverse declaration', async () => {
+    const backend = mockReverseBackend({ delayMs: 0 });
+    const manifest = vi.spyOn(backend, 'manifest');
+    const c = createReverseClient(backend, () =>
+      Promise.resolve({ release: MOCK_RELEASE }),
+    );
+    await expect(c.availability()).resolves.toBe('available');
+    expect(manifest).toHaveBeenCalledOnce();
+  });
+
+  it('keeps an unmarked release retryable if its reverse manifest is missing', async () => {
+    const manifest = vi.fn().mockResolvedValue(undefined);
     const c = createReverseClient({ manifest, shard: vi.fn() }, () =>
       Promise.resolve({ release: MOCK_RELEASE }),
     );
     await expect(c.availability()).resolves.toBe('error');
-    expect(manifest).not.toHaveBeenCalled();
+    expect(manifest).toHaveBeenCalledOnce();
   });
 
   it.each([403, 404, 503, 200])(
