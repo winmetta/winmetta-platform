@@ -57,7 +57,7 @@ describe('filesForKey', () => {
     { prefix: 'ပ', file: 'u1015.json', senses: 9 },
     { prefix: 'ပ', rest: true, file: 'u1015_rest.json', senses: 1 },
   ]);
-  it('takes the longest prefix the key starts with', () => {
+  it('takes the containing shard for a key longer than an unsplit prefix', () => {
     expect(filesForKey(files, 'ကျောင်း').map((f) => f.file)).toEqual([
       'u1000_103b.json',
     ]);
@@ -65,12 +65,27 @@ describe('filesForKey', () => {
       'u1015.json',
     ]);
   });
-  it('takes the parts under a key shorter than a split prefix, and nothing when none fits', () => {
+  it('takes every shard under a shorter key and skips unrelated shards', () => {
     expect(filesForKey(files, 'က').map((f) => f.file)).toEqual([
       'u1000_103b.json',
       'u1000_103c.json',
     ]);
     expect(filesForKey(files, 'ဘီ')).toEqual([]);
+  });
+
+  it('includes a separate shard for an exact stem when the query has an ending', () => {
+    const stem = 'ပြ';
+    const split = manifest([
+      { prefix: stem, file: 'stem_rest.json', rest: true, senses: 1 },
+      { prefix: stem + 'က', file: 'unrelated.json', senses: 1 },
+      { prefix: stem + 'သည်', file: 'with_ending.json', senses: 1 },
+      { prefix: stem + 'သော', file: 'other_ending.json', senses: 1 },
+    ]);
+    expect(filesForKey(split, stem + 'သည်').map((f) => f.file)).toEqual([
+      'stem_rest.json',
+      'with_ending.json',
+      'other_ending.json',
+    ]);
   });
 });
 

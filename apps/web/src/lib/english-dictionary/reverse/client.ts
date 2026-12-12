@@ -1,11 +1,12 @@
 // The Burmese → English data source and client (docs/english-myanmar-dictionary.md §13), the counterpart of
-// `../client.ts`. A backend gives the raw manifest and shard files; everything is parsed here. The manifest
-// is probed first: a missing one means the release has no reverse files and the page hides the switch.
+// `../client.ts`. A backend gives the raw manifest and shard files; everything is parsed here. Only an
+// explicit `reverse: false` in the English manifest confirms absence; other manifest failures can be retried.
 import { DictionaryError, MAX_QUERY_CHARS } from '../contract';
 import { reverseCdnBackend } from '../cdn';
 import { mockReverseBackend } from './mock';
-import { scenarioFromSearch } from '../client';
+import { dictionary, scenarioFromSearch } from '../client';
 import {
+  MIN_QUERY,
   parseReverseFile,
   parseReverseManifest,
   type ReverseManifest,
@@ -13,10 +14,12 @@ import {
   type ReverseSense,
 } from './contract';
 import { matchKey, keyLength } from './match-key';
-import { MIN_QUERY } from './contract';
 import { filesForKey, matchReverse, type ReverseMatch } from './match';
 
+const MAX_PARALLEL_DOWNLOADS = 4;
+
 export interface ReverseBackend {
+  /** An undefined response is unconfirmed and stays retryable; only the release flag confirms absence. */
   manifest(): Promise<unknown>;
   shard(file: ReverseManifestFile): Promise<unknown>;
 }
@@ -27,9 +30,10 @@ export interface ReverseAnswer {
   match: ReverseMatch;
 }
 
+export type ReverseAvailability = 'available' | 'missing' | 'error';
+
 export interface ReverseClient {
-  /** False when the release has no reverse files (or they cannot be read): the switch stays hidden. */
-  available(): Promise<boolean>;
+  availability(): Promise<ReverseAvailability>;
   lookup(query: string): Promise<ReverseAnswer>;
 }
 
@@ -39,17 +43,42 @@ export interface ReverseClient {
  */
 export function createReverseClient(
   backend: ReverseBackend,
-  release: () => Promise<string>,
+  release: () => Promise<{ release: string; reverse?: boolean }>,
 ): ReverseClient {
-  let manifestPromise: Promise<ReverseManifest> | null = null;
+  let manifestPromise: Promise<ReverseManifest | null> | null = null;
   const files = new Map<string, Promise<ReverseSense[]>>();
+  let activeDownloads = 0;
+  const waiting: Array<() => void> = [];
+
+  // All lookups on this client share the limit, including lookups started before an earlier one finishes.
+  const download = async (file: ReverseManifestFile) => {
+    if (activeDownloads === MAX_PARALLEL_DOWNLOADS)
+      await new Promise<void>((resume) => waiting.push(resume));
+    else activeDownloads++;
+    try {
+      return await backend.shard(file);
+    } finally {
+      const next = waiting.shift();
+      if (next)
+        next(); // Pass this slot directly to the next queued download.
+      else activeDownloads--;
+    }
+  };
 
   const manifest = () => {
-    manifestPromise ??= Promise.all([backend.manifest(), release()])
-      .then(([raw, expected]) => {
-        const parsed = parseReverseManifest(raw);
-        if (parsed.release !== expected) throw new DictionaryError('error');
-        return parsed;
+    manifestPromise ??= release()
+      .then((published) => {
+        if (published.reverse === false) return null;
+        return backend.manifest().then((raw) => {
+          // Older releases do not declare reverse availability. Probe them so
+          // an already-published index remains usable, but never infer absence
+          // from a missing manifest response (CDN 403s may be rewritten to 404).
+          if (raw === undefined) throw new DictionaryError('error');
+          const parsed = parseReverseManifest(raw);
+          if (parsed.release !== published.release)
+            throw new DictionaryError('error');
+          return parsed;
+        });
       })
       .catch((error: unknown) => {
         manifestPromise = null;
@@ -63,8 +92,7 @@ export function createReverseClient(
   const load = (file: ReverseManifestFile, expected: string) => {
     let promise = files.get(file.file);
     if (!promise) {
-      promise = backend
-        .shard(file)
+      promise = download(file)
         .then((data) => {
           const parsed = parseReverseFile(data);
           if (parsed.release !== expected) throw new DictionaryError('error');
@@ -82,15 +110,16 @@ export function createReverseClient(
   };
 
   return {
-    available: () =>
+    availability: () =>
       manifest().then(
-        () => true,
-        () => false,
+        (value) => (value ? 'available' : 'missing'),
+        () => 'error',
       ),
     async lookup(query) {
       if ([...query.trim()].length > MAX_QUERY_CHARS)
         throw new DictionaryError('too-long');
       const m = await manifest();
+      if (!m) throw new DictionaryError('error');
       const key = matchKey(query);
       if (keyLength(key) < Math.max(MIN_QUERY, m.minQuery))
         return {
@@ -119,10 +148,8 @@ const scenariosAllowed =
 
 let shared: ReverseClient | null = null;
 
-/** The page's reverse client, made on first use. `release` is the English client's manifest release. */
-export function reverseDictionary(
-  release: () => Promise<string>,
-): ReverseClient {
+/** The page's reverse client, made on first use. */
+export function reverseDictionary(): ReverseClient {
   shared ??= createReverseClient(
     dataUrl
       ? reverseCdnBackend(dataUrl)
@@ -132,7 +159,10 @@ export function reverseDictionary(
             scenariosAllowed,
           ),
         }),
-    release,
+    () =>
+      dictionary()
+        .manifest()
+        .then(({ release, reverse }) => ({ release, reverse })),
   );
   return shared;
 }

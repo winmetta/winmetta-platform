@@ -61,7 +61,10 @@ export function mockReverseBackend({
   let failed = false;
   const respond = async <T>(answer: () => T): Promise<T> => {
     await wait(scenario === 'slow' ? 4000 : delayMs);
-    if (scenario === 'error' || (scenario === 'flaky' && !failed)) {
+    if (
+      scenario === 'error' ||
+      ((scenario === 'flaky' || scenario === 'reverse-error') && !failed)
+    ) {
       failed = true;
       throw new Error('mock failure');
     }
@@ -69,18 +72,22 @@ export function mockReverseBackend({
   };
   return {
     manifest: () =>
-      respond(() => ({
-        v: 1,
-        keyVersion: 1,
-        release: MOCK_RELEASE,
-        mock: true,
-        minQuery: 2,
-        files: prefixes.map((prefix) => ({
-          prefix,
-          file: nameOf(prefix),
-          senses: inShard(prefix).length,
-        })),
-      })),
+      respond(() =>
+        scenario === 'missing'
+          ? undefined
+          : {
+              v: 1,
+              keyVersion: 1,
+              release: MOCK_RELEASE,
+              mock: true,
+              minQuery: 2,
+              files: prefixes.map((prefix) => ({
+                prefix,
+                file: nameOf(prefix),
+                senses: inShard(prefix).length,
+              })),
+            },
+      ),
     shard: (file) =>
       respond(() => ({
         v: 1,

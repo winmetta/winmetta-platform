@@ -61,8 +61,8 @@ export function cdnBackend(
 }
 
 /**
- * The Burmese → English files, in the release folder's `reverse/` (docs §13). A request names a shard (the
- * first one or two code points of the typed key), never the typed word.
+ * The Burmese → English files, in the release folder's `reverse/` (docs §13).
+ * Revalidate the manifest on retries. Persist only the shard files in Cache Storage.
  */
 export function reverseCdnBackend(
   base: string,
@@ -71,7 +71,13 @@ export function reverseCdnBackend(
 ): ReverseBackend {
   const get = cachedGetter(fetcher, storage);
   return {
-    manifest: () => get(join(base, 'reverse/manifest.json')),
+    manifest: async () => {
+      const response = await fetcher(join(base, 'reverse/manifest.json'), {
+        cache: 'no-cache',
+      });
+      if (!response.ok) throw new Error(`${response.status} for a data file`);
+      return response.json();
+    },
     shard: (file: ReverseManifestFile) =>
       get(join(base, `reverse/${file.file}`)),
   };

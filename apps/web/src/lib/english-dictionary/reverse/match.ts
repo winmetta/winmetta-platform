@@ -1,17 +1,14 @@
 // Matching and ranking of the Burmese → English lookup, pure (docs/english-myanmar-dictionary.md §13). The
-// typed word is only ever compared here, in the browser; it picks a shard by its first code points and
-// nothing else leaves the page.
+// typed word is compared in the browser. Shard selection uses the prefixes in the manifest.
 import { normalize } from '../match';
-import { MAX_QUERY_CHARS } from '../contract';
-import { matchKey, keyLength, stemOf } from './match-key';
+import { MAX_QUERY_CHARS, MAX_RELATED } from '../contract';
+import { matchKey, keyLength, PARTICLES, stemOf } from './match-key';
 import {
-  MAX_FILES,
   MIN_QUERY,
   type ReverseManifest,
   type ReverseManifestFile,
   type ReverseSense,
 } from './contract';
-import { MAX_RELATED } from '../contract';
 
 /** Best first: exact, stem, prefix, word start. */
 export type Tier = 1 | 2 | 3 | 4;
@@ -32,19 +29,20 @@ export function queryProblem(text: string): QueryProblem | null {
   return keyLength(matchKey(text)) < MIN_QUERY ? 'short' : null;
 }
 
-/** The shards that can hold keys starting with the query key: the one whose prefix it starts with, or, for a key shorter than a split prefix, those starting with it. */
+/** Every shard that can hold a prefix hit or a gloss with the same stem. */
 export function filesForKey(
   manifest: ReverseManifest,
   key: string,
 ): ReverseManifestFile[] {
-  const files = manifest.files.filter((file) => !file.rest);
-  const own = files
-    .filter((file) => key.startsWith(file.prefix))
-    .sort((a, b) => b.prefix.length - a.prefix.length)[0];
-  if (own) return [own];
-  return files
-    .filter((file) => file.prefix.startsWith(key))
-    .slice(0, MAX_FILES);
+  const stem = stemOf(key);
+  // With no stripped ending, the prefix search already covers every spelling of the stem.
+  const forms = stem === key ? [] : [stem, ...PARTICLES.map((p) => stem + p)];
+  return manifest.files.filter(
+    ({ prefix, rest }) =>
+      prefix.startsWith(key) ||
+      (!rest && key.startsWith(prefix)) ||
+      forms.some((form) => (rest ? form === prefix : form.startsWith(prefix))),
+  );
 }
 
 /** The tier a sense matches the query at, or null. */
@@ -87,6 +85,19 @@ export interface ReverseMatch {
 const wordCount = (headword: string): number =>
   headword.trim().split(/\s+/).length;
 
+/** A sense can have different match entries in different shards. Keep them all before ranking. */
+function mergeSenses(senses: readonly ReverseSense[]): Iterable<ReverseSense> {
+  const byId = new Map<string, ReverseSense>();
+  for (const sense of senses) {
+    const previous = byId.get(sense.id);
+    byId.set(
+      sense.id,
+      previous ? { ...previous, m: [...previous.m, ...sense.m] } : sense,
+    );
+  }
+  return byId.values();
+}
+
 /**
  * Groups the matching senses by headword (ignoring case), best tier first, then single words before
  * phrases, then the lowest sense index, then alphabet. Only matching senses are kept: the headword's other
@@ -101,10 +112,7 @@ export function matchReverse(
     return { kind: 'none', groups: [], related: [] };
   const stem = stemOf(key);
   const groups = new Map<string, ReverseGroup>();
-  const seen = new Set<string>();
-  for (const sense of senses) {
-    if (seen.has(sense.id)) continue; // A sense can be in a shard once per file read, never twice in one answer.
-    seen.add(sense.id);
+  for (const sense of mergeSenses(senses)) {
     const tier = tierOf(sense, key, stem);
     if (tier === null) continue;
     const name = normalize(sense.headword);

@@ -594,6 +594,70 @@ test.describe('Burmese to English', () => {
   const switchToBurmese = (page: Page) =>
     page.getByRole('button', { name: 'Burmese → English' }).click();
 
+  test('a temporary manifest failure preserves a shared lookup and can be retried', async ({
+    page,
+  }) => {
+    test.skip(!scenarios, 'a build with PUBLIC_ENGLISH_DICT_MOCK_SCENARIOS');
+    const path = `${PATH}?dir=my&q=${encodeURIComponent('ဘဏ်')}&mock=reverse-error#main`;
+    await open(page, path);
+    const retry = page.getByRole('button', { name: 'Try again' });
+    await expect(retry).toBeVisible();
+    await expect(page).toHaveURL(path);
+    await expect(box(page)).toHaveValue('ဘဏ်');
+    await retry.click();
+    await expect(
+      page.getByRole('heading', { name: 'bank', level: 2 }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Burmese → English' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(retry).toHaveCount(0);
+    await expect(page).toHaveURL(path);
+  });
+
+  test('keeps English available during a reverse outage and Back restores the shared lookup', async ({
+    page,
+  }) => {
+    test.skip(!scenarios, 'a build with PUBLIC_ENGLISH_DICT_MOCK_SCENARIOS');
+    const path = `${PATH}?dir=my&q=${encodeURIComponent('ဘဏ်')}&mock=reverse-error#main`;
+    await open(page, path);
+    await expect(
+      page.locator('[data-dir="my"] > [role="status"]'),
+    ).toContainText('The dictionary could not be loaded.');
+    await expect(
+      page.getByRole('button', { name: 'Burmese → English' }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'English → Burmese' }).click();
+    await expect(page.locator('#eng-dict-input')).toBeVisible();
+    await expect(page).toHaveURL(`${PATH}?mock=reverse-error#main`);
+    await page.locator('#eng-dict-input').fill('bad');
+    await page.getByRole('button', { name: 'Look up' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'bad', level: 2 }),
+    ).toBeVisible();
+    await page.goBack();
+    await page.goBack();
+    await expect(page).toHaveURL(path);
+    await expect(box(page)).toHaveValue('ဘဏ်');
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+  });
+
+  test('a confirmed missing reverse manifest opens the English view', async ({
+    page,
+  }) => {
+    test.skip(!scenarios, 'a build with PUBLIC_ENGLISH_DICT_MOCK_SCENARIOS');
+    await open(
+      page,
+      `${PATH}?dir=my&q=${encodeURIComponent('ဘဏ်')}&mock=missing#main`,
+    );
+    await expect(page).toHaveURL(`${PATH}?mock=missing#main`);
+    await expect(page.locator('#eng-dict-input')).toBeVisible();
+    await expect(box(page)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(
+      0,
+    );
+  });
+
   test('the switch opens a Burmese box and finds the English word of an exact meaning', async ({
     page,
   }) => {

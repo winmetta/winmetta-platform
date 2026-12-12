@@ -50,6 +50,8 @@ const manifestSchema = z.object({
   release: z.string().min(1),
   /** True for the sample data of the mock; the page says so. */
   mock: z.boolean().default(false),
+  /** Present in releases that declare whether the reverse index is published. */
+  reverse: z.boolean().optional(),
   files: z
     .array(
       z.object({
