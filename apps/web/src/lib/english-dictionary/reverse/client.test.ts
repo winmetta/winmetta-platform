@@ -135,16 +135,25 @@ describe('the reverse client on the sample data', () => {
     });
   });
 
-  it('is unavailable, not an error, when the manifest cannot be read', async () => {
-    expect(await client('error').available()).toBe(false);
-    expect(await client().available()).toBe(true);
+  it('distinguishes a retryable probe error from a confirmed missing manifest', async () => {
+    const c = client('flaky');
+    await expect(c.availability()).resolves.toBe('error');
+    await expect(c.availability()).resolves.toBe('available');
+    await expect(c.lookup('ဘဏ်')).resolves.toMatchObject({
+      match: { kind: 'exact' },
+    });
+    const missing = createReverseClient(
+      mockReverseBackend({ scenario: 'missing', delayMs: 0 }),
+      release,
+    );
+    await expect(missing.availability()).resolves.toBe('missing');
   });
 
   it('refuses reverse files of another release than the English files', async () => {
     const c = createReverseClient(mockReverseBackend({ delayMs: 0 }), () =>
       Promise.resolve('v9.9.9'),
     );
-    expect(await c.available()).toBe(false);
+    expect(await c.availability()).toBe('error');
     await expect(c.lookup('ဘဏ်')).rejects.toMatchObject({ kind: 'error' });
   });
 
@@ -219,11 +228,42 @@ describe('the reverse CDN backend', () => {
       .mockImplementation(() => ok({ a: 1 }));
     const { storage, store } = memory();
     const backend = reverseCdnBackend('https://x.test/d', fetcher, storage);
-    await expect(backend.manifest()).rejects.toThrow('404');
+    const shard = { prefix: 'က', file: 'u1000.json', senses: 1 };
+    await expect(backend.shard(shard)).rejects.toThrow('404');
     expect(store.size).toBe(0);
-    await backend.manifest();
-    await backend.manifest();
+    await backend.shard(shard);
+    await backend.shard(shard);
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(store.size).toBe(1);
   });
+
+  it.each([404, 410])(
+    'treats an HTTP %s for the reverse manifest as confirmed missing',
+    async (status) => {
+      const fetcher = vi.fn().mockResolvedValue(new Response(null, { status }));
+      const backend = reverseCdnBackend('https://x.test/d', fetcher, null);
+      const c = createReverseClient(backend, release);
+      await expect(c.availability()).resolves.toBe('missing');
+    },
+  );
+
+  it.each([403, 503, 200])(
+    'can recover from an HTTP %s with an invalid manifest',
+    async (status) => {
+      const mock = mockReverseBackend({ delayMs: 0 });
+      const fetcher = vi
+        .fn()
+        .mockResolvedValueOnce(new Response('null', { status }))
+        .mockImplementation(async () => ok(await mock.manifest()));
+      const { storage, store } = memory();
+      const c = createReverseClient(
+        reverseCdnBackend('https://x.test/d', fetcher, storage),
+        release,
+      );
+      await expect(c.availability()).resolves.toBe('error');
+      await expect(c.availability()).resolves.toBe('available');
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      expect(store.size).toBe(0);
+    },
+  );
 });

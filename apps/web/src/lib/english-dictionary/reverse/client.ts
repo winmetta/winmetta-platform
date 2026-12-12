@@ -4,7 +4,7 @@
 import { DictionaryError, MAX_QUERY_CHARS } from '../contract';
 import { reverseCdnBackend } from '../cdn';
 import { mockReverseBackend } from './mock';
-import { scenarioFromSearch } from '../client';
+import { dictionary, scenarioFromSearch } from '../client';
 import {
   MIN_QUERY,
   parseReverseFile,
@@ -19,6 +19,7 @@ import { filesForKey, matchReverse, type ReverseMatch } from './match';
 const MAX_PARALLEL_DOWNLOADS = 4;
 
 export interface ReverseBackend {
+  /** Resolves to undefined only when the data source confirms the manifest is missing. */
   manifest(): Promise<unknown>;
   shard(file: ReverseManifestFile): Promise<unknown>;
 }
@@ -29,9 +30,10 @@ export interface ReverseAnswer {
   match: ReverseMatch;
 }
 
+export type ReverseAvailability = 'available' | 'missing' | 'error';
+
 export interface ReverseClient {
-  /** False when the release has no reverse files (or they cannot be read): the switch stays hidden. */
-  available(): Promise<boolean>;
+  availability(): Promise<ReverseAvailability>;
   lookup(query: string): Promise<ReverseAnswer>;
 }
 
@@ -43,7 +45,7 @@ export function createReverseClient(
   backend: ReverseBackend,
   release: () => Promise<string>,
 ): ReverseClient {
-  let manifestPromise: Promise<ReverseManifest> | null = null;
+  let manifestPromise: Promise<ReverseManifest | null> | null = null;
   const files = new Map<string, Promise<ReverseSense[]>>();
   let activeDownloads = 0;
   const waiting: Array<() => void> = [];
@@ -64,10 +66,13 @@ export function createReverseClient(
   };
 
   const manifest = () => {
-    manifestPromise ??= Promise.all([backend.manifest(), release()])
-      .then(([raw, expected]) => {
+    manifestPromise ??= backend
+      .manifest()
+      .then(async (raw) => {
+        if (raw === undefined) return null;
         const parsed = parseReverseManifest(raw);
-        if (parsed.release !== expected) throw new DictionaryError('error');
+        if (parsed.release !== (await release()))
+          throw new DictionaryError('error');
         return parsed;
       })
       .catch((error: unknown) => {
@@ -100,15 +105,16 @@ export function createReverseClient(
   };
 
   return {
-    available: () =>
+    availability: () =>
       manifest().then(
-        () => true,
-        () => false,
+        (value) => (value ? 'available' : 'missing'),
+        () => 'error',
       ),
     async lookup(query) {
       if ([...query.trim()].length > MAX_QUERY_CHARS)
         throw new DictionaryError('too-long');
       const m = await manifest();
+      if (!m) throw new DictionaryError('error');
       const key = matchKey(query);
       if (keyLength(key) < Math.max(MIN_QUERY, m.minQuery))
         return {
@@ -137,10 +143,8 @@ const scenariosAllowed =
 
 let shared: ReverseClient | null = null;
 
-/** The page's reverse client, made on first use. `release` is the English client's manifest release. */
-export function reverseDictionary(
-  release: () => Promise<string>,
-): ReverseClient {
+/** The page's reverse client, made on first use. */
+export function reverseDictionary(): ReverseClient {
   shared ??= createReverseClient(
     dataUrl
       ? reverseCdnBackend(dataUrl)
@@ -150,7 +154,10 @@ export function reverseDictionary(
             scenariosAllowed,
           ),
         }),
-    release,
+    () =>
+      dictionary()
+        .manifest()
+        .then((manifest) => manifest.release),
   );
   return shared;
 }

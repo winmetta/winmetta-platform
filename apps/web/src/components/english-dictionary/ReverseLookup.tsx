@@ -12,7 +12,6 @@ import MyanmarInputField, { type InputChange } from '../ui/MyanmarInputField';
 import { CheckIcon, ShareIcon } from '../icons';
 import { track } from '../../lib/analytics';
 import { copyText } from '../../lib/clipboard';
-import { dictionary } from '../../lib/english-dictionary/client';
 import {
   DictionaryError,
   type Sense,
@@ -65,13 +64,6 @@ const empty: View = {
   limit: FIRST_GROUPS,
 };
 
-const client = () =>
-  reverseDictionary(() =>
-    dictionary()
-      .manifest()
-      .then((manifest) => manifest.release),
-  );
-
 const hitsOf = (answer: ReverseAnswer | null): number =>
   answer?.match.groups.reduce((sum, group) => sum + group.hits.length, 0) ?? 0;
 
@@ -88,6 +80,7 @@ export default function ReverseLookup({
   inputLabels,
   card,
   address,
+  available,
   onOpenEnglish,
   onSwitchToEnglish,
 }: {
@@ -96,6 +89,7 @@ export default function ReverseLookup({
   card: (sense: Sense) => ReactNode;
   /** The word the address asks for, on arrival and on Back and Forward. A new `nonce` looks it up again. */
   address: { q: string; nonce: number };
+  available: boolean;
   /** "See all meanings" on a result: the headword in the English → Burmese view. */
   onOpenEnglish: (headword: string) => void;
   /** The hint on a no-result when the typed text is not Burmese. */
@@ -149,7 +143,7 @@ export default function ReverseLookup({
       const method = readInputSetting().method;
       try {
         const { answer, alternate } = await lookupWithRetry(
-          client(),
+          reverseDictionary(),
           word,
           raw,
           result,
@@ -196,8 +190,8 @@ export default function ReverseLookup({
       return;
     }
     putInBox(address.q);
-    void run(address.q, address.q, null, 'none');
-  }, [address.nonce]);
+    if (available) void run(address.q, address.q, null, 'none');
+  }, [address.nonce, available]);
 
   const search = () => {
     const query = change?.unicode.trim() ?? '';
@@ -262,52 +256,53 @@ export default function ReverseLookup({
   return (
     <div className="grid gap-5" data-reverse>
       <form
-        className="grid gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           search();
         }}
       >
-        <MyanmarInputField
-          id="eng-dict-input-my"
-          label={labels.fieldLabelMy}
-          labels={inputLabels}
-          app="english-myanmar-dictionary"
-          keyboard
-          fill={fillBox}
-          onChange={setChange}
-          actions={
-            <div className="grid shrink-0 auto-cols-fr grid-flow-col items-start gap-2">
-              <button
-                type="submit"
-                className="mini-button mini-button--primary"
-                disabled={busy || (change?.unicode.trim() ?? '') === ''}
-                aria-busy={busy}
-              >
-                {busy ? labels.loading : labels.lookup}
-              </button>
-              <button
-                type="button"
-                className="mini-button mini-button--danger"
-                disabled={(change?.raw ?? '') === '' && view.phase === 'idle'}
-                onClick={clear}
-              >
-                {labels.clear}
-              </button>
+        <fieldset className="grid min-w-0 gap-3" disabled={!available}>
+          <MyanmarInputField
+            id="eng-dict-input-my"
+            label={labels.fieldLabelMy}
+            labels={inputLabels}
+            app="english-myanmar-dictionary"
+            keyboard
+            fill={fillBox}
+            onChange={setChange}
+            actions={
+              <div className="grid shrink-0 auto-cols-fr grid-flow-col items-start gap-2">
+                <button
+                  type="submit"
+                  className="mini-button mini-button--primary"
+                  disabled={busy || (change?.unicode.trim() ?? '') === ''}
+                  aria-busy={busy}
+                >
+                  {busy ? labels.loading : labels.lookup}
+                </button>
+                <button
+                  type="button"
+                  className="mini-button mini-button--danger"
+                  disabled={(change?.raw ?? '') === '' && view.phase === 'idle'}
+                  onClick={clear}
+                >
+                  {labels.clear}
+                </button>
+              </div>
+            }
+          />
+          {view.phase === 'idle' && (change?.raw ?? '') === '' && (
+            <div className="grid gap-2">
+              <p className="mini-help">{labels.helpMy}</p>
+              <WordButtons
+                label={labels.examples}
+                words={EXAMPLES_MY}
+                chip={false}
+                onPick={pick}
+              />
             </div>
-          }
-        />
-        {view.phase === 'idle' && (change?.raw ?? '') === '' && (
-          <div className="grid gap-2">
-            <p className="mini-help">{labels.helpMy}</p>
-            <WordButtons
-              label={labels.examples}
-              words={EXAMPLES_MY}
-              chip={false}
-              onPick={pick}
-            />
-          </div>
-        )}
+          )}
+        </fieldset>
       </form>
 
       <div

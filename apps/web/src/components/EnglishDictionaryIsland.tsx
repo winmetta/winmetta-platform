@@ -36,7 +36,10 @@ import {
   lettersWithSenses,
   normalize,
 } from '../lib/english-dictionary/match';
-import { reverseDictionary } from '../lib/english-dictionary/reverse/client';
+import {
+  reverseDictionary,
+  type ReverseAvailability,
+} from '../lib/english-dictionary/reverse/client';
 import { store } from '../lib/english-dictionary/store';
 import {
   directionOf,
@@ -105,7 +108,11 @@ export default function EnglishDictionaryIsland({
   const [paused, setPaused] = useState(false);
   const [later, setLater] = useState(false);
   const [dir, setDir] = useState<Dir>('en');
-  const [reverseAvailable, setReverseAvailable] = useState(false);
+  const [reverseStatus, setReverseStatus] = useState<
+    ReverseAvailability | 'loading'
+  >('loading');
+  const reverseAvailable = reverseStatus === 'available';
+  const reverseMissing = useRef(false);
   const [reverseAddress, setReverseAddress] = useState({ q: '', nonce: 0 });
   const latest = useRef(0);
   const aboutButton = useRef<HTMLButtonElement>(null);
@@ -128,26 +135,6 @@ export default function EnglishDictionaryIsland({
       .then(setManifest, () => setManifestFailed(true));
   }, []);
   useEffect(loadManifest, [loadManifest]);
-
-  // The switch is shown only when the release has reverse files; a link to ?dir=my without them opens the
-  // English view.
-  useEffect(() => {
-    if (!reverseEnabled) return;
-    void reverseDictionary(() =>
-      dictionary()
-        .manifest()
-        .then((m) => m.release),
-    )
-      .available()
-      .then((available) => {
-        setReverseAvailable(available);
-        if (!available && directionOf(location.search) === 'my') {
-          const next = withDirection(location.href, 'en');
-          if (next) window.history.replaceState(null, '', next);
-          setDir('en');
-        }
-      });
-  }, [reverseEnabled]);
 
   const address = (place: Place, how: 'push' | 'replace') => {
     const next = withPlace(location.href, place);
@@ -236,11 +223,36 @@ export default function EnglishDictionaryIsland({
     setLookup({ query: '', answer: null, phase: 'idle' });
   }, []);
 
+  const fallbackToEnglish = useCallback(() => {
+    const next = withDirection(location.href, 'en');
+    if (next) window.history.replaceState(null, '', next);
+    setDir('en');
+    goHome();
+  }, [goHome]);
+
+  const loadReverseManifest = useCallback(async () => {
+    setReverseStatus('loading');
+    const status = await reverseDictionary().availability();
+    reverseMissing.current = status === 'missing';
+    setReverseStatus(status);
+    if (status === 'available') loadManifest(); // The reverse client has verified the English release.
+    if (status === 'missing' && directionOf(location.search) === 'my')
+      fallbackToEnglish();
+  }, [fallbackToEnglish, loadManifest]);
+
+  useEffect(() => {
+    if (reverseEnabled) void loadReverseManifest();
+  }, [reverseEnabled, loadReverseManifest]);
+
   // The address decides what is shown: ?q=bad, or ?letter=s&page=3. On arrival, and again when the reader
   // goes back or forward.
   useEffect(() => {
     const show = () => {
       if (reverseEnabled && directionOf(location.search) === 'my') {
+        if (reverseMissing.current) {
+          fallbackToEnglish();
+          return;
+        }
         latest.current++;
         setDir('my');
         const q = new URLSearchParams(location.search).get('q')?.trim() ?? '';
@@ -408,28 +420,18 @@ export default function EnglishDictionaryIsland({
         <ReviewPrompt labels={labels} onChoose={choose} />
       )}
 
-      <div role="status" aria-live="polite" className="grid gap-2 empty:hidden">
-        {paused && <p className="mini-notice">{labels.paused}</p>}
-        {manifest?.mock && <p className="mini-notice">{labels.sample}</p>}
-        {dir === 'en' && (busy || loadingBrowse) && (
-          <p className="mini-help">{labels.loading}</p>
-        )}
-      </div>
-
-      {manifestFailed && !manifest && (
-        <div className="grid gap-2">
-          <p className="mini-error">{labels.error}</p>
-          <div>
-            <button
-              type="button"
-              className="mini-button mini-button--small"
-              onClick={loadManifest}
-            >
-              {labels.retry}
-            </button>
-          </div>
-        </div>
-      )}
+      <DictionaryStatus
+        labels={labels}
+        dir={dir}
+        paused={paused}
+        sample={manifest?.mock}
+        forward={{
+          loading: busy || loadingBrowse,
+          failed: manifestFailed && !manifest,
+          retry: loadManifest,
+        }}
+        reverse={{ status: reverseStatus, retry: loadReverseManifest }}
+      />
 
       {dir === 'my' && (
         <ReverseLookup
@@ -437,6 +439,7 @@ export default function EnglishDictionaryIsland({
           inputLabels={inputLabels}
           card={cardFor('my-en')}
           address={reverseAddress}
+          available={reverseAvailable}
           onOpenEnglish={openEnglish}
           onSwitchToEnglish={(word) => switchDir('en', 'hint', word)}
         />
@@ -593,6 +596,48 @@ export default function EnglishDictionaryIsland({
         </section>
       )}
     </div>
+  );
+}
+
+function DictionaryStatus({
+  labels,
+  dir,
+  paused,
+  sample,
+  forward,
+  reverse,
+}: {
+  labels: Labels;
+  dir: Dir;
+  paused: boolean;
+  sample?: boolean;
+  forward: { loading: boolean; failed: boolean; retry: () => void };
+  reverse: { status: ReverseAvailability | 'loading'; retry: () => void };
+}) {
+  const loading = dir === 'my' ? reverse.status === 'loading' : forward.loading;
+  const failed = dir === 'my' ? reverse.status === 'error' : forward.failed;
+  return (
+    <>
+      <div role="status" aria-live="polite" className="grid gap-2 empty:hidden">
+        {paused && <p className="mini-notice">{labels.paused}</p>}
+        {sample && <p className="mini-notice">{labels.sample}</p>}
+        {loading && <p className="mini-help">{labels.loading}</p>}
+      </div>
+      {failed && (
+        <div className="grid gap-2">
+          <p className="mini-error">{labels.error}</p>
+          <div>
+            <button
+              type="button"
+              className="mini-button mini-button--small"
+              onClick={dir === 'my' ? reverse.retry : forward.retry}
+            >
+              {labels.retry}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
