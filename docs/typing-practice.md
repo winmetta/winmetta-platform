@@ -51,7 +51,7 @@ All of it is computed from the vendored `packages/mlr` spec and checked with the
 
 ## 3c. Convert
 
-A fourth view for converting whole texts, built on the codec like everything else here (`components/MlrConverter.tsx`, pure logic in `lib/typing-practice/convert.ts`). A joined choice control picks the direction, **Burmese → MLR** (`encode`) or **MLR → Burmese** (`decode`); one box takes the input (Unicode Burmese, or MLR) and a result panel shows the other form live, in the Burmese font or monospace. It handles paragraphs, line breaks and spaces, and the codec's own `{…}` escape for text outside Burmese.
+A fourth view for converting whole texts, built on the codec like everything else here (`components/MlrConverter.tsx`, pure logic in `lib/typing-practice/convert.ts`). A joined choice control picks the direction, **Myanmar → MLR** (`encode`) or **MLR → Myanmar** (`decode`); one box takes the input (Unicode Burmese, or MLR) and a result panel shows the other form live, in the Burmese font or monospace. It handles paragraphs, line breaks and spaces, and the codec's own `{…}` escape for text outside Burmese.
 
 - **Copy** puts the result on the clipboard. **Convert this back** switches the direction and moves the result into the input, so the reader can check the round trip in one tap. **Clear** empties the input. Examples sit under the input as chips (`EXAMPLES`; a test checks that the two lists match each other).
 - **Errors are shown in words, not thrown:** MLR the codec refuses (a consonant with no vowel letter) says "not valid MLR near character N"; a Burmese character MLR cannot write says where too. The position is the codec's `MlrError.index`, 1-based.
