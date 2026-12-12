@@ -898,3 +898,63 @@ html:has(.help-dialog[open]) {
 .tp-row--pairs-shift > .tp-key:first-child {
   grid-column: 5 / span 2;
 }
+
+/* Convert view (docs/typing-practice.md §3c). */
+.tp-convert {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.tp-convert-box {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.tp-convert-input {
+  min-height: 7rem;
+  font-size: 1.25rem;
+}
+
+.tp-convert-mono {
+  font-family: var(--font-mono, monospace);
+}
+
+.tp-convert-result {
+  min-height: 2rem;
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.tp-convert-result--mlr {
+  font-family: var(--font-mono, monospace);
+  font-size: 1.25rem;
+}
+
+.tp-convert-error {
+  color: var(--danger);
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+/* Wraps a view's parts so the view can be hidden without losing its state; takes no part in the layout. */
+.tp-gate {
+  display: contents;
+}
+
+.tp-gate[hidden] {
+  display: none;
+}
+
+.tp-convert-empty {
+  color: var(--mini-quiet);
+  font-size: 1rem;
+}
+
+/* Space the Convert view's buttons apart (they sat edge to edge). */
+.tp-convert .mini-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}

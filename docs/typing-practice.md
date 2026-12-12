@@ -6,11 +6,12 @@ A learner sees which ASCII keys type which Burmese letters in **MLR** (Myanmar L
 
 ## 1. Screens
 
-Three views, switched with the joined choice control (design-guide.md §9):
+Four views, switched with the joined choice control (design-guide.md §9):
 
 - **Keyboard only** (the tab's label since 2026-12-01; `view` value `keyboard`): the on-screen keyboard (§3) alone. The keyboard is also shown under the Chart and Practice views, so this tab is the one with nothing else on the page. Typing fills "Typed text"; the "Letter details" panel (§6) shows the key and its code point. After a key that can start a two-letter consonant (`k`, `t`, `h`…), the keys that complete it are highlighted (`k` then `h` for ခ). MLR needs a vowel letter after every consonant, so a consonant waits as dimmed Latin (`kh`) until `a` or another vowel key comes (`kha`).
 - **Chart:** a reference of how MLR works end to end (§3a). Tapping a cell shows its details and highlights the keys to press on the keyboard below.
 - **Practice:** one lesson at a time (§5), chosen from a vertical list of buttons on the left (all six always visible, one selected, `.mini-choices--list`), with the item to type on the right (a single column on a phone). The target letter or word is shown, and "Not that one" or "Got it" appears beside the "Type this" title. The next key is highlighted, a wrong key is refused with "Not that one. Press k.", and a finished item moves on after a short pause. There are no scores, streaks or timers (design-guide.md §7).
+- **Convert** (added 2026-12-12): turns Burmese text into MLR and MLR into Burmese (§3c). It has no keyboard, typed-text panel or settings.
 
 ## 2. Where MLR comes from
 
@@ -47,6 +48,16 @@ The Chart view is a list of nine sections beside (on a narrow screen, above) the
 | Build a syllable | four choices (consonant, medial, vowel ending, tone) that show the syllable, its glyph and `k + y + aa = kyaa` |
 
 All of it is computed from the vendored `packages/mlr` spec and checked with the codec (`reference.ts`, `reference.test.ts`); the curated stack, mark, letter and word lists are spellings from the spec's test vectors. Only spellings that can be typed on the layout appear, so IME-only keys such as `hY` and `Yin:` are left out. Some combinations are not offered: the builder shows a note when the codec refuses one (`h` + `wut` reads as `hw` + `ut`).
+
+## 3c. Convert
+
+A fourth view for converting whole texts, built on the codec like everything else here (`components/MlrConverter.tsx`, pure logic in `lib/typing-practice/convert.ts`). A joined choice control picks the direction, **Burmese → MLR** (`encode`) or **MLR → Burmese** (`decode`); one box takes the input (Unicode Burmese, or MLR) and a result panel shows the other form live, in the Burmese font or monospace. It handles paragraphs, line breaks and spaces, and the codec's own `{…}` escape for text outside Burmese.
+
+- **Copy** puts the result on the clipboard. **Convert this back** switches the direction and moves the result into the input, so the reader can check the round trip in one tap. **Clear** empties the input. Examples sit under the input as chips (`EXAMPLES`; a test checks that the two lists match each other).
+- **Errors are shown in words, not thrown:** MLR the codec refuses (a consonant with no vowel letter) says "not valid MLR near character N"; a Burmese character MLR cannot write says where too. The position is the codec's `MlrError.index`, 1-based.
+- The other views are hidden, not removed (`.tp-gate`), so the Convert text survives a tab switch. The on-screen and physical keyboard handlers do nothing in this view, so typing goes to the box only.
+- **Privacy and analytics:** nothing typed leaves the browser. `typing_tab` (`view` `convert`), `typing_convert_direction` and `typing_convert_copy` (both with `direction`: `toMlr` or `toBurmese`) are the only events, never the text (analytics.md §3).
+- The Burmese strings (`typingConvert*`, `typingTabConvert`) are flagged for review like the rest of the app's Burmese.
 
 ## 3b. Help
 
