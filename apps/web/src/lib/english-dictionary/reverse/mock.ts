@@ -61,7 +61,10 @@ export function mockReverseBackend({
   let failed = false;
   const respond = async <T>(answer: () => T): Promise<T> => {
     await wait(scenario === 'slow' ? 4000 : delayMs);
-    if (scenario === 'error' || (scenario === 'flaky' && !failed)) {
+    if (
+      scenario === 'error' ||
+      ((scenario === 'flaky' || scenario === 'reverse-error') && !failed)
+    ) {
       failed = true;
       throw new Error('mock failure');
     }

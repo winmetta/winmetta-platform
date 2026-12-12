@@ -43,7 +43,7 @@ export interface ReverseClient {
  */
 export function createReverseClient(
   backend: ReverseBackend,
-  release: () => Promise<string>,
+  release: () => Promise<{ release: string; reverse?: boolean }>,
 ): ReverseClient {
   let manifestPromise: Promise<ReverseManifest | null> | null = null;
   const files = new Map<string, Promise<ReverseSense[]>>();
@@ -66,14 +66,17 @@ export function createReverseClient(
   };
 
   const manifest = () => {
-    manifestPromise ??= backend
-      .manifest()
-      .then(async (raw) => {
-        if (raw === undefined) return null;
-        const parsed = parseReverseManifest(raw);
-        if (parsed.release !== (await release()))
-          throw new DictionaryError('error');
-        return parsed;
+    manifestPromise ??= release()
+      .then((published) => {
+        if (published.reverse === false) return null;
+        if (published.reverse !== true) throw new DictionaryError('error');
+        return backend.manifest().then((raw) => {
+          if (raw === undefined) return null;
+          const parsed = parseReverseManifest(raw);
+          if (parsed.release !== published.release)
+            throw new DictionaryError('error');
+          return parsed;
+        });
       })
       .catch((error: unknown) => {
         manifestPromise = null;
@@ -157,7 +160,7 @@ export function reverseDictionary(): ReverseClient {
     () =>
       dictionary()
         .manifest()
-        .then((manifest) => manifest.release),
+        .then(({ release, reverse }) => ({ release, reverse })),
   );
   return shared;
 }

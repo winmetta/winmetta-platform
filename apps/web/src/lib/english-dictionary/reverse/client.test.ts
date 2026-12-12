@@ -6,7 +6,7 @@ import { createReverseClient, type ReverseBackend } from './client';
 import type { ReverseManifestFile, ReverseSense } from './contract';
 import { alternatives, entriesOf, mockReverseBackend } from './mock';
 
-const release = () => Promise.resolve(MOCK_RELEASE);
+const release = () => Promise.resolve({ release: MOCK_RELEASE, reverse: true });
 const client = (scenario: 'ok' | 'error' | 'flaky' = 'ok') =>
   createReverseClient(mockReverseBackend({ scenario, delayMs: 0 }), release);
 
@@ -144,14 +144,14 @@ describe('the reverse client on the sample data', () => {
     });
     const missing = createReverseClient(
       mockReverseBackend({ scenario: 'missing', delayMs: 0 }),
-      release,
+      () => Promise.resolve({ release: MOCK_RELEASE, reverse: false }),
     );
     await expect(missing.availability()).resolves.toBe('missing');
   });
 
   it('refuses reverse files of another release than the English files', async () => {
     const c = createReverseClient(mockReverseBackend({ delayMs: 0 }), () =>
-      Promise.resolve('v9.9.9'),
+      Promise.resolve({ release: 'v9.9.9', reverse: true }),
     );
     expect(await c.availability()).toBe('error');
     await expect(c.lookup('ဘဏ်')).rejects.toMatchObject({ kind: 'error' });
@@ -237,17 +237,35 @@ describe('the reverse CDN backend', () => {
     expect(store.size).toBe(1);
   });
 
-  it.each([404, 410])(
-    'treats an HTTP %s for the reverse manifest as confirmed missing',
+  it.each([403, 404, 410])(
+    'keeps an HTTP %s for a published reverse manifest retryable',
     async (status) => {
       const fetcher = vi.fn().mockResolvedValue(new Response(null, { status }));
       const backend = reverseCdnBackend('https://x.test/d', fetcher, null);
       const c = createReverseClient(backend, release);
-      await expect(c.availability()).resolves.toBe('missing');
+      await expect(c.availability()).resolves.toBe('error');
     },
   );
 
-  it.each([403, 503, 200])(
+  it('does not probe reverse files when the English release declares none', async () => {
+    const manifest = vi.fn();
+    const c = createReverseClient({ manifest, shard: vi.fn() }, () =>
+      Promise.resolve({ release: MOCK_RELEASE, reverse: false }),
+    );
+    await expect(c.availability()).resolves.toBe('missing');
+    expect(manifest).not.toHaveBeenCalled();
+  });
+
+  it('keeps a release with no reverse declaration retryable', async () => {
+    const manifest = vi.fn();
+    const c = createReverseClient({ manifest, shard: vi.fn() }, () =>
+      Promise.resolve({ release: MOCK_RELEASE }),
+    );
+    await expect(c.availability()).resolves.toBe('error');
+    expect(manifest).not.toHaveBeenCalled();
+  });
+
+  it.each([403, 404, 503, 200])(
     'can recover from an HTTP %s with an invalid manifest',
     async (status) => {
       const mock = mockReverseBackend({ delayMs: 0 });

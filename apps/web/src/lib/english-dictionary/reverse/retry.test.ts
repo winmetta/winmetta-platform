@@ -8,7 +8,7 @@ import { MOCK_RELEASE } from '../fixtures';
 
 const client = () =>
   createReverseClient(mockReverseBackend({ delayMs: 0 }), () =>
-    Promise.resolve(MOCK_RELEASE),
+    Promise.resolve({ release: MOCK_RELEASE, reverse: true }),
   );
 
 describe('lookupWithRetry', () => {

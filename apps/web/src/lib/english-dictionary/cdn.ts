@@ -75,7 +75,6 @@ export function reverseCdnBackend(
       const response = await fetcher(join(base, 'reverse/manifest.json'), {
         cache: 'no-cache',
       });
-      if (response.status === 404 || response.status === 410) return undefined;
       if (!response.ok) throw new Error(`${response.status} for a data file`);
       return response.json();
     },

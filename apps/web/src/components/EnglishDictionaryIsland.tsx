@@ -50,6 +50,9 @@ export default function EnglishDictionaryIsland({
     forward,
   } = useDictionaryNavigation(reverseEnabled);
   const offerReverse = reverseEnabled && reverseAvailable;
+  const showDirection =
+    offerReverse ||
+    (reverseEnabled && dir === 'my' && reverseStatus === 'error');
   const [paused, setPaused] = useState(false);
   const [later, setLater] = useState(false);
 
@@ -97,7 +100,7 @@ export default function EnglishDictionaryIsland({
         labels={labels}
         dir={dir}
         release={manifest?.release ?? null}
-        showDirection={offerReverse}
+        showDirection={showDirection}
         onDirection={(next) => switchDir(next, 'switch')}
       />
 
@@ -168,10 +171,10 @@ function DictionaryStatus({
         {paused && <p className="mini-notice">{labels.paused}</p>}
         {sample && <p className="mini-notice">{labels.sample}</p>}
         {loading && <p className="mini-help">{labels.loading}</p>}
+        {failed && <p className="mini-error">{labels.error}</p>}
       </div>
       {failed && (
         <div className="grid gap-2">
-          <p className="mini-error">{labels.error}</p>
           <div>
             <button
               type="button"
