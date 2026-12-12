@@ -85,6 +85,31 @@ test('About is self-contained: legal facts, no link to winmetta.org', async ({
   await expect(page.locator('main a[href*="winmetta.org/"]')).toHaveCount(0);
 });
 
+test('About explains Myanmar, its names, script and Pāḷi in both languages', async ({
+  page,
+}) => {
+  const topics = [
+    {
+      code: 'en',
+      heading: 'Myanmar and its languages',
+      text: 'Myanmar, Burma and Burmese',
+    },
+    { code: 'my', heading: 'မြန်မာနိုင်ငံနှင့် ၎င်း၏ ဘာသာစကားများ', text: 'ဆဋ္ဌသင်္ဂါယနာ' },
+  ];
+  for (const t of topics) {
+    await page.goto(`/${t.code}/about/`);
+    const section = page.locator('section[aria-labelledby="myanmar"]');
+    await expect(section.getByRole('heading', { level: 2 })).toHaveText(
+      t.heading,
+    );
+    await expect(section.getByRole('heading', { level: 3 })).toHaveCount(5);
+    await expect(section).toContainText(t.text);
+    await expect(
+      section.locator('ul a[href^="https://en.wikipedia.org/wiki/"]'),
+    ).toHaveCount(7);
+  }
+});
+
 test('Privacy states what the site does and shows a Latin-digit date', async ({
   page,
 }) => {
