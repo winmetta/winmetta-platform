@@ -174,7 +174,7 @@ export default function MlrConverter({
                   : format(labels.errorAt, { at: String(result.at) })}
             </span>
           ) : result.text === '' ? (
-            <span className="tp-empty" lang="en">
+            <span className="tp-convert-empty" lang="en">
               {labels.resultEmpty}
             </span>
           ) : (

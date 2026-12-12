@@ -936,3 +936,17 @@ html:has(.help-dialog[open]) {
   font-family: inherit;
   font-size: 1rem;
 }
+
+/* Wraps a view's parts so the view can be hidden without losing its state; takes no part in the layout. */
+.tp-gate {
+  display: contents;
+}
+
+.tp-gate[hidden] {
+  display: none;
+}
+
+.tp-convert-empty {
+  color: var(--mini-quiet);
+  font-size: 1rem;
+}

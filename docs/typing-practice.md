@@ -55,7 +55,7 @@ A fourth view for converting whole texts, built on the codec like everything els
 
 - **Copy** puts the result on the clipboard. **Convert this back** switches the direction and moves the result into the input, so the reader can check the round trip in one tap. **Clear** empties the input. Examples sit under the input as chips (`EXAMPLES`; a test checks that the two lists match each other).
 - **Errors are shown in words, not thrown:** MLR the codec refuses (a consonant with no vowel letter) says "not valid MLR near character N"; a Burmese character MLR cannot write says where too. The position is the codec's `MlrError.index`, 1-based.
-- The on-screen and physical keyboard handlers do nothing in this view, so typing goes to the box only.
+- The other views are hidden, not removed (`.tp-gate`), so the Convert text survives a tab switch. The on-screen and physical keyboard handlers do nothing in this view, so typing goes to the box only.
 - **Privacy and analytics:** nothing typed leaves the browser. `typing_tab` (`view` `convert`), `typing_convert_direction` and `typing_convert_copy` (both with `direction`: `toMlr` or `toBurmese`) are the only events, never the text (analytics.md §3).
 - The Burmese strings (`typingConvert*`, `typingTabConvert`) are flagged for review like the rest of the app's Burmese.
 
