@@ -950,3 +950,11 @@ html:has(.help-dialog[open]) {
   color: var(--mini-quiet);
   font-size: 1rem;
 }
+
+/* Space the Convert view's buttons apart (they sat edge to edge). */
+.tp-convert .mini-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
