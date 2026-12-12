@@ -7,7 +7,7 @@ import type { SectionId } from './reference';
 
 export type TypingEvent = { name: string; data: Record<string, string> };
 
-export type View = 'keyboard' | 'chart' | 'practice';
+export type View = 'keyboard' | 'chart' | 'practice' | 'convert';
 export type Source = 'screen' | 'physical';
 export type MissBucket = '0' | '1-2' | '3+';
 
@@ -38,6 +38,20 @@ export const detail = (from: 'keyboard' | 'chart'): TypingEvent => ({
 export const chartSection = (section: SectionId): TypingEvent => ({
   name: 'typing_chart_section',
   data: { section },
+});
+
+/** The reader switched the Convert view between Burmese to MLR and MLR to Burmese. */
+export const convertDirection = (
+  direction: 'toMlr' | 'toBurmese',
+): TypingEvent => ({
+  name: 'typing_convert_direction',
+  data: { direction },
+});
+
+/** The reader copied a conversion result (never the text itself). */
+export const convertCopy = (direction: 'toMlr' | 'toBurmese'): TypingEvent => ({
+  name: 'typing_convert_copy',
+  data: { direction },
 });
 
 /** A Help topic was shown (docs/typing-practice.md §3b). */

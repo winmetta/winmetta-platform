@@ -40,6 +40,7 @@ import {
   type Settings,
 } from '../lib/typing-practice/settings';
 import { ChevronDownIcon, CloseIcon, RetryIcon, SettingsIcon } from './icons';
+import MlrConverter, { type ConvertLabels } from './MlrConverter';
 import PracticeList, { type ListLabels } from './PracticeList';
 import TypingChart, { type RefLabels } from './TypingChart';
 import '../styles/mini-app.css';
@@ -50,6 +51,8 @@ export interface Labels {
   tabKeyboard: string;
   tabChart: string;
   tabPractice: string;
+  tabConvert: string;
+  convert: ConvertLabels;
   output: string;
   outputEmpty: string;
   backspace: string;
@@ -91,8 +94,8 @@ export interface Labels {
   list: ListLabels;
 }
 
-type View = 'keyboard' | 'chart' | 'practice';
-const views: readonly View[] = ['keyboard', 'chart', 'practice'];
+type View = 'keyboard' | 'chart' | 'practice' | 'convert';
+const views: readonly View[] = ['keyboard', 'chart', 'practice', 'convert'];
 
 interface Detail {
   glyph: string;
@@ -302,6 +305,7 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
   };
 
   const press = (ch: string, source: events.Source) => {
+    if (view === 'convert') return;
     const f = face(ch);
     if (f?.kind === 'alias') {
       // An IME-only key types nothing here: it explains the explicit spelling, and in the free views
@@ -327,6 +331,7 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
   };
 
   const backspace = () => {
+    if (view === 'convert') return;
     if (view === 'practice') {
       if (message !== 'idle' || typed === '') return;
       const next = typed.slice(0, -1);
@@ -341,11 +346,15 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
 
   const pressRef = useRef(press);
   const backspaceRef = useRef(backspace);
+  const viewRef = useRef(view);
   pressRef.current = press;
   backspaceRef.current = backspace;
+  viewRef.current = view;
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // The Convert view has its own text box: leave every key to the browser.
+      if (viewRef.current === 'convert') return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const target = event.target;
       if (
@@ -433,7 +442,9 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
                 ? labels.tabKeyboard
                 : v === 'chart'
                   ? labels.tabChart
-                  : labels.tabPractice}
+                  : v === 'practice'
+                    ? labels.tabPractice
+                    : labels.tabConvert}
             </button>
           ))}
         </div>
@@ -553,151 +564,171 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
         />
       )}
 
-      <div className="tp-io">
-        <section className="mini-panel tp-output">
-          <span className="mini-label">{labels.output}</span>
-          <div className="tp-text" lang="my" aria-live="polite">
-            {buffer === '' ? (
-              <span className="tp-empty">{labels.outputEmpty}</span>
-            ) : (
-              pieces(buffer).map((p, i) => (
-                <span key={i} className={p.pending ? 'tp-pending' : undefined}>
-                  {p.text}
-                </span>
-              ))
-            )}
+      {view === 'convert' && (
+        <MlrConverter
+          labels={labels.convert}
+          onDirection={(d) => send(events.convertDirection(d))}
+          onCopy={(d) => send(events.convertCopy(d))}
+        />
+      )}
+
+      {view !== 'convert' && (
+        <>
+          <div className="tp-io">
+            <section className="mini-panel tp-output">
+              <span className="mini-label">{labels.output}</span>
+              <div className="tp-text" lang="my" aria-live="polite">
+                {buffer === '' ? (
+                  <span className="tp-empty">{labels.outputEmpty}</span>
+                ) : (
+                  pieces(buffer).map((p, i) => (
+                    <span
+                      key={i}
+                      className={p.pending ? 'tp-pending' : undefined}
+                    >
+                      {p.text}
+                    </span>
+                  ))
+                )}
+              </div>
+              {view !== 'practice' && (
+                <div className="mini-actions-row">
+                  <button
+                    type="button"
+                    className="mini-button mini-button--small mini-button--danger"
+                    onClick={clear}
+                    disabled={free === ''}
+                  >
+                    <CloseIcon />
+                    <span>{labels.clear}</span>
+                  </button>
+                </div>
+              )}
+            </section>
+            <section
+              className="mini-panel tp-detail"
+              aria-label={labels.detailTitle}
+            >
+              <span className="mini-label">{labels.detailTitle}</span>
+              {detail ? (
+                <>
+                  <div className="tp-detail-glyph" lang="my">
+                    {show(detail.glyph)}
+                  </div>
+                  <p className="tp-detail-keys">
+                    {format(
+                      detail.alias
+                        ? labels.detailAlias
+                        : detail.partial
+                          ? labels.detailPartial
+                          : labels.detailKeys,
+                      { keys: detail.keys },
+                    )}
+                    <span className="tp-code">
+                      {' '}
+                      · {codepoint(detail.glyph)}
+                    </span>
+                  </p>
+                </>
+              ) : (
+                <p className="mini-help">{labels.detailEmpty}</p>
+              )}
+            </section>
           </div>
-          {view !== 'practice' && (
-            <div className="mini-actions-row">
+
+          <div
+            className={
+              settings.legend ? 'tp-board' : 'tp-board tp-board--nolegend'
+            }
+            role="group"
+            aria-label={labels.keyboardLabel}
+          >
+            {ROWS.map((row, r) => (
+              <div key={r} className={`tp-row tp-row--${r}`}>
+                {r === 3 && (
+                  <button
+                    type="button"
+                    className={
+                      'tp-key tp-key--wide' + (markShift ? ' tp-key--next' : '')
+                    }
+                    aria-pressed={shift}
+                    onClick={() => setShift((s) => !s)}
+                  >
+                    {labels.shift}
+                  </button>
+                )}
+                {row.map((key) => {
+                  const ch = keyChar(key, layer);
+                  const f = face(ch);
+                  if (!f)
+                    return (
+                      <span
+                        key={key.id}
+                        className="tp-key tp-key--blank"
+                        aria-hidden="true"
+                      />
+                    );
+                  const next =
+                    markIds.has(key.id) &&
+                    marks.some((m) => m.id === key.id && m.shift === shift);
+                  return (
+                    <button
+                      key={key.id}
+                      type="button"
+                      className={
+                        'tp-key' +
+                        (f.kind === 'alias' ? ' tp-key--alias' : '') +
+                        (f.kind === 'special' ? ' tp-key--special' : '') +
+                        (ch === 'A' ? ' tp-key--double' : '') +
+                        (next ? ' tp-key--next' : '')
+                      }
+                      lang="my"
+                      aria-label={`${f.glyph} (${ch})`}
+                      onClick={() => press(ch, 'screen')}
+                      onPointerEnter={(e) =>
+                        e.pointerType === 'mouse' &&
+                        view !== 'practice' &&
+                        showDetail(ch, false)
+                      }
+                    >
+                      <span>{show(f.glyph)}</span>
+                      <span className="tp-legend" aria-hidden="true">
+                        {ch}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+            <div className="tp-row tp-row--bottom">
               <button
                 type="button"
-                className="mini-button mini-button--small mini-button--danger"
-                onClick={clear}
-                disabled={free === ''}
+                className="tp-key tp-key--space"
+                onClick={() => press(' ', 'screen')}
+                disabled={view === 'practice'}
               >
-                <CloseIcon />
-                <span>{labels.clear}</span>
+                {labels.space}
+              </button>
+              <button
+                type="button"
+                className="tp-key tp-key--wide"
+                aria-label={labels.backspace}
+                onClick={backspace}
+              >
+                ⌫
               </button>
             </div>
-          )}
-        </section>
-        <section
-          className="mini-panel tp-detail"
-          aria-label={labels.detailTitle}
-        >
-          <span className="mini-label">{labels.detailTitle}</span>
-          {detail ? (
-            <>
-              <div className="tp-detail-glyph" lang="my">
-                {show(detail.glyph)}
-              </div>
-              <p className="tp-detail-keys">
-                {format(
-                  detail.alias
-                    ? labels.detailAlias
-                    : detail.partial
-                      ? labels.detailPartial
-                      : labels.detailKeys,
-                  { keys: detail.keys },
-                )}
-                <span className="tp-code"> · {codepoint(detail.glyph)}</span>
-              </p>
-            </>
-          ) : (
-            <p className="mini-help">{labels.detailEmpty}</p>
-          )}
-        </section>
-      </div>
-
-      <div
-        className={settings.legend ? 'tp-board' : 'tp-board tp-board--nolegend'}
-        role="group"
-        aria-label={labels.keyboardLabel}
-      >
-        {ROWS.map((row, r) => (
-          <div key={r} className={`tp-row tp-row--${r}`}>
-            {r === 3 && (
-              <button
-                type="button"
-                className={
-                  'tp-key tp-key--wide' + (markShift ? ' tp-key--next' : '')
-                }
-                aria-pressed={shift}
-                onClick={() => setShift((s) => !s)}
-              >
-                {labels.shift}
-              </button>
-            )}
-            {row.map((key) => {
-              const ch = keyChar(key, layer);
-              const f = face(ch);
-              if (!f)
-                return (
-                  <span
-                    key={key.id}
-                    className="tp-key tp-key--blank"
-                    aria-hidden="true"
-                  />
-                );
-              const next =
-                markIds.has(key.id) &&
-                marks.some((m) => m.id === key.id && m.shift === shift);
-              return (
-                <button
-                  key={key.id}
-                  type="button"
-                  className={
-                    'tp-key' +
-                    (f.kind === 'alias' ? ' tp-key--alias' : '') +
-                    (f.kind === 'special' ? ' tp-key--special' : '') +
-                    (ch === 'A' ? ' tp-key--double' : '') +
-                    (next ? ' tp-key--next' : '')
-                  }
-                  lang="my"
-                  aria-label={`${f.glyph} (${ch})`}
-                  onClick={() => press(ch, 'screen')}
-                  onPointerEnter={(e) =>
-                    e.pointerType === 'mouse' &&
-                    view !== 'practice' &&
-                    showDetail(ch, false)
-                  }
-                >
-                  <span>{show(f.glyph)}</span>
-                  <span className="tp-legend" aria-hidden="true">
-                    {ch}
-                  </span>
-                </button>
-              );
-            })}
+            <PairRow
+              layer={layer}
+              ahead={ahead}
+              onPress={(key) => press(key, 'screen')}
+              onHover={(key) => view !== 'practice' && showDetail(key, false)}
+            />
           </div>
-        ))}
-        <div className="tp-row tp-row--bottom">
-          <button
-            type="button"
-            className="tp-key tp-key--space"
-            onClick={() => press(' ', 'screen')}
-            disabled={view === 'practice'}
-          >
-            {labels.space}
-          </button>
-          <button
-            type="button"
-            className="tp-key tp-key--wide"
-            aria-label={labels.backspace}
-            onClick={backspace}
-          >
-            ⌫
-          </button>
-        </div>
-        <PairRow
-          layer={layer}
-          ahead={ahead}
-          onPress={(key) => press(key, 'screen')}
-          onHover={(key) => view !== 'practice' && showDetail(key, false)}
-        />
-      </div>
 
-      <SettingsBox labels={labels} settings={settings} toggle={toggle} />
+          <SettingsBox labels={labels} settings={settings} toggle={toggle} />
+        </>
+      )}
     </div>
   );
 }

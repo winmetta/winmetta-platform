@@ -34,6 +34,28 @@ test('typing on the screen keys turns MLR into Burmese', async ({ page }) => {
   await expect(output(page)).toHaveText('ခါ');
 });
 
+test('the Convert view turns Burmese into MLR and back', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Convert' }).click();
+  // The keyboard is not shown here, so typing in the box goes to the box only.
+  await expect(page.locator('.tp-board')).toHaveCount(0);
+  const input = page.getByLabel('Burmese (Unicode)');
+  await input.fill('ကျေးဇူးတင်ပါတယ်');
+  const result = page.locator('.tp-convert-result');
+  await expect(result).toHaveText('kye:zuu:tingpaatae');
+  // Carry the result over in the other direction: it must read back as the same Burmese.
+  await page.getByRole('button', { name: 'Convert this back' }).click();
+  await expect(page.getByLabel('MLR', { exact: true })).toHaveValue(
+    'kye:zuu:tingpaatae',
+  );
+  await expect(result).toHaveText('ကျေးဇူးတင်ပါတယ်');
+  // Invalid MLR says where, in words.
+  await page.getByLabel('MLR', { exact: true }).fill('ka k');
+  await expect(result).toContainText('not valid MLR near character 4');
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(page.getByText('The result appears here.')).toBeVisible();
+});
+
 test('an IME-only key explains the explicit spelling and types nothing', async ({
   page,
 }) => {
