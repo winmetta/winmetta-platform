@@ -412,6 +412,30 @@ test.describe('world clocks', () => {
     expect(errors).toEqual([]);
   });
 
+  test('keeps the Settings button last, below the world clocks and Add clock', async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      ([key]) =>
+        localStorage.setItem(
+          key!,
+          JSON.stringify({
+            version: 2,
+            clocks: [{ id: 'a', zone: 'Asia/Yangon' }],
+          }),
+        ),
+      [storageKey],
+    );
+    await page.goto('/en/mini-apps/clock/');
+    await ready(page);
+    const top = async (name: string) =>
+      (await page.getByRole('button', { name, exact: true }).boundingBox())!.y;
+    expect(await top('Settings')).toBeGreaterThan(await top('Add clock'));
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.getByRole('button', { name: 'Add clock' }).waitFor();
+    expect(await top('Settings')).toBeGreaterThan(await top('Add clock'));
+  });
+
   test('stops at 8 clocks including the current location', async ({ page }) => {
     await page.clock.install({ time: winter });
     await page.goto('/en/mini-apps/clock/');

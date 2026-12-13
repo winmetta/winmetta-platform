@@ -291,6 +291,17 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
         </p>
       )}
 
+      <WorldClocks
+        state={state}
+        now={now}
+        options={options}
+        look={look}
+        homeZone={zoneId}
+        labels={labels}
+        change={change}
+      />
+
+      {/* Always last: the Settings button sits below everything else, above the footer (design-guide.md §9). */}
       <div className="clock-settings">
         {open && (
           <div id="clock-panel" className="clock-panel">
@@ -472,15 +483,6 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
           <ChevronDownIcon />
         </button>
       </div>
-      <WorldClocks
-        state={state}
-        now={now}
-        options={options}
-        look={look}
-        homeZone={zoneId}
-        labels={labels}
-        change={change}
-      />
     </div>
   );
 }
