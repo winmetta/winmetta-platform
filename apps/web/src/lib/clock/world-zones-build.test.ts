@@ -163,20 +163,23 @@ describe('buildWorldZones', () => {
     ).toThrow(/C\/Odd \(XX\)/);
   });
 
-  it('fails when two visible entries would show the same label', () => {
-    expect(() =>
-      buildWorldZones({
-        ...base,
-        zoneNow: [
-          { zone: 'A/East', comment: '' },
-          { zone: 'Africa/Plain', comment: '' },
-        ],
-        zoneTab: [
-          { country: 'US', zone: 'A/East' },
-          { country: 'US', zone: 'Africa/Plain' },
-        ],
-        genericName: () => 'Same Time',
-      }),
-    ).toThrow(/same label/);
+  it('gives the smaller of two entries with one name its city, so none read the same', () => {
+    const { zones } = buildWorldZones({
+      ...base,
+      zoneNow: [
+        { zone: 'A/East', comment: '' },
+        { zone: 'Africa/Plain', comment: '' },
+      ],
+      zoneTab: [
+        { country: 'US', zone: 'A/East' },
+        { country: 'US', zone: 'A/East2' },
+        { country: 'US', zone: 'Africa/Plain' },
+      ],
+      genericName: () => 'Same Time',
+    });
+    expect(zones.map((z) => z.name).sort()).toEqual([
+      'Same Time',
+      'Same Time (Plain)',
+    ]);
   });
 });
