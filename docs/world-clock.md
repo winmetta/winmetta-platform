@@ -29,7 +29,8 @@
 - The Clock card as today, with the Settings button under it. Below it, one compact card per added clock, then an **Add clock** text action. At 8 clocks the action is replaced by a muted line saying the limit is reached.
 - **Add clock** opens a panel like the Settings panel ([design-guide.md](design-guide.md) §9 "Settings panel"): a search box, the filtered list of entries, then an optional name field (30 characters) and **Add**. Pressing Enter in the search box picks the first match. A search with no match says so.
 - Each added row shows the name (or the friendly zone name), the time, the date if the Clock's Date setting is on, the zone line (`GMT-0600 (Central Standard Time)`), and how it differs from here: `Today, 2 hours ahead`, `Tomorrow, 13 hours 30 minutes ahead`, `Yesterday, 5 hours behind`, `Same time`. Rows use the Clock's own Look and its 12/24-hour, seconds, date and zone-name settings.
-- **Rename** and **Remove** are text actions on each row. Remove needs no confirmation (cheap and reversible: the visitor can add it again). The current-location clock cannot be removed; it can be renamed.
+- **Rename** and **Remove** are text actions on each row. Remove needs no confirmation (cheap and reversible: the visitor can add it again). The current-location clock cannot be removed; it can be renamed (once there are two or more clocks). **Reset settings** in the Clock resets the display settings and the location but keeps the added clocks and names; the Settings page "Clock data" row removes everything.
+- Search matches the name, the abbreviation and the country names, ignoring case and accents; names that start with the search come first. `clock_world_search` is sent once when the visitor leaves the search box, and `clock_world_limit` when an add reaches the limit.
 
 ## 3. The zone list and its data
 

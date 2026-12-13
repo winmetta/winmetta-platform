@@ -1,0 +1,464 @@
+// The world clocks under the Clock (docs/world-clock.md §2): one compact card per added zone, and the
+// Add clock panel. The zone id is stored and used to read the time but never shown. Names stay on the
+// device and never reach analytics.
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { track } from '../../lib/analytics';
+import { dayPhase } from '../../lib/clock/daynight';
+import {
+  worldAdd,
+  worldLimit,
+  worldRemove,
+  worldRename,
+  worldSearch,
+  type ClockEvent,
+} from '../../lib/clock/events';
+import { formatClock, type ClockOptions } from '../../lib/clock/format';
+import type { Look } from '../../lib/clock/platform';
+import type { ClockState, WorldClock } from '../../lib/clock/schema';
+import {
+  entryForZone,
+  pickerLabel,
+  searchEntries,
+} from '../../lib/clock/world-list';
+import type { WorldZone } from '../../lib/clock/world-zones-build';
+import {
+  cleanName,
+  compareZones,
+  describeDifference,
+  isKnownZone,
+  limitName,
+  maxClocks,
+} from '../../lib/clock/world';
+import type { Labels } from './ClockIsland';
+
+type Change = (patch: Partial<ClockState>, event?: ClockEvent) => void;
+
+const send = (event: ClockEvent) => track(event.name, event.data);
+
+/** Focus something that is rendered after the next update (a form just closed). */
+const focusLater = (id: string) =>
+  window.requestAnimationFrame(() => document.getElementById(id)?.focus());
+
+const newId = () =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+
+/** The name a visitor typed, or the friendly zone name; a zone that is gone has neither to show. */
+export function rowTitle(clock: WorldClock): string | undefined {
+  return clock.name ?? entryForZone(clock.zone)?.name;
+}
+
+/** A name field with Save and Cancel, used to rename a clock. */
+function NameForm({
+  id,
+  initial,
+  labels,
+  onSave,
+  onCancel,
+}: {
+  id: string;
+  initial: string;
+  labels: Labels;
+  onSave: (name: string) => void;
+  onCancel: () => void;
+}) {
+  const [value, setValue] = useState(initial);
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => ref.current?.focus(), []);
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    onSave(cleanName(value));
+  };
+  return (
+    <form className="clock-name-form" onSubmit={submit}>
+      <label className="sr-only" htmlFor={id}>
+        {labels.clockNameLabel}
+      </label>
+      <input
+        ref={ref}
+        id={id}
+        className="mini-field mini-field--small"
+        autoComplete="off"
+        value={value}
+        onChange={(e) => setValue(limitName(e.target.value))}
+        onKeyDown={(e) => e.key === 'Escape' && onCancel()}
+      />
+      <button type="submit" className="mini-button mini-button--small">
+        {labels.clockSave}
+      </button>
+      <button
+        type="button"
+        className="mini-button mini-button--small"
+        onClick={onCancel}
+      >
+        {labels.clockCancel}
+      </button>
+    </form>
+  );
+}
+
+/** The label above the current-location clock, shown when there are other clocks. */
+export function HomeLabel({
+  name,
+  labels,
+  onSave,
+}: {
+  name: string | undefined;
+  labels: Labels;
+  onSave: (name: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const title = name ?? labels.clockHomeName;
+  if (editing) {
+    return (
+      <NameForm
+        id="clock-home-name"
+        initial={name ?? ''}
+        labels={labels}
+        onSave={(next) => {
+          setEditing(false);
+          onSave(next);
+          focusLater('clock-home-rename');
+        }}
+        onCancel={() => {
+          setEditing(false);
+          focusLater('clock-home-rename');
+        }}
+      />
+    );
+  }
+  return (
+    <div className="clock-head">
+      <p className="clock-label" data-testid="clock-home-label">
+        {title}
+      </p>
+      <button
+        type="button"
+        id="clock-home-rename"
+        className="clock-link"
+        aria-label={`${labels.clockRename} ${title}`}
+        onClick={() => setEditing(true)}
+      >
+        {labels.clockRename}
+      </button>
+    </div>
+  );
+}
+
+function ClockRow({
+  clock,
+  now,
+  options,
+  look,
+  homeZone,
+  labels,
+  onRename,
+  onRemove,
+}: {
+  clock: WorldClock;
+  now: number;
+  options: ClockOptions;
+  look: Look;
+  homeZone: string | undefined;
+  labels: Labels;
+  onRename: (name: string) => void;
+  onRemove: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const known = isKnownZone(clock.zone);
+  const title = rowTitle(clock) ?? labels.clockZoneGone;
+  const parts = known ? formatClock(now, options, clock.zone) : undefined;
+  const difference =
+    known && homeZone ? compareZones(now, homeZone, clock.zone) : undefined;
+  const phase = known ? dayPhase(now, undefined, clock.zone) : 'day';
+  const minute = Math.floor(now / 60_000) * 60_000;
+  const spoken =
+    known &&
+    formatClock(
+      minute,
+      { hours: options.hours, seconds: false, date: false, zone: 'offset' },
+      clock.zone,
+    );
+  const renameId = `clock-rename-${clock.id}`;
+  const done = () => {
+    setEditing(false);
+    focusLater(renameId);
+  };
+  return (
+    <section
+      className="clock clock-row"
+      data-look={look}
+      data-phase={phase}
+      data-testid="clock-world-row"
+      aria-label={title}
+    >
+      {editing ? (
+        <NameForm
+          id={`clock-name-${clock.id}`}
+          initial={clock.name ?? ''}
+          labels={labels}
+          onSave={(name) => {
+            onRename(name);
+            done();
+          }}
+          onCancel={done}
+        />
+      ) : (
+        <div className="clock-head">
+          <p className="clock-label" data-testid="clock-world-label">
+            {title}
+          </p>
+          <span className="clock-actions">
+            <button
+              type="button"
+              id={renameId}
+              className="clock-link"
+              aria-label={`${labels.clockRename} ${title}`}
+              onClick={() => setEditing(true)}
+            >
+              {labels.clockRename}
+            </button>
+            <button
+              type="button"
+              className="clock-link"
+              aria-label={`${labels.clockRemove} ${title}`}
+              onClick={onRemove}
+            >
+              {labels.clockRemove}
+            </button>
+          </span>
+        </div>
+      )}
+      {parts ? (
+        <>
+          {parts.date && <p className="clock-date">{parts.date}</p>}
+          <p className="clock-time" aria-hidden="true">
+            <span>{parts.time}</span>
+            {parts.meridiem && (
+              <span className="clock-meridiem">{parts.meridiem}</span>
+            )}
+          </p>
+          <p className="clock-zone">{parts.zone}</p>
+          {difference && (
+            <p className="clock-difference">{describeDifference(difference)}</p>
+          )}
+          <p className="sr-only" role="status" aria-live="polite">
+            {spoken && `${title} ${spoken.time} ${spoken.meridiem}`.trim()}
+          </p>
+        </>
+      ) : (
+        <p className="clock-zone">{labels.clockZoneGone}</p>
+      )}
+    </section>
+  );
+}
+
+/** Search box, matching entries, an optional name and Add. */
+function AddPanel({
+  count,
+  labels,
+  onAdd,
+  onClose,
+}: {
+  count: number;
+  labels: Labels;
+  onAdd: (entry: WorldZone, name: string, how: 'search' | 'list') => void;
+  onClose: () => void;
+}) {
+  const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState<WorldZone>();
+  const [how, setHow] = useState<'search' | 'list'>('list');
+  const [name, setName] = useState('');
+  const matches = searchEntries(query);
+
+  const pick = (entry: WorldZone) => {
+    setPicked(entry);
+    setHow(query.trim() ? 'search' : 'list');
+    window.requestAnimationFrame(() =>
+      document.getElementById('clock-add-name')?.focus(),
+    );
+  };
+  // Only whether a search found anything is counted, once the visitor leaves the box: never the text.
+  const reportSearch = () => {
+    if (query.trim()) send(worldSearch(matches.length ? 'some' : 'none'));
+  };
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (picked) onAdd(picked, cleanName(name), how);
+  };
+  return (
+    <form className="clock-panel clock-add" onSubmit={submit}>
+      <div className="mini-stack">
+        <div className="clock-field">
+          <label className="mini-label" htmlFor="clock-add-search">
+            {labels.clockSearch}
+          </label>
+          <input
+            id="clock-add-search"
+            className="mini-field"
+            type="search"
+            autoComplete="off"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onBlur={reportSearch}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && matches[0]) {
+                e.preventDefault();
+                pick(matches[0]);
+              } else if (e.key === 'Enter') e.preventDefault();
+              if (e.key === 'Escape') onClose();
+            }}
+          />
+        </div>
+        {matches.length === 0 ? (
+          <p className="mini-help" role="status">
+            {labels.clockSearchNone}
+          </p>
+        ) : (
+          <ul className="clock-options" aria-label={labels.clockPick}>
+            {matches.map((entry) => (
+              <li key={entry.zone}>
+                <button
+                  type="button"
+                  className="clock-option"
+                  aria-pressed={picked?.zone === entry.zone}
+                  onClick={() => pick(entry)}
+                >
+                  {pickerLabel(entry)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {picked && (
+          <div className="clock-field">
+            <label className="mini-label" htmlFor="clock-add-name">
+              {labels.clockNameLabel}
+            </label>
+            <input
+              id="clock-add-name"
+              className="mini-field"
+              autoComplete="off"
+              placeholder={picked.name}
+              value={name}
+              onChange={(e) => setName(limitName(e.target.value))}
+            />
+            <p className="mini-help">{labels.clockNameHelp}</p>
+          </div>
+        )}
+        <div className="clock-location-actions">
+          <button
+            type="submit"
+            className="mini-button mini-button--small"
+            disabled={!picked || count >= maxClocks}
+          >
+            {labels.clockAdd}
+          </button>
+          <button
+            type="button"
+            className="mini-button mini-button--small"
+            onClick={onClose}
+          >
+            {labels.clockCancel}
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
+export default function WorldClocks({
+  state,
+  now,
+  options,
+  look,
+  homeZone,
+  labels,
+  change,
+}: {
+  state: ClockState;
+  now: number | undefined;
+  options: ClockOptions;
+  look: Look;
+  homeZone: string | undefined;
+  labels: Labels;
+  change: Change;
+}) {
+  const [adding, setAdding] = useState(false);
+  // The current-location clock counts towards the limit.
+  const count = state.clocks.length + 1;
+  const full = count >= maxClocks;
+
+  function add(entry: WorldZone, name: string, how: 'search' | 'list') {
+    const clock: WorldClock = {
+      id: newId(),
+      zone: entry.zone,
+      ...(name ? { name } : {}),
+    };
+    change({ clocks: [...state.clocks, clock] }, worldAdd(count + 1, how));
+    if (count + 1 >= maxClocks) send(worldLimit());
+    setAdding(false);
+    focusLater('clock-add-toggle');
+  }
+  const rename = (id: string, name: string) => {
+    change(
+      {
+        clocks: state.clocks.map((c) =>
+          c.id === id ? { ...c, name: name || undefined } : c,
+        ),
+      },
+      worldRename('world'),
+    );
+  };
+  const remove = (id: string) => {
+    change({ clocks: state.clocks.filter((c) => c.id !== id) }, worldRemove());
+    focusLater('clock-add-toggle');
+  };
+
+  return (
+    <div className="clock-world">
+      {now !== undefined &&
+        state.clocks.map((clock) => (
+          <ClockRow
+            key={clock.id}
+            clock={clock}
+            now={now}
+            options={options}
+            look={look}
+            homeZone={homeZone}
+            labels={labels}
+            onRename={(name) => rename(clock.id, name)}
+            onRemove={() => remove(clock.id)}
+          />
+        ))}
+      {adding && !full && (
+        <AddPanel
+          count={count}
+          labels={labels}
+          onAdd={add}
+          onClose={() => {
+            setAdding(false);
+            focusLater('clock-add-toggle');
+          }}
+        />
+      )}
+      {full ? (
+        <p className="mini-help" data-testid="clock-limit">
+          {labels.clockLimitReached}
+        </p>
+      ) : (
+        !adding && (
+          <button
+            type="button"
+            id="clock-add-toggle"
+            className="mini-button mini-button--small clock-add-toggle"
+            onClick={() => setAdding(true)}
+          >
+            {labels.clockAddClock}
+          </button>
+        )
+      )}
+    </div>
+  );
+}

@@ -10,6 +10,7 @@ import {
   lookChange,
   settingChange,
   settingsReset,
+  worldRename,
   type ClockEvent,
   type LocationError,
   type SettingName,
@@ -33,6 +34,7 @@ import {
   validLongitude,
 } from '../../lib/clock/sun';
 import SunPanel from './SunPanel';
+import WorldClocks, { HomeLabel } from './WorldClocks';
 import { useSun } from './useSun';
 import { loadState, saveState } from './storage';
 
@@ -192,7 +194,13 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
   }
 
   function reset() {
-    const next = defaultState();
+    // Resets the display settings and the location; the clocks and names the visitor added stay.
+    const next = {
+      ...defaultState(),
+      clocks: latest.current.clocks,
+      homeName: latest.current.homeName,
+    };
+    latest.current = next;
     setState(next);
     setLatitude('');
     setLongitude('');
@@ -237,6 +245,15 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
         data-testid="clock"
         aria-label={labels.clockCurrentTime}
       >
+        {state.clocks.length > 0 && (
+          <HomeLabel
+            name={state.homeName}
+            labels={labels}
+            onSave={(name) =>
+              change({ homeName: name || undefined }, worldRename('home'))
+            }
+          />
+        )}
         {parts && (
           <>
             {parts.date && <p className="clock-date">{parts.date}</p>}
@@ -455,6 +472,15 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
           <ChevronDownIcon />
         </button>
       </div>
+      <WorldClocks
+        state={state}
+        now={now}
+        options={options}
+        look={look}
+        homeZone={zoneId}
+        labels={labels}
+        change={change}
+      />
     </div>
   );
 }

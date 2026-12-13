@@ -294,3 +294,106 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+/* World clocks (docs/world-clock.md §2): a compact card per added zone, in the Clock's own look. */
+.clock-world {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+.clock-world > .clock,
+.clock-world > .clock-panel {
+  justify-self: stretch;
+}
+.clock-row {
+  --clock-digit-size: clamp(1.875rem, 9vw, 3rem);
+  gap: 0.25rem;
+  padding: clamp(0.75rem, 3vw, 1rem);
+}
+.clock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+}
+/* One line, cut with an ellipsis by CSS so a character cluster is never split (docs/world-clock.md §5). */
+.clock-label {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clock-actions {
+  display: flex;
+  flex: none;
+  gap: 0.25rem;
+}
+.clock-link {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.clock-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+.clock-difference {
+  margin: 0;
+  color: var(--clock-quiet);
+  font-size: 0.9375rem;
+}
+.clock-name-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.clock-name-form .mini-field {
+  flex: 1 1 10rem;
+  min-width: 0;
+  color-scheme: light dark;
+}
+.clock-options {
+  display: grid;
+  gap: 0.25rem;
+  max-height: 14rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.clock-option {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--mini-line);
+  border-radius: 8px;
+  background: var(--mini-surface);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.clock-option[aria-pressed='true'] {
+  border-color: var(--mini-accent);
+  background: var(--mini-selected);
+  color: var(--mini-accent);
+}
+.clock-add .mini-stack {
+  justify-items: stretch;
+}
