@@ -335,6 +335,11 @@ function AddPanel({
   const [name, setName] = useState('');
   const matches = searchEntries(query);
 
+  // Keyboard and screen-reader users land in the search box when the panel opens.
+  useEffect(() => {
+    document.getElementById('clock-add-search')?.focus();
+  }, []);
+
   const pick = (entry: WorldZone) => {
     setPicked(entry);
     setHow(query.trim() ? 'search' : 'list');
@@ -410,6 +415,7 @@ function AddPanel({
             <p className="mini-help">{labels.clockNameHelp}</p>
           </div>
         )}
+        <p className="mini-help">{labels.clockCreditGeoNames}</p>
         <div className="clock-location-actions">
           <button
             type="submit"

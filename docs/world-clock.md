@@ -41,7 +41,7 @@
 - **Shared names:** on 2026-12-12 five names were used by more than one zonenow row (Pacific, Mountain and Central Time each with a Canadian city, Eastern European Time by four zones, India Standard Time with Colombo). Two rows with the same name and the same offsets over 2026 to 2030 are merged; rows that differ stay apart and the country codes tell them apart. Athens, Cairo, Beirut and Gaza are separate zonenow rows, so they stay apart unless the generator finds them identical over 2026 to 2030.
 - **Abbreviations:** shown only where Intl's short name is not a `GMT+x` form (CST/CDT yes, India no), and checked against the abbreviation in the zonenow comment. CST and IST are ambiguous ([theory.html](https://data.iana.org/time-zones/theory.html)), so the country codes always come with them.
 - **Hidden:** Antarctic stations and uninhabited zones are left out of the list. They stay in the generator output flagged `hidden`, so a saved clock still works.
-- **Our own country names**, not `Intl.DisplayNames`, which returns "Myanmar (Burma)" and "Hong Kong SAR China". Myanmar is written Myanmar. Kosovo is not in the tz files and is added to the search index by hand (Central European Time). Crimea is listed under Ukraine in `zone.tab` and Russia and Ukraine in `zone1970.tab`: the maintainer decides which entry it appears under before go-live, and the choice is recorded here. No flags anywhere.
+- **Our own country names**, not `Intl.DisplayNames`, which returns "Myanmar (Burma)" and "Hong Kong SAR China". Myanmar is written Myanmar. Kosovo is not in the tz files and is not added: no entry names it. Crimea stays in the entry its clocks follow (Türkiye Standard Time, Moscow time) but adds no country to it, so that entry shows only the time zone name for it (decided 2026-12-13, generator option `noCountry`). No flags anywhere.
 - **Staleness:** the tz database changes a few times a year (Mexico left daylight saving in 2022). A stale label never makes the time wrong, because the time uses the representative zone in the visitor's Intl. `node apps/web/scripts/generate-world-zones.mjs --tzdb DIR --geonames DIR --check` compares the committed file with a tzdb release and reports differences. It runs with the monthly dependency check, not in CI.
 
 ## 4. Time maths and display
@@ -101,13 +101,13 @@ Each stage is its own branch and pull request, with `local-change-review` before
 
 ## 11. Go-live checks and open points
 
-- Burmese review of the new alerts, the "no longer available" message and the Privacy paragraph.
+- [x] Burmese review of the new alerts, the "no longer available" message and the Privacy paragraph (done, marked 2026-12-13).
 - Screenshots at 375 px and desktop, English and Burmese, light and dark rows, with 1, 2 and 10 clocks.
-- Whether the country order derived from GeoNames populations needs the CC BY 4.0 credit line (the readme says the data is CC BY 4.0; only an order ships).
-- A maintainer decision on the Crimea entry and the Kosovo entry (section 3), and a check of the country names list.
+- [x] The CC BY 4.0 credit line for the GeoNames population order is shown in the Add clock panel (2026-12-13).
+- [x] Crimea and Kosovo decided (section 3). Still open: a check of the country names list.
 - Check `Intl.Segmenter` and the friendly names in Safari and Firefox, and on a phone.
 - Keyboard-only pass on the search list, reduced motion, and a screen reader that does not read every second.
-- `PUBLIC_MINI_APPS=true` is the maintainer's production decision, with the Clock.
+- [x] `PUBLIC_MINI_APPS` is already on in production, so the Clock is live with the other mini apps (checked 2026-12-13).
 
 ## 12. Not included
 

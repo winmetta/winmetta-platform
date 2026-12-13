@@ -48,6 +48,8 @@ export interface BuildInput {
   population: Map<string, Map<string, number>>;
   /** Countries added to the entry that holds a zone, with no population: country code to zone (Kosovo has no row). */
   extraCountries?: Record<string, string>;
+  /** Zones that join an entry but add none of their country to it (a place whose country is disputed). */
+  noCountry?: readonly string[];
   /** First and last instants compared to decide that two zones agree. */
   from: number;
   to: number;
@@ -159,6 +161,7 @@ function joinZoneTab(
       continue;
     }
     group.members.add(zone);
+    if (input.noCountry?.includes(zone)) continue;
     const set = countriesOf.get(key) ?? new Set<string>();
     set.add(country);
     countriesOf.set(key, set);

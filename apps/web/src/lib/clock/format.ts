@@ -59,6 +59,8 @@ export function formatClock(
 function zoneLine(moment: DateTime, format: ZoneFormat) {
   if (format === 'offset') return '';
   const long = moment.toFormat('ZZZZZ');
+  // Some engines have no name for a zone (London in winter) and return the offset again: nothing to add.
+  if (/^(GMT|UTC)[+-]/.test(long)) return '';
   if (format === 'long') return long;
   // Intl has a real abbreviation (PST, EDT) only for some zones; otherwise it returns the offset again
   // (GMT+8), which the offset at the top of the card already shows, so the long name is used instead.

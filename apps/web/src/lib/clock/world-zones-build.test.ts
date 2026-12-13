@@ -128,6 +128,13 @@ describe('buildWorldZones', () => {
     ).toThrow(/unknown zone/);
   });
 
+  it('lets a zone join an entry without adding its country', () => {
+    const { zones } = buildWorldZones({ ...base, noCountry: ['A/East2'] });
+    const east = zones.find((z) => z.zone === 'A/East')!;
+    expect(east.members).toContain('A/East2');
+    expect(east.countries).toEqual(['US']);
+  });
+
   it('hides entries only Antarctic stations use', () => {
     const { zones } = buildWorldZones({
       ...base,

@@ -36,7 +36,7 @@ describe('world list', () => {
     expect(names('india')).toContain('India Standard Time');
     expect(names('türkiye')).toContain('Türkiye Standard Time');
     expect(names('turkiye')).toContain('Türkiye Standard Time');
-    expect(names('kosovo')).toContain('Central European Time');
+    expect(names('kosovo')).toEqual([]);
     expect(names('  pacific   time ')).toContain('Pacific Time');
   });
 

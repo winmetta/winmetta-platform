@@ -443,6 +443,8 @@ test.describe('world clocks', () => {
     await expect(page.getByTestId('clock-home-label')).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Add clock' }).click();
+    await expect(page.getByLabel('Search time zones')).toBeFocused();
+    await expect(page.getByText('population data from GeoNames')).toBeVisible();
     await page.getByLabel('Search time zones').fill('myanmar');
     await page.getByLabel('Search time zones').press('Enter');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
