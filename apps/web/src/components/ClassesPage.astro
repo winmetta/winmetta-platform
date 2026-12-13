@@ -1,6 +1,7 @@
 ---
 import FeedbackLink from './FeedbackLink.astro';
 import Shell from '../layouts/Shell.astro';
+import NavIcon from '../components/NavIcon.astro';
 import BrandIcon from './BrandIcon.astro';
 import ClassCard from './ClassCard.astro';
 import WeeklySchedule from './WeeklySchedule';
@@ -66,7 +67,15 @@ const source = records[0]?.sourceUrl ?? 'https://winmetta.org/';
 
 <Shell locale={locale} title={text(title)} page={page}>
   <header class="space-y-4">
-    <h1 class="text-3xl font-bold sm:text-4xl">{text(title)}</h1>
+    {page === 'studyGroups' && (
+      <a class="link inline-block" href={route(locale, 'classes')}>
+        ← {text('classesBack')}
+      </a>
+    )}
+    <h1 class="title-link text-3xl font-bold sm:text-4xl">
+      <NavIcon name={page as 'classes' | 'studyGroups'} />
+      {text(title)}
+    </h1>
     <p class="lead">{text(intro)}</p>
   </header>
   {kind === 'class' && (

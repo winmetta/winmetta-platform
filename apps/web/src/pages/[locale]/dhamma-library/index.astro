@@ -1,5 +1,6 @@
 ---
 import Shell from '../../../layouts/Shell.astro';
+import NavIcon from '../../../components/NavIcon.astro';
 import LibrarySearchIsland from '../../../components/LibrarySearchIsland';
 import BookSearchIsland from '../../../components/BookSearchIsland';
 import { bookSearchEnabled } from '../../../lib/book-search';
@@ -66,7 +67,10 @@ const bookSearchLabels = {
 
 <Shell locale={locale} title={text('libraryTitle')} page="library">
   <header class="space-y-4">
-    <h1 class="text-3xl font-bold sm:text-4xl">{text('libraryTitle')}</h1>
+    <h1 class="title-link text-3xl font-bold sm:text-4xl">
+      <NavIcon name="library" />
+      {text('libraryTitle')}
+    </h1>
     <p class="lead">{text('libraryIntro')}</p>
     <p class="flex flex-col gap-2">
       <a class="link" href={`/${locale}/dhamma-library/apps/`}>

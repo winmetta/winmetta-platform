@@ -1,5 +1,6 @@
 ---
 import Shell from '../../../../layouts/Shell.astro';
+import NavIcon from '../../../../components/NavIcon.astro';
 import { localeCodes, type Locale } from '../../../../i18n/locales';
 import { t } from '../../../../i18n/messages';
 import { Image } from 'astro:assets';
@@ -138,7 +139,10 @@ const apps = [
     <a class="link inline-block" href={`/${locale}/dhamma-library/`}>
       ← {text('studyAppsBack')}
     </a>
-    <h1 class="text-3xl font-bold sm:text-4xl">{text('studyAppsTitle')}</h1>
+    <h1 class="title-link text-3xl font-bold sm:text-4xl">
+      <NavIcon name="studyApps" />
+      {text('studyAppsTitle')}
+    </h1>
     <p class="lead">{text('studyAppsIntro')}</p>
     <a
       class="link inline-block"
