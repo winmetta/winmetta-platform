@@ -15,6 +15,7 @@ import {
   type SettingName,
   type SettingValue,
 } from '../../lib/clock/events';
+import { dayPhase } from '../../lib/clock/daynight';
 import { formatClock, type ClockOptions } from '../../lib/clock/format';
 import {
   detectLook,
@@ -23,7 +24,6 @@ import {
 } from '../../lib/clock/platform';
 import {
   defaultState,
-  type Appearance,
   type ClockState,
   type LookChoice,
 } from '../../lib/clock/schema';
@@ -33,6 +33,7 @@ import {
   validLongitude,
 } from '../../lib/clock/sun';
 import SunPanel from './SunPanel';
+import { useSun } from './useSun';
 import { loadState, saveState } from './storage';
 
 /** Every `clock*` message, passed in by the page (English in both locales, except alerts). */
@@ -82,6 +83,7 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
   const now = useNow();
+  const { place, sun } = useSun(now, state.location, zoneId);
   // The latest state, for callbacks that run later (the location prompt can stay open for a while).
   const latest = useRef(state);
   latest.current = state;
@@ -203,6 +205,9 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
   const look: Look = state.look === 'auto' ? detected : state.look;
   const options = optionsOf(state);
   const parts = now === undefined ? undefined : formatClock(now, options);
+  // Dark means night and light means day, by the real sun where the visitor is (docs/clock.md §3).
+  // Until the clock has mounted the card is plain, so a light card does not flash at night.
+  const phase = now === undefined ? 'pending' : dayPhase(now, place, zoneId);
 
   // Announced politely once a minute: never every second.
   const minute = now === undefined ? undefined : Math.floor(now / 60_000);
@@ -228,7 +233,7 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
       <section
         className="clock"
         data-look={look}
-        data-appearance={state.appearance}
+        data-phase={phase}
         data-testid="clock"
         aria-label={labels.clockCurrentTime}
       >
@@ -248,10 +253,10 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
         )}
         {state.sun && now !== undefined && (
           <SunPanel
-            now={now}
             hours={state.hours}
             location={state.location}
-            zoneId={zoneId}
+            place={place}
+            sun={sun}
             labels={labels}
           />
         )}
@@ -304,25 +309,6 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
                   ))}
                 </select>
                 <p className="mini-help">{labels.clockLookHelp}</p>
-              </div>
-
-              <div className="clock-field">
-                <label className="mini-label" htmlFor="clock-appearance">
-                  {labels.clockAppearance}
-                </label>
-                <select
-                  id="clock-appearance"
-                  className="mini-field mini-field--small"
-                  value={state.appearance}
-                  onChange={(e) => {
-                    const value = e.target.value as Appearance;
-                    change({ appearance: value }, choose('appearance', value));
-                  }}
-                >
-                  <option value="auto">{labels.clockAppearanceAuto}</option>
-                  <option value="light">{labels.clockAppearanceLight}</option>
-                  <option value="dark">{labels.clockAppearanceDark}</option>
-                </select>
               </div>
 
               <div className="clock-field">
@@ -386,13 +372,9 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
                 onClick={() => toggle('sun')}
               />
 
-              <fieldset className="clock-location" disabled={!state.sun}>
+              <fieldset className="clock-location">
                 <legend className="mini-label">{labels.clockLocation}</legend>
-                <p className="mini-help">
-                  {state.sun
-                    ? labels.clockLocationHelp
-                    : labels.clockLocationOffHelp}
-                </p>
+                <p className="mini-help">{labels.clockLocationHelp}</p>
                 <div className="clock-location-fields">
                   <div>
                     <label className="mini-label" htmlFor="clock-latitude">

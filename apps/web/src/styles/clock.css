@@ -1,7 +1,9 @@
 /* The Clock (docs/clock.md §3). Three looks, picked with data-look: soft, tonal and flat. Each has its own
-   palette in light and dark (light-dark(), driven by color-scheme from data-appearance), which is a
-   deliberate exception to "use the --mini-* variables" because the looks differ by colour. Fonts are
-   system stacks only; digits are tabular so the clock does not jitter. Nothing animates. */
+   palette in light and dark (light-dark(), driven by color-scheme), which is a deliberate exception to
+   "use the --mini-* variables" because the looks differ by colour. The card is light by day and dark by
+   night: data-phase is day or night, from the real sun or fixed hours (lib/clock/daynight.ts), and the
+   device's own light or dark setting is not used. Fonts are system stacks only; digits are tabular so the
+   clock does not jitter. Nothing animates. */
 
 .clock-app {
   display: grid;
@@ -19,7 +21,7 @@
   --clock-digit-weight: 300;
   --clock-digit-size: clamp(2.5rem, 13.5vw, 5.25rem);
   --clock-align: center;
-  color-scheme: light dark;
+  color-scheme: light;
   display: grid;
   gap: 0.5rem;
   padding: clamp(1rem, 4vw, 1.5rem);
@@ -29,11 +31,12 @@
   font-family: var(--clock-font);
   text-align: var(--clock-align);
 }
-.clock[data-appearance='light'] {
-  color-scheme: light;
-}
-.clock[data-appearance='dark'] {
+.clock[data-phase='night'] {
   color-scheme: dark;
+}
+/* Before the clock has mounted: no card colour, so a light card does not flash at night. */
+.clock[data-phase='pending'] {
+  background: transparent;
 }
 
 .clock-date,
