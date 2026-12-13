@@ -171,14 +171,14 @@ describe('sortByOffset', () => {
   });
 
   it('follows daylight saving: the order can change with the date', () => {
-    const pair = [{ zone: 'Africa/Casablanca' }, { zone: 'Europe/London' }];
+    const pair = [{ zone: 'Africa/Lagos' }, { zone: 'Europe/London' }];
     // December: London is on GMT, Casablanca on +1. July: both are on +1, so the given order stays.
     expect(
       zones(sortByOffset(Date.parse('2026-12-13T12:00:00Z'), pair)),
-    ).toEqual(['Europe/London', 'Africa/Casablanca']);
+    ).toEqual(['Europe/London', 'Africa/Lagos']);
     expect(
       zones(sortByOffset(Date.parse('2026-07-01T12:00:00Z'), pair)),
-    ).toEqual(['Africa/Casablanca', 'Europe/London']);
+    ).toEqual(['Africa/Lagos', 'Europe/London']);
     expect(zoneOffset(noon, 'Old/Place')).toBeUndefined();
   });
 });
