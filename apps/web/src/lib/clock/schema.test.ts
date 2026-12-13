@@ -7,7 +7,6 @@ describe('clock state', () => {
     expect(defaultState()).toEqual({
       version: 1,
       look: 'auto',
-      appearance: 'auto',
       hours: 12,
       seconds: true,
       date: true,
@@ -25,6 +24,23 @@ describe('clock state', () => {
       location: { how: 'manual' as const, latitude: 16.78, longitude: 96.17 },
     };
     expect(readState(writeState(state))).toEqual({ status: 'ok', state });
+  });
+
+  it('drops the old appearance setting and keeps the rest', () => {
+    const saved = JSON.stringify({
+      version: 1,
+      look: 'tonal',
+      appearance: 'dark',
+      hours: 24,
+    });
+    const result = readState(saved);
+    expect(result.status).toBe('ok');
+    expect(result.state).toEqual({
+      ...defaultState(),
+      look: 'tonal',
+      hours: 24,
+    });
+    expect(writeState(result.state)).not.toContain('appearance');
   });
 
   it('fills in the fields an older save lacks', () => {

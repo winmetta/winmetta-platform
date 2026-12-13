@@ -1,18 +1,17 @@
 // Sunrise and sunset under the time (docs/clock.md §5), worked out in the browser for the saved
 // location or, without one, an approximate point for the device's time zone.
-import { useMemo } from 'react';
-import { DateTime } from 'luxon';
 import { formatClock } from '../../lib/clock/format';
 import type { ClockLocation } from '../../lib/clock/schema';
-import { placeForZone, sunTimes } from '../../lib/clock/sun';
+import type { Place, SunTimes } from '../../lib/clock/sun';
 import { SunriseIcon, SunsetIcon } from '../icons';
 import type { Labels } from './ClockIsland';
 
 interface Props {
-  now: number;
   hours: 12 | 24;
+  /** The saved location, if any; the note says how the place was found. */
   location?: ClockLocation;
-  zoneId?: string;
+  place?: Place;
+  sun?: SunTimes;
   labels: Labels;
 }
 
@@ -38,23 +37,12 @@ function placeNote(
 }
 
 export default function SunPanel({
-  now,
   hours,
   location,
-  zoneId,
+  place,
+  sun,
   labels,
 }: Props) {
-  // The calendar date where the visitor is, so the times roll over at their midnight.
-  const day = DateTime.fromMillis(now).toFormat('yyyy-M-d');
-  const place = location ?? placeForZone(zoneId);
-  const latitude = place?.latitude;
-  const longitude = place?.longitude;
-  const sun = useMemo(() => {
-    if (latitude === undefined || longitude === undefined) return undefined;
-    const [y = 0, m = 0, d = 0] = day.split('-').map(Number);
-    return sunTimes(y, m, d, latitude, longitude);
-  }, [day, latitude, longitude]);
-
   return (
     <div className="clock-sun" data-testid="clock-sun">
       {sun?.kind === 'times' && (

@@ -2,16 +2,15 @@
 // list, so no coordinate, time zone, time or typed text can reach the tracker. Pure builders; the
 // island passes the result to `track`.
 import type { ZoneFormat } from './format';
-import type { Appearance, LookChoice } from './schema';
+import type { LookChoice } from './schema';
 
 export type ClockEvent = {
   name: string;
   data: Record<string, string>;
 };
 
-export type SettingValue = Appearance | ZoneFormat | '12' | '24' | 'on' | 'off';
-export type SettingName =
-  'appearance' | 'hours' | 'seconds' | 'date' | 'zone' | 'sun';
+export type SettingValue = ZoneFormat | '12' | '24' | 'on' | 'off';
+export type SettingName = 'hours' | 'seconds' | 'date' | 'zone' | 'sun';
 export type LocationMethod = 'approximate' | 'device' | 'manual';
 export type LocationError = 'denied' | 'unavailable' | 'invalid';
 

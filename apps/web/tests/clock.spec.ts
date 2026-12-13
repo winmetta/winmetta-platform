@@ -4,6 +4,8 @@ import { storageKey } from '../src/lib/clock/keys';
 // The Clock (docs/clock.md §8). The page is built always and listed only with PUBLIC_MINI_APPS.
 const winter = new Date('2026-12-12T20:00:00Z'); // 12:00 noon in Pacific time
 const summer = new Date('2026-07-12T20:00:00Z'); // 1:00 PM in Pacific time
+const earlyMorning = new Date('2026-12-12T14:30:00Z'); // 6:30 AM in Pacific time: before sunrise (about 6:49)
+const midnight = new Date('2026-12-12T08:00:00Z'); // midnight in Pacific time
 
 const agents = {
   iphone:
@@ -16,8 +18,15 @@ const agents = {
 
 const saved = (page: Page) =>
   page.evaluate((key) => localStorage.getItem(key), storageKey);
-const openSettings = (page: Page) =>
-  page.getByRole('button', { name: 'Settings', exact: true }).click();
+// The island marks its card `pending` until it has mounted, so wait for that before clicking: a click
+// that arrives before hydration is lost.
+const openSettings = async (page: Page) => {
+  await expect(page.getByTestId('clock')).not.toHaveAttribute(
+    'data-phase',
+    'pending',
+  );
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+};
 
 test.describe('in Pacific time', () => {
   test.use({ timezoneId: 'America/Los_Angeles', locale: 'en-US' });
@@ -49,6 +58,56 @@ test.describe('in Pacific time', () => {
     );
     expect(await page.getByTestId('clock').innerText()).not.toContain('/');
     expect(errors).toEqual([]);
+  });
+
+  test('is light by day and dark by night, by the real sun', async ({
+    page,
+  }) => {
+    const card = page.getByTestId('clock');
+    await page.clock.install({ time: winter });
+    await page.goto('/en/mini-apps/clock/');
+    await expect(card).toHaveAttribute('data-phase', 'day');
+    // 6:30 AM is day by the fixed hours, but the sun is not up yet.
+    await page.clock.install({ time: earlyMorning });
+    await page.reload();
+    await expect(card).toHaveAttribute('data-phase', 'night');
+    await page.clock.install({ time: midnight });
+    await page.reload();
+    await expect(card).toHaveAttribute('data-phase', 'night');
+  });
+
+  test('keeps the day and night colours when sunrise and sunset is off, and has no Appearance setting', async ({
+    page,
+  }) => {
+    await page.clock.install({ time: earlyMorning });
+    await page.goto('/en/mini-apps/clock/');
+    await openSettings(page);
+    await expect(page.getByLabel('Appearance')).toHaveCount(0);
+    await page.getByRole('switch', { name: 'Show sunrise and sunset' }).click();
+    await expect(page.getByTestId('clock-sun')).toHaveCount(0);
+    await expect(page.getByTestId('clock')).toHaveAttribute(
+      'data-phase',
+      'night',
+    );
+  });
+
+  test('ignores the device colour scheme and an old saved appearance', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.addInitScript((key) => {
+      localStorage.setItem(
+        key,
+        JSON.stringify({ version: 1, appearance: 'dark', hours: 24 }),
+      );
+    }, storageKey);
+    await page.clock.install({ time: winter });
+    await page.goto('/en/mini-apps/clock/');
+    const card = page.getByTestId('clock');
+    await expect(card).toHaveAttribute('data-phase', 'day');
+    await expect(card).toHaveCSS('color-scheme', 'light');
+    await expect(page.getByTestId('clock-time')).toHaveText('12:00:00');
+    await expect(card).toHaveCSS('background-color', /^(?!rgba\(0, 0, 0, 0\))/);
   });
 
   test('follows the daylight saving change by date', async ({ page }) => {
@@ -90,7 +149,7 @@ test.describe('in Pacific time', () => {
     await expect(page.getByTestId('clock-zone')).toHaveText('GMT-0800');
   });
 
-  test('turning sunrise and sunset off hides it and disables the location fields', async ({
+  test('turning sunrise and sunset off hides it but leaves the location fields on', async ({
     page,
   }) => {
     await page.goto('/en/mini-apps/clock/');
@@ -98,7 +157,7 @@ test.describe('in Pacific time', () => {
     await expect(page.getByTestId('clock-sun')).toBeVisible();
     await page.getByRole('switch', { name: 'Show sunrise and sunset' }).click();
     await expect(page.getByTestId('clock-sun')).toBeHidden();
-    await expect(page.getByLabel('Latitude')).toBeDisabled();
+    await expect(page.getByLabel('Latitude')).toBeEnabled();
     await page.reload();
     await expect(page.getByTestId('clock-sun')).toBeHidden();
   });
