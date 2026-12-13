@@ -204,6 +204,9 @@ test.describe('device location', () => {
     const context = await browser.newContext({
       geolocation: { latitude: 16.840939, longitude: 96.173526 },
       permissions: ['geolocation'],
+      // A zone with a known point, so the approximate default does not
+      // depend on the machine's own zone (CI runs in UTC, which has none).
+      timezoneId: 'Asia/Yangon',
     });
     const page = await context.newPage();
     const sent: string[] = [];
