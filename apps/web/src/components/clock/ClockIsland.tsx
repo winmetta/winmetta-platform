@@ -266,6 +266,10 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
           <p className="clock-zone" data-testid="clock-zone">
             {parts.zone}
           </p>
+          {/* Empty on purpose: it keeps this card the same height as the world clocks, which show the difference here. */}
+          <p className="clock-difference" aria-hidden="true">
+            {' '}
+          </p>
         </>
       )}
       {state.sun && now !== undefined && (
