@@ -80,6 +80,14 @@ export const miniApps: readonly MiniApp[] = [
     description: 'miniAppTypingDescription',
     status: 'beta',
   },
+  {
+    id: 'clock',
+    slug: 'clock',
+    icon: 'clock',
+    name: 'miniAppClockName',
+    description: 'miniAppClockDescription',
+    status: 'beta',
+  },
 ];
 
 export const miniAppBySlug = (slug: string): MiniApp | undefined =>

@@ -357,10 +357,10 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 0;
-  border-radius: 11px;
+  border: 1px solid var(--bell-accent);
+  border-radius: 50%;
   background: transparent;
-  color: var(--bell-quiet);
+  color: var(--bell-accent);
   cursor: pointer;
 }
 

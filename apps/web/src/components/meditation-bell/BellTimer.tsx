@@ -30,6 +30,7 @@ import * as timers from '../../lib/meditation-bell/timer';
 import {
   AlarmIcon,
   BellIcon,
+  GearIcon,
   CalendarIcon,
   CountdownIcon,
   ChevronIcon,
@@ -1468,7 +1469,7 @@ function BellTimerSession({
               aria-controls={panel ? 'bell-panel' : undefined}
               onClick={() => setPanel((p) => !p)}
             >
-              <BellIcon />
+              <GearIcon />
               <span>{labels.bellBells}</span>
               <ChevronIcon />
             </button>

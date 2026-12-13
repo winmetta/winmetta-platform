@@ -21,7 +21,7 @@ const updated = new Intl.DateTimeFormat(locales[locale].formatLocale, {
   dateStyle: 'long',
   numberingSystem: 'latn',
   timeZone: 'UTC',
-}).format(new Date('2026-12-11T00:00:00Z'));
+}).format(new Date('2026-12-12T00:00:00Z'));
 const sections = [
   ['privacyNoneTitle', 'privacyNone'],
   ['privacyAnalyticsTitle', 'privacyAnalytics'],
@@ -39,6 +39,7 @@ const sections = [
     : []),
   ['privacyStoredTitle', 'privacyStored'],
   ['privacyBellTitle', 'privacyBell'],
+  ['privacyClockTitle', 'privacyClock'],
   ['privacySearchUrlTitle', 'privacySearchUrl'],
   ['privacyHostingTitle', 'privacyHosting'],
   ['privacyLinksTitle', 'privacyLinks'],
@@ -86,6 +87,7 @@ const [contactBefore, contactAfter] = text('privacyContact').split('{email}');
             <p>{text('privacyDictionaryAnalytics')}</p>
             <p>{text('privacyEnglishDictionaryAnalytics')}</p>
             <p>{text('privacyTypingAnalytics')}</p>
+            <p>{text('privacyClockAnalytics')}</p>
           </>
         )}
       </section>

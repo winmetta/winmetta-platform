@@ -1,0 +1,39 @@
+---
+// The Clock (docs/clock.md): the device's time with the zone in plain words, three looks and sunrise
+// and sunset, all in the browser. Unlinked and noindex until PUBLIC_MINI_APPS is on, like the other
+// mini apps.
+import MiniAppShell from '../../../../layouts/MiniAppShell.astro';
+import MiniAppHeader from '../../../../components/MiniAppHeader.astro';
+import '../../../../styles/mini-app.css';
+import '../../../../styles/clock.css';
+import ClockIsland, {
+  type Labels,
+} from '../../../../components/clock/ClockIsland';
+import { localeCodes, type Locale } from '../../../../i18n/locales';
+import { messages, t, type MessageKey } from '../../../../i18n/messages';
+import { miniAppBySlug } from '../../../../lib/mini-apps';
+export function getStaticPaths() {
+  return localeCodes.map((locale) => ({
+    params: { locale },
+    props: { locale },
+  }));
+}
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const app = miniAppBySlug('clock')!;
+const name = t(locale, app.name);
+// Every message the island shows. The buttons and labels are English in both locales on purpose
+// (docs/clock.md §1); only alerts, notices and errors differ.
+const labels = Object.fromEntries(
+  (Object.keys(messages.en) as MessageKey[])
+    .filter((key) => key.startsWith('clock'))
+    .map((key) => [key, t(locale, key)]),
+) as Labels;
+---
+
+<MiniAppShell locale={locale} title={name} path="mini-apps/clock/">
+  <MiniAppHeader slot="app-header" {locale} title={name} icon={app.icon} />
+  <ClockIsland client:load labels={labels} />
+</MiniAppShell>

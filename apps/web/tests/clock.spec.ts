@@ -1,0 +1,280 @@
+import { expect, test, type Page } from '@playwright/test';
+import { storageKey } from '../src/lib/clock/keys';
+
+// The Clock (docs/clock.md §8). The page is built always and listed only with PUBLIC_MINI_APPS.
+const winter = new Date('2026-12-12T20:00:00Z'); // 12:00 noon in Pacific time
+const summer = new Date('2026-07-12T20:00:00Z'); // 1:00 PM in Pacific time
+
+const agents = {
+  iphone:
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  android:
+    'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36',
+  windows:
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36',
+};
+
+const saved = (page: Page) =>
+  page.evaluate((key) => localStorage.getItem(key), storageKey);
+const openSettings = (page: Page) =>
+  page.getByRole('button', { name: 'Settings', exact: true }).click();
+
+test.describe('in Pacific time', () => {
+  test.use({ timezoneId: 'America/Los_Angeles', locale: 'en-US' });
+
+  test('shows the time, a plain zone name and an approximate sunrise and sunset', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await page.clock.install({ time: winter });
+    await page.goto('/en/mini-apps/clock/');
+    await expect(page.getByTestId('clock-time')).toHaveText('12:00:00PM');
+    await expect(page.getByTestId('clock-zone')).toHaveText(
+      'GMT-0800 (Pacific Standard Time)',
+    );
+    await expect(page.getByTestId('clock-sunrise')).toHaveText('6:49 AM');
+    await expect(page.getByTestId('clock-sunset')).toHaveText('4:44 PM');
+    await expect(page.getByTestId('clock-place')).toHaveText(
+      'Approximate, from your time zone',
+    );
+    expect(await page.getByTestId('clock').innerText()).not.toContain('/');
+    expect(errors).toEqual([]);
+  });
+
+  test('follows the daylight saving change by date', async ({ page }) => {
+    await page.clock.install({ time: summer });
+    await page.goto('/en/mini-apps/clock/');
+    await expect(page.getByTestId('clock-zone')).toHaveText(
+      'GMT-0700 (Pacific Daylight Time)',
+    );
+  });
+
+  test('the Burmese page keeps English labels and Western digits', async ({
+    page,
+  }) => {
+    await page.clock.install({ time: winter });
+    await page.goto('/my/mini-apps/clock/');
+    await expect(page.getByTestId('clock-time')).toHaveText('12:00:00PM');
+    await expect(page.getByTestId('clock-zone')).toHaveText(
+      'GMT-0800 (Pacific Standard Time)',
+    );
+    await expect(
+      page.getByTestId('clock-sun').getByText('Sunrise'),
+    ).toBeVisible();
+  });
+
+  test('settings change the display and survive a reload', async ({ page }) => {
+    await page.clock.install({ time: winter });
+    await page.goto('/en/mini-apps/clock/');
+    await openSettings(page);
+    await page.getByLabel('Time format').selectOption('24');
+    await page.getByRole('switch', { name: 'Show seconds' }).click();
+    await page.getByLabel('Time zone name').selectOption('short');
+    await expect(page.getByTestId('clock-time')).toHaveText('12:00');
+    await expect(page.getByTestId('clock-zone')).toHaveText('GMT-0800 (PST)');
+    await expect(page.getByTestId('clock-sunset')).toHaveText('16:44');
+    await page.getByLabel('Time zone name').selectOption('offset');
+    await expect(page.getByTestId('clock-zone')).toHaveText('GMT-0800');
+    await page.reload();
+    await expect(page.getByTestId('clock-time')).toHaveText('12:00');
+    await expect(page.getByTestId('clock-zone')).toHaveText('GMT-0800');
+  });
+
+  test('turning sunrise and sunset off hides it and disables the location fields', async ({
+    page,
+  }) => {
+    await page.goto('/en/mini-apps/clock/');
+    await openSettings(page);
+    await expect(page.getByTestId('clock-sun')).toBeVisible();
+    await page.getByRole('switch', { name: 'Show sunrise and sunset' }).click();
+    await expect(page.getByTestId('clock-sun')).toBeHidden();
+    await expect(page.getByLabel('Latitude')).toBeDisabled();
+    await page.reload();
+    await expect(page.getByTestId('clock-sun')).toBeHidden();
+  });
+
+  test('a typed location is checked, saved and used', async ({ page }) => {
+    const sent: string[] = [];
+    page.on('request', (r) => sent.push(r.url() + (r.postData() ?? '')));
+    await page.clock.install({ time: winter });
+    await page.goto('/en/mini-apps/clock/');
+    await openSettings(page);
+    await page.getByLabel('Latitude').fill('99');
+    await page.getByLabel('Longitude').fill('96.1');
+    await page.getByRole('button', { name: 'Save location' }).click();
+    await expect(page.getByTestId('clock-message')).toContainText(
+      'Latitude must be from -90 to 90',
+    );
+    await page.getByLabel('Latitude').fill('16.7841');
+    await page.getByLabel('Longitude').fill('96.1735');
+    await page.getByRole('button', { name: 'Save location' }).click();
+    await expect(page.getByTestId('clock-place')).toHaveText(
+      'Location you entered',
+    );
+    expect(JSON.parse((await saved(page))!).location).toEqual({
+      how: 'manual',
+      latitude: 16.78,
+      longitude: 96.17,
+    });
+    // Coordinates stay on the device: no request carries them.
+    expect(sent.filter((s) => /16\.78|96\.17|16\.7841/.test(s))).toEqual([]);
+    await page
+      .getByRole('button', { name: 'Use approximate location' })
+      .click();
+    await expect(page.getByTestId('clock-place')).toHaveText(
+      'Approximate, from your time zone',
+    );
+    expect(JSON.parse((await saved(page))!).location).toBeUndefined();
+  });
+
+  test('Reset settings returns the defaults and forgets the location', async ({
+    page,
+  }) => {
+    await page.goto('/en/mini-apps/clock/');
+    await openSettings(page);
+    await page.getByLabel('Look').selectOption('soft');
+    await page.getByLabel('Latitude').fill('10');
+    await page.getByLabel('Longitude').fill('20');
+    await page.getByRole('button', { name: 'Save location' }).click();
+    await page.getByRole('button', { name: 'Reset settings' }).click();
+    await expect(page.getByLabel('Look')).toHaveValue('auto');
+    await expect(page.getByLabel('Latitude')).toHaveValue('');
+    expect(JSON.parse((await saved(page))!).location).toBeUndefined();
+  });
+});
+
+test('Settings opens a panel above its button and closes with the cross', async ({
+  page,
+}) => {
+  await page.goto('/en/mini-apps/clock/');
+  const toggle = page.getByRole('button', { name: 'Settings', exact: true });
+  const panel = page.locator('#clock-panel');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel).toBeHidden();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toBeVisible();
+  const above = await Promise.all([panel.boundingBox(), toggle.boundingBox()]);
+  expect(above[0]!.y + above[0]!.height).toBeLessThanOrEqual(above[1]!.y);
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(panel).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
+
+test.describe('the look follows the device', () => {
+  for (const [name, look] of [
+    ['iphone', 'soft'],
+    ['android', 'tonal'],
+    ['windows', 'flat'],
+  ] as const) {
+    test(`${name} gets the ${look} look, and a saved choice wins`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({ userAgent: agents[name] });
+      const page = await context.newPage();
+      await page.goto('/en/mini-apps/clock/');
+      await expect(page.getByTestId('clock')).toHaveAttribute(
+        'data-look',
+        look,
+      );
+      await openSettings(page);
+      await expect(page.getByLabel('Look')).toHaveValue('auto');
+      const other = look === 'flat' ? 'soft' : 'flat';
+      await page.getByLabel('Look').selectOption(other);
+      await expect(page.getByTestId('clock')).toHaveAttribute(
+        'data-look',
+        other,
+      );
+      await page.reload();
+      await expect(page.getByTestId('clock')).toHaveAttribute(
+        'data-look',
+        other,
+      );
+      await context.close();
+    });
+  }
+});
+
+test.describe('device location', () => {
+  test('is used only when asked for, rounded and saved on the device', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      geolocation: { latitude: 16.840939, longitude: 96.173526 },
+      permissions: ['geolocation'],
+    });
+    const page = await context.newPage();
+    const sent: string[] = [];
+    page.on('request', (r) => sent.push(r.url() + (r.postData() ?? '')));
+    await page.goto('/en/mini-apps/clock/');
+    await expect(page.getByTestId('clock-place')).toHaveText(
+      'Approximate, from your time zone',
+    );
+    await openSettings(page);
+    await page.getByRole('button', { name: 'Use my location' }).click();
+    await expect(page.getByTestId('clock-place')).toHaveText('Your location');
+    expect(JSON.parse((await saved(page))!).location).toEqual({
+      how: 'device',
+      latitude: 16.84,
+      longitude: 96.17,
+    });
+    expect(sent.filter((s) => /16\.84|96\.17/.test(s))).toEqual([]);
+    await context.close();
+  });
+
+  test('a refusal keeps the approximate location and says so', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ permissions: [] });
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      navigator.geolocation.getCurrentPosition = (_ok, fail) =>
+        fail?.({ code: 1, message: 'denied' } as GeolocationPositionError);
+    });
+    await page.goto('/en/mini-apps/clock/');
+    await openSettings(page);
+    await page.getByRole('button', { name: 'Use my location' }).click();
+    await expect(page.getByTestId('clock-message')).toContainText(
+      'Location was not allowed',
+    );
+    expect(JSON.parse((await saved(page)) ?? '{}').location).toBeUndefined();
+    await context.close();
+  });
+});
+
+test('Settings has a Clock data row that clears the clock after confirmation', async ({
+  page,
+}) => {
+  await page.goto('/en/mini-apps/clock/');
+  await openSettings(page);
+  await page.getByLabel('Look').selectOption('tonal');
+  expect(await saved(page)).not.toBeNull();
+  await page.goto('/en/settings/');
+  const clear = page.getByRole('button', {
+    name: 'Clear Clock data',
+    exact: true,
+  });
+  const dialog = page.getByRole('dialog', { name: 'Clear Clock data?' });
+  await clear.click();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  expect(await saved(page)).not.toBeNull();
+  await clear.click();
+  await dialog.getByRole('button', { name: 'Clear Clock data' }).click();
+  await expect(page.getByText('Clock data cleared.')).toBeVisible();
+  expect(await saved(page)).toBeNull();
+});
+
+test('Privacy explains what the Clock stores in both locales', async ({
+  page,
+}) => {
+  await page.goto('/en/privacy/');
+  await expect(page.getByRole('region', { name: 'Clock data' })).toContainText(
+    'It is never sent to us or to anyone else',
+  );
+  await page.goto('/my/privacy/');
+  await expect(
+    page.getByRole('region', { name: 'နာရီ၏ အချက်အလက်' }),
+  ).toBeVisible();
+});

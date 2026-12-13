@@ -1,5 +1,6 @@
 ---
 import BellDataSetting from '../../../components/meditation-bell/BellDataSetting.astro';
+import ClockDataSetting from '../../../components/clock/ClockDataSetting.astro';
 import InputSetting from '../../../components/InputSetting.astro';
 import DictionarySetting from '../../../components/DictionarySetting.astro';
 import GearIcon from '../../../components/GearIcon.astro';
@@ -57,6 +58,7 @@ const text = (key: Parameters<typeof t>[1]) => t(locale, key);
       </div>
       <InputSetting {locale} />
       <BellDataSetting {locale} />
+      <ClockDataSetting {locale} />
       <DictionarySetting {locale} />
       {/* Reset to default is always the last row: add a new setting above it. */}
       <div class="settings-row">
