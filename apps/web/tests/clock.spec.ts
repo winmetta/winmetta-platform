@@ -391,9 +391,18 @@ test.describe('world clocks', () => {
     await expect(row).toContainText('Tomorrow, 14 hours 30 minutes ahead');
     await expect(row).toHaveAttribute('data-phase', 'night');
     await expect(page.getByTestId('clock-home-label')).toHaveText(
-      'Current location',
+      'Current Location',
     );
+    await expect(
+      page.getByRole('button', { name: /^Rename Current/ }),
+    ).toHaveCount(0);
     expect(await row.innerText()).not.toContain('/');
+
+    // The icons are hidden until Edit is pressed.
+    await expect(row.getByRole('button', { name: /^Rename/ })).toHaveCount(0);
+    await expect(row.getByRole('button', { name: /^Remove/ })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
 
     // A name replaces the zone name; reload keeps it.
     await row.getByRole('button', { name: /^Rename/ }).click();
@@ -403,12 +412,44 @@ test.describe('world clocks', () => {
     await page.reload();
     await expect(page.getByTestId('clock-world-label')).toHaveText('ရန်ကုန်');
 
+    // Remove asks first: Cancel keeps the clock, Remove deletes it and ends edit mode.
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
     await page
       .getByTestId('clock-world-row')
       .getByRole('button', { name: /^Remove/ })
       .click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('Remove this clock?');
+    await expect(dialog).toContainText('ရန်ကုန်');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByTestId('clock-world-row')).toHaveCount(1);
+    await page
+      .getByTestId('clock-world-row')
+      .getByRole('button', { name: /^Remove/ })
+      .click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Remove' })
+      .click();
     await expect(page.getByTestId('clock-world-row')).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'Edit', exact: true }),
+    ).toHaveCount(0);
     await expect(page.getByTestId('clock-home-label')).toHaveCount(0);
+
+    // Adding a clock afterwards does not bring edit mode back.
+    await page.getByRole('button', { name: 'Add clock' }).click();
+    await page.getByLabel('Search time zones').fill('myanmar');
+    await page.getByLabel('Search time zones').press('Enter');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(
+      page.getByRole('button', { name: 'Edit', exact: true }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByTestId('clock-world-row')
+        .getByRole('button', { name: /^Rename/ }),
+    ).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
@@ -439,7 +480,7 @@ test.describe('world clocks', () => {
     );
     await expect(order).toHaveText([
       'Honolulu',
-      'Current location',
+      'Current Location',
       'London',
       'Yangon',
     ]);
@@ -503,7 +544,12 @@ test.describe('world clocks', () => {
     await page.goto('/en/mini-apps/clock/');
     const row = page.getByTestId('clock-world-row');
     await expect(row).toContainText('This time zone is no longer available.');
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
     await row.getByRole('button', { name: /^Remove/ }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Remove' })
+      .click();
     await expect(row).toHaveCount(0);
   });
 });

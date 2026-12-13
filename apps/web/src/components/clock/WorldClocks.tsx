@@ -37,7 +37,7 @@ import {
   maxClocks,
   sortByOffset,
 } from '../../lib/clock/world';
-import { PencilIcon, TrashIcon } from '../icons';
+import { CheckIcon, PencilIcon, TrashIcon } from '../icons';
 import type { Labels } from './ClockIsland';
 
 type Change = (patch: Partial<ClockState>, event?: ClockEvent) => void;
@@ -47,6 +47,15 @@ const send = (event: ClockEvent) => track(event.name, event.data);
 /** Focus something that is rendered after the next update (a form just closed). */
 const focusLater = (id: string) =>
   window.requestAnimationFrame(() => document.getElementById(id)?.focus());
+
+/** Focus the Add clock button, or Edit when the limit has removed it. */
+const focusToolbar = () =>
+  window.requestAnimationFrame(() =>
+    (
+      document.getElementById('clock-add-toggle') ??
+      document.getElementById('clock-edit-toggle')
+    )?.focus(),
+  );
 
 const newId = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -63,18 +72,20 @@ function IconButton({
   id,
   label,
   onClick,
+  danger,
   children,
 }: {
   id?: string;
   label: string;
   onClick: () => void;
+  danger?: boolean;
   children: ReactNode;
 }) {
   return (
     <button
       type="button"
       id={id}
-      className="clock-icon-button"
+      className={`clock-icon-button${danger ? ' clock-icon-button--danger' : ''}`}
       aria-label={label}
       title={label}
       onClick={onClick}
@@ -137,10 +148,13 @@ function NameForm({
 export function HomeLabel({
   name,
   labels,
+  editMode,
   onSave,
 }: {
   name: string | undefined;
   labels: Labels;
+  /** The pencil shows only while the visitor is editing the clocks. */
+  editMode: boolean;
   onSave: (name: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -168,13 +182,15 @@ export function HomeLabel({
       <p className="clock-label" data-testid="clock-home-label">
         {title}
       </p>
-      <IconButton
-        id="clock-home-rename"
-        label={`${labels.clockRename} ${title}`}
-        onClick={() => setEditing(true)}
-      >
-        <PencilIcon />
-      </IconButton>
+      {editMode && (
+        <IconButton
+          id="clock-home-rename"
+          label={`${labels.clockRename} ${title}`}
+          onClick={() => setEditing(true)}
+        >
+          <PencilIcon />
+        </IconButton>
+      )}
     </div>
   );
 }
@@ -186,6 +202,7 @@ function ClockRow({
   look,
   homeZone,
   labels,
+  editMode,
   onRename,
   onRemove,
 }: {
@@ -195,6 +212,7 @@ function ClockRow({
   look: Look;
   homeZone: string | undefined;
   labels: Labels;
+  editMode: boolean;
   onRename: (name: string) => void;
   onRemove: () => void;
 }) {
@@ -242,21 +260,24 @@ function ClockRow({
           <p className="clock-label" data-testid="clock-world-label">
             {title}
           </p>
-          <span className="clock-actions">
-            <IconButton
-              id={renameId}
-              label={`${labels.clockRename} ${title}`}
-              onClick={() => setEditing(true)}
-            >
-              <PencilIcon />
-            </IconButton>
-            <IconButton
-              label={`${labels.clockRemove} ${title}`}
-              onClick={onRemove}
-            >
-              <TrashIcon />
-            </IconButton>
-          </span>
+          {editMode && (
+            <span className="clock-actions">
+              <IconButton
+                id={renameId}
+                label={`${labels.clockRename} ${title}`}
+                onClick={() => setEditing(true)}
+              >
+                <PencilIcon />
+              </IconButton>
+              <IconButton
+                danger
+                label={`${labels.clockRemove} ${title}`}
+                onClick={onRemove}
+              >
+                <TrashIcon />
+              </IconButton>
+            </span>
+          )}
         </div>
       )}
       {parts ? (
@@ -397,6 +418,62 @@ function AddPanel({
   );
 }
 
+/** Asks before a clock is removed: a native modal dialog, Esc and Cancel keep the clock. */
+function ConfirmRemove({
+  title,
+  labels,
+  onConfirm,
+  onCancel,
+}: {
+  title: string | undefined;
+  labels: Labels;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const open = title !== undefined;
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    if (open && !element.open) element.showModal();
+    if (!open && element.open) element.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={dialog}
+      className="clock-dialog"
+      aria-labelledby="clock-remove-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onCancel();
+      }}
+    >
+      <p id="clock-remove-title" className="clock-dialog-title">
+        {labels.clockRemoveQuestion}
+      </p>
+      <p className="clock-dialog-name">{title}</p>
+      <p className="mini-help">{labels.clockRemoveHelp}</p>
+      <div className="clock-location-actions">
+        <button
+          type="button"
+          className="mini-button mini-button--small mini-button--danger"
+          onClick={onConfirm}
+        >
+          <TrashIcon />
+          {labels.clockRemove}
+        </button>
+        <button
+          type="button"
+          className="mini-button mini-button--small"
+          onClick={onCancel}
+        >
+          {labels.clockCancel}
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
 export default function WorldClocks({
   state,
   now,
@@ -415,9 +492,13 @@ export default function WorldClocks({
   labels: Labels;
   change: Change;
   /** The current-location clock, shown among the others in time order. */
-  homeCard: ReactNode;
+  homeCard: (editMode: boolean) => ReactNode;
 }) {
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [removing, setRemoving] = useState<WorldClock>();
+  // Edit mode needs something to edit: it ends by itself when the last added clock goes.
+  const editMode = editing && state.clocks.length > 0;
   // The current-location clock counts towards the limit.
   const count = state.clocks.length + 1;
   const full = count >= maxClocks;
@@ -439,7 +520,7 @@ export default function WorldClocks({
     change({ clocks: [...state.clocks, clock] }, worldAdd(count + 1, how));
     if (count + 1 >= maxClocks) send(worldLimit());
     setAdding(false);
-    focusLater('clock-add-toggle');
+    focusToolbar();
   }
   const rename = (id: string, name: string) => {
     change(
@@ -453,7 +534,10 @@ export default function WorldClocks({
   };
   const remove = (id: string) => {
     change({ clocks: state.clocks.filter((c) => c.id !== id) }, worldRemove());
-    focusLater('clock-add-toggle');
+    setRemoving(undefined);
+    // Edit mode ends with the last added clock, so a clock added later does not start in it.
+    if (state.clocks.length === 1) setEditing(false);
+    focusToolbar();
   };
 
   return (
@@ -468,11 +552,12 @@ export default function WorldClocks({
             look={look}
             homeZone={homeZone}
             labels={labels}
+            editMode={editMode}
             onRename={(name) => rename(item.clock!.id, name)}
-            onRemove={() => remove(item.clock!.id)}
+            onRemove={() => setRemoving(item.clock)}
           />
         ) : (
-          <Fragment key="home">{homeCard}</Fragment>
+          <Fragment key="home">{homeCard(editMode)}</Fragment>
         ),
       )}
       {adding && !full && (
@@ -482,26 +567,50 @@ export default function WorldClocks({
           onAdd={add}
           onClose={() => {
             setAdding(false);
-            focusLater('clock-add-toggle');
+            focusToolbar();
           }}
         />
       )}
-      {full ? (
+      {full && (
         <p className="mini-help" data-testid="clock-limit">
           {labels.clockLimitReached}
         </p>
-      ) : (
-        !adding && (
-          <button
-            type="button"
-            id="clock-add-toggle"
-            className="mini-button mini-button--small clock-add-toggle"
-            onClick={() => setAdding(true)}
-          >
-            {labels.clockAddClock}
-          </button>
-        )
       )}
+      {!adding && (
+        <div className="clock-world-actions">
+          {!full && (
+            <button
+              type="button"
+              id="clock-add-toggle"
+              className="mini-button mini-button--small"
+              onClick={() => setAdding(true)}
+            >
+              {labels.clockAddClock}
+            </button>
+          )}
+          {state.clocks.length > 0 && (
+            <button
+              type="button"
+              id="clock-edit-toggle"
+              className="mini-button mini-button--small"
+              aria-pressed={editMode}
+              onClick={() => setEditing(!editMode)}
+            >
+              {editMode ? <CheckIcon /> : <PencilIcon />}
+              {editMode ? labels.clockDone : labels.clockEdit}
+            </button>
+          )}
+        </div>
+      )}
+      <ConfirmRemove
+        title={removing && (rowTitle(removing) ?? labels.clockZoneGone)}
+        labels={labels}
+        onConfirm={() => removing && remove(removing.id)}
+        onCancel={() => {
+          setRemoving(undefined);
+          focusToolbar();
+        }}
+      />
     </div>
   );
 }

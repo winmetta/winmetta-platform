@@ -46,8 +46,9 @@
   color: var(--clock-quiet);
 }
 .clock-date {
-  font-size: 1.0625rem;
+  font-size: 1.59375rem;
   font-weight: 500;
+  line-height: 1.1;
 }
 .clock-zone {
   font-size: 0.9375rem;
@@ -122,9 +123,9 @@
     ui-rounded, system-ui, -apple-system, 'Noto Sans Myanmar', sans-serif;
   --clock-digit-weight: 200;
   --clock-digit-size: clamp(2.75rem, 15vw, 5.75rem);
-  --clock-bg: light-dark(#f6f3ee, #000);
+  --clock-bg: light-dark(#e6e0d5, #000);
   --clock-ink: light-dark(#1d1b19, #fff);
-  --clock-quiet: light-dark(#6d675f, #a09b94);
+  --clock-quiet: light-dark(#5a554d, #a09b94);
   --clock-tile: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.12));
   --clock-tile-radius: 14px;
 }
@@ -138,9 +139,9 @@
   --clock-font: Roboto, system-ui, 'Noto Sans Myanmar', sans-serif;
   --clock-digit-weight: 400;
   --clock-digit-size: clamp(2.625rem, 14vw, 5.5rem);
-  --clock-bg: light-dark(#dcebe6, #1b2a27);
+  --clock-bg: light-dark(#c3dcd3, #1b2a27);
   --clock-ink: light-dark(#14211e, #e2f0eb);
-  --clock-quiet: light-dark(#4a5f59, #9db4ac);
+  --clock-quiet: light-dark(#3c4f49, #9db4ac);
   --clock-tile: light-dark(#f4faf8, #263a35);
   --clock-tile-radius: 20px;
   --clock-meridiem-size: 0.26em;
@@ -157,9 +158,9 @@
   --clock-align: start;
   --clock-justify: flex-start;
   --clock-sun-justify: start;
-  --clock-bg: light-dark(#ebeef1, #1e2125);
+  --clock-bg: light-dark(#d2d8de, #1e2125);
   --clock-ink: light-dark(#16191c, #f1f3f5);
-  --clock-quiet: light-dark(#555c63, #a3abb2);
+  --clock-quiet: light-dark(#444b52, #a3abb2);
   --clock-tile: light-dark(#f8f9fa, #2a2e33);
   --clock-tile-radius: 4px;
   --clock-meridiem-size: 0.32em;
@@ -324,7 +325,7 @@
   margin: 0;
   overflow: hidden;
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 700;
   text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -404,4 +405,77 @@
 }
 .clock-add .mini-stack {
   justify-items: stretch;
+}
+
+.clock-world-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.clock-world-actions svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+/* Remove: red, readable on a light and on a dark card. */
+.clock-icon-button--danger {
+  color: light-dark(#b42318, #ff8f85);
+}
+@media (hover: hover) {
+  .clock-icon-button--danger:hover {
+    background: light-dark(rgb(180 35 24 / 0.1), rgb(255 143 133 / 0.16));
+  }
+}
+/* The confirm dialog: a centred modal, like the meditation bell's prompts. */
+.clock-dialog {
+  width: min(100% - 32px, 22rem);
+  margin: auto;
+  padding: 24px 20px 20px;
+  border: 1px solid var(--mini-line);
+  border-radius: 16px;
+  background: var(--mini-surface);
+  color: inherit;
+  box-shadow: 0 12px 40px #0004;
+}
+.clock-dialog[open] {
+  display: grid;
+  gap: 0.75rem;
+  text-align: center;
+}
+.clock-dialog::backdrop {
+  background: #12121099;
+}
+.clock-dialog p {
+  margin: 0;
+}
+.clock-dialog-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.clock-dialog-name {
+  overflow-wrap: anywhere;
+}
+.clock-dialog .clock-location-actions {
+  justify-content: center;
+}
+.clock-dialog svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Compact cards: no spare space above and below the digits. */
+.clock {
+  gap: 0.5rem;
+  padding-block: clamp(0.75rem, 3vw, 1.125rem);
+}
+.clock-time {
+  line-height: 0.9;
+}
+.clock-row {
+  gap: 0.375rem;
+  padding-block: 0.625rem;
+}
+/* The last two lines (the zone line and the difference from here) stay close together. */
+.clock-zone + .clock-difference {
+  margin-block-start: -0.25rem;
 }

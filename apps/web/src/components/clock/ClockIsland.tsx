@@ -236,7 +236,7 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
     flat: labels.clockLookFlat,
   };
   const lookName = (value: Look) => lookNames[value];
-  const homeCard = (
+  const homeCard = (editMode: boolean) => (
     <section
       className="clock"
       data-look={look}
@@ -248,6 +248,7 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
         <HomeLabel
           name={state.homeName}
           labels={labels}
+          editMode={editMode}
           onSave={(name) =>
             change({ homeName: name || undefined }, worldRename('home'))
           }
