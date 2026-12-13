@@ -1,0 +1,98 @@
+---
+import { t } from '../../i18n/messages';
+import type { Locale } from '../../i18n/locales';
+import { miniAppsEnabled } from '../../lib/mini-apps';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<div
+  class="settings-row"
+  data-clock-data-setting
+  data-cleared-message={t(locale, 'settingsClockDataCleared')}
+  data-blocked-message={t(locale, 'settingsNoStorage')}
+  hidden={!miniAppsEnabled}
+>
+  <div class="settings-text">
+    <h2 id="settings-clock-data-title">
+      {t(locale, 'settingsClockDataTitle')}
+    </h2>
+    <p>{t(locale, 'settingsClockDataHelp')}</p>
+  </div>
+  <div class="settings-action">
+    <button type="button" class="btn btn-danger" data-clock-data-open disabled>
+      {t(locale, 'settingsClockDataClear')}
+    </button>
+    <span role="status" class="settings-done" data-clock-data-status></span>
+  </div>
+  <dialog
+    class="settings-confirm space-y-4"
+    aria-labelledby="settings-clock-confirm-title"
+    aria-describedby="settings-clock-confirm-description"
+    data-clock-data-dialog
+  >
+    <h2 id="settings-clock-confirm-title" class="text-xl font-bold">
+      {t(locale, 'settingsClockDataConfirmTitle')}
+    </h2>
+    <p id="settings-clock-confirm-description">
+      {t(locale, 'settingsClockDataConfirmDescription')}
+    </p>
+    <form method="dialog" class="flex flex-wrap justify-end gap-2">
+      <button type="submit" value="cancel" class="btn btn-outline" autofocus>
+        {t(locale, 'settingsClockDataCancel')}
+      </button>
+      <button type="submit" value="clear" class="btn btn-danger">
+        {t(locale, 'settingsClockDataClear')}
+      </button>
+    </form>
+  </dialog>
+</div>
+
+<script>
+  import { backupKey, storageKey } from '../../lib/clock/keys';
+  import { clearClockData, storedClockData } from './data';
+
+  const row = document.querySelector<HTMLElement>('[data-clock-data-setting]');
+  const open = row?.querySelector<HTMLButtonElement>('[data-clock-data-open]');
+  const dialog = row?.querySelector<HTMLDialogElement>(
+    '[data-clock-data-dialog]',
+  );
+  const status = row?.querySelector<HTMLElement>('[data-clock-data-status]');
+  if (row && open && dialog && status) {
+    const sync = () => {
+      const data = storedClockData();
+      if (data === 'present') row.hidden = false;
+      open.disabled = data !== 'present';
+      if (data === 'blocked' && !row.hidden)
+        status.textContent = row.dataset.blockedMessage ?? '';
+    };
+    sync();
+    window.addEventListener('storage', (event) => {
+      if (
+        event.key === storageKey ||
+        event.key === backupKey ||
+        event.key === null
+      )
+        sync();
+    });
+    open.addEventListener('click', () => {
+      dialog.returnValue = 'cancel';
+      dialog.showModal();
+    });
+    dialog.addEventListener('close', () => {
+      if (dialog.returnValue !== 'clear') return;
+      const cleared = clearClockData();
+      status.textContent =
+        (cleared ? row.dataset.clearedMessage : row.dataset.blockedMessage) ??
+        '';
+      sync();
+      if (cleared) {
+        status.tabIndex = -1;
+        status.focus();
+      }
+    });
+  }
+</script>

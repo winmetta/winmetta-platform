@@ -481,6 +481,21 @@ One reviewed PR each, in this order.
 
 ---
 
+## 5G. Clock mini app (planned and built 2026-12-12)
+
+**Goal:** a calm, customisable Clock mini app: the browser's time in 12-hour AM/PM with seconds, the zone in plain words (`GMT-0800 (Pacific Standard Time)`), three looks picked from the device, and sunrise and sunset. Design, decisions and tests: [clock.md](clock.md).
+
+### Stages
+
+* [x] **1. Docs.** [clock.md](clock.md) and the events and questions in [analytics.md](analytics.md) §3 and §3.1.
+* [x] **2. Libraries and tests.** Zone formatting, device detection, solar times, zone points, storage schema, events.
+* [x] **3. Page and looks.** Registry entry, icon, page, live clock and the three looks.
+* [x] **4. Settings and location.** Settings panel, storage, location flow, Settings page "Clock data" row.
+* [x] **5. Messages, Privacy and end-to-end tests.** English and Burmese messages, Privacy paragraph, Playwright spec.
+* [ ] **6. Go-live.** Burmese review, screenshot comparison of each look, then `PUBLIC_MINI_APPS=true` (the maintainer's decision).
+
+---
+
 ## 6. Backlog (not scheduled)
 
 Phases 0–3 are done. Everything else lives here, in two groups: **open todos** left from the finished phases, and **future phases**, which are candidate directions rather than commitments. Nothing here is dated: the maintainer decides the order and scope as the work comes, and a future phase gets its own numbered section (like §5) when it starts. Product reasoning is in [prd.md](prd.md) §7; tentative technical notes are in [tech-architecture.md](tech-architecture.md) §10.

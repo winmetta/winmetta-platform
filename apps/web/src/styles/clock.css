@@ -1,0 +1,293 @@
+/* The Clock (docs/clock.md §3). Three looks, picked with data-look: soft, tonal and flat. Each has its own
+   palette in light and dark (light-dark(), driven by color-scheme from data-appearance), which is a
+   deliberate exception to "use the --mini-* variables" because the looks differ by colour. Fonts are
+   system stacks only; digits are tabular so the clock does not jitter. Nothing animates. */
+
+.clock-app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  width: 100%;
+  min-width: 0;
+  max-width: 36rem;
+  margin-inline: auto;
+}
+
+.clock {
+  --clock-radius: 16px;
+  --clock-font: system-ui, 'Noto Sans Myanmar', sans-serif;
+  --clock-digit-weight: 300;
+  --clock-digit-size: clamp(2.5rem, 13.5vw, 5.25rem);
+  --clock-align: center;
+  color-scheme: light dark;
+  display: grid;
+  gap: 0.5rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border-radius: var(--clock-radius);
+  background: var(--clock-bg);
+  color: var(--clock-ink);
+  font-family: var(--clock-font);
+  text-align: var(--clock-align);
+}
+.clock[data-appearance='light'] {
+  color-scheme: light;
+}
+.clock[data-appearance='dark'] {
+  color-scheme: dark;
+}
+
+.clock-date,
+.clock-zone,
+.clock-sun-note {
+  margin: 0;
+  color: var(--clock-quiet);
+}
+.clock-date {
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+.clock-zone {
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+.clock-time {
+  display: flex;
+  align-items: baseline;
+  justify-content: var(--clock-justify, center);
+  gap: 0.35em;
+  margin: 0;
+  font-size: var(--clock-digit-size);
+  font-weight: var(--clock-digit-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: var(--clock-tracking, 0);
+}
+.clock-meridiem {
+  font-size: var(--clock-meridiem-size, 0.3em);
+  font-weight: var(--clock-meridiem-weight, 500);
+  color: var(--clock-quiet);
+  letter-spacing: 0;
+}
+
+.clock-sun {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: var(--clock-sun-justify, center);
+  margin-block-start: 0.5rem;
+}
+.clock-sun-times {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+}
+.clock-sun-times > div {
+  min-width: 7.5rem;
+  padding: 0.625rem 1rem;
+  border-radius: var(--clock-tile-radius, 12px);
+  background: var(--clock-tile);
+}
+.clock-sun-times dt {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--clock-quiet);
+}
+.clock-sun-times dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.clock-sun-times svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.clock-sun-polar {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+.clock-sun-note {
+  font-size: 0.8125rem;
+}
+
+/* Soft: centred, thin digits, no card tint, a pure black dark theme, rounded forms. */
+.clock[data-look='soft'] {
+  --clock-radius: 20px;
+  --clock-font:
+    ui-rounded, system-ui, -apple-system, 'Noto Sans Myanmar', sans-serif;
+  --clock-digit-weight: 200;
+  --clock-digit-size: clamp(2.75rem, 15vw, 5.75rem);
+  --clock-bg: light-dark(#f6f3ee, #000);
+  --clock-ink: light-dark(#1d1b19, #fff);
+  --clock-quiet: light-dark(#6d675f, #a09b94);
+  --clock-tile: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.12));
+  --clock-tile-radius: 14px;
+}
+.clock[data-look='soft'] .clock-sun-times > div {
+  backdrop-filter: blur(14px);
+}
+
+/* Tonal: a tinted card, large regular digits, a very round card and small tiles. */
+.clock[data-look='tonal'] {
+  --clock-radius: 28px;
+  --clock-font: Roboto, system-ui, 'Noto Sans Myanmar', sans-serif;
+  --clock-digit-weight: 400;
+  --clock-digit-size: clamp(2.625rem, 14vw, 5.5rem);
+  --clock-bg: light-dark(#dcebe6, #1b2a27);
+  --clock-ink: light-dark(#14211e, #e2f0eb);
+  --clock-quiet: light-dark(#4a5f59, #9db4ac);
+  --clock-tile: light-dark(#f4faf8, #263a35);
+  --clock-tile-radius: 20px;
+  --clock-meridiem-size: 0.26em;
+}
+
+/* Flat: left aligned, light digits, small radii and a flat tinted base. */
+.clock[data-look='flat'] {
+  --clock-radius: 8px;
+  --clock-font:
+    'Segoe UI Variable Display', 'Segoe UI Variable Text', 'Segoe UI',
+    system-ui, 'Noto Sans Myanmar', sans-serif;
+  --clock-digit-weight: 300;
+  --clock-digit-size: clamp(2.5rem, 13vw, 5rem);
+  --clock-align: start;
+  --clock-justify: flex-start;
+  --clock-sun-justify: start;
+  --clock-bg: light-dark(#ebeef1, #1e2125);
+  --clock-ink: light-dark(#16191c, #f1f3f5);
+  --clock-quiet: light-dark(#555c63, #a3abb2);
+  --clock-tile: light-dark(#f8f9fa, #2a2e33);
+  --clock-tile-radius: 4px;
+  --clock-meridiem-size: 0.32em;
+  --clock-meridiem-weight: 600;
+}
+/* Settings: a button with a gear and a chevron; the panel opens above it, like the meditation bell's. */
+.clock-settings {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.clock-panel {
+  position: relative;
+  justify-self: stretch;
+  padding: 12px;
+  border: 1px solid var(--mini-line);
+  border-radius: 13px;
+  background: var(--mini-tile);
+}
+.clock-panel-close {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--mini-accent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mini-accent);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .clock-panel-close:hover {
+    background: var(--mini-selected);
+    color: var(--mini-accent);
+  }
+}
+.clock-settings svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+.clock-settings-toggle {
+  gap: 0.5rem;
+  background: var(--mini-surface);
+}
+/* The panel opens above the button: the chevron points up while closed, down while open. */
+.clock-settings-toggle svg:last-child {
+  transform: rotate(180deg);
+}
+.clock-settings-toggle[aria-expanded='true'] svg:last-child {
+  transform: none;
+}
+.clock-settings .mini-stack {
+  justify-items: start;
+}
+.clock-field {
+  display: grid;
+  gap: 0.375rem;
+  justify-items: start;
+}
+.clock-settings .mini-field--small {
+  min-width: 11rem;
+}
+.clock-switch-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.clock-switch-row .mini-label {
+  margin: 0;
+}
+.clock-switch {
+  gap: 0.5rem;
+  min-width: 4.5rem;
+}
+.clock-switch-track {
+  position: relative;
+  width: 30px;
+  height: 17px;
+  border: 1px solid var(--mini-control-line);
+  border-radius: 12px;
+  background: var(--mini-line);
+}
+.clock-switch-track::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--mini-quiet);
+}
+.clock-switch[aria-checked='true'] {
+  border-color: var(--mini-accent);
+  background: var(--mini-selected);
+  color: var(--mini-accent);
+}
+.clock-switch[aria-checked='true'] .clock-switch-track {
+  border-color: var(--mini-accent);
+  background: var(--mini-accent);
+}
+.clock-switch[aria-checked='true'] .clock-switch-track::before {
+  inset-inline: auto 2px;
+  background: var(--mini-on-accent);
+}
+.clock-location {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.clock-location:disabled {
+  opacity: 0.6;
+}
+.clock-location-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.clock-location-fields .mini-field--small {
+  min-width: 0;
+  width: 100%;
+}
+.clock-location-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

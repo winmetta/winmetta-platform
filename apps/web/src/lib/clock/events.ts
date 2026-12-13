@@ -1,0 +1,44 @@
+// Analytics events of the Clock (docs/clock.md §7, analytics.md §3). Every property comes from a fixed
+// list, so no coordinate, time zone, time or typed text can reach the tracker. Pure builders; the
+// island passes the result to `track`.
+import type { ZoneFormat } from './format';
+import type { Appearance, LookChoice } from './schema';
+
+export type ClockEvent = {
+  name: string;
+  data: Record<string, string>;
+};
+
+export type SettingValue = Appearance | ZoneFormat | '12' | '24' | 'on' | 'off';
+export type SettingName =
+  'appearance' | 'hours' | 'seconds' | 'date' | 'zone' | 'sun';
+export type LocationMethod = 'approximate' | 'device' | 'manual';
+export type LocationError = 'denied' | 'unavailable' | 'invalid';
+
+export const lookChange = (look: LookChoice): ClockEvent => ({
+  name: 'clock_look_change',
+  data: { look },
+});
+
+export const settingChange = (
+  setting: SettingName,
+  value: SettingValue,
+): ClockEvent => ({
+  name: 'clock_setting_change',
+  data: { setting, value },
+});
+
+export const locationSet = (method: LocationMethod): ClockEvent => ({
+  name: 'clock_location_set',
+  data: { method },
+});
+
+export const locationError = (reason: LocationError): ClockEvent => ({
+  name: 'clock_location_error',
+  data: { reason },
+});
+
+export const settingsReset = (): ClockEvent => ({
+  name: 'clock_settings_reset',
+  data: {},
+});
