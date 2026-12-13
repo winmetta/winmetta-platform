@@ -46,8 +46,9 @@
   margin: 0;
   color: var(--clock-quiet);
 }
+/* Smaller on a narrow screen so the longest date (Wednesday, September 30, 2026) stays on one line at 375 px. */
 .clock-date {
-  font-size: 1.7rem;
+  font-size: clamp(1.05rem, 5.2vw, 1.7rem);
   font-weight: 500;
   line-height: 1.1;
 }
