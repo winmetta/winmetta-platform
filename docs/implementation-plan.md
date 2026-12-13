@@ -496,6 +496,21 @@ One reviewed PR each, in this order.
 
 ---
 
+## 5H. World clock (planned 2026-12-12)
+
+**Goal:** add several clocks to the Clock mini app: pick a friendly time zone name (about 90 entries from the tz database's `zonenow.tab`), give it an optional name, and see its time, day or night and the difference from here, with sunrise and sunset kept on the current-location clock. Design, decisions, data, tests and build order: [world-clock.md](world-clock.md).
+
+### Stages
+
+* [x] **1. Docs.** [world-clock.md](world-clock.md), the events and questions 65–67 in [analytics.md](analytics.md) §3 and §3.1, and this section.
+* [ ] **2. Data.** `generate-world-zones.mjs`, the committed `world-zones.generated.json` and its tests; the Crimea and Kosovo choices.
+* [ ] **3. Libraries and tests.** Time difference and day label, name clean-up, storage version 2, events.
+* [ ] **4. Interface.** Add panel with search, rows, Rename and Remove, the current-location label, the limit of 8, per-row day and night.
+* [ ] **5. Messages, Privacy and end-to-end tests.** English and Burmese messages, Privacy paragraph, Settings page row, Playwright spec.
+* [ ] **6. Go-live.** Burmese review, screenshot checks, engine checks, then `PUBLIC_MINI_APPS` with the Clock (the maintainer's decision).
+
+---
+
 ## 6. Backlog (not scheduled)
 
 Phases 0–3 are done. Everything else lives here, in two groups: **open todos** left from the finished phases, and **future phases**, which are candidate directions rather than commitments. Nothing here is dated: the maintainer decides the order and scope as the work comes, and a future phase gets its own numbered section (like §5) when it starts. Product reasoning is in [prd.md](prd.md) §7; tentative technical notes are in [tech-architecture.md](tech-architecture.md) §10.

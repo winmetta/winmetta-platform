@@ -20,7 +20,7 @@
 | Storage | `localStorage` key `winmetta.clock`, versioned, Zod-validated | Like the bell ([meditation-bell.md](meditation-bell.md) §6.1). |
 | Analytics | Cookieless counts of settings and location use; never coordinates, zone, time or typed text | [analytics.md](analytics.md) §3, questions 62–64. |
 
-Out of scope: alarms and timers (the bell has them), a second time zone or city list, a native or installable app.
+Out of scope: alarms and timers (the bell has them), a native or installable app. A second time zone and more clocks are planned in [world-clock.md](world-clock.md).
 
 ---
 
