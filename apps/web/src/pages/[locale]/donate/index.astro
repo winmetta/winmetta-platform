@@ -3,6 +3,7 @@
 // donors give to directly. Unlinked and noindex until PUBLIC_DONATE is on.
 import InlineLinks from '../../../components/InlineLinks.astro';
 import Shell from '../../../layouts/Shell.astro';
+import NavIcon from '../../../components/NavIcon.astro';
 import CopyText from '../../../components/CopyText';
 import LinkIcon from '../../../components/LinkIcon.astro';
 import { localeCodes, type Locale } from '../../../i18n/locales';
@@ -38,7 +39,10 @@ const copyLabels = { copy: text('donateCopy'), copied: text('donateCopied') };
   noindex={!donateEnabled}
 >
   <header class="space-y-4">
-    <h1 class="text-3xl font-bold sm:text-4xl">{text('donateTitle')}</h1>
+    <h1 class="title-link text-3xl font-bold sm:text-4xl">
+      <NavIcon name="donate" />
+      {text('donateTitle')}
+    </h1>
     <p class="lead">
       <InlineLinks locale={locale} text={text('donateIntro')} />
     </p>

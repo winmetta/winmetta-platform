@@ -1,9 +1,11 @@
 ---
 import FeedbackLink from '../../../../components/FeedbackLink.astro';
 import Shell from '../../../../layouts/Shell.astro';
+import NavIcon from '../../../../components/NavIcon.astro';
 import TeacherCard from '../../../../components/TeacherCard.astro';
 import { localeCodes, type Locale } from '../../../../i18n/locales';
 import { t } from '../../../../i18n/messages';
+import { route } from '../../../../i18n/routes';
 import { allTeachers } from '../../../../lib/teachers';
 export function getStaticPaths() {
   return localeCodes.map((locale) => ({
@@ -19,7 +21,13 @@ const { locale } = Astro.props;
 
 <Shell locale={locale} title={t(locale, 'teachersTitle')} page="teachers">
   <header class="space-y-4">
-    <h1 class="text-3xl font-bold sm:text-4xl">{t(locale, 'teachersTitle')}</h1>
+    <a class="link inline-block" href={route(locale, 'classes')}>
+      ← {t(locale, 'classesBack')}
+    </a>
+    <h1 class="title-link text-3xl font-bold sm:text-4xl">
+      <NavIcon name="teachers" />
+      {t(locale, 'teachersTitle')}
+    </h1>
     <p class="lead">{t(locale, 'teachersIntro')}</p>
   </header>
   <ul class="grid gap-4 sm:grid-cols-2">

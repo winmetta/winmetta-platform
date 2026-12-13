@@ -1,9 +1,11 @@
 ---
 import Shell from '../../../../layouts/Shell.astro';
+import NavIcon from '../../../../components/NavIcon.astro';
 import RetreatsUpcoming from '../../../../components/RetreatsUpcoming.astro';
 import RetreatArchive from '../../../../components/RetreatArchive';
 import { localeCodes, type Locale } from '../../../../i18n/locales';
 import { t, type MessageKey } from '../../../../i18n/messages';
+import { route } from '../../../../i18n/routes';
 import { allRetreats, retreatItem } from '../../../../lib/retreats';
 export function getStaticPaths() {
   return localeCodes.map((locale) => ({
@@ -42,7 +44,13 @@ const labels = {
 
 <Shell locale={locale} title={text('retreatsTitle')} page="retreats">
   <header class="space-y-4">
-    <h1 class="text-3xl font-bold sm:text-4xl">{text('retreatsTitle')}</h1>
+    <a class="link inline-block" href={route(locale, 'classes')}>
+      ← {text('classesBack')}
+    </a>
+    <h1 class="title-link text-3xl font-bold sm:text-4xl">
+      <NavIcon name="retreats" />
+      {text('retreatsTitle')}
+    </h1>
     <p class="lead">{text('retreatsIntro')}</p>
   </header>
   <RetreatsUpcoming locale={locale} retreats={allRetreats} />

@@ -239,10 +239,11 @@ export default function ReverseLookup({
             labels={inputLabels}
             app="english-myanmar-dictionary"
             keyboard
+            actionsBelow
             fill={fillBox}
             onChange={setChange}
             actions={
-              <div className="grid shrink-0 auto-cols-fr grid-flow-col items-start gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="submit"
                   className="mini-button mini-button--primary"
@@ -253,7 +254,7 @@ export default function ReverseLookup({
                 </button>
                 <button
                   type="button"
-                  className="mini-button mini-button--danger"
+                  className="mini-button mini-button--small mini-button--danger"
                   disabled={(change?.raw ?? '') === '' && view.phase === 'idle'}
                   onClick={clear}
                 >
