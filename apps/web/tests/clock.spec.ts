@@ -337,12 +337,74 @@ test('Settings has a Clock data row that clears the clock after confirmation', a
   expect(await saved(page)).toBeNull();
 });
 
+test('both locales load the Clock with saved clocks and no console errors', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on(
+    'console',
+    (m) =>
+      m.type() === 'error' &&
+      !m.text().startsWith('Failed to load resource') &&
+      errors.push(m.text()),
+  );
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(
+    ([key]) =>
+      localStorage.setItem(
+        key!,
+        JSON.stringify({
+          version: 2,
+          homeName: 'ရန်ကုန်',
+          clocks: [{ id: 'a', zone: 'Europe/Paris' }],
+        }),
+      ),
+    [storageKey],
+  );
+  for (const locale of ['en', 'my']) {
+    await page.goto(`/${locale}/mini-apps/clock/`);
+    await expect(page.getByTestId('clock-world-row')).toHaveCount(1);
+    await expect(page.getByTestId('clock-home-label')).toHaveText('ရန်ကုန်');
+  }
+  expect(errors).toEqual([]);
+});
+
+test('the Settings page row removes the added clocks too', async ({ page }) => {
+  await page.goto('/en/mini-apps/clock/');
+  await page.evaluate(
+    ([key]) =>
+      localStorage.setItem(
+        key!,
+        JSON.stringify({
+          version: 2,
+          clocks: [{ id: 'a', zone: 'Europe/Paris', name: 'Paris' }],
+        }),
+      ),
+    [storageKey],
+  );
+  await page.goto('/en/settings/');
+  await page
+    .getByRole('button', { name: 'Clear Clock data', exact: true })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Clear Clock data?' })
+    .getByRole('button', { name: 'Clear Clock data' })
+    .click();
+  await expect(page.getByText('Clock data cleared.')).toBeVisible();
+  expect(await saved(page)).toBeNull();
+  await page.goto('/en/mini-apps/clock/');
+  await expect(page.getByTestId('clock-world-row')).toHaveCount(0);
+});
+
 test('Privacy explains what the Clock stores in both locales', async ({
   page,
 }) => {
   await page.goto('/en/privacy/');
   await expect(page.getByRole('region', { name: 'Clock data' })).toContainText(
     'It is never sent to us or to anyone else',
+  );
+  await expect(page.getByRole('region', { name: 'Clock data' })).toContainText(
+    'any names you give them',
   );
   await page.goto('/my/privacy/');
   await expect(
@@ -525,6 +587,134 @@ test.describe('world clocks', () => {
     await expect(page.getByRole('button', { name: 'Add clock' })).toHaveCount(
       0,
     );
+  });
+
+  test('shows day and night on each row by its own hours', async ({ page }) => {
+    await page.addInitScript(
+      ([key]) =>
+        localStorage.setItem(
+          key!,
+          JSON.stringify({
+            version: 2,
+            clocks: [
+              { id: 'a', zone: 'Asia/Yangon', name: 'Yangon' },
+              { id: 'b', zone: 'Pacific/Honolulu', name: 'Honolulu' },
+              { id: 'c', zone: 'Asia/Tokyo', name: 'Tokyo' },
+            ],
+          }),
+        ),
+      [storageKey],
+    );
+    await page.clock.install({ time: winter });
+    await page.goto('/en/mini-apps/clock/');
+    await ready(page);
+    const phase = (name: string) =>
+      page.getByRole('region', { name, exact: true });
+    // 12:00 in Pacific time: 2:30 AM in Yangon, 10:00 AM in Honolulu, 5:00 AM the next day in Tokyo.
+    await expect(phase('Yangon')).toHaveAttribute('data-phase', 'night');
+    await expect(phase('Honolulu')).toHaveAttribute('data-phase', 'day');
+    await expect(phase('Tokyo')).toHaveAttribute('data-phase', 'night');
+    await expect(page.getByTestId('clock')).toHaveAttribute(
+      'data-phase',
+      'day',
+    );
+  });
+
+  test('cuts a long name with an ellipsis and keeps it whole in the Rename field', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.addInitScript(
+      ([key, long]) =>
+        localStorage.setItem(
+          key!,
+          JSON.stringify({
+            version: 2,
+            clocks: [{ id: 'a', zone: 'Asia/Yangon', name: long }],
+          }),
+        ),
+      [storageKey, 'W'.repeat(30)],
+    );
+    await page.goto('/en/mini-apps/clock/');
+    await ready(page);
+    const label = page.getByTestId('clock-world-label');
+    await expect(label).toHaveText('W'.repeat(30));
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    // Cut on one line by CSS, so the visible width is less than the text's.
+    const cut = await label.evaluate((el) => el.scrollWidth > el.clientWidth);
+    expect(cut).toBe(true);
+    await page
+      .getByTestId('clock-world-row')
+      .getByRole('button', { name: /^Rename/ })
+      .click();
+    await expect(page.getByLabel('Name (optional)')).toHaveValue(
+      'W'.repeat(30),
+    );
+  });
+
+  test('stops a name at 30 characters while typing, and says when a search finds nothing', async ({
+    page,
+  }) => {
+    await page.clock.install({ time: winter });
+    await page.goto('/en/mini-apps/clock/');
+    await ready(page);
+    await page.getByRole('button', { name: 'Add clock' }).click();
+    await page.getByLabel('Search time zones').fill('zzzzzz');
+    await expect(
+      page.getByText('No time zone matches your search.'),
+    ).toBeVisible();
+    await page.getByLabel('Search time zones').fill('japan');
+    await page.getByLabel('Search time zones').press('Enter');
+    await page.getByLabel('Name (optional)').fill('x'.repeat(45));
+    await expect(page.getByLabel('Name (optional)')).toHaveValue(
+      'x'.repeat(30),
+    );
+  });
+
+  test('sends no name, search text or zone to the tracker', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      (window as unknown as { __events: unknown[] }).__events = [];
+      (window as unknown as { umami: unknown }).umami = {
+        track: (name: string, data: unknown) =>
+          (window as unknown as { __events: unknown[] }).__events.push({
+            name,
+            data,
+          }),
+      };
+    });
+    await page.clock.install({ time: winter });
+    await page.goto('/en/mini-apps/clock/');
+    await ready(page);
+    await page.getByRole('button', { name: 'Add clock' }).click();
+    await page.getByLabel('Search time zones').fill('secretsearch');
+    await page.getByLabel('Search time zones').fill('myanmar');
+    await page.getByLabel('Search time zones').press('Enter');
+    await page.getByLabel('Name (optional)').fill('SecretName');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await page
+      .getByRole('button', { name: /^Rename/ })
+      .first()
+      .click();
+    await page.getByLabel('Name (optional)').fill('SecretRename');
+    await page.getByRole('button', { name: 'Save' }).click();
+    const events = await page.evaluate(
+      () => (window as unknown as { __events: unknown[] }).__events,
+    );
+    const text = JSON.stringify(events);
+    expect(text).toContain('clock_world_add');
+    expect(text).toContain('clock_world_rename');
+    for (const forbidden of [
+      'Secret',
+      'secret',
+      'myanmar',
+      'Myanmar',
+      'Yangon',
+      'Asia',
+    ])
+      expect(text).not.toContain(forbidden);
   });
 
   test('keeps a saved clock whose zone is gone, with a Remove action', async ({
