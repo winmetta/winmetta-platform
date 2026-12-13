@@ -1053,5 +1053,9 @@
   "clockRemove": "Remove",
   "clockSave": "Save",
   "clockZoneGone": "This time zone is no longer available.",
+  "clockEdit": "Edit",
+  "clockDone": "Done",
+  "clockRemoveQuestion": "Remove this clock?",
+  "clockRemoveHelp": "It is removed from this device. You can add it again.",
   "clockCloseSettings": "Close"
 }

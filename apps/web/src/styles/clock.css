@@ -405,3 +405,72 @@
 .clock-add .mini-stack {
   justify-items: stretch;
 }
+
+.clock-world-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.clock-world-actions svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+/* Remove: red, readable on a light and on a dark card. */
+.clock-icon-button--danger {
+  color: light-dark(#b42318, #ff8f85);
+}
+@media (hover: hover) {
+  .clock-icon-button--danger:hover {
+    background: light-dark(rgb(180 35 24 / 0.1), rgb(255 143 133 / 0.16));
+  }
+}
+/* The confirm dialog: a centred modal, like the meditation bell's prompts. */
+.clock-dialog {
+  width: min(100% - 32px, 22rem);
+  margin: auto;
+  padding: 24px 20px 20px;
+  border: 1px solid var(--mini-line);
+  border-radius: 16px;
+  background: var(--mini-surface);
+  color: inherit;
+  box-shadow: 0 12px 40px #0004;
+}
+.clock-dialog[open] {
+  display: grid;
+  gap: 0.75rem;
+  text-align: center;
+}
+.clock-dialog::backdrop {
+  background: #12121099;
+}
+.clock-dialog p {
+  margin: 0;
+}
+.clock-dialog-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.clock-dialog-name {
+  overflow-wrap: anywhere;
+}
+.clock-dialog .clock-location-actions {
+  justify-content: center;
+}
+.clock-dialog svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Compact cards: no spare space above and below the digits. */
+.clock {
+  gap: 0.25rem;
+  padding-block: clamp(0.75rem, 3vw, 1.125rem);
+}
+.clock-time {
+  line-height: 0.95;
+}
+.clock-row {
+  gap: 0.125rem;
+  padding-block: 0.5rem;
+}

@@ -1053,5 +1053,9 @@
   "clockRemove": "Remove",
   "clockSave": "Save",
   "clockZoneGone": "ဤအချိန်ဇုန်ကို မသုံးနိုင်တော့ပါ။",
+  "clockEdit": "Edit",
+  "clockDone": "Done",
+  "clockRemoveQuestion": "ဤနာရီကို ဖယ်ရှားမလား။",
+  "clockRemoveHelp": "ဤစက်ထဲမှ ဖယ်ရှားပါမည်။ ပြန်ထည့်နိုင်ပါသည်။",
   "clockCloseSettings": "Close"
 }
