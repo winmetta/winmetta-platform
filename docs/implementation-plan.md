@@ -503,7 +503,7 @@ One reviewed PR each, in this order.
 ### Stages
 
 * [x] **1. Docs.** [world-clock.md](world-clock.md), the events and questions 65–67 in [analytics.md](analytics.md) §3 and §3.1, and this section.
-* [ ] **2. Data.** `generate-world-zones.mjs`, the committed `world-zones.generated.json` and its tests; the Crimea and Kosovo choices.
+* [x] **2. Data.** `generate-world-zones.mjs`, the committed `world-zones.generated.json` and its tests; the Crimea and Kosovo choices (Kosovo added by hand to the Central European entry; Crimea follows `zone.tab`, which lists it under UA: the maintainer decides before go-live).
 * [ ] **3. Libraries and tests.** Time difference and day label, name clean-up, storage version 2, events.
 * [ ] **4. Interface.** Add panel with search, rows, Rename and Remove, the current-location label, the limit of 8, per-row day and night.
 * [ ] **5. Messages, Privacy and end-to-end tests.** English and Burmese messages, Privacy paragraph, Settings page row, Playwright spec.

@@ -1,0 +1,257 @@
+// Builds the world clock's list of time zone entries (docs/world-clock.md §3) from the tz database's
+// `zonenow.tab` and `zone.tab`. Pure: the script `scripts/generate-world-zones.mjs` reads the files,
+// the Intl names and the populations, passes them in, and writes the result. Nothing here ships to the
+// browser; the committed `world-zones.generated.json` does.
+
+/** One row of `zonenow.tab`: a zone whose clocks are planned to agree from now on, with the tz database's comment. */
+export interface ZoneNowRow {
+  zone: string;
+  comment: string;
+}
+
+/** One row of `zone.tab`: a zone and the country it is in (one country per row). */
+export interface ZoneTabRow {
+  country: string;
+  zone: string;
+}
+
+/** One entry of the list the visitor picks from. */
+export interface WorldZone {
+  /** A zone in the entry, used to read the time (never shown). */
+  zone: string;
+  /** The friendly name, for example `Central Time`. */
+  name: string;
+  /** `CST/CDT`, only where Intl has a real abbreviation. */
+  abbreviation?: string;
+  /** The UTC offset in minutes in January and in July 2026. */
+  offsets: [number, number];
+  /** Country codes, the largest population first. */
+  countries: string[];
+  /** Every `zone.tab` zone whose clocks agree with this entry's, so a saved zone can be found. */
+  members: string[];
+  /** True for entries only Antarctic stations use: left out of the list the visitor sees. */
+  hidden?: true;
+}
+
+export interface BuildInput {
+  zoneNow: ZoneNowRow[];
+  zoneTab: ZoneTabRow[];
+  /** Old zone names that point at a current one (`Link` lines of the `backward` file): alias to target. */
+  links: Map<string, string>;
+  /** The UTC offset in minutes of a zone at an instant. */
+  offsetAt: (zone: string, ms: number) => number;
+  /** The friendly name (`Central Time`) of a zone, from Intl. */
+  genericName: (zone: string) => string;
+  /** The abbreviation Intl gives a zone in January and in July, for example `['CST', 'CDT']`. */
+  abbreviations: (zone: string) => [string, string];
+  /** Population of the cities in each zone, by country: zone id to country code to people. */
+  population: Map<string, Map<string, number>>;
+  /** Countries added to the entry that holds a zone, with no population: country code to zone (Kosovo has no row). */
+  extraCountries?: Record<string, string>;
+  /** First and last instants compared to decide that two zones agree. */
+  from: number;
+  to: number;
+}
+
+export interface BuildResult {
+  zones: WorldZone[];
+  /** Cities whose zone could not be placed in an entry; they only affect the country order. */
+  unplacedPopulation: string[];
+}
+
+const week = 7 * 86_400_000;
+
+/** Rows of `zonenow.tab`, in file order. */
+export function parseZoneNow(text: string): ZoneNowRow[] {
+  const rows: ZoneNowRow[] = [];
+  for (const line of text.split('\n')) {
+    if (!line || line.startsWith('#')) continue;
+    const [, , zone, comment = ''] = line.split('\t');
+    if (!zone) throw new Error(`Unreadable zonenow.tab row: ${line}`);
+    rows.push({ zone, comment });
+  }
+  return rows;
+}
+
+/** Rows of `zone.tab`. */
+export function parseZoneTab(text: string): ZoneTabRow[] {
+  const rows: ZoneTabRow[] = [];
+  for (const line of text.split('\n')) {
+    if (!line || line.startsWith('#')) continue;
+    const [country, , zone] = line.split('\t');
+    if (!country || !zone) throw new Error(`Unreadable zone.tab row: ${line}`);
+    rows.push({ country, zone });
+  }
+  return rows;
+}
+
+/** `Link TARGET ALIAS` lines of the `backward` file, as alias to target. */
+export function parseLinks(text: string): Map<string, string> {
+  const links = new Map<string, string>();
+  for (const line of text.split('\n')) {
+    const [kind, target, alias] = line.split(/\s+/);
+    if (kind === 'Link' && target && alias) links.set(alias, target);
+  }
+  return links;
+}
+
+/** A weekly sample of instants from `from` to `to`, to compare what two zones do over several years. */
+export function sampleTimes(from: number, to: number): number[] {
+  const times: number[] = [];
+  for (let at = from; at <= to; at += week) times.push(at);
+  return times;
+}
+
+/** What a zone does over the sampled instants: two zones with the same signature agree. */
+function signature(
+  zone: string,
+  times: number[],
+  offsetAt: BuildInput['offsetAt'],
+): string {
+  return times.map((at) => offsetAt(zone, at)).join(',');
+}
+
+const abbreviationShape = /^[A-Z]{2,5}$/;
+
+/** `CST/CDT`, `GMT`, or nothing when Intl only has an offset (`GMT+8`) for the zone. */
+export function pickAbbreviation([winter, summer]: [string, string]):
+  string | undefined {
+  if (!abbreviationShape.test(winter) || !abbreviationShape.test(summer))
+    return undefined;
+  return winter === summer ? winter : `${winter}/${summer}`;
+}
+
+/** The label the picker shows, used to check that two entries are told apart. */
+export const entryLabel = (entry: WorldZone, shown = 3) =>
+  `${entry.name}${entry.abbreviation ? ` (${entry.abbreviation})` : ''} · ${entry.countries.slice(0, shown).join(', ')}`;
+
+export function buildWorldZones(input: BuildInput): BuildResult {
+  const times = sampleTimes(input.from, input.to);
+  const sig = (zone: string) => signature(zone, times, input.offsetAt);
+
+  // 1. Rows of zonenow.tab with the same behaviour from `from` to `to` are one entry.
+  const bySignature = new Map<
+    string,
+    { rows: ZoneNowRow[]; members: Set<string> }
+  >();
+  for (const row of input.zoneNow) {
+    const key = sig(row.zone);
+    const group = bySignature.get(key) ?? { rows: [], members: new Set() };
+    group.rows.push(row);
+    group.members.add(row.zone);
+    bySignature.set(key, group);
+  }
+
+  // 2. Every zone of zone.tab joins the entry it agrees with; a zone that agrees with none is an error,
+  //    which is how a tz database update that adds or changes a zone is noticed.
+  const countriesOf = new Map<string, Set<string>>();
+  const unmatched: string[] = [];
+  for (const { country, zone } of input.zoneTab) {
+    const key = sig(zone);
+    const group = bySignature.get(key);
+    if (!group) {
+      unmatched.push(`${zone} (${country})`);
+      continue;
+    }
+    group.members.add(zone);
+    const set = countriesOf.get(key) ?? new Set<string>();
+    set.add(country);
+    countriesOf.set(key, set);
+  }
+  if (unmatched.length) {
+    throw new Error(
+      `${unmatched.length} zone.tab zone(s) agree with no zonenow.tab row: ${unmatched.join(', ')}`,
+    );
+  }
+
+  // 3. Which entry holds each zone, so cities can be placed (through a link for an old name).
+  const entryOfZone = new Map<string, string>();
+  for (const [key, group] of bySignature)
+    for (const member of group.members) entryOfZone.set(member, key);
+  const place = (zone: string) =>
+    entryOfZone.get(zone) ?? entryOfZone.get(input.links.get(zone) ?? '');
+
+  // 4. Rank each entry's countries by the people in its cities, and name the entry after the zone
+  //    where most of them live (Eastern Time, not whichever zone zonenow.tab lists first).
+  const people = new Map<string, Map<string, number>>();
+  const zonePeople = new Map<string, number>();
+  const unplaced = new Set<string>();
+  for (const [zone, byCountry] of input.population) {
+    const key = place(zone);
+    if (!key) {
+      unplaced.add(zone);
+      continue;
+    }
+    const total = people.get(key) ?? new Map<string, number>();
+    let sum = 0;
+    for (const [country, count] of byCountry) {
+      total.set(country, (total.get(country) ?? 0) + count);
+      sum += count;
+    }
+    people.set(key, total);
+    const member = bySignature.get(key)!.members.has(zone)
+      ? zone
+      : input.links.get(zone)!;
+    zonePeople.set(member, (zonePeople.get(member) ?? 0) + sum);
+  }
+  for (const [country, zone] of Object.entries(input.extraCountries ?? {})) {
+    const key = place(zone);
+    if (!key) throw new Error(`Extra country ${country}: unknown zone ${zone}`);
+    const set = countriesOf.get(key) ?? new Set<string>();
+    set.add(country);
+    countriesOf.set(key, set);
+  }
+
+  const zones: WorldZone[] = [];
+  for (const [key, group] of bySignature) {
+    const members = [...group.members].sort();
+    // The most populous member; ties (and no cities at all) keep zonenow.tab's order.
+    const zone = [...group.rows.map((row) => row.zone), ...members].reduce(
+      (best, next) =>
+        (zonePeople.get(next) ?? 0) > (zonePeople.get(best) ?? 0) ? next : best,
+    );
+    const winter = input.offsetAt(zone, Date.UTC(2026, 0, 15, 12));
+    const summer = input.offsetAt(zone, Date.UTC(2026, 6, 15, 12));
+    const count = people.get(key);
+    const countries = [...(countriesOf.get(key) ?? [])].sort(
+      (a, b) =>
+        (count?.get(b) ?? 0) - (count?.get(a) ?? 0) || a.localeCompare(b),
+    );
+    const abbreviation = pickAbbreviation(input.abbreviations(zone));
+    zones.push({
+      zone,
+      name: input.genericName(zone),
+      ...(abbreviation ? { abbreviation } : {}),
+      offsets: [winter, summer],
+      countries,
+      members,
+      ...(countries.every((country) => country === 'AQ')
+        ? { hidden: true as const }
+        : {}),
+    });
+  }
+
+  // Standard time first, as zonenow.tab does: by the smaller offset, then the larger, then the name.
+  zones.sort(
+    (a, b) =>
+      Math.min(...a.offsets) - Math.min(...b.offsets) ||
+      Math.max(...a.offsets) - Math.max(...b.offsets) ||
+      a.name.localeCompare(b.name) ||
+      a.zone.localeCompare(b.zone),
+  );
+
+  // 5. Two visible entries with the same label could not be told apart in the picker.
+  const seen = new Map<string, string>();
+  const clashes: string[] = [];
+  for (const entry of zones) {
+    if (entry.hidden) continue;
+    const label = entryLabel(entry);
+    const other = seen.get(label);
+    if (other) clashes.push(`"${label}" for ${other} and ${entry.zone}`);
+    else seen.set(label, entry.zone);
+  }
+  if (clashes.length) {
+    throw new Error(`Entries with the same label: ${clashes.join('; ')}`);
+  }
+  return { zones, unplacedPopulation: [...unplaced].sort() };
+}

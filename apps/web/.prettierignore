@@ -5,3 +5,4 @@ src/library/manifest.json
 src/library/zawgyi-review.json
 dist
 .astro
+src/lib/clock/world-zones.generated.json
