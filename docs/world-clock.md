@@ -61,7 +61,7 @@
 
 ## 6. Storage
 
-`winmetta.clock` goes to **version 2** and gains `clocks`: an array of at most 8 `{ id, zone, name? }` (`zone` is the representative zone id) plus `homeName?` for the renamed current-location clock. Version 1 saves load unchanged (every field is optional, the existing Zod schema pattern). An unreadable value is kept under `winmetta.clock.backup` with a notice, as now. A saved zone that is no longer valid shows the row with its name and "This time zone is no longer available" and a Remove action; it is never shown as an id.
+`winmetta.clock` goes to **version 2** and gains `clocks`: an array of at most 7 `{ id, zone, name? }` (8 with the current-location clock) (`zone` is the representative zone id) plus `homeName?` for the renamed current-location clock. Version 1 saves load as version 2 without clocks (every field is optional, the existing Zod schema pattern). Names are cleaned again on read; the zone is only a string, so an unknown one shows the "no longer available" row. An unreadable value is kept under `winmetta.clock.backup` with a notice, as now. A saved zone that is no longer valid shows the row with its name and "This time zone is no longer available" and a Remove action; it is never shown as an id.
 
 ## 7. Analytics
 

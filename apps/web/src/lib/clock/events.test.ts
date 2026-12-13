@@ -5,6 +5,11 @@ import {
   lookChange,
   settingChange,
   settingsReset,
+  worldAdd,
+  worldLimit,
+  worldRemove,
+  worldRename,
+  worldSearch,
 } from './events';
 
 describe('clock events', () => {
@@ -18,6 +23,14 @@ describe('clock events', () => {
     locationSet('device'),
     locationError('denied'),
     settingsReset(),
+    worldAdd(1, 'search'),
+    worldAdd(8, 'list'),
+    worldRemove(),
+    worldRename('home'),
+    worldRename('world'),
+    worldSearch('some'),
+    worldSearch('none'),
+    worldLimit(),
   ];
 
   it('names every event with the clock_ prefix', () => {
@@ -31,5 +44,19 @@ describe('clock events', () => {
         expect(value).not.toMatch(/\./);
       }
     }
+  });
+
+  it('builds the world clock events from the documented values', () => {
+    expect(worldAdd(3, 'list')).toEqual({
+      name: 'clock_world_add',
+      data: { count: '3', how: 'list' },
+    });
+    expect(worldRename('world').data).toEqual({ target: 'world' });
+    expect(worldSearch('none').data).toEqual({ result: 'none' });
+  });
+
+  it('rejects a clock count outside 1 to 8', () => {
+    for (const count of [0, 9, 1.5, Number.NaN])
+      expect(() => worldAdd(count, 'search')).toThrow(RangeError);
   });
 });

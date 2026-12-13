@@ -41,3 +41,34 @@ export const settingsReset = (): ClockEvent => ({
   name: 'clock_settings_reset',
   data: {},
 });
+
+export type WorldAddHow = 'search' | 'list';
+export type WorldRenameTarget = 'home' | 'world';
+
+/** `count` is the number of clocks after adding, counting the current-location clock. */
+export const worldAdd = (count: number, how: WorldAddHow): ClockEvent => {
+  if (!Number.isInteger(count) || count < 1 || count > 8)
+    throw new RangeError(`clock_world_add count out of range: ${count}`);
+  return { name: 'clock_world_add', data: { count: String(count), how } };
+};
+
+export const worldRemove = (): ClockEvent => ({
+  name: 'clock_world_remove',
+  data: {},
+});
+
+export const worldRename = (target: WorldRenameTarget): ClockEvent => ({
+  name: 'clock_world_rename',
+  data: { target },
+});
+
+/** Only whether anything matched, never the text typed. */
+export const worldSearch = (result: 'some' | 'none'): ClockEvent => ({
+  name: 'clock_world_search',
+  data: { result },
+});
+
+export const worldLimit = (): ClockEvent => ({
+  name: 'clock_world_limit',
+  data: {},
+});

@@ -5,9 +5,10 @@ import { z } from 'zod';
 import { defaultClockOptions, zoneFormats } from './format';
 import { looks } from './platform';
 import { validLatitude, validLongitude } from './sun';
+import { cleanName, maxClocks } from './world';
 
 export { backupKey, storageKey } from './keys';
-export const stateVersion = 1;
+export const stateVersion = 2;
 
 export const lookChoices = ['auto', ...looks] as const;
 export type LookChoice = (typeof lookChoices)[number];
@@ -19,8 +20,21 @@ const locationSchema = z.object({
   longitude: z.number().refine(validLongitude),
 });
 
+/** A clock the visitor added: `zone` is the entry's representative zone id (stored, never shown). */
+const worldClockSchema = z.object({
+  id: z.string().regex(/^[\w-]{1,40}$/),
+  zone: z.string().min(1).max(64),
+  // Cleaned again on read, so a hand-edited value cannot bring back what clean-up removes.
+  name: z
+    .string()
+    .transform(cleanName)
+    .transform((name) => name || undefined)
+    .optional(),
+});
+
 const stateSchema = z.object({
-  version: z.literal(stateVersion),
+  // Version 1 saves have no clocks and load as version 2.
+  version: z.union([z.literal(1), z.literal(2)]).transform(() => stateVersion),
   look: z.enum(lookChoices).default('auto'),
   hours: z
     .union([z.literal(12), z.literal(24)])
@@ -30,9 +44,21 @@ const stateSchema = z.object({
   zone: z.enum(zoneFormats).default(defaultClockOptions.zone),
   sun: z.boolean().default(true),
   location: locationSchema.optional(),
+  clocks: z
+    .array(worldClockSchema)
+    .max(maxClocks - 1)
+    .refine((list) => new Set(list.map((c) => c.id)).size === list.length)
+    .default([]),
+  /** The visitor's name for the current-location clock. */
+  homeName: z
+    .string()
+    .transform(cleanName)
+    .transform((name) => name || undefined)
+    .optional(),
 });
 
 export type ClockState = z.infer<typeof stateSchema>;
+export type WorldClock = z.infer<typeof worldClockSchema>;
 export type ClockLocation = z.infer<typeof locationSchema>;
 
 export const defaultState = (): ClockState =>

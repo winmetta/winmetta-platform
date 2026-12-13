@@ -5,13 +5,14 @@ describe('clock state', () => {
   it('starts with the documented defaults', () => {
     expect(readState(null)).toEqual({ status: 'empty', state: defaultState() });
     expect(defaultState()).toEqual({
-      version: 1,
+      version: 2,
       look: 'auto',
       hours: 12,
       seconds: true,
       date: true,
       zone: 'long',
       sun: true,
+      clocks: [],
     });
   });
 
@@ -53,7 +54,7 @@ describe('clock state', () => {
   it('keeps an unreadable value to be put aside, and starts from the defaults', () => {
     for (const raw of [
       'nope',
-      '{"version":2}',
+      '{"version":3}',
       '{"version":1,"look":"neon"}',
       '{"version":1,"location":{"how":"manual","latitude":99,"longitude":0}}',
     ]) {
@@ -63,5 +64,60 @@ describe('clock state', () => {
         raw,
       });
     }
+  });
+
+  it('loads a version 1 save as version 2 without clocks', () => {
+    const result = readState('{"version":1,"look":"soft"}');
+    expect(result.state).toMatchObject({
+      version: 2,
+      look: 'soft',
+      clocks: [],
+    });
+  });
+
+  it('round-trips added clocks and the current-location name', () => {
+    const state = {
+      ...defaultState(),
+      homeName: 'Home',
+      clocks: [
+        { id: 'a1', zone: 'Asia/Yangon', name: 'ရန်ကုန်' },
+        { id: 'b2', zone: 'America/Los_Angeles' },
+      ],
+    };
+    expect(readState(writeState(state))).toEqual({ status: 'ok', state });
+  });
+
+  it('cleans names again on read, and drops one that cleans to nothing', () => {
+    const raw = JSON.stringify({
+      version: 2,
+      homeName: '  \u200b ',
+      clocks: [
+        { id: 'a', zone: 'Asia/Yangon', name: '  Yangon \u202e  office ' },
+      ],
+    });
+    const { state } = readState(raw);
+    expect(state.homeName).toBeUndefined();
+    expect(state.clocks[0]!.name).toBe('Yangon office');
+  });
+
+  it('keeps a saved zone it cannot check, so the row can say it is gone', () => {
+    const raw = '{"version":2,"clocks":[{"id":"a","zone":"Old/Place"}]}';
+    expect(readState(raw).status).toBe('ok');
+  });
+
+  it('refuses too many clocks, repeated ids and a bad id', () => {
+    const clock = (id: string) => ({ id, zone: 'Asia/Yangon' });
+    const seven = Array.from({ length: 7 }, (_, i) => clock(`c${i}`));
+    expect(
+      readState(JSON.stringify({ version: 2, clocks: seven })).status,
+    ).toBe('ok');
+    for (const clocks of [
+      [...seven, clock('c8')],
+      [clock('x'), clock('x')],
+      [clock('bad id!')],
+    ])
+      expect(readState(JSON.stringify({ version: 2, clocks })).status).toBe(
+        'broken',
+      );
   });
 });
