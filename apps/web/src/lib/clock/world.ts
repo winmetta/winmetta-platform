@@ -92,3 +92,28 @@ export function describeDifference({ minutes, days }: ZoneDifference): string {
 export function limitName(text: string): string {
   return graphemes(text).slice(0, maxNameLength).join('');
 }
+
+/** The UTC offset in minutes of a zone at `ms`, or undefined if the zone is unknown. */
+export function zoneOffset(ms: number, zone: string): number | undefined {
+  const time = DateTime.fromMillis(ms, { zone });
+  return time.isValid ? time.offset : undefined;
+}
+
+/**
+ * The clocks in the order they are shown: the earliest date and time first, which is the smallest UTC
+ * offset, so the clock furthest behind leads. Clocks at the same offset keep the order they came in
+ * (the current-location clock is passed first, so it leads a tie); a zone that is no longer known goes last.
+ */
+export function sortByOffset<T extends { zone: string | undefined }>(
+  ms: number,
+  items: readonly T[],
+): T[] {
+  const offsets = new Map(
+    items.map((item) => [
+      item,
+      item.zone ? zoneOffset(ms, item.zone) : undefined,
+    ]),
+  );
+  const key = (item: T) => offsets.get(item) ?? Number.POSITIVE_INFINITY;
+  return [...items].sort((a, b) => key(a) - key(b));
+}

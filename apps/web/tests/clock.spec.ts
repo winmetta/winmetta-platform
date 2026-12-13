@@ -412,6 +412,39 @@ test.describe('world clocks', () => {
     expect(errors).toEqual([]);
   });
 
+  test('shows the clocks in time order, the current location included, and updates the label', async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      ([key]) =>
+        localStorage.setItem(
+          key!,
+          JSON.stringify({
+            version: 2,
+            clocks: [
+              { id: 'a', zone: 'Asia/Yangon', name: 'Yangon' },
+              { id: 'b', zone: 'Pacific/Honolulu', name: 'Honolulu' },
+              { id: 'c', zone: 'Europe/London', name: 'London' },
+            ],
+          }),
+        ),
+      [storageKey],
+    );
+    await page.clock.install({ time: winter });
+    await page.goto('/en/mini-apps/clock/');
+    await ready(page);
+    // Honolulu (-10), Pacific (-8, here), London (0), Yangon (+6:30): the earliest time first.
+    const order = page.locator(
+      '[data-testid="clock-world-label"], [data-testid="clock-home-label"]',
+    );
+    await expect(order).toHaveText([
+      'Honolulu',
+      'Current location',
+      'London',
+      'Yangon',
+    ]);
+  });
+
   test('keeps the Settings button last, below the world clocks and Add clock', async ({
     page,
   }) => {

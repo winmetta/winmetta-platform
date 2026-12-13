@@ -64,6 +64,18 @@ export const CloseIcon = () => (
     <path d="M6 6l12 12M18 6 6 18" />
   </Svg>
 );
+/** Rename and edit: a pencil. */
+export const PencilIcon = () => (
+  <Svg>
+    <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4" />
+  </Svg>
+);
+/** Delete an item from a list: a bin. */
+export const TrashIcon = () => (
+  <Svg>
+    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+  </Svg>
+);
 /** Settings: three sliders. */
 export const SettingsIcon = () => (
   <Svg>

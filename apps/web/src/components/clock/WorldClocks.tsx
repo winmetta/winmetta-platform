@@ -1,7 +1,14 @@
 // The world clocks under the Clock (docs/world-clock.md §2): one compact card per added zone, and the
 // Add clock panel. The zone id is stored and used to read the time but never shown. Names stay on the
 // device and never reach analytics.
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from 'react';
 import { track } from '../../lib/analytics';
 import { dayPhase } from '../../lib/clock/daynight';
 import {
@@ -28,7 +35,9 @@ import {
   isKnownZone,
   limitName,
   maxClocks,
+  sortByOffset,
 } from '../../lib/clock/world';
+import { PencilIcon, TrashIcon } from '../icons';
 import type { Labels } from './ClockIsland';
 
 type Change = (patch: Partial<ClockState>, event?: ClockEvent) => void;
@@ -47,6 +56,32 @@ const newId = () =>
 /** The name a visitor typed, or the friendly zone name; a zone that is gone has neither to show. */
 export function rowTitle(clock: WorldClock): string | undefined {
   return clock.name ?? entryForZone(clock.zone)?.name;
+}
+
+/** A small icon-only button for a repeated row action; the accessible name says what and for which clock. */
+function IconButton({
+  id,
+  label,
+  onClick,
+  children,
+}: {
+  id?: string;
+  label: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      id={id}
+      className="clock-icon-button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
 }
 
 /** A name field with Save and Cancel, used to rename a clock. */
@@ -133,15 +168,13 @@ export function HomeLabel({
       <p className="clock-label" data-testid="clock-home-label">
         {title}
       </p>
-      <button
-        type="button"
+      <IconButton
         id="clock-home-rename"
-        className="clock-link"
-        aria-label={`${labels.clockRename} ${title}`}
+        label={`${labels.clockRename} ${title}`}
         onClick={() => setEditing(true)}
       >
-        {labels.clockRename}
-      </button>
+        <PencilIcon />
+      </IconButton>
     </div>
   );
 }
@@ -210,23 +243,19 @@ function ClockRow({
             {title}
           </p>
           <span className="clock-actions">
-            <button
-              type="button"
+            <IconButton
               id={renameId}
-              className="clock-link"
-              aria-label={`${labels.clockRename} ${title}`}
+              label={`${labels.clockRename} ${title}`}
               onClick={() => setEditing(true)}
             >
-              {labels.clockRename}
-            </button>
-            <button
-              type="button"
-              className="clock-link"
-              aria-label={`${labels.clockRemove} ${title}`}
+              <PencilIcon />
+            </IconButton>
+            <IconButton
+              label={`${labels.clockRemove} ${title}`}
               onClick={onRemove}
             >
-              {labels.clockRemove}
-            </button>
+              <TrashIcon />
+            </IconButton>
           </span>
         </div>
       )}
@@ -376,6 +405,7 @@ export default function WorldClocks({
   homeZone,
   labels,
   change,
+  homeCard,
 }: {
   state: ClockState;
   now: number | undefined;
@@ -384,11 +414,21 @@ export default function WorldClocks({
   homeZone: string | undefined;
   labels: Labels;
   change: Change;
+  /** The current-location clock, shown among the others in time order. */
+  homeCard: ReactNode;
 }) {
   const [adding, setAdding] = useState(false);
   // The current-location clock counts towards the limit.
   const count = state.clocks.length + 1;
   const full = count >= maxClocks;
+  // Earliest date and time first, the current-location clock included; before mount, only it.
+  const ordered: { zone: string | undefined; clock?: WorldClock }[] =
+    now === undefined
+      ? [{ zone: homeZone }]
+      : sortByOffset(now, [
+          { zone: homeZone },
+          ...state.clocks.map((clock) => ({ zone: clock.zone, clock })),
+        ]);
 
   function add(entry: WorldZone, name: string, how: 'search' | 'list') {
     const clock: WorldClock = {
@@ -418,20 +458,23 @@ export default function WorldClocks({
 
   return (
     <div className="clock-world">
-      {now !== undefined &&
-        state.clocks.map((clock) => (
+      {ordered.map((item) =>
+        item.clock ? (
           <ClockRow
-            key={clock.id}
-            clock={clock}
-            now={now}
+            key={item.clock.id}
+            clock={item.clock}
+            now={now!}
             options={options}
             look={look}
             homeZone={homeZone}
             labels={labels}
-            onRename={(name) => rename(clock.id, name)}
-            onRemove={() => remove(clock.id)}
+            onRename={(name) => rename(item.clock!.id, name)}
+            onRemove={() => remove(item.clock!.id)}
           />
-        ))}
+        ) : (
+          <Fragment key="home">{homeCard}</Fragment>
+        ),
+      )}
       {adding && !full && (
         <AddPanel
           count={count}

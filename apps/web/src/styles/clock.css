@@ -332,25 +332,33 @@
 .clock-actions {
   display: flex;
   flex: none;
-  gap: 0.25rem;
 }
-.clock-link {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 0.5rem;
+/* Rename and Remove: small icon-only buttons with a 44 px target, in the card's own ink. */
+.clock-icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-block: -8px;
   border: 0;
+  border-radius: 8px;
   background: none;
   color: inherit;
-  font: inherit;
-  font-size: 0.9375rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
   cursor: pointer;
 }
-.clock-link:focus-visible {
+.clock-icon-button svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+@media (hover: hover) {
+  .clock-icon-button:hover {
+    background: var(--clock-tile);
+  }
+}
+.clock-icon-button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;
-  border-radius: 6px;
 }
 .clock-difference {
   margin: 0;
