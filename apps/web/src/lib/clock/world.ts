@@ -87,3 +87,8 @@ export function describeDifference({ minutes, days }: ZoneDifference): string {
   const direction = minutes < 0 ? 'behind' : 'ahead';
   return `${dayWords[days]}, ${parts.join(' ')} ${direction}`;
 }
+
+/** At most {@link maxNameLength} graphemes, without trimming: for a field while the visitor is typing. */
+export function limitName(text: string): string {
+  return graphemes(text).slice(0, maxNameLength).join('');
+}
