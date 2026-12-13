@@ -44,6 +44,11 @@ describe('world-zones.generated.json', () => {
     }
   });
 
+  it('gives every visible entry its own name', () => {
+    const names = data.zones.filter((z) => !('hidden' in z)).map((z) => z.name);
+    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
+  });
+
   it('shows plain names, never a place id', () => {
     for (const entry of zones) {
       expect(entry.name, entry.zone).not.toMatch(/[/_]/);

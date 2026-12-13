@@ -127,6 +127,31 @@ export function pickAbbreviation([winter, summer]: [string, string]):
 export const entryLabel = (entry: WorldZone, shown = 3) =>
   `${entry.name}${entry.abbreviation ? ` (${entry.abbreviation})` : ''} · ${entry.countries.slice(0, shown).join(', ')}`;
 
+/**
+ * Two entries can share a name (Pacific Time for Los Angeles and for Vancouver, whose clocks part
+ * ways when Canada stays on daylight time). The entry with the most zones keeps the plain name; each
+ * other gets its representative city, so no two entries read the same in the picker or on a card.
+ */
+function tellNamesApart(zones: WorldZone[]) {
+  const byName = new Map<string, WorldZone[]>();
+  for (const entry of zones.filter((z) => !z.hidden))
+    byName.set(entry.name, [...(byName.get(entry.name) ?? []), entry]);
+  for (const same of byName.values()) {
+    if (same.length < 2) continue;
+    const keep = same.reduce((best, next) =>
+      next.members.length > best.members.length ? next : best,
+    );
+    for (const entry of same) {
+      if (entry === keep) continue;
+      const city = (entry.zone.split('/').pop() ?? entry.zone).replaceAll(
+        '_',
+        ' ',
+      );
+      entry.name = `${entry.name} (${city})`;
+    }
+  }
+}
+
 type Group = { rows: ZoneNowRow[]; members: Set<string> };
 
 /** Rows of zonenow.tab with the same behaviour from `from` to `to` are one entry. */
@@ -280,6 +305,7 @@ export function buildWorldZones(input: BuildInput): BuildResult {
   const zones = [...groups].map(([key, group]) =>
     makeEntry(input, group, countriesOf.get(key), people.get(key), zonePeople),
   );
+  tellNamesApart(zones);
   // Standard time first, as zonenow.tab does: by the smaller offset, then the larger, then the name.
   zones.sort(
     (a, b) =>
