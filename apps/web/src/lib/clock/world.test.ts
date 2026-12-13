@@ -13,6 +13,7 @@ const at = (iso: string) => Date.parse(iso);
 describe('cleanName', () => {
   it('trims, collapses whitespace and removes control characters', () => {
     expect(cleanName('  Yangon \t\n  office\u0007 ')).toBe('Yangon office');
+    expect(cleanName('a \u0000 b')).toBe('a b');
     expect(cleanName('   ')).toBe('');
   });
 

@@ -36,6 +36,7 @@ export function cleanName(raw: string): string {
     .replace(invisible, '')
     .replace(/\s+/gu, ' ')
     .replace(control, '')
+    .replace(/\s+/gu, ' ')
     .normalize('NFC')
     .trim();
   return graphemes(text).slice(0, maxNameLength).join('').trim();
