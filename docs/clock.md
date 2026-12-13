@@ -75,4 +75,4 @@ Events are built by `lib/clock/events.ts`, fixed values only ([analytics.md](ana
 
 - **Unit:** the zone line across zones and dates (Pacific and Eastern across the daylight change, Singapore, Yangon, Kolkata, Kathmandu, London; never a `/`); detection across real user-agent shapes; the solar algorithm against reference values, including polar day and night; the storage schema; the events.
 - **End to end:** both locales load without console errors; a fixed instant and time zone give the exact zone line and sun times; the detected look and the saved override; settings survive a reload; the sunrise switch; granting and refusing location; no coordinates reach the tracker.
-- **Go-live (not scheduled):** Burmese review of the alerts and the Privacy paragraph, a screenshot comparison of each look with its device, keyboard and reduced-motion checks, then `PUBLIC_MINI_APPS=true` is the maintainer's production decision.
+- **Go-live:** the Burmese review is done (2026-12-13) and `PUBLIC_MINI_APPS` is already on in production. Still open: a screenshot comparison of each look with its device, and keyboard and reduced-motion checks.

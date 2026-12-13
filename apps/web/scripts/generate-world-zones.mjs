@@ -72,15 +72,16 @@ const { zones, unplacedPopulation } = buildWorldZones({
     return [part(short, january), part(short, july)];
   },
   population,
-  // Kosovo has no row in the tz database; its clocks follow Belgrade's.
-  extraCountries: { XK: 'Europe/Belgrade' },
+  // Crimea is in the entry its clocks follow, but no country is named for it (decided 2026-12-13), and
+  // Kosovo, which has no row in the tz database, is not added: the entry shows only the zone name there.
+  noCountry: ['Europe/Simferopol'],
   from: Date.UTC(2026, 0, 1),
   to: Date.UTC(2030, 11, 31),
 });
 
 // Country names from Intl, except where its wording is unwanted (AGENTS.md: say "Myanmar", not "Burma").
 const names = new Intl.DisplayNames('en', { type: 'region' });
-const overrides = { MM: 'Myanmar', HK: 'Hong Kong', MO: 'Macao', XK: 'Kosovo' };
+const overrides = { MM: 'Myanmar', HK: 'Hong Kong', MO: 'Macao' };
 const countries = {};
 for (const code of new Set(zones.flatMap((z) => z.countries)))
   countries[code] = overrides[code] ?? names.of(code);

@@ -1047,6 +1047,7 @@
   "clockPick": "Time zones",
   "clockNameLabel": "Name (optional)",
   "clockNameHelp": "Shown instead of the time zone name. Up to 30 characters.",
+  "clockCreditGeoNames": "The order of the countries listed for each time zone uses population data from GeoNames (geonames.org), licensed under CC BY 4.0.",
   "clockAdd": "Add",
   "clockCancel": "Cancel",
   "clockRename": "Rename",
