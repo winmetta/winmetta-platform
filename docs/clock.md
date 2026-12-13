@@ -13,7 +13,9 @@
 | Name and address | **Clock**, `/<locale>/mini-apps/clock/` | The request said "word clock"; it describes a numeric clock, so this is a normal clock. Rename if a spelled-out time was meant. |
 | Language | **English labels and Western digits in both locales**; Burmese only for alerts, notices and errors | The bell's rule ([meditation-bell.md](meditation-bell.md) §7.1, design-guide §9 "Language exception"). |
 | Time | The browser's clock, **12-hour with AM/PM and seconds** by default | 24-hour and no seconds are settings. |
-| Zone line | `GMT-0800 (Pacific Standard Time)`: offset, then the **long** zone name for the date shown | Never an IANA id (`America/Los_Angeles`). Settings: Long (default), Short, Offset only. |
+| Zone line | `Pacific Standard Time`: the **long** zone name for the date shown, with no offset in it | Never an IANA id (`America/Los_Angeles`). Settings: Long (default), Short (`PST`, or the long name where Intl has no abbreviation), Offset only (no zone line). Changed 2026-12-13. |
+| Offset | `GMT -08:00` (a space, the sign, hours and minutes), always shown at the top right of the card, on the same line as the location name (alone when the Current Location card has no name) | Changed 2026-12-13 from `GMT-0800` inside the zone line. |
+| Date | `Saturday, December 12, 2026` | Changed 2026-12-13 from `Sat Dec 12 2026`. |
 | Looks | **Soft**, **Tonal**, **Flat**, picked by detecting the device, changeable in Settings. Light by day and dark by night, with no Appearance setting (2026-12-12) | Neutral names. No platform or company name in any label, message key, class, file name or metadata (§3). |
 | Sunrise and sunset | **On by default**, switch off in Settings | Computed in the browser; no service. |
 | Location | **Approximate from the time zone by default**; "Use my location" (opt-in) or typed latitude and longitude | Coordinates never leave the device (§5). |

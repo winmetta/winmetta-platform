@@ -244,15 +244,24 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
       data-testid="clock"
       aria-label={labels.clockCurrentTime}
     >
-      {state.clocks.length > 0 && (
+      {state.clocks.length > 0 ? (
         <HomeLabel
           name={state.homeName}
           labels={labels}
           editMode={editMode}
+          offset={parts?.offset}
           onSave={(name) =>
             change({ homeName: name || undefined }, worldRename('home'))
           }
         />
+      ) : (
+        parts && (
+          <div className="clock-head">
+            <p className="clock-offset" data-testid="clock-offset">
+              {parts.offset}
+            </p>
+          </div>
+        )
       )}
       {parts && (
         <>
@@ -263,12 +272,13 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
               <span className="clock-meridiem">{parts.meridiem}</span>
             )}
           </p>
-          <p className="clock-zone" data-testid="clock-zone">
-            {parts.zone}
-          </p>
-          {/* Empty on purpose: it keeps this card the same height as the world clocks, which show the difference here. */}
-          <p className="clock-difference" aria-hidden="true">
-            {' '}
+          {parts.zone && (
+            <p className="clock-zone" data-testid="clock-zone">
+              {parts.zone}
+            </p>
+          )}
+          <p className="clock-difference" data-testid="clock-difference">
+            {labels.clockCurrentTime}
           </p>
         </>
       )}

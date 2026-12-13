@@ -331,6 +331,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The UTC offset at the end of the name line (`GMT -05:00`); the label above takes the free space. */
+.clock-offset {
+  flex: none;
+  margin: 0 0 0 auto;
+  color: var(--clock-quiet);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .clock-actions {
   display: flex;
   flex: none;

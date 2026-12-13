@@ -1041,7 +1041,7 @@
   "privacyClockAnalytics": "analytics ဖွင့်ထားလျှင် ရွေးထားသော ပုံစံ၊ တည်နေရာကို သတ်မှတ်ခြင်း သို့မဟုတ် ငြင်းပယ်ခြင်း ရှိမရှိနှင့် နာရီထပ်ထည့်ခြင်း၊ ဖယ်ရှားခြင်းကဲ့သို့ နာရီ၏ လုပ်ဆောင်ချက်အသုံးပြုမှုကို ရေတွက်ပါသည်။ တည်နေရာ၊ အမည်၊ ရှာထားသော စာသား၊ သင့်အချိန်ဇုန် သို့မဟုတ် အချိန်ကို မည်သည့်အခါမျှ မရေတွက်ပါ။",
   "clockHomeName": "Current Location",
   "clockAddClock": "Add clock",
-  "clockLimitReached": "နာရီ 8 ခု ပြည့်သွားပါပြီ။",
+  "clockLimitReached": "နာရီ 10 ခု ပြည့်သွားပါပြီ။",
   "clockSearch": "Search time zones",
   "clockSearchNone": "သင်ရှာသော အချိန်ဇုန် မတွေ့ပါ။",
   "clockPick": "Time zones",

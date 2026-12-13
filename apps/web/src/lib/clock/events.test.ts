@@ -24,7 +24,7 @@ describe('clock events', () => {
     locationError('denied'),
     settingsReset(),
     worldAdd(1, 'search'),
-    worldAdd(8, 'list'),
+    worldAdd(10, 'list'),
     worldRemove(),
     worldRename('home'),
     worldRename('world'),
@@ -55,8 +55,8 @@ describe('clock events', () => {
     expect(worldSearch('none').data).toEqual({ result: 'none' });
   });
 
-  it('rejects a clock count outside 1 to 8', () => {
-    for (const count of [0, 9, 1.5, Number.NaN])
+  it('rejects a clock count outside 1 to 10', () => {
+    for (const count of [0, 11, 1.5, Number.NaN])
       expect(() => worldAdd(count, 'search')).toThrow(RangeError);
   });
 });

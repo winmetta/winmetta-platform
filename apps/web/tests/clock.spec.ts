@@ -49,8 +49,9 @@ test.describe('in Pacific time', () => {
     await page.goto('/en/mini-apps/clock/');
     await expect(page.getByTestId('clock-time')).toHaveText('12:00:00PM');
     await expect(page.getByTestId('clock-zone')).toHaveText(
-      'GMT-0800 (Pacific Standard Time)',
+      'Pacific Standard Time',
     );
+    await expect(page.getByTestId('clock-offset')).toHaveText('GMT -08:00');
     await expect(page.getByTestId('clock-sunrise')).toHaveText('6:49 AM');
     await expect(page.getByTestId('clock-sunset')).toHaveText('4:44 PM');
     await expect(page.getByTestId('clock-place')).toHaveText(
@@ -114,8 +115,9 @@ test.describe('in Pacific time', () => {
     await page.clock.install({ time: summer });
     await page.goto('/en/mini-apps/clock/');
     await expect(page.getByTestId('clock-zone')).toHaveText(
-      'GMT-0700 (Pacific Daylight Time)',
+      'Pacific Daylight Time',
     );
+    await expect(page.getByTestId('clock-offset')).toHaveText('GMT -07:00');
   });
 
   test('the Burmese page keeps English labels and Western digits', async ({
@@ -125,7 +127,7 @@ test.describe('in Pacific time', () => {
     await page.goto('/my/mini-apps/clock/');
     await expect(page.getByTestId('clock-time')).toHaveText('12:00:00PM');
     await expect(page.getByTestId('clock-zone')).toHaveText(
-      'GMT-0800 (Pacific Standard Time)',
+      'Pacific Standard Time',
     );
     await expect(
       page.getByTestId('clock-sun').getByText('Sunrise'),
@@ -140,13 +142,15 @@ test.describe('in Pacific time', () => {
     await page.getByRole('switch', { name: 'Show seconds' }).click();
     await page.getByLabel('Time zone name').selectOption('short');
     await expect(page.getByTestId('clock-time')).toHaveText('12:00');
-    await expect(page.getByTestId('clock-zone')).toHaveText('GMT-0800 (PST)');
+    await expect(page.getByTestId('clock-zone')).toHaveText('PST');
     await expect(page.getByTestId('clock-sunset')).toHaveText('16:44');
     await page.getByLabel('Time zone name').selectOption('offset');
-    await expect(page.getByTestId('clock-zone')).toHaveText('GMT-0800');
+    await expect(page.getByTestId('clock-zone')).toHaveCount(0);
+    await expect(page.getByTestId('clock-offset')).toHaveText('GMT -08:00');
     await page.reload();
     await expect(page.getByTestId('clock-time')).toHaveText('12:00');
-    await expect(page.getByTestId('clock-zone')).toHaveText('GMT-0800');
+    await expect(page.getByTestId('clock-zone')).toHaveCount(0);
+    await expect(page.getByTestId('clock-offset')).toHaveText('GMT -08:00');
   });
 
   test('turning sunrise and sunset off hides it but leaves the location fields on', async ({
@@ -449,7 +453,10 @@ test.describe('world clocks', () => {
       'Myanmar Time',
     );
     await expect(row).toContainText('2:30:00AM');
-    await expect(row).toContainText('GMT+0630 (Myanmar Time)');
+    await expect(row).toContainText('Myanmar Time');
+    await expect(row.getByTestId('clock-world-offset')).toHaveText(
+      'GMT +06:30',
+    );
     await expect(row).toContainText('Tomorrow, 14 hours 30 minutes ahead');
     await expect(row).toHaveAttribute('data-phase', 'night');
     await expect(page.getByTestId('clock-home-label')).toHaveText(
@@ -572,17 +579,19 @@ test.describe('world clocks', () => {
     expect(await top('Settings')).toBeGreaterThan(await top('Add clock'));
   });
 
-  test('stops at 8 clocks including the current location', async ({ page }) => {
+  test('stops at 10 clocks including the current location', async ({
+    page,
+  }) => {
     await page.clock.install({ time: winter });
     await page.goto('/en/mini-apps/clock/');
     await ready(page);
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 9; i++) {
       await page.getByRole('button', { name: 'Add clock' }).click();
       await page.getByLabel('Search time zones').fill('time');
       await page.getByLabel('Search time zones').press('Enter');
       await page.getByRole('button', { name: 'Add', exact: true }).click();
     }
-    await expect(page.getByTestId('clock-world-row')).toHaveCount(7);
+    await expect(page.getByTestId('clock-world-row')).toHaveCount(9);
     await expect(page.getByTestId('clock-limit')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Add clock' })).toHaveCount(
       0,

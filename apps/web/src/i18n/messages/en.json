@@ -1041,7 +1041,7 @@
   "privacyClockAnalytics": "When analytics is enabled, we count Clock feature use, such as the look chosen, whether a location was set or refused, and whether clocks are added or removed. We never count a location, a name, what you search for, your time zone or the time.",
   "clockHomeName": "Current Location",
   "clockAddClock": "Add clock",
-  "clockLimitReached": "You have reached the limit of 8 clocks.",
+  "clockLimitReached": "You have reached the limit of 10 clocks.",
   "clockSearch": "Search time zones",
   "clockSearchNone": "No time zone matches your search.",
   "clockPick": "Time zones",

@@ -45,4 +45,60 @@ describe('world list', () => {
     expect(searchEntries('')).toHaveLength(pickableEntries.length);
     expect(searchEntries('zzzz')).toEqual([]);
   });
+
+  it('finds an entry by a zone id it holds, with _, / and - read as a space or nothing', () => {
+    const names = (q: string) => searchEntries(q).map((e) => e.name);
+    expect(names('America/Mexico_City')).toContain('Central Standard Time');
+    expect(names('mexico city')).toContain('Central Standard Time');
+    expect(names('mexicocity')).toContain('Central Standard Time');
+    expect(names('mexico_city')).toContain('Central Standard Time');
+    expect(names('Los_Angeles')).toContain('Pacific Time');
+    expect(names('los-angeles')).toContain('Pacific Time');
+    expect(names('asia/yangon')).toContain('Myanmar Time');
+    expect(names('Indiana/Knox')).toContain('Central Time');
+  });
+
+  it('finds an entry by the old name of a zone', () => {
+    const names = (q: string) => searchEntries(q).map((e) => e.name);
+    expect(names('Asia/Calcutta')).toContain('India Standard Time');
+    expect(names('rangoon')).toContain('Myanmar Time');
+    expect(names('kiev')).toContain('Eastern European Time');
+  });
+
+  it('lists matches on name, abbreviation or country before matches on an id only', () => {
+    const result = searchEntries('pacific');
+    const first = result.findIndex((e) => e.name === 'Pacific Time');
+    const idOnly = result.findIndex(
+      (e) =>
+        e.members.some((id) => id.startsWith('Pacific/')) &&
+        !/pacific/i.test(e.name),
+    );
+    expect(first).toBeGreaterThanOrEqual(0);
+    if (idOnly >= 0) expect(first).toBeLessThan(idOnly);
+  });
+
+  it('finds Myanmar Time by the name of a major city, old names included', () => {
+    const names = (q: string) => searchEntries(q).map((e) => e.name);
+    for (const city of [
+      'Mandalay',
+      'Naypyidaw',
+      'nay pyi taw',
+      'Moulmein',
+      'Taunggyi',
+      'hpa-an',
+      'Sittwe',
+    ]) {
+      expect(names(city), city).toContain('Myanmar Time');
+    }
+    expect(names('mandalay')).toHaveLength(1);
+  });
+
+  it('finds India Standard Time by IST, first, and other zones by their usual abbreviation', () => {
+    const names = (q: string) => searchEntries(q).map((e) => e.name);
+    expect(names('IST')[0]).toBe('India Standard Time');
+    expect(names('ist')[0]).toBe('India Standard Time');
+    expect(names('MMT')).toEqual(['Myanmar Time']);
+    expect(names('JST')[0]).toBe('Japan Standard Time');
+    expect(names('npt')).toContain('Nepal Time');
+  });
 });

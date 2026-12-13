@@ -3,7 +3,7 @@
 import { DateTime } from 'luxon';
 
 /** The most clocks, counting the current-location clock. */
-export const maxClocks = 8;
+export const maxClocks = 10;
 /** The longest name, in what a reader sees as characters (graphemes), not UTF-16 units. */
 export const maxNameLength = 30;
 
