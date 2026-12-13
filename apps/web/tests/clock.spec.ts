@@ -26,7 +26,16 @@ test.describe('in Pacific time', () => {
     page,
   }) => {
     const errors: string[] = [];
-    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    // The analytics build loads a tracker from another host, which CI cannot
+    // reach; a failed resource load is not an app error.
+    page.on(
+      'console',
+      (m) =>
+        m.type() === 'error' &&
+        !m.text().startsWith('Failed to load resource') &&
+        errors.push(m.text()),
+    );
+    page.on('pageerror', (e) => errors.push(e.message));
     await page.clock.install({ time: winter });
     await page.goto('/en/mini-apps/clock/');
     await expect(page.getByTestId('clock-time')).toHaveText('12:00:00PM');
