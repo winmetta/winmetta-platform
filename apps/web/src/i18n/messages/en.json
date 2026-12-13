@@ -1039,7 +1039,7 @@
   "privacyClockTitle": "Clock data",
   "privacyClock": "If you use Clock, your browser stores your look and display choices on this device, and a location if you choose one: a place you type, or one your device gives when you press Use my location. The location is used in your browser to work out sunrise and sunset. It is never sent to us or to anyone else. Without it, an approximate place is taken from your time zone. You can remove all of this with Reset settings in Clock, or with the Clock data row on the Settings page.",
   "privacyClockAnalytics": "When analytics is enabled, we count Clock feature use, such as the look chosen and whether a location was set or refused. We never count the location itself, your time zone or the time.",
-  "clockHomeName": "Current location",
+  "clockHomeName": "Current Location",
   "clockAddClock": "Add clock",
   "clockLimitReached": "You have reached the limit of 8 clocks.",
   "clockSearch": "Search time zones",

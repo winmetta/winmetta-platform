@@ -535,6 +535,8 @@ export default function WorldClocks({
   const remove = (id: string) => {
     change({ clocks: state.clocks.filter((c) => c.id !== id) }, worldRemove());
     setRemoving(undefined);
+    // Edit mode ends with the last added clock, so a clock added later does not start in it.
+    if (state.clocks.length === 1) setEditing(false);
     focusToolbar();
   };
 

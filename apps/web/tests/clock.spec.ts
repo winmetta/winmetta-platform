@@ -391,7 +391,7 @@ test.describe('world clocks', () => {
     await expect(row).toContainText('Tomorrow, 14 hours 30 minutes ahead');
     await expect(row).toHaveAttribute('data-phase', 'night');
     await expect(page.getByTestId('clock-home-label')).toHaveText(
-      'Current location',
+      'Current Location',
     );
     await expect(
       page.getByRole('button', { name: /^Rename Current/ }),
@@ -436,6 +436,20 @@ test.describe('world clocks', () => {
       page.getByRole('button', { name: 'Edit', exact: true }),
     ).toHaveCount(0);
     await expect(page.getByTestId('clock-home-label')).toHaveCount(0);
+
+    // Adding a clock afterwards does not bring edit mode back.
+    await page.getByRole('button', { name: 'Add clock' }).click();
+    await page.getByLabel('Search time zones').fill('myanmar');
+    await page.getByLabel('Search time zones').press('Enter');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(
+      page.getByRole('button', { name: 'Edit', exact: true }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByTestId('clock-world-row')
+        .getByRole('button', { name: /^Rename/ }),
+    ).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
@@ -466,7 +480,7 @@ test.describe('world clocks', () => {
     );
     await expect(order).toHaveText([
       'Honolulu',
-      'Current location',
+      'Current Location',
       'London',
       'Yangon',
     ]);

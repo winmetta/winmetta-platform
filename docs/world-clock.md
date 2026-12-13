@@ -16,7 +16,7 @@
 | Country search | A small country-name index maps "Germany" or "Sri Lanka" to its entries | Search only; there is no country step |
 | Location name | Optional, any Unicode text, at most **30 visible characters** (counted with `Intl.Segmenter`) | Blank shows the zone's friendly name. Truncated with a CSS ellipsis on one line. Stays on the device |
 | Clocks | At most **8 in total**, including the current-location clock | |
-| Current-location clock | Unlabelled while it is the only clock. With two or more it shows an editable label, default "Current location" | |
+| Current-location clock | Unlabelled while it is the only clock. With two or more it shows an editable label, default "Current Location" | |
 | Sunrise and sunset | Only on the current-location clock; none on other rows in the first version | Zone entries are too wide to give a sun time (Central European Time spans Madrid to Warsaw) |
 | Day and night | Each row is light by day and dark by night, by the fixed 6 AM to 6 PM rule where it is; the current-location clock uses the real sun | Already built: `lib/clock/daynight.ts` ([clock.md](clock.md) §3) |
 | Language | English labels and Western digits in both locales; Burmese only for alerts and notices | Same rule as the Clock ([meditation-bell.md](meditation-bell.md) §7.1) |

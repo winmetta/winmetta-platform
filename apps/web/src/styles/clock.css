@@ -122,9 +122,9 @@
     ui-rounded, system-ui, -apple-system, 'Noto Sans Myanmar', sans-serif;
   --clock-digit-weight: 200;
   --clock-digit-size: clamp(2.75rem, 15vw, 5.75rem);
-  --clock-bg: light-dark(#f6f3ee, #000);
+  --clock-bg: light-dark(#e6e0d5, #000);
   --clock-ink: light-dark(#1d1b19, #fff);
-  --clock-quiet: light-dark(#6d675f, #a09b94);
+  --clock-quiet: light-dark(#5a554d, #a09b94);
   --clock-tile: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.12));
   --clock-tile-radius: 14px;
 }
@@ -138,9 +138,9 @@
   --clock-font: Roboto, system-ui, 'Noto Sans Myanmar', sans-serif;
   --clock-digit-weight: 400;
   --clock-digit-size: clamp(2.625rem, 14vw, 5.5rem);
-  --clock-bg: light-dark(#dcebe6, #1b2a27);
+  --clock-bg: light-dark(#c3dcd3, #1b2a27);
   --clock-ink: light-dark(#14211e, #e2f0eb);
-  --clock-quiet: light-dark(#4a5f59, #9db4ac);
+  --clock-quiet: light-dark(#3c4f49, #9db4ac);
   --clock-tile: light-dark(#f4faf8, #263a35);
   --clock-tile-radius: 20px;
   --clock-meridiem-size: 0.26em;
@@ -157,9 +157,9 @@
   --clock-align: start;
   --clock-justify: flex-start;
   --clock-sun-justify: start;
-  --clock-bg: light-dark(#ebeef1, #1e2125);
+  --clock-bg: light-dark(#d2d8de, #1e2125);
   --clock-ink: light-dark(#16191c, #f1f3f5);
-  --clock-quiet: light-dark(#555c63, #a3abb2);
+  --clock-quiet: light-dark(#444b52, #a3abb2);
   --clock-tile: light-dark(#f8f9fa, #2a2e33);
   --clock-tile-radius: 4px;
   --clock-meridiem-size: 0.32em;
@@ -324,7 +324,7 @@
   margin: 0;
   overflow: hidden;
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 700;
   text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
