@@ -6,6 +6,8 @@ import {
   graphemes,
   isKnownZone,
   maxNameLength,
+  sortByOffset,
+  zoneOffset,
 } from './world';
 
 const at = (iso: string) => Date.parse(iso);
@@ -131,5 +133,52 @@ describe('describeDifference', () => {
       'Today, 45 minutes ahead',
     );
     expect(describeDifference({ minutes: 0, days: 0 })).toBe('Same time');
+  });
+});
+
+describe('sortByOffset', () => {
+  const noon = Date.parse('2026-12-13T20:00:00Z');
+  const zones = (list: { zone: string | undefined }[]) =>
+    list.map((i) => i.zone);
+
+  it('puts the earliest date and time first, the smallest UTC offset', () => {
+    const sorted = sortByOffset(noon, [
+      { zone: 'Asia/Yangon' },
+      { zone: 'America/Los_Angeles' },
+      { zone: 'Europe/London' },
+      { zone: 'Pacific/Kiritimati' },
+      { zone: 'Pacific/Pago_Pago' },
+    ]);
+    expect(zones(sorted)).toEqual([
+      'Pacific/Pago_Pago',
+      'America/Los_Angeles',
+      'Europe/London',
+      'Asia/Yangon',
+      'Pacific/Kiritimati',
+    ]);
+  });
+
+  it('keeps the given order at the same offset, and puts an unknown zone last', () => {
+    const items = [
+      { zone: 'Old/Place' },
+      { zone: 'Europe/London', id: 'first' },
+      { zone: 'Africa/Abidjan', id: 'second' },
+      { zone: undefined },
+    ];
+    const sorted = sortByOffset(noon, items);
+    expect(sorted.slice(0, 2)).toEqual([items[1], items[2]]);
+    expect(sorted.slice(2)).toEqual([items[0], items[3]]);
+  });
+
+  it('follows daylight saving: the order can change with the date', () => {
+    const pair = [{ zone: 'Africa/Casablanca' }, { zone: 'Europe/London' }];
+    // December: London is on GMT, Casablanca on +1. July: both are on +1, so the given order stays.
+    expect(
+      zones(sortByOffset(Date.parse('2026-12-13T12:00:00Z'), pair)),
+    ).toEqual(['Europe/London', 'Africa/Casablanca']);
+    expect(
+      zones(sortByOffset(Date.parse('2026-07-01T12:00:00Z'), pair)),
+    ).toEqual(['Africa/Casablanca', 'Europe/London']);
+    expect(zoneOffset(noon, 'Old/Place')).toBeUndefined();
   });
 });

@@ -236,48 +236,61 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
     flat: labels.clockLookFlat,
   };
   const lookName = (value: Look) => lookNames[value];
+  const homeCard = (
+    <section
+      className="clock"
+      data-look={look}
+      data-phase={phase}
+      data-testid="clock"
+      aria-label={labels.clockCurrentTime}
+    >
+      {state.clocks.length > 0 && (
+        <HomeLabel
+          name={state.homeName}
+          labels={labels}
+          onSave={(name) =>
+            change({ homeName: name || undefined }, worldRename('home'))
+          }
+        />
+      )}
+      {parts && (
+        <>
+          {parts.date && <p className="clock-date">{parts.date}</p>}
+          <p className="clock-time" data-testid="clock-time">
+            <span>{parts.time}</span>
+            {parts.meridiem && (
+              <span className="clock-meridiem">{parts.meridiem}</span>
+            )}
+          </p>
+          <p className="clock-zone" data-testid="clock-zone">
+            {parts.zone}
+          </p>
+        </>
+      )}
+      {state.sun && now !== undefined && (
+        <SunPanel
+          hours={state.hours}
+          location={state.location}
+          place={place}
+          sun={sun}
+          labels={labels}
+        />
+      )}
+    </section>
+  );
   return (
     <div className="clock-app">
-      <section
-        className="clock"
-        data-look={look}
-        data-phase={phase}
-        data-testid="clock"
-        aria-label={labels.clockCurrentTime}
-      >
-        {state.clocks.length > 0 && (
-          <HomeLabel
-            name={state.homeName}
-            labels={labels}
-            onSave={(name) =>
-              change({ homeName: name || undefined }, worldRename('home'))
-            }
-          />
-        )}
-        {parts && (
-          <>
-            {parts.date && <p className="clock-date">{parts.date}</p>}
-            <p className="clock-time" data-testid="clock-time">
-              <span>{parts.time}</span>
-              {parts.meridiem && (
-                <span className="clock-meridiem">{parts.meridiem}</span>
-              )}
-            </p>
-            <p className="clock-zone" data-testid="clock-zone">
-              {parts.zone}
-            </p>
-          </>
-        )}
-        {state.sun && now !== undefined && (
-          <SunPanel
-            hours={state.hours}
-            location={state.location}
-            place={place}
-            sun={sun}
-            labels={labels}
-          />
-        )}
-      </section>
+      <WorldClocks
+        state={state}
+        now={now}
+        options={options}
+        look={look}
+        homeZone={zoneId}
+        labels={labels}
+        change={change}
+        homeCard={homeCard}
+      />
+
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
       </p>
@@ -290,16 +303,6 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
           {message.text}
         </p>
       )}
-
-      <WorldClocks
-        state={state}
-        now={now}
-        options={options}
-        look={look}
-        homeZone={zoneId}
-        labels={labels}
-        change={change}
-      />
 
       {/* Always last: the Settings button sits below everything else, above the footer (design-guide.md §9). */}
       <div className="clock-settings">
