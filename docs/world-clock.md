@@ -10,12 +10,12 @@
 
 | Decision | Choice | Notes |
 | --- | --- | --- |
-| How a clock is added | Pick a **friendly time zone name** from one searchable list, then type an optional name | No country step, no city database, no IANA ids shown (`America/Chicago`). Explored in chat on 2026-12-12 and chosen over a GeoNames city list (about 1,400 cities, 21 KB brotli) because the city list needs attribution and a place database, and the user's wording is "name the clock" |
+| How a clock is added | Pick a **friendly time zone name** from one searchable list, then type an optional name | No country step, no city database, no IANA ids shown (`America/Chicago`); ids are matched in search only (decided 2026-12-13, see the search bullet). Explored in chat on 2026-12-12 and chosen over a GeoNames city list (about 1,400 cities, 21 KB brotli) because the city list needs attribution and a place database, and the user's wording is "name the clock" |
 | The list | About **90 entries** generated from the tz database's `zonenow.tab` (91 rows on 2026-12-12) | One entry per set of clocks planned to agree from now on, so Cairo and Athens stay apart even when both read "Eastern European Time" |
 | Entry label | `Pacific Time (PST/PDT) · US, CA, MX`: friendly name, an abbreviation only where it is reliable, up to three country codes ranked by population, then `+N` | Country codes also tell apart entries that share a name |
 | Country search | A small country-name index maps "Germany" or "Sri Lanka" to its entries | Search only; there is no country step |
 | Location name | Optional, any Unicode text, at most **30 visible characters** (counted with `Intl.Segmenter`) | Blank shows the zone's friendly name. Truncated with a CSS ellipsis on one line. Stays on the device |
-| Clocks | At most **8 in total**, including the current-location clock | |
+| Clocks | At most **10 in total**, including the current-location clock (raised from 8 on 2026-12-13) | |
 | Current-location clock | Unlabelled while it is the only clock. With two or more it shows an editable label, default "Current Location" | |
 | Sunrise and sunset | Only on the current-location clock; none on other rows in the first version | Zone entries are too wide to give a sun time (Central European Time spans Madrid to Warsaw) |
 | Day and night | Each row is light by day and dark by night, by the fixed 6 AM to 6 PM rule where it is; the current-location clock uses the real sun | Already built: `lib/clock/daynight.ts` ([clock.md](clock.md) §3) |
@@ -26,11 +26,11 @@
 
 ## 2. What the visitor sees
 
-- The Clock card as today, and one compact card per added clock, all in time order: the earliest date and time first, the current-location clock included (zone entries at the same offset keep the order added). Then an **Add clock** text action, and the Settings button last, above the footer. At 8 clocks the action is replaced by a muted line saying the limit is reached.
+- The Clock card as today, and one compact card per added clock, all in time order: the earliest date and time first, the current-location clock included (zone entries at the same offset keep the order added). Then an **Add clock** text action, and the Settings button last, above the footer. At 10 clocks the action is replaced by a muted line saying the limit is reached.
 - **Add clock** opens a panel like the Settings panel ([design-guide.md](design-guide.md) §9 "Settings panel"): a search box, the filtered list of entries, then an optional name field (30 characters) and **Add**. Pressing Enter in the search box picks the first match. A search with no match says so.
-- Each added row shows the name (or the friendly zone name), the time, the date if the Clock's Date setting is on, the zone line (`GMT-0600 (Central Standard Time)`), and how it differs from here: `Today, 2 hours ahead`, `Tomorrow, 13 hours 30 minutes ahead`, `Yesterday, 5 hours behind`, `Same time`. Rows use the Clock's own Look and its 12/24-hour, seconds, date and zone-name settings.
+- Each added row shows the name (or the friendly zone name), the time, the date if the Clock's Date setting is on, the zone line (`Central Standard Time`) and, at the top right of the name line, the offset (`GMT -06:00`), and how it differs from here: `Today, 2 hours ahead`, `Tomorrow, 13 hours 30 minutes ahead`, `Yesterday, 5 hours behind`, `Same time`. Rows use the Clock's own Look and its 12/24-hour, seconds, date and zone-name settings.
 - **Edit mode (decided 2026-12-13):** the pencil (Rename) and the red bin (Remove) are hidden until the visitor presses **Edit**, a button after **Add clock** that shows once there is an added clock and turns into **Done** (check icon) while editing. In edit mode every card has a pencil (the current-location one too) and the added clocks have a bin. The icons are small icon-only buttons with the accessible name and tooltip `Rename <name>` and `Remove <name>`. The bin asks first in a modal dialog ("Remove this clock?", the clock's name, Remove in the red destructive style, Cancel; Esc cancels). Edit mode ends by itself when the last added clock is removed. The current-location clock cannot be removed; it can be renamed (once there are two or more clocks). **Reset settings** in the Clock resets the display settings and the location but keeps the added clocks and names; the Settings page "Clock data" row removes everything.
-- Search matches the name, the abbreviation and the country names, ignoring case and accents; names that start with the search come first. `clock_world_search` is sent once when the visitor leaves the search box, and `clock_world_limit` when an add reaches the limit.
+- Search matches the name, the abbreviation and the country names, ignoring case and accents; names that start with the search come first. It also matches the IANA ids of every zone in an entry (`members`) and a few old names (`Asia/Calcutta`, `Asia/Rangoon`, `Europe/Kiev`; a hand-kept list in `world-list.ts`, the full list is the tz `backward` file), with `_`, `/` and `-` read as a space or as nothing, so `America/Mexico_City`, `mexico city` and `mexicocity` all find the same entry. It also matches the names of major Myanmar cities and their old names (Mandalay, Naypyidaw, Moulmein and others; the `places` list in `world-list.ts`), which all find Myanmar Time. Entries found only through an id or a place name come after the others, and an id is never shown, because it names one city while an entry covers several zones. `clock_world_search` is sent once when the visitor leaves the search box, and `clock_world_limit` when an add reaches the limit.
 
 ## 3. The zone list and its data
 
@@ -62,7 +62,7 @@
 
 ## 6. Storage
 
-`winmetta.clock` goes to **version 2** and gains `clocks`: an array of at most 7 `{ id, zone, name? }` (8 with the current-location clock) (`zone` is the representative zone id) plus `homeName?` for the renamed current-location clock. Version 1 saves load as version 2 without clocks (every field is optional, the existing Zod schema pattern). Names are cleaned again on read; the zone is only a string, so an unknown one shows the "no longer available" row. An unreadable value is kept under `winmetta.clock.backup` with a notice, as now. A saved zone that is no longer valid shows the row with its name and "This time zone is no longer available" and a Remove action; it is never shown as an id.
+`winmetta.clock` goes to **version 2** and gains `clocks`: an array of at most 9 `{ id, zone, name? }` (10 with the current-location clock) (`zone` is the representative zone id) plus `homeName?` for the renamed current-location clock. Version 1 saves load as version 2 without clocks (every field is optional, the existing Zod schema pattern). Names are cleaned again on read; the zone is only a string, so an unknown one shows the "no longer available" row. An unreadable value is kept under `winmetta.clock.backup` with a notice, as now. A saved zone that is no longer valid shows the row with its name and "This time zone is no longer available" and a Remove action; it is never shown as an id.
 
 ## 7. Analytics
 
@@ -70,11 +70,11 @@ Events are built by `lib/clock/events.ts`, fixed values only. They and questions
 
 | Event | Properties | Question it answers |
 | --- | --- | --- |
-| `clock_world_add` | `count` (`1` to `8`), `how` (`search`, `list`) | Do people add world clocks, and how many |
+| `clock_world_add` | `count` (`1` to `10`), `how` (`search`, `list`) | Do people add world clocks, and how many |
 | `clock_world_remove` | none | Are clocks added and then dropped |
 | `clock_world_rename` | `target` (`home`, `world`) | Are names used |
 | `clock_world_search` | `result` (`some`, `none`) | Do searches find an entry; many `none` means the list or aliases miss something |
-| `clock_world_limit` | none | Is 8 too few |
+| `clock_world_limit` | none | Is 10 too few |
 
 Never the search text, a name, a zone, a country or a time. A unit test checks every event carries only fixed values, and an end-to-end check that no typed text reaches the tracker.
 
@@ -85,7 +85,7 @@ Done (stage 5). The Clock section of the Privacy page has one more paragraph in 
 ## 9. Tests
 
 - **Unit:** the generator on a small fixture release (every `zone.tab` zone assigned to exactly one row, an unmatched zone fails, hidden rows flagged, labels unique); the difference and day label across daylight changes and for +5:30, +5:45, +12:45; a Kiritimati and a Chatham case; name clean-up (graphemes, Burmese, emoji sequence, bidi and zero-width removal, NFC, 30 limit); the version 1 to 2 schema and a broken save; the events.
-- **End to end:** both locales load without console errors; add by zone and by country name; blank name shows the zone name; a long name is cut by CSS (`scrollWidth` greater than `clientWidth`) and the full name is in the Rename field; the label of the current-location clock appears at two clocks and goes at one; the limit of 8; Remove; reload keeps everything; day and night per row with a fixed clock (`page.clock`) and several `timezoneId`s; no name or search text reaches the tracker; the Settings page row clears the clocks. The spec pins `timezoneId` so it does not depend on the machine's zone (CI runs in UTC), and waits for the island to mount before clicking.
+- **End to end:** both locales load without console errors; add by zone and by country name; blank name shows the zone name; a long name is cut by CSS (`scrollWidth` greater than `clientWidth`) and the full name is in the Rename field; the label of the current-location clock appears at two clocks and goes at one; the limit of 10; Remove; reload keeps everything; day and night per row with a fixed clock (`page.clock`) and several `timezoneId`s; no name or search text reaches the tracker; the Settings page row clears the clocks. The spec pins `timezoneId` so it does not depend on the machine's zone (CI runs in UTC), and waits for the island to mount before clicking.
 - **Checks:** `just check` clean; the pre-commit hooks are not bypassed.
 
 ## 10. Build order
@@ -93,7 +93,7 @@ Done (stage 5). The Clock section of the Privacy page has one more paragraph in 
 1. **Docs.** This file, the events and questions in [analytics.md](analytics.md) §3 and §3.1, and the stage list in [implementation-plan.md](implementation-plan.md) §5H.
 2. **Data.** `generate-world-zones.mjs`, the committed JSON and its tests; resolve the Crimea and Kosovo choices.
 3. **Libraries.** Difference and day label, name clean-up, schema version 2 and storage, events, each with unit tests.
-4. **Interface.** Add panel with search, rows, Rename and Remove, the current-location label, the 8 limit, per-row day and night.
+4. **Interface.** Add panel with search, rows, Rename and Remove, the current-location label, the 10 limit, per-row day and night.
 5. **Messages, Privacy and end-to-end tests.** English and Burmese messages, the Privacy paragraph, the Settings page row, the Playwright spec.
 6. **Go-live.** Section 11.
 
@@ -102,7 +102,7 @@ Each stage is its own branch and pull request, with `local-change-review` before
 ## 11. Go-live checks and open points
 
 - Burmese review of the new alerts, the "no longer available" message and the Privacy paragraph.
-- Screenshots at 375 px and desktop, English and Burmese, light and dark rows, with 1, 2 and 8 clocks.
+- Screenshots at 375 px and desktop, English and Burmese, light and dark rows, with 1, 2 and 10 clocks.
 - Whether the country order derived from GeoNames populations needs the CC BY 4.0 credit line (the readme says the data is CC BY 4.0; only an order ships).
 - A maintainer decision on the Crimea entry and the Kosovo entry (section 3), and a check of the country names list.
 - Check `Intl.Segmenter` and the friendly names in Safari and Firefox, and on a phone.

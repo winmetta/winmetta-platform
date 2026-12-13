@@ -13,53 +13,65 @@ describe('formatClock', () => {
     expect(
       formatClock(winter, defaultClockOptions, 'America/Los_Angeles'),
     ).toEqual({
-      date: 'Sat Dec 12 2026',
+      date: 'Saturday, December 12, 2026',
       time: '7:48:27',
       meridiem: 'PM',
-      zone: 'GMT-0800 (Pacific Standard Time)',
+      offset: 'GMT -08:00',
+      zone: 'Pacific Standard Time',
     });
   });
 
   it('follows the daylight change by date', () => {
     expect(
       formatClock(summer, defaultClockOptions, 'America/Los_Angeles').zone,
-    ).toBe('GMT-0700 (Pacific Daylight Time)');
+    ).toBe('Pacific Daylight Time');
     expect(
       formatClock(winter, defaultClockOptions, 'America/New_York').zone,
-    ).toBe('GMT-0500 (Eastern Standard Time)');
+    ).toBe('Eastern Standard Time');
     expect(
       formatClock(summer, defaultClockOptions, 'America/New_York').zone,
-    ).toBe('GMT-0400 (Eastern Daylight Time)');
+    ).toBe('Eastern Daylight Time');
   });
 
   it('shortens to an abbreviation only where one exists', () => {
     const short = options({ zone: 'short' });
-    expect(formatClock(winter, short, 'America/Los_Angeles').zone).toBe(
-      'GMT-0800 (PST)',
+    expect(formatClock(winter, short, 'America/Los_Angeles').zone).toBe('PST');
+    expect(formatClock(summer, short, 'America/New_York').zone).toBe('EDT');
+    // No abbreviation: the long name, not "GMT+8", which the offset already shows.
+    expect(formatClock(winter, short, 'Asia/Singapore').zone).toBe(
+      'Singapore Standard Time',
     );
-    expect(formatClock(summer, short, 'America/New_York').zone).toBe(
-      'GMT-0400 (EDT)',
-    );
-    // No abbreviation: the offset alone, not "GMT+0800 (GMT+8)".
-    expect(formatClock(winter, short, 'Asia/Singapore').zone).toBe('GMT+0800');
-    expect(formatClock(winter, short, 'Asia/Yangon').zone).toBe('GMT+0630');
+    expect(formatClock(winter, short, 'Asia/Yangon').zone).toBe('Myanmar Time');
   });
 
-  it('can show the offset alone', () => {
-    expect(
-      formatClock(winter, options({ zone: 'offset' }), 'Asia/Kolkata').zone,
-    ).toBe('GMT+0530');
-    expect(
-      formatClock(winter, options({ zone: 'offset' }), 'Asia/Kathmandu').zone,
-    ).toBe('GMT+0545');
+  it('writes the offset as GMT, a space, a sign, hours and minutes', () => {
+    const offset = (zone: string, at = winter) =>
+      formatClock(at, defaultClockOptions, zone).offset;
+    expect(offset('America/Los_Angeles')).toBe('GMT -08:00');
+    expect(offset('America/New_York')).toBe('GMT -05:00');
+    expect(offset('America/New_York', summer)).toBe('GMT -04:00');
+    expect(offset('Asia/Yangon')).toBe('GMT +06:30');
+    expect(offset('Asia/Kolkata')).toBe('GMT +05:30');
+    expect(offset('Asia/Kathmandu')).toBe('GMT +05:45');
+    expect(offset('Europe/London')).toBe('GMT +00:00');
+  });
+
+  it('shows no zone line for Offset only, and still the offset', () => {
+    const parts = formatClock(
+      winter,
+      options({ zone: 'offset' }),
+      'Asia/Kolkata',
+    );
+    expect(parts.zone).toBe('');
+    expect(parts.offset).toBe('GMT +05:30');
   });
 
   it('uses the names Intl gives for zones without daylight time', () => {
     expect(formatClock(winter, defaultClockOptions, 'Asia/Yangon').zone).toBe(
-      'GMT+0630 (Myanmar Time)',
+      'Myanmar Time',
     );
     expect(formatClock(winter, defaultClockOptions, 'Europe/London').zone).toBe(
-      'GMT+0000 (Greenwich Mean Time)',
+      'Greenwich Mean Time',
     );
   });
 

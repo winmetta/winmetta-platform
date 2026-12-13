@@ -47,7 +47,7 @@ export type WorldRenameTarget = 'home' | 'world';
 
 /** `count` is the number of clocks after adding, counting the current-location clock. */
 export const worldAdd = (count: number, how: WorldAddHow): ClockEvent => {
-  if (!Number.isInteger(count) || count < 1 || count > 8)
+  if (!Number.isInteger(count) || count < 1 || count > 10)
     throw new RangeError(`clock_world_add count out of range: ${count}`);
   return { name: 'clock_world_add', data: { count: String(count), how } };
 };

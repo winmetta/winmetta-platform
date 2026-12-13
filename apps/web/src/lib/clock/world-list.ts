@@ -27,16 +27,111 @@ export function pickerLabel(entry: WorldZone): string {
 const fold = (text: string) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+/** `_`, `/` and `-` count as a space, so `America/Mexico_City` and `mexico city` read the same. */
+const words = (text: string) =>
+  fold(text)
+    .split(/[\s_/-]+/u)
+    .filter(Boolean);
+
+/**
+ * Old names of zones people still know (Asia/Calcutta, Asia/Rangoon): alias to the current id. Only for
+ * search, so a hand-kept list of the common renames is enough; the full list is the tz `backward` file.
+ */
+const legacyIds: Record<string, string> = {
+  'Asia/Calcutta': 'Asia/Kolkata',
+  'Asia/Rangoon': 'Asia/Yangon',
+  'Asia/Katmandu': 'Asia/Kathmandu',
+  'Asia/Saigon': 'Asia/Ho_Chi_Minh',
+  'Asia/Dacca': 'Asia/Dhaka',
+  'Europe/Kiev': 'Europe/Kyiv',
+  'America/Buenos_Aires': 'America/Argentina/Buenos_Aires',
+  'Atlantic/Faeroe': 'Atlantic/Faroe',
+};
+
+/**
+ * Places people search for by name, not by zone: a zone id to the cities and old city names that use it.
+ * Search only, never shown. Myanmar first, since most visitors know their city, not "Myanmar Time".
+ */
+const places: Record<string, string[]> = {
+  'Asia/Yangon': [
+    'Yangon',
+    'Rangoon',
+    'Mandalay',
+    'Naypyidaw',
+    'Nay Pyi Taw',
+    'Naypyitaw',
+    'Mawlamyine',
+    'Moulmein',
+    'Bago',
+    'Pegu',
+    'Pathein',
+    'Bassein',
+    'Monywa',
+    'Meiktila',
+    'Taunggyi',
+    'Myitkyina',
+    'Sittwe',
+    'Akyab',
+    'Lashio',
+    'Pyay',
+    'Prome',
+    'Magway',
+    'Myeik',
+    'Mergui',
+    'Hpa-An',
+    'Dawei',
+    'Tavoy',
+  ],
+};
+
+/**
+ * Abbreviations people type that the list does not show: a zone id to its common abbreviations. The label
+ * shows an abbreviation only where Intl has a real one (docs/world-clock.md §3), and IST, MMT and JST are
+ * not in Intl's English names. IST also means Irish and Israel Standard Time; here it finds India Standard
+ * Time, the common reading. Search only, never shown.
+ */
+const abbreviations: Record<string, string[]> = {
+  'Asia/Kolkata': ['IST'],
+  'Asia/Yangon': ['MMT'],
+  'Asia/Tokyo': ['JST'],
+  'Asia/Seoul': ['KST'],
+  'Asia/Singapore': ['SGT'],
+  'Asia/Karachi': ['PKT'],
+  'Asia/Kathmandu': ['NPT'],
+  'Asia/Bangkok': ['ICT'],
+};
+
+/** The ids a visitor may type for an entry: every zone that behaves the same, and old names of those. */
+function idsOf(entry: WorldZone): string[] {
+  const old = Object.entries(legacyIds)
+    .filter(([, current]) => entry.members.includes(current))
+    .map(([alias]) => alias);
+  return [...entry.members, ...old];
+}
+
+/** The place names that go with an entry's zones. */
+const placesOf = (entry: WorldZone): string[] =>
+  entry.members.flatMap((id) => places[id] ?? []);
+
+/** The abbreviations people type for an entry that the label does not show. */
+const abbreviationsOf = (entry: WorldZone): string[] =>
+  entry.members.flatMap((id) => abbreviations[id] ?? []);
+
+/** An id as words and again with no separators, so `mexicocity` and `mexico city` both find Mexico_City. */
+const idText = (id: string) => `${words(id).join(' ')} ${words(id).join('')}`;
+
 /**
  * The entries that match what was typed, in list order but with names that start with it first.
  * Words are matched against the name, the abbreviation and the names of all its countries, so `india`,
- * `pst` and `myanmar` all find something. An empty search gives the whole list.
+ * `pst` and `myanmar` all find something. Entries that only match through a zone id (`Los_Angeles`,
+ * `asia/yangon`, `mexicocity`) or a place name (`mandalay`) come after those. An empty search gives the whole list.
  */
 export function searchEntries(query: string): WorldZone[] {
-  const words = fold(query).split(/\s+/u).filter(Boolean);
-  if (!words.length) return [...pickableEntries];
+  const typed = words(query);
+  if (!typed.length) return [...pickableEntries];
   const starts: WorldZone[] = [];
   const rest: WorldZone[] = [];
+  const byId: WorldZone[] = [];
   for (const entry of pickableEntries) {
     const haystack = fold(
       [
@@ -45,8 +140,20 @@ export function searchEntries(query: string): WorldZone[] {
         ...entry.countries.map((code) => countryNames[code] ?? code),
       ].join(' '),
     );
-    if (!words.every((word) => haystack.includes(word))) continue;
-    (fold(entry.name).startsWith(words[0]!) ? starts : rest).push(entry);
+    // `ist` alone is a whole abbreviation, so India comes first; other entries only contain it in a word.
+    if (
+      typed.length === 1 &&
+      abbreviationsOf(entry).some((abbr) => fold(abbr) === typed[0])
+    ) {
+      starts.unshift(entry);
+      continue;
+    }
+    if (typed.every((word) => haystack.includes(word))) {
+      (fold(entry.name).startsWith(typed[0]!) ? starts : rest).push(entry);
+      continue;
+    }
+    const withIds = `${haystack} ${[...idsOf(entry), ...placesOf(entry)].map(idText).join(' ')}`;
+    if (typed.every((word) => withIds.includes(word))) byId.push(entry);
   }
-  return [...starts, ...rest];
+  return [...starts, ...rest, ...byId];
 }

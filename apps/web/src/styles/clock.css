@@ -25,6 +25,7 @@
   display: grid;
   gap: 0.5rem;
   padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid transparent;
   border-radius: var(--clock-radius);
   background: var(--clock-bg);
   color: var(--clock-ink);
@@ -46,7 +47,7 @@
   color: var(--clock-quiet);
 }
 .clock-date {
-  font-size: 1.59375rem;
+  font-size: 1.7rem;
   font-weight: 500;
   line-height: 1.1;
 }
@@ -58,7 +59,7 @@
   display: flex;
   align-items: baseline;
   justify-content: var(--clock-justify, center);
-  gap: 0.35em;
+  gap: 0.1em;
   margin: 0;
   font-size: var(--clock-digit-size);
   font-weight: var(--clock-digit-weight);
@@ -67,7 +68,7 @@
   letter-spacing: var(--clock-tracking, 0);
 }
 .clock-meridiem {
-  font-size: var(--clock-meridiem-size, 0.3em);
+  font-size: var(--clock-meridiem-size, 0.5em);
   font-weight: var(--clock-meridiem-weight, 500);
   color: var(--clock-quiet);
   letter-spacing: 0;
@@ -139,10 +140,10 @@
   --clock-font: Roboto, system-ui, 'Noto Sans Myanmar', sans-serif;
   --clock-digit-weight: 400;
   --clock-digit-size: clamp(2.625rem, 14vw, 5.5rem);
-  --clock-bg: light-dark(#c3dcd3, #1b2a27);
-  --clock-ink: light-dark(#14211e, #e2f0eb);
-  --clock-quiet: light-dark(#3c4f49, #9db4ac);
-  --clock-tile: light-dark(#f4faf8, #263a35);
+  --clock-bg: light-dark(#c3dcd3, #0d1423);
+  --clock-ink: light-dark(#14211e, #e6edf9);
+  --clock-quiet: light-dark(#3c4f49, #9fadc7);
+  --clock-tile: light-dark(#f4faf8, #19233a);
   --clock-tile-radius: 20px;
   --clock-meridiem-size: 0.26em;
 }
@@ -325,9 +326,18 @@
   margin: 0;
   overflow: hidden;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 400;
   text-align: start;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The UTC offset at the end of the name line (`GMT -05:00`); the label above takes the free space. */
+.clock-offset {
+  flex: none;
+  margin: 0 0 0 auto;
+  color: var(--clock-quiet);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .clock-actions {
@@ -363,7 +373,9 @@
 }
 .clock-difference {
   margin: 0;
-  color: var(--clock-quiet);
+  /* Nearly the full text colour (white on a dark card, near black on a light one), not the muted one. */
+  color: color-mix(in srgb, var(--clock-ink) 90%, transparent);
+  font-weight: 500;
   font-size: 0.9375rem;
 }
 .clock-name-form {
@@ -468,8 +480,24 @@
   gap: 0.5rem;
   padding-block: clamp(0.75rem, 3vw, 1.125rem);
 }
+/* Daylight: a light gray card with a darker edge and a soft shadow, in every look. Night keeps its own dark card. */
+.clock[data-phase='day'] {
+  --clock-bg: #e6e8eb;
+  border: 1px solid #b3b8be;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 4px 12px rgb(0 0 0 / 0.1);
+}
+/* Night: the same 1px edge, a faint light line on the dark card, so both phases keep the same size. */
+.clock[data-phase='night'] {
+  border: 1px solid rgb(255 255 255 / 0.22);
+}
 .clock-time {
-  line-height: 0.9;
+  line-height: 1.2;
+}
+/* Burmese digits and marks stack taller than Latin ones, so they need the page's roomier line height. */
+:lang(my) .clock-time {
+  line-height: 2;
 }
 .clock-row {
   gap: 0.375rem;

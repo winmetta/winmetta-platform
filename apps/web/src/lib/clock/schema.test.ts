@@ -107,12 +107,12 @@ describe('clock state', () => {
 
   it('refuses too many clocks, repeated ids and a bad id', () => {
     const clock = (id: string) => ({ id, zone: 'Asia/Yangon' });
-    const seven = Array.from({ length: 7 }, (_, i) => clock(`c${i}`));
-    expect(
-      readState(JSON.stringify({ version: 2, clocks: seven })).status,
-    ).toBe('ok');
+    const nine = Array.from({ length: 9 }, (_, i) => clock(`c${i}`));
+    expect(readState(JSON.stringify({ version: 2, clocks: nine })).status).toBe(
+      'ok',
+    );
     for (const clocks of [
-      [...seven, clock('c8')],
+      [...nine, clock('c9')],
       [clock('x'), clock('x')],
       [clock('bad id!')],
     ])

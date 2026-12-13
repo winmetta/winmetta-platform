@@ -149,12 +149,15 @@ export function HomeLabel({
   name,
   labels,
   editMode,
+  offset,
   onSave,
 }: {
   name: string | undefined;
   labels: Labels;
   /** The pencil shows only while the visitor is editing the clocks. */
   editMode: boolean;
+  /** `GMT -08:00`, at the end of the line. */
+  offset?: string;
   onSave: (name: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -182,6 +185,11 @@ export function HomeLabel({
       <p className="clock-label" data-testid="clock-home-label">
         {title}
       </p>
+      {offset && (
+        <p className="clock-offset" data-testid="clock-offset">
+          {offset}
+        </p>
+      )}
       {editMode && (
         <IconButton
           id="clock-home-rename"
@@ -260,6 +268,11 @@ function ClockRow({
           <p className="clock-label" data-testid="clock-world-label">
             {title}
           </p>
+          {parts && (
+            <p className="clock-offset" data-testid="clock-world-offset">
+              {parts.offset}
+            </p>
+          )}
           {editMode && (
             <span className="clock-actions">
               <IconButton
@@ -289,7 +302,7 @@ function ClockRow({
               <span className="clock-meridiem">{parts.meridiem}</span>
             )}
           </p>
-          <p className="clock-zone">{parts.zone}</p>
+          {parts.zone && <p className="clock-zone">{parts.zone}</p>}
           {difference && (
             <p className="clock-difference">{describeDifference(difference)}</p>
           )}
