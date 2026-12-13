@@ -80,7 +80,7 @@ Never the search text, a name, a zone, a country or a time. A unit test checks e
 
 ## 8. Privacy page
 
-One more paragraph in both languages (Burmese flagged for review): the clocks and the names you give them are saved on this device only and are never sent.
+Done (stage 5). The Clock section of the Privacy page has one more paragraph in both languages (Burmese flagged for review): the added zones and the names you give them are saved on this device only and are never sent. Its last paragraph now says Reset settings keeps the added clocks and the Settings page "Clock data" row removes everything; the analytics paragraph names the world clock counts and says names, search text and zones are never counted. The Settings row help and its confirm text name the added clocks and names.
 
 ## 9. Tests
 

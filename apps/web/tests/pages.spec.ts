@@ -128,7 +128,7 @@ test('Privacy states what the site does and shows a Latin-digit date', async ({
       Number(bookSearch) +
       Number(reviews),
   );
-  await expect(page.locator('main')).toContainText('December 12, 2026');
+  await expect(page.locator('main')).toContainText('December 13, 2026');
   await expect(page.locator('main')).toContainText('Website analytics');
   await expect(page.locator('#privacyAnalyticsIpTitle')).toHaveCount(
     Number(ipLogging),
