@@ -134,6 +134,32 @@ test.describe('in Pacific time', () => {
     ).toBeVisible();
   });
 
+  test('keeps clock font and spacing consistent across interface languages', async ({
+    page,
+  }) => {
+    await page.clock.install({ time: winter });
+    const measurements = [];
+    for (const locale of ['en', 'my']) {
+      await page.goto(`/${locale}/mini-apps/clock/`);
+      await expect(page.getByTestId('clock-time')).toHaveText('12:00:00PM');
+      measurements.push(
+        await page.getByTestId('clock').evaluate((card) => {
+          const time = card.querySelector<HTMLElement>(
+            '[data-testid="clock-time"]',
+          )!;
+          const styles = getComputedStyle(time);
+          return {
+            font: styles.fontFamily,
+            lineHeight: styles.lineHeight,
+            timeHeight: time.getBoundingClientRect().height,
+            cardHeight: card.getBoundingClientRect().height,
+          };
+        }),
+      );
+    }
+    expect(measurements[1]).toEqual(measurements[0]);
+  });
+
   test('settings change the display and survive a reload', async ({ page }) => {
     await page.clock.install({ time: winter });
     await page.goto('/en/mini-apps/clock/');
