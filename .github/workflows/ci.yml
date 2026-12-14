@@ -9,7 +9,7 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  checks:
+  lint:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -79,37 +79,107 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: npm run posts:validate -- --base "$BASE_SHA"
+
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      TURBO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            infra/pulumi/package-lock.json
+            infra/feedback/package-lock.json
+            infra/reviews/package-lock.json
+            infra/book-search/package-lock.json
+      - name: Use the declared npm version
+        run: npm install --global "$(node -p "require('./package.json').packageManager")"
+      - run: npm ci
       - run: npm run typecheck
       - run: npm test
       - name: Test the analytics collection proxy
         run: node --test infra/analytics/test/collector.test.mjs
       - name: Test the dev server options
         run: node --test scripts/dev-options.test.mjs scripts/dev-setup.test.mjs
+
+  infra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      TURBO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            infra/pulumi/package-lock.json
+            infra/feedback/package-lock.json
+            infra/reviews/package-lock.json
+            infra/book-search/package-lock.json
+      - name: Use the declared npm version
+        run: npm install --global "$(node -p "require('./package.json').packageManager")"
+      - run: npm ci
       # infra/pulumi is not an npm workspace (the root commands skip it), so check it here.
-      - name: Install the feedback endpoint dependencies
-        run: npm ci --prefix infra/feedback
+      # The four installs are independent, so run them side by side (the npm cache is shared).
+      - name: Install the feedback, reviews, book-search and Pulumi dependencies
+        run: |
+          pids=""
+          for dir in infra/feedback infra/reviews infra/book-search infra/pulumi; do
+            npm ci --prefix "$dir" &
+            pids="$pids $!"
+          done
+          status=0
+          for pid in $pids; do
+            wait "$pid" || status=1
+          done
+          exit "$status"
       - run: npm run feedback:typecheck
       - run: npm run feedback:test
       - run: npm run feedback:build
-      - name: Install the reviews function dependencies
-        run: npm ci --prefix infra/reviews
       - run: npm run reviews:typecheck
       - run: npm run reviews:test
       - run: npm run reviews:build
-      - name: Install the book-search function dependencies
-        run: npm ci --prefix infra/book-search
       - run: npm run book-search-lambda:typecheck
       - run: npm run book-search-lambda:test
       - run: npm run book-search-lambda:build
-      - name: Install the Pulumi program's dependencies
-        run: npm ci
-        working-directory: infra/pulumi
       - name: Typecheck the Pulumi program
         run: npm run typecheck
         working-directory: infra/pulumi
       - name: Test the CloudFront function
         run: npm test
         working-directory: infra/pulumi
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      TURBO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            infra/pulumi/package-lock.json
+            infra/feedback/package-lock.json
+            infra/reviews/package-lock.json
+            infra/book-search/package-lock.json
+      - name: Use the declared npm version
+        run: npm install --global "$(node -p "require('./package.json').packageManager")"
+      - run: npm ci
       - run: npm run build
       # Lets reviewers download and open a PR's built site (there is no hosted preview).
       - name: Upload the built site
@@ -161,3 +231,21 @@ jobs:
           PUBLIC_ANALYTICS_WEBSITE_ID: '00000000-0000-4000-8000-000000000000'
           ANALYTICS_BUILD: 'true'
           PUBLIC_ANALYTICS_IP_LOGGING: 'true'
+
+  # The ruleset requires a check named `checks`; it passes only when every job above passed.
+  checks:
+    if: always()
+    needs: [lint, unit, infra, web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every CI job succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for result in $RESULTS; do
+            if [ "$result" != success ]; then
+              echo "A CI job finished as: $result" >&2
+              exit 1
+            fi
+          done
