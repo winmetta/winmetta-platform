@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { devEnv, parseDevArgs } from './dev-options.mjs';
 
-const ports = { feedback: 4322, bookSearch: 4323 };
+const ports = { feedback: 6002, bookSearch: 6003 };
 
 test('both features are on by default and every other argument goes to Astro', () => {
   assert.deepEqual(parseDevArgs([]), {
@@ -46,13 +46,13 @@ test('the default environment turns both features on and points at the stubs', (
     {
       PUBLIC_FEEDBACK: 'true',
       PUBLIC_FEEDBACK_POSTS_REVIEWED: 'true',
-      FEEDBACK_STUB_URL: 'http://127.0.0.1:4322',
+      FEEDBACK_STUB_URL: 'http://127.0.0.1:6002',
       PUBLIC_BOOK_SEARCH: 'true',
-      BOOK_SEARCH_STUB_URL: 'http://127.0.0.1:4323',
+      BOOK_SEARCH_STUB_URL: 'http://127.0.0.1:6003',
       PUBLIC_PALI_DATA_URL: '',
       PUBLIC_DICTIONARY_REVIEWS: 'true',
       PUBLIC_DICTIONARY_REVERSE: 'true',
-      REVIEWS_STUB_URL: 'http://127.0.0.1:4325',
+      REVIEWS_STUB_URL: 'http://127.0.0.1:6005',
       PUBLIC_DONATE: 'true',
       PUBLIC_MINI_APPS: 'true',
     },
@@ -101,9 +101,9 @@ test('a served dictionary cache points the page at the stub, none leaves the sam
     bookSearch: true,
     hasIndex: true,
     dictionaryTag: 'v0.2.0',
-    ports: { ...ports, dictionary: 4324 },
+    ports: { ...ports, dictionary: 6004 },
   });
-  assert.equal(on.PUBLIC_PALI_DATA_URL, 'http://127.0.0.1:4324');
+  assert.equal(on.PUBLIC_PALI_DATA_URL, 'http://127.0.0.1:6004');
   const off = devEnv({
     feedback: true,
     bookSearch: true,

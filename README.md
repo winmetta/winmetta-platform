@@ -39,3 +39,5 @@ This project relies on volunteer contributors from the Win Metta congregation an
 ## License
 
 Code is released under the [MIT License](LICENSE). Teaching content (recordings, texts, curriculum materials) remains the work of its teachers and Win Metta and is not covered by the MIT License unless stated otherwise.
+
+For local development commands and port assignments, including `just dev`, `just dev-stop`, `just preview-stop` and agent-only ports, see the [developer guide](docs/developer-guide.md).

@@ -32,10 +32,20 @@ install:
 
 # ---------------------------------------------------------------- Develop
 
-# Start the web dev server at http://localhost:4321 with local stubs for feedback and Search inside PDFs (the newest built index). With a dictionary cache (just dictionary-build), the Pāḷi Dictionary does real lookups. Options: --no-feedback, --no-book-search, --no-dictionary, --force (replace a running server).
+# Start the web dev server at http://localhost:6001 with local stubs for feedback and Search inside PDFs (the newest built index). With a dictionary cache (just dictionary-build), the Pāḷi Dictionary does real lookups. Options: --no-feedback, --no-book-search, --no-dictionary, --force (replace a running server).
 [group('develop')]
 dev *args:
     npm run dev -- {{ args }}
+
+# Start an agent-only web server in this worktree on 6008, with its review stub on 6010. Other stubs are disabled. Stop with `just dev-agent-stop`.
+[group('develop')]
+dev-agent:
+    REVIEWS_STUB_PORT=6010 npm run dev -- --port 6008 --no-feedback --no-book-search --no-dictionary
+
+# Stop the agent dev server started in this worktree; never run against another person's server.
+[group('develop')]
+dev-agent-stop:
+    npm run dev:stop
 
 # Build the local Pāḷi dictionary lookup cache that `just dev` serves (downloads the release shards, checks them; optional TAG, --force rebuilds). Nothing is uploaded.
 [group('develop')]
@@ -56,6 +66,21 @@ build:
 [group('develop')]
 preview:
     npm run preview --workspace @winmetta/web
+
+# Stop this worktree's Astro preview server.
+[group('develop')]
+preview-stop:
+    cd apps/web && npx astro preview stop
+
+# Serve the newest built book-search index on 127.0.0.1:6006; pass --db <file> to choose another index. Stop with Ctrl-C or `just book-search-stop`.
+[group('develop')]
+book-search-serve *args:
+    npm run book-search:serve -- {{ args }}
+
+# Stop this checkout's standalone book-search server on port 6006.
+[group('develop')]
+book-search-stop:
+    node scripts/stop-book-search.mjs
 
 # ---------------------------------------------------------------- Quality
 

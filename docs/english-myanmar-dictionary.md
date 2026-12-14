@@ -356,7 +356,7 @@ mkdir -p .cache/english-dictionary/v0.1.0
 cp ../english-myanmar-dictionary-data/dist/web-v0.1.0/*.json .cache/english-dictionary/v0.1.0/
 cp -R ../english-myanmar-dictionary-data/dist/web-reverse-v0.1.0 .cache/english-dictionary/v0.1.0/reverse
 node scripts/dictionary-stub.mjs .cache/english-dictionary
-PUBLIC_ENGLISH_DICT_DATA_URL=http://127.0.0.1:4324/v0.1.0 npm run dev
+PUBLIC_ENGLISH_DICT_DATA_URL=http://127.0.0.1:6004/v0.1.0 npm run dev
 ```
 
 (`.cache/` is ignored by git; start the stub in its own terminal and stop it afterwards. The stub's port is `DICTIONARY_STUB_PORT`.)

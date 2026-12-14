@@ -13,7 +13,7 @@ import {
   verify,
 } from '../apps/web/src/lib/english-dictionary/pow.ts';
 
-const port = Number(process.env.REVIEWS_STUB_PORT ?? 4325);
+const port = Number(process.env.REVIEWS_STUB_PORT ?? 6005);
 // Small enough to solve in a blink; the real difficulty is tuned on phones.
 const BITS = 10;
 const MAX_BODY = 8 * 1024;

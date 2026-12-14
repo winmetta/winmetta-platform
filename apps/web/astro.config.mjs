@@ -115,7 +115,8 @@ const devStubs = () => [
 validateMessages();
 export default defineConfig({
   // Set SITE_URL in each deployed environment (see .env.example).
-  site: process.env.SITE_URL ?? 'http://localhost:4321',
+  site: process.env.SITE_URL ?? 'http://localhost:6001',
+  server: { host: '127.0.0.1', port: 6001 },
   output: 'static',
   trailingSlash: 'always',
   integrations: [
@@ -139,6 +140,8 @@ export default defineConfig({
     }),
   ],
   vite: {
+    server: { strictPort: true },
+    preview: { strictPort: true },
     plugins: [tailwind(), ...devStubs()],
     // Pre-bundle everything the islands import, so a long-running dev server never reloads its
     // dependencies mid-session ("Outdated Optimize Dep" 504s leave islands unhydrated).

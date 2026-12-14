@@ -6,7 +6,7 @@
 import { createServer } from 'node:http';
 import { createHandler } from '../infra/feedback/src/handler.ts';
 
-const port = Number(process.env.FEEDBACK_STUB_PORT ?? 4322);
+const port = Number(process.env.FEEDBACK_STUB_PORT ?? 6002);
 const handler = createHandler({
   send: async (delivery) => {
     console.log(
