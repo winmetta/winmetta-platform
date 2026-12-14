@@ -101,6 +101,12 @@ jobs:
       - name: Use the declared npm version
         run: npm install --global "$(node -p "require('./package.json').packageManager")"
       - run: npm ci
+      - name: Cache the Turborepo cache
+        uses: actions/cache@v6
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
       - run: npm run typecheck
       - run: npm test
       - name: Test the analytics collection proxy
@@ -159,7 +165,10 @@ jobs:
         run: npm test
         working-directory: infra/pulumi
 
-  web:
+  # The default build (every flag off, as the smoke tests expect) and the build with the optional
+  # features on are independent, so they run as two jobs side by side. The Turborepo cache
+  # (.turbo) is saved per job, because each build has its own environment and cache entries.
+  web-default:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -180,6 +189,13 @@ jobs:
       - name: Use the declared npm version
         run: npm install --global "$(node -p "require('./package.json').packageManager")"
       - run: npm ci
+      # turbo.json lists every variable that changes a build, so an unchanged package is a cache hit.
+      - name: Cache the Turborepo cache
+        uses: actions/cache@v6
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
       - run: npm run build
       # Lets reviewers download and open a PR's built site (there is no hosted preview).
       - name: Upload the built site
@@ -211,31 +227,76 @@ jobs:
       - run: npm run test:smoke
       - name: Test the Burmese input adapter in a browser
         run: npm run test:browser --workspace @winmetta/myanmar-input
+
+  web-enabled:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      TURBO_TELEMETRY_DISABLED: '1'
       # The browser tests stub Umami on a reserved domain and use a synthetic website ID.
-      - name: Build and test with feedback and analytics enabled
-        run: |
-          npm run build
-          npm run test:smoke
-        env:
-          PUBLIC_FEEDBACK: 'true'
-          PUBLIC_FEEDBACK_POSTS_REVIEWED: 'true'
-          PUBLIC_BOOK_SEARCH: 'true'
-          PUBLIC_DONATE: 'true'
-          PUBLIC_MINI_APPS: 'true'
-          PUBLIC_PALI_MOCK_SCENARIOS: 'true'
-          PUBLIC_ENGLISH_DICT_MOCK_SCENARIOS: 'true'
-          PUBLIC_DICTIONARY_REVIEWS: 'true'
-          PUBLIC_DICTIONARY_REVERSE: 'true'
-          PUBLIC_ANALYTICS: 'true'
-          PUBLIC_ANALYTICS_HOST: https://analytics.example.test
-          PUBLIC_ANALYTICS_WEBSITE_ID: '00000000-0000-4000-8000-000000000000'
-          ANALYTICS_BUILD: 'true'
-          PUBLIC_ANALYTICS_IP_LOGGING: 'true'
+      PUBLIC_FEEDBACK: 'true'
+      PUBLIC_FEEDBACK_POSTS_REVIEWED: 'true'
+      PUBLIC_BOOK_SEARCH: 'true'
+      PUBLIC_DONATE: 'true'
+      PUBLIC_MINI_APPS: 'true'
+      PUBLIC_PALI_MOCK_SCENARIOS: 'true'
+      PUBLIC_ENGLISH_DICT_MOCK_SCENARIOS: 'true'
+      PUBLIC_DICTIONARY_REVIEWS: 'true'
+      PUBLIC_DICTIONARY_REVERSE: 'true'
+      PUBLIC_ANALYTICS: 'true'
+      PUBLIC_ANALYTICS_HOST: https://analytics.example.test
+      PUBLIC_ANALYTICS_WEBSITE_ID: '00000000-0000-4000-8000-000000000000'
+      ANALYTICS_BUILD: 'true'
+      PUBLIC_ANALYTICS_IP_LOGGING: 'true'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            infra/pulumi/package-lock.json
+            infra/feedback/package-lock.json
+            infra/reviews/package-lock.json
+            infra/book-search/package-lock.json
+      - name: Use the declared npm version
+        run: npm install --global "$(node -p "require('./package.json').packageManager")"
+      - run: npm ci
+      - name: Cache the Turborepo cache
+        uses: actions/cache@v6
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
+      - name: Build with feedback and analytics enabled
+        run: npm run build
+      - name: Read the Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+        working-directory: apps/web
+      - name: Cache the Playwright browser
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Install Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Install Chromium system libraries
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+        working-directory: apps/web
+      - name: Test with feedback and analytics enabled
+        run: npm run test:smoke
 
   # The ruleset requires a check named `checks`; it passes only when every job above passed.
   checks:
     if: always()
-    needs: [lint, unit, infra, web]
+    needs: [lint, unit, infra, web-default, web-enabled]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
