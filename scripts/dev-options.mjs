@@ -2,12 +2,12 @@
 // tested without starting anything.
 
 /** The feedback stub's port, and the book-search stub's (each can be changed by an environment variable). */
-export const FEEDBACK_PORT = 4322;
-export const BOOK_SEARCH_PORT = 4323;
+export const FEEDBACK_PORT = 6002;
+export const BOOK_SEARCH_PORT = 6003;
 /** The dictionary stub's port. */
-export const DICTIONARY_PORT = 4324;
+export const DICTIONARY_PORT = 6004;
 /** The English–Myanmar Dictionary review stub's port. */
-export const REVIEWS_PORT = 4325;
+export const REVIEWS_PORT = 6005;
 
 /**
  * Splits the arguments into the two switches this script owns and the rest, which go to

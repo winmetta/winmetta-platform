@@ -36,4 +36,4 @@ export const pilotBooksPath = path.join(
 );
 
 /** The API the CLI and the golden queries call when no base URL is given: the local server. */
-export const DEFAULT_BASE_URL = 'http://127.0.0.1:8787';
+export const DEFAULT_BASE_URL = 'http://127.0.0.1:6006';

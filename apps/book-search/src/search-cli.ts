@@ -14,7 +14,7 @@ import { LANGUAGES, type SearchLanguage } from './contract.ts';
 const usage = `Usage:
   npm run book-search -- search "<words>" [--lang any|my|en|pi|und] [--limit 10] [--page 1] [--json]
   npm run book-search -- health [--json]
-  npm run book-search:serve -- [--db <file>] [--port 8787]
+  npm run book-search:serve -- [--db <file>] [--port 6006]
 
 The search and health commands call the API at --base-url, else BOOK_SEARCH_BASE_URL, else
 ${DEFAULT_BASE_URL} (the local server). Point the base URL at https://app.winmetta.org to use the
@@ -36,7 +36,7 @@ async function serve(values: { db?: string; port?: string }): Promise<number> {
   const file = values.db ?? (await newestIndex());
   const index = openIndex(file, { verifySha: !values.db });
   const server = createApiServer({ index, cdnBase: cdnBase() }, console.log);
-  const port = await listen(server, Number(values.port ?? 8787));
+  const port = await listen(server, Number(values.port ?? 6006));
   console.log(
     `Serving ${path.basename(file)} (${index.indexVersion}) on http://127.0.0.1:${port}`,
   );

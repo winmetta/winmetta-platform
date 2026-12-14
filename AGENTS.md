@@ -2,6 +2,10 @@
 
 Full detail and reasoning for everything below lives in [docs/prd.md](docs/prd.md) and [docs/tech-architecture.md](docs/tech-architecture.md). This file is the quick-reference summary — when it and a doc disagree, the doc is authoritative and this file is stale and should be updated.
 
+## Local development ports
+
+The web server uses `127.0.0.1:6001`; its feedback, book-search, dictionary and review stubs use 6002–6005. Standalone book search uses 6006 and Playwright uses 6009. Agents must run their own server from a separate worktree on 6008, with the review stub on 6010 and the remaining stubs disabled: `just dev-agent` (runs `REVIEWS_STUB_PORT=6010 npm run dev -- --port 6008 --no-feedback --no-book-search --no-dictionary`). Stop only the process you started, using Ctrl-C or `just dev-agent-stop`. See the workspace port registry for allocations.
+
 ## 1. Project Mission & Identity
 
 Win Metta is a California 501(c)(3) nonprofit continuing an existing Burmese Theravāda Buddhist teaching community online. The platform first gives online class students and independent learners worldwide one bilingual place to find classes and Dhamma resources (Phases 0–2), then (future phases, not scheduled) digitizes the proven Let's Learn Burmese curriculum into an interactive self-paced app and grows the Dhamma Library and class archive (docs/prd.md §1–§2, §7).
@@ -157,7 +161,7 @@ See prd.md §4.7 for full reasoning. Summary: learner-level analytics and cross-
 ## 10. Key CLI Commands
 
 - `npm run dev` — starts the local dev server; if one is already running it says so and prints its URL and PID. `npm run dev -- --force` replaces it.
-- `npm run dev:stop` — stops the running dev server.
+- `npm run dev:stop` (also `just dev-stop`) — stops the running dev server. `just preview-stop` stops the preview server, and `just book-search-stop` stops the standalone book-search server.
 - `npm run build` — builds all apps and shared packages.
 - `npm run typecheck` — validates TypeScript across all projects.
 - `npm run lint` — runs ESLint and checks Prettier formatting.

@@ -176,7 +176,7 @@ Unknown parameters are rejected. The query parser accepts only terms and quoted 
 
 **`GET /api/search/health`** returns `{ "v": 1, "indexVersion", "books", "pages", "passages" }`.
 
-**Local server** (`npm run book-search:serve -- --db <file>`): `node:http`, listening on `127.0.0.1:8787` only, opens the file read-only. Like the planned production route, it sends no CORS headers and refuses a request whose `Sec-Fetch-Site` header is `cross-site`. It logs one line per request with status and duration, never the query.
+**Local server** (`npm run book-search:serve -- --db <file>`): `node:http`, listening on `127.0.0.1:6006` only, opens the file read-only. Like the planned production route, it sends no CORS headers and refuses a request whose `Sec-Fetch-Site` header is `cross-site`. It logs one line per request with status and duration, never the query.
 
 ## 8. API client and CLI
 
@@ -184,13 +184,13 @@ Unknown parameters are rejected. The query parser accepts only terms and quoted 
 - **CLI:**
 
   ```bash
-  npm run book-search:serve                      # local server on 127.0.0.1:8787, newest built index
+  npm run book-search:serve                      # local server on 127.0.0.1:6006, newest built index
   npm run book-search -- search "ဓမ္မ ဒေသနာ" --lang my --limit 10
-  npm run book-search -- search "dhamma" --base-url http://127.0.0.1:8787 --json
+  npm run book-search -- search "dhamma" --base-url http://127.0.0.1:6006 --json
   npm run book-search -- health
   ```
 
-  The base URL comes from `--base-url`, else `BOOK_SEARCH_BASE_URL`, else `http://127.0.0.1:8787`. The default output lists title, page, snippet and PDF link; `--json` prints the API response.
+  The base URL comes from `--base-url`, else `BOOK_SEARCH_BASE_URL`, else `http://127.0.0.1:6006`. The default output lists title, page, snippet and PDF link; `--json` prints the API response.
 
 ## 9. Tests
 

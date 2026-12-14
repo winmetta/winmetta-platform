@@ -27,7 +27,7 @@ The scripts are safe to re-run. The root `AGENTS.md` (linked by `bootstrap-winme
 
 **Other systems:** install Node 26 (see `mise.toml` and `.nvmrc`), install the npm version in the `packageManager` field of `package.json`, then run `npm ci`.
 
-No Docker, database or env file is needed. Run `npm run dev` and open <http://localhost:4321>.
+No Docker, database or env file is needed. Run `npm run dev` and open <http://localhost:6001>.
 
 ### Book search tools (optional)
 
@@ -86,8 +86,10 @@ Keep code in `apps/web` until a second consumer needs it. Only then extract a pa
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Dev server on 127.0.0.1:4321, with local stand-ins for the feedback endpoint and the book-search API (on your newest built index, [book-search.md](book-search.md)). It sets up what they need: with no index yet it builds a small one from two public English books in seconds (needs Poppler; on a terminal with Homebrew it offers to install it, otherwise it says how and starts without book search), so the feedback dialog and Search inside PDFs work offline. `--no-feedback` and `--no-book-search` turn a feature off and skip its stub. The Dāna page is always linked in dev (`PUBLIC_DONATE=true`), since it needs no stand-in. Only one dev server can run per project; a second start prints the URL and PID of the running one. `--force` replaces it. `just dev` takes the same options. |
-| `npm run dev:stop` | Stop the running dev server. |
+| `npm run dev` | Dev server on 127.0.0.1:6001, with local stand-ins for the feedback endpoint and the book-search API (on your newest built index, [book-search.md](book-search.md)). It sets up what they need: with no index yet it builds a small one from two public English books in seconds (needs Poppler; on a terminal with Homebrew it offers to install it, otherwise it says how and starts without book search), so the feedback dialog and Search inside PDFs work offline. `--no-feedback` and `--no-book-search` turn a feature off and skip its stub. The Dāna page is always linked in dev (`PUBLIC_DONATE=true`), since it needs no stand-in. Only one dev server can run per project; a second start prints the URL and PID of the running one. `--force` replaces it. `just dev` takes the same options. |
+| `npm run dev:stop` | Stop the running dev server (`just dev-stop`). Agents can use `just dev-agent` and `just dev-agent-stop` from their own worktree. |
+| `just preview` / `just preview-stop` | Start / stop the local Astro preview server. |
+| `just book-search-serve` / `just book-search-stop` | Start / stop the standalone local book-search server on 6006. |
 | `npm run lint` | ESLint plus a Prettier check. |
 | `npm run format` | Format the repo with Prettier. Run it from the repo root: Prettier reads `.prettierignore` only from the current directory, so running it inside `apps/web` rewrites generated files such as the library manifest. |
 | `npm run typecheck` | `astro check` (strict TypeScript). |
@@ -95,7 +97,7 @@ Keep code in `apps/web` until a second consumer needs it. Only then extract a pa
 | `npm run build` | Static production build. |
 | `npm run posts:new -- "English title"` | Start a Dhamma post file dated today ([AGENTS.md](../AGENTS.md) §7). |
 | `npm run posts:validate` | Check every Dhamma post and the tag registry (also a pre-commit hook and a CI step). |
-| `npm run test:smoke` | Playwright tests against the built site (served on port 4331, so a running dev server on 4321 is never reused). Run `npm run build` first. The first time, run `npx playwright install chromium`. Set `BASE_URL` to run them against a deployed site instead; no local server is started. |
+| `npm run test:smoke` | Playwright tests against the built site (served on port 6009, so a running dev server on 6001 is never reused). Run `npm run build` first. The first time, run `npx playwright install chromium`. Set `BASE_URL` to run them against a deployed site instead; no local server is started. |
 
 CI runs all of these on every pull request and does not deploy. Run lint, typecheck, test and build locally before pushing.
 
@@ -107,7 +109,7 @@ Most work needs no AWS access. It is needed only for `npm run library:manifest`,
 
 `.env.example` documents the variables. For local overrides copy it to `.env.local` at the repo root (ignored by git) and restart the dev server.
 
-- `SITE_URL`: origin for canonical and alternate-language URLs. Defaults to `http://localhost:4321`.
+- `SITE_URL`: origin for canonical and alternate-language URLs. Defaults to `http://localhost:6001`.
 - `PUBLIC_ALLOW_INDEXING`: only the public production build sets this to `true` (set in the `production` environment since 2026-10-23). Every other build sends `noindex`.
 - `PUBLIC_LIBRARY_CDN_BASE`: public origin that serves library PDFs. Defaults to the existing bunny.net pull zone.
 

@@ -6,7 +6,7 @@ import { expect, type Page } from '@playwright/test';
 export const siteOrigin = (
   process.env.BASE_URL
     ? new URL(process.env.BASE_URL).origin
-    : (process.env.SITE_URL ?? 'http://localhost:4321')
+    : (process.env.SITE_URL ?? 'http://localhost:6001')
 ).replace(/\/$/, '');
 
 // Switches the interface language. Below 48 rem the language links are the last item of the Menu,

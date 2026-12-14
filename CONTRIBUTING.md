@@ -12,7 +12,7 @@ First set up the Win Metta workspace and tooling by following the org-wide
 which installs Node 26, the npm version in `package.json`, locked dependencies and the
 Playwright browser.
 For an existing Node 26 installation, install the declared npm version and run `npm ci`.
-Run `npm run dev`, then open http://localhost:4321. English and Burmese smoke pages
+Run `npm run dev`, then open http://localhost:6001. English and Burmese smoke pages
 live at `/en/` and `/my/`. Canonical URLs use `SITE_URL` (default localhost), and pages send `noindex`
 unless `PUBLIC_ALLOW_INDEXING=true`; see `.env.example`. Only the public production
 build should enable indexing.

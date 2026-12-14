@@ -222,7 +222,7 @@ The shared field's own events, `input_method_change`, `input_stack_key_change`, 
 
 ## Local lookup in `just dev`
 
-`just dictionary-build` downloads the pinned release's lookup shards (the release named in `apps/web/package.json`, or a tag you give), checks them against `SHA256SUMS` and unpacks them into `.cache/pali-dictionary/<tag>/` (git-ignored; `--force` rebuilds). It uploads nothing and needs no cloud account, only `gh` and `zstd`. When that cache exists, `just dev` also starts `scripts/dictionary-stub.mjs` (port 4324, read-only, CORS open) and sets `PUBLIC_PALI_DATA_URL` to it, so the page does real lookups offline. Without the cache the page keeps its sample entries and `just dev` says so; `just dev --no-dictionary` forces the samples. Restart `just dev` after building the cache.
+`just dictionary-build` downloads the pinned release's lookup shards (the release named in `apps/web/package.json`, or a tag you give), checks them against `SHA256SUMS` and unpacks them into `.cache/pali-dictionary/<tag>/` (git-ignored; `--force` rebuilds). It uploads nothing and needs no cloud account, only `gh` and `zstd`. When that cache exists, `just dev` also starts `scripts/dictionary-stub.mjs` (port 6004, read-only, CORS open) and sets `PUBLIC_PALI_DATA_URL` to it, so the page does real lookups offline. Without the cache the page keeps its sample entries and `just dev` says so; `just dev --no-dictionary` forces the samples. Restart `just dev` after building the cache.
 
 ## Recent lookups
 
