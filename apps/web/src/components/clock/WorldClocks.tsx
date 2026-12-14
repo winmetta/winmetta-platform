@@ -131,12 +131,15 @@ function NameForm({
         onChange={(e) => setValue(limitName(e.target.value))}
         onKeyDown={(e) => e.key === 'Escape' && onCancel()}
       />
-      <button type="submit" className="mini-button mini-button--small">
+      <button
+        type="submit"
+        className="mini-button mini-button--small mini-button--primary"
+      >
         {labels.clockSave}
       </button>
       <button
         type="button"
-        className="mini-button mini-button--small"
+        className="mini-button mini-button--small mini-button--quiet"
         onClick={onCancel}
       >
         {labels.clockCancel}
@@ -336,6 +339,7 @@ function AddPanel({
   onAdd: (entry: WorldZone, name: string, how: 'search' | 'list') => void;
   onClose: () => void;
 }) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<WorldZone>();
   const [how, setHow] = useState<'search' | 'list'>('list');
@@ -346,7 +350,14 @@ function AddPanel({
 
   // Keyboard and screen-reader users land in the search box when the panel opens.
   useEffect(() => {
-    document.getElementById('clock-add-search')?.focus();
+    const reduce = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    formRef.current?.scrollIntoView({
+      block: 'start',
+      behavior: reduce ? 'auto' : 'smooth',
+    });
+    document.getElementById('clock-add-search')?.focus({ preventScroll: true });
   }, []);
 
   const pick = (entry: WorldZone) => {
@@ -366,7 +377,7 @@ function AddPanel({
     if (picked) onAdd(picked, cleanName(name), how);
   };
   return (
-    <form className="clock-panel clock-add" onSubmit={submit}>
+    <form ref={formRef} className="clock-panel clock-add" onSubmit={submit}>
       <div className="mini-stack">
         <div className="clock-field">
           <div className="clock-search-label">

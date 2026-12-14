@@ -354,6 +354,8 @@ test.describe('in Pacific time', () => {
 test('Settings opens a panel above its button and closes with the cross', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 480 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/en/mini-apps/clock/');
   const toggle = page.getByRole('button', { name: 'Settings', exact: true });
   const panel = page.locator('#clock-panel');
@@ -364,6 +366,8 @@ test('Settings opens a panel above its button and closes with the cross', async 
   await expect(panel).toBeVisible();
   const above = await Promise.all([panel.boundingBox(), toggle.boundingBox()]);
   expect(above[0]!.y + above[0]!.height).toBeLessThanOrEqual(above[1]!.y);
+  const settings = await page.locator('.clock-settings').boundingBox();
+  expect(settings!.y + settings!.height).toBeCloseTo(480, 0);
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(panel).toBeHidden();
   await expect(toggle).toBeFocused();
@@ -559,6 +563,20 @@ test.describe('world clocks', () => {
       'data-phase',
       'pending',
     );
+
+  test('scrolls the Add clock panel to the top of the screen', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 480 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/en/mini-apps/clock/');
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.getByRole('button', { name: 'Add clock' }).click();
+    const panel = page.locator('form.clock-add');
+    await expect(panel).toBeVisible();
+    await expect(page.getByLabel('Search time zones')).toBeFocused();
+    expect((await panel.boundingBox())!.y).toBeCloseTo(96, 0);
+  });
 
   test('adds, renames and removes a clock, and labels the current location only with two or more', async ({
     page,
@@ -769,6 +787,12 @@ test.describe('world clocks', () => {
     await row.getByRole('button', { name: 'Rename Pacific Time' }).click();
     const name = row.getByRole('textbox', { name: 'Name' });
     await expect(name).toHaveValue('Pacific Time');
+    await expect(row.getByRole('button', { name: 'Save' })).toHaveClass(
+      /mini-button--primary/,
+    );
+    await expect(row.getByRole('button', { name: 'Cancel' })).toHaveClass(
+      /mini-button--quiet/,
+    );
     await name.fill('');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(row.getByTestId('clock-world-label')).toHaveCount(0);

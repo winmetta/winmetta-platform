@@ -83,6 +83,7 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
   const [message, setMessage] = useState<Message>();
   const [showResetNotice, setShowResetNotice] = useState(false);
   const resetNoticeTimer = useRef<number | undefined>(undefined);
+  const settingsRef = useRef<HTMLDivElement>(null);
   const [locating, setLocating] = useState(false);
   const [open, setOpen] = useState(false);
   const [latitude, setLatitude] = useState('');
@@ -95,6 +96,17 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
   latest.current = state;
 
   useEffect(() => () => window.clearTimeout(resetNoticeTimer.current), []);
+
+  useEffect(() => {
+    if (!open) return;
+    const reduce = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    settingsRef.current?.scrollIntoView({
+      block: 'end',
+      behavior: reduce ? 'auto' : 'smooth',
+    });
+  }, [open]);
 
   useEffect(() => {
     const result = loadState();
@@ -338,7 +350,7 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
       )}
 
       {/* Always last: the Settings button sits below everything else, above the footer (design-guide.md §9). */}
-      <div className="clock-settings">
+      <div className="clock-settings" ref={settingsRef}>
         {open && (
           <div id="clock-panel" className="clock-panel">
             <button
