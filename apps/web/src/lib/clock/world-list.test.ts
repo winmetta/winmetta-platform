@@ -5,6 +5,10 @@ import {
   pickerLabel,
   searchEntries,
 } from './world-list';
+import { zoneOffset } from './world';
+
+const winter = Date.parse('2026-12-13T20:00:00Z');
+const summer = Date.parse('2026-07-12T20:00:00Z');
 
 describe('world list', () => {
   it('leaves out hidden entries', () => {
@@ -19,13 +23,34 @@ describe('world list', () => {
     expect(entryForZone('Old/Place')).toBeUndefined();
   });
 
-  it('labels an entry with its abbreviation and up to three countries', () => {
+  it('prefixes the current offset and labels an entry with its abbreviation and up to three countries', () => {
     const pacific = entryForZone('America/Los_Angeles')!;
-    expect(pickerLabel(pacific)).toBe('Pacific Time (PST/PDT) · US, MX');
-    const europe = entryForZone('Europe/Paris')!;
-    expect(pickerLabel(europe)).toMatch(
-      /^Central European Time · DE, ES, IT \+\d+$/,
+    expect(pickerLabel(pacific, winter)).toBe(
+      '-08:00 Pacific Time (PST/PDT) · US, MX',
     );
+    expect(pickerLabel(pacific, summer)).toBe(
+      '-07:00 Pacific Time (PST/PDT) · US, MX',
+    );
+    const europe = entryForZone('Europe/Paris')!;
+    expect(pickerLabel(europe, winter)).toMatch(
+      /^\+01:00 Central European Time · DE, ES, IT \+\d+$/,
+    );
+    expect(pickerLabel(entryForZone('Asia/Yangon')!, winter)).toBe(
+      '+06:30 Myanmar Time · MM, CC',
+    );
+    for (const entry of pickableEntries)
+      expect(pickerLabel(entry, winter)).toMatch(/^[+-]\d{2}:\d{2} /);
+  });
+
+  it('sorts the full list and each search group by current UTC offset', () => {
+    const sorted = (query: string) =>
+      searchEntries(query, winter).map((entry) =>
+        zoneOffset(winter, entry.zone),
+      );
+    for (const offsets of [sorted(''), sorted('time')])
+      expect(offsets).toEqual(
+        [...offsets].sort((a, b) => (a ?? Infinity) - (b ?? Infinity)),
+      );
   });
 
   it('searches names, abbreviations and country names, ignoring case and accents', () => {

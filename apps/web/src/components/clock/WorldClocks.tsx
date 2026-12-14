@@ -37,7 +37,7 @@ import {
   maxClocks,
   sortByOffset,
 } from '../../lib/clock/world';
-import { CheckIcon, PencilIcon, PlusIcon, TrashIcon } from '../icons';
+import { CheckIcon, InfoIcon, PencilIcon, PlusIcon, TrashIcon } from '../icons';
 import { ClockFullScreenButton } from './ClockFullScreen';
 import type { Labels } from './ClockIsland';
 
@@ -334,7 +334,9 @@ function AddPanel({
   const [picked, setPicked] = useState<WorldZone>();
   const [how, setHow] = useState<'search' | 'list'>('list');
   const [name, setName] = useState('');
-  const matches = searchEntries(query);
+  const [showSearchHelp, setShowSearchHelp] = useState(false);
+  const offsetTime = Date.now();
+  const matches = searchEntries(query, offsetTime);
 
   // Keyboard and screen-reader users land in the search box when the panel opens.
   useEffect(() => {
@@ -343,6 +345,7 @@ function AddPanel({
 
   const pick = (entry: WorldZone) => {
     setPicked(entry);
+    setName(entry.name);
     setHow(query.trim() ? 'search' : 'list');
     window.requestAnimationFrame(() =>
       document.getElementById('clock-add-name')?.focus(),
@@ -360,9 +363,28 @@ function AddPanel({
     <form className="clock-panel clock-add" onSubmit={submit}>
       <div className="mini-stack">
         <div className="clock-field">
-          <label className="mini-label" htmlFor="clock-add-search">
-            {labels.clockSearch}
-          </label>
+          <div className="clock-search-label">
+            <label className="mini-label" htmlFor="clock-add-search">
+              {labels.clockSearch}
+            </label>
+            <button
+              type="button"
+              className="clock-search-help-toggle"
+              aria-label={labels.clockSearchHelpLabel}
+              aria-expanded={showSearchHelp}
+              aria-controls="clock-search-help"
+              onClick={() => setShowSearchHelp((open) => !open)}
+            >
+              <InfoIcon />
+            </button>
+          </div>
+          <p
+            className="mini-help clock-search-help"
+            id="clock-search-help"
+            hidden={!showSearchHelp}
+          >
+            {labels.clockSearchHelp}
+          </p>
           <input
             id="clock-add-search"
             className="mini-field"
@@ -394,7 +416,7 @@ function AddPanel({
                   aria-pressed={picked?.zone === entry.zone}
                   onClick={() => pick(entry)}
                 >
-                  {pickerLabel(entry)}
+                  {pickerLabel(entry, offsetTime)}
                 </button>
               </li>
             ))}
@@ -409,7 +431,6 @@ function AddPanel({
               id="clock-add-name"
               className="mini-field"
               autoComplete="off"
-              placeholder={picked.name}
               value={name}
               onChange={(e) => setName(limitName(e.target.value))}
             />
@@ -420,14 +441,15 @@ function AddPanel({
         <div className="clock-location-actions">
           <button
             type="submit"
-            className="mini-button mini-button--small"
+            className="mini-button mini-button--small mini-button--primary"
             disabled={!picked || count >= maxClocks}
           >
+            <PlusIcon />
             {labels.clockAdd}
           </button>
           <button
             type="button"
-            className="mini-button mini-button--small"
+            className="mini-button mini-button--small mini-button--quiet"
             onClick={onClose}
           >
             {labels.clockCancel}

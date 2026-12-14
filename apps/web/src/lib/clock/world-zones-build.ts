@@ -123,7 +123,7 @@ export function pickAbbreviation([winter, summer]: [string, string]):
   return winter === summer ? winter : `${winter}/${summer}`;
 }
 
-/** The label the picker shows, used to check that two entries are told apart. */
+/** The name and country portion of picker labels, used to check that entries are told apart. */
 export const entryLabel = (entry: WorldZone, shown = 3) =>
   `${entry.name}${entry.abbreviation ? ` (${entry.abbreviation})` : ''} · ${entry.countries.slice(0, shown).join(', ')}`;
 

@@ -45,6 +45,13 @@ export const CheckIcon = () => (
     <path d="m5 12 5 5L20 7" />
   </Svg>
 );
+/** Information about a control or choice. */
+export const InfoIcon = () => (
+  <Svg>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 8h.01" />
+  </Svg>
+);
 /** A document, before a file size. */
 export const FileIcon = () => (
   <Svg>

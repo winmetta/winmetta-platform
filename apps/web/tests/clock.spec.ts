@@ -570,10 +570,31 @@ test.describe('world clocks', () => {
     await expect(addClock.locator('svg')).toHaveCount(1);
     await addClock.click();
     await expect(page.getByLabel('Search time zones')).toBeFocused();
+    const searchHelp = page.getByRole('button', {
+      name: 'About time zone search',
+    });
+    await searchHelp.click();
+    await expect(searchHelp).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByText(/Search by country/)).toBeVisible();
+    await searchHelp.click();
     await expect(page.getByText('population data from GeoNames')).toBeVisible();
     await page.getByLabel('Search time zones').fill('myanmar');
+    await expect(
+      page.getByRole('button', { name: /\+06:30 Myanmar Time/ }),
+    ).toBeVisible();
     await page.getByLabel('Search time zones').press('Enter');
-    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue(
+      'Myanmar Time',
+    );
+    const addPickedClock = page.getByRole('button', {
+      name: 'Add',
+      exact: true,
+    });
+    await expect(addPickedClock.locator('svg')).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Cancel' })).toHaveClass(
+      /mini-button--quiet/,
+    );
+    await addPickedClock.click();
 
     const row = page.getByTestId('clock-world-row');
     await expect(row).toHaveCount(1);
@@ -603,7 +624,7 @@ test.describe('world clocks', () => {
 
     // A name replaces the zone name; reload keeps it.
     await row.getByRole('button', { name: /^Rename/ }).click();
-    await page.getByLabel('Name (optional)').fill('ရန်ကုန်');
+    await row.getByRole('textbox', { name: 'Name' }).fill('ရန်ကုန်');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByTestId('clock-world-label')).toHaveText('ရန်ကုန်');
     await page.reload();
@@ -681,6 +702,28 @@ test.describe('world clocks', () => {
       'London',
       'Yangon',
     ]);
+  });
+
+  test('pre-fills the editable name and allows the default name to be used', async ({
+    page,
+  }) => {
+    await page.clock.install({ time: winter });
+    await page.goto('/en/mini-apps/clock/');
+    await ready(page);
+    await page.getByRole('button', { name: 'Add clock' }).click();
+    await page.getByLabel('Search time zones').fill('japan');
+    await page.getByLabel('Search time zones').press('Enter');
+    const name = page.getByRole('textbox', { name: 'Name' });
+    await expect(name).toHaveValue('Japan Standard Time');
+    await name.fill('');
+    await expect(name).toHaveValue('');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    const savedClockData = await saved(page);
+    expect(savedClockData).toContain('Asia/Tokyo');
+    expect(savedClockData).not.toContain('"name"');
+    await expect(page.getByTestId('clock-world-label')).toHaveText(
+      'Japan Standard Time',
+    );
   });
 
   test('keeps the Settings button last, below the world clocks and Add clock', async ({
@@ -784,9 +827,11 @@ test.describe('world clocks', () => {
       .getByTestId('clock-world-row')
       .getByRole('button', { name: /^Rename/ })
       .click();
-    await expect(page.getByLabel('Name (optional)')).toHaveValue(
-      'W'.repeat(30),
-    );
+    await expect(
+      page
+        .getByTestId('clock-world-row')
+        .getByRole('textbox', { name: 'Name' }),
+    ).toHaveValue('W'.repeat(30));
   });
 
   test('stops a name at 30 characters while typing, and says when a search finds nothing', async ({
@@ -802,8 +847,8 @@ test.describe('world clocks', () => {
     ).toBeVisible();
     await page.getByLabel('Search time zones').fill('japan');
     await page.getByLabel('Search time zones').press('Enter');
-    await page.getByLabel('Name (optional)').fill('x'.repeat(45));
-    await expect(page.getByLabel('Name (optional)')).toHaveValue(
+    await page.getByRole('textbox', { name: 'Name' }).fill('x'.repeat(45));
+    await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue(
       'x'.repeat(30),
     );
   });
@@ -828,14 +873,14 @@ test.describe('world clocks', () => {
     await page.getByLabel('Search time zones').fill('secretsearch');
     await page.getByLabel('Search time zones').fill('myanmar');
     await page.getByLabel('Search time zones').press('Enter');
-    await page.getByLabel('Name (optional)').fill('SecretName');
+    await page.getByRole('textbox', { name: 'Name' }).fill('SecretName');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await page.getByRole('button', { name: 'Edit', exact: true }).click();
     await page
       .getByRole('button', { name: /^Rename/ })
       .first()
       .click();
-    await page.getByLabel('Name (optional)').fill('SecretRename');
+    await page.getByRole('textbox', { name: 'Name' }).fill('SecretRename');
     await page.getByRole('button', { name: 'Save' }).click();
     const events = await page.evaluate(
       () => (window as unknown as { __events: unknown[] }).__events,
