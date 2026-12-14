@@ -321,7 +321,8 @@ const headersPolicy = new aws.cloudfront.ResponseHeadersPolicy(
       items: [
         {
           header: 'Permissions-Policy',
-          value: 'camera=(), microphone=(), geolocation=()',
+          // The clock requests location only after the visitor opts in; deny it to cross-origin frames.
+          value: 'camera=(), microphone=(), geolocation=(self)',
           override: true,
         },
       ],
