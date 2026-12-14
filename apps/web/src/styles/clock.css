@@ -15,6 +15,96 @@
   margin-inline: auto;
 }
 
+/* Immersive clock view: hide the mini-app chrome and fill the available screen with the clocks. */
+body[data-clock-fullscreen] {
+  overflow: auto;
+}
+body[data-clock-fullscreen] .mini-header,
+body[data-clock-fullscreen] .mini-footer {
+  display: none;
+}
+body[data-clock-fullscreen] .mini-app-content {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+.clock-app--fullscreen {
+  display: flex;
+  width: 100%;
+  max-width: 64rem;
+  min-height: calc(100dvh - 2 * clamp(1rem, 4vw, 3rem));
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  touch-action: manipulation;
+}
+.clock-app--fullscreen .clock-world {
+  width: 100%;
+  justify-items: stretch;
+  gap: clamp(0.5rem, 2vh, 1.25rem);
+}
+.clock-app--fullscreen .clock-world-actions,
+.clock-app--fullscreen .clock-settings,
+.clock-app--fullscreen [data-clock-message],
+.clock-app--fullscreen [data-testid='clock-limit'] {
+  display: none;
+}
+.clock-app--fullscreen .clock {
+  --clock-digit-size: clamp(3rem, min(16vw, 18vh), 9rem);
+}
+.clock-fullscreen-exit {
+  position: fixed;
+  z-index: 100;
+  inset-block-start: max(0.75rem, env(safe-area-inset-top));
+  inset-inline-end: max(0.75rem, env(safe-area-inset-right));
+  display: inline-flex;
+  width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0;
+  border: 1px solid var(--mini-control-line);
+  border-radius: 999px;
+  background: var(--mini-surface);
+  color: var(--mini-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.clock-fullscreen-exit svg,
+.clock-fullscreen-toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+.clock-fullscreen-dialog {
+  position: fixed;
+  inset: 0;
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  margin: auto;
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 1.25rem;
+  border: 1px solid var(--mini-line);
+  border-radius: 16px;
+  background: var(--mini-surface);
+  color: var(--mini-ink);
+  font: inherit;
+}
+.clock-fullscreen-dialog::backdrop {
+  background: rgb(0 0 0 / 0.48);
+}
+.clock-fullscreen-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 1rem;
+}
+
 .clock {
   --clock-radius: 16px;
   --clock-font: system-ui, 'Noto Sans Myanmar', sans-serif;

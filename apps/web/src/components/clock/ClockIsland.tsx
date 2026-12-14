@@ -1,5 +1,5 @@
 // The Clock (docs/clock.md): the time, the zone line, sunrise and sunset, and the Settings panel. English
-// labels in both locales on purpose; only alerts and notices differ. Nothing leaves the browser.
+// labels in both locales on purpose; warnings, alerts and notices can differ. Nothing leaves the browser.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MessageKey } from '../../i18n/messages';
 import { track } from '../../lib/analytics';
@@ -35,6 +35,7 @@ import {
 } from '../../lib/clock/sun';
 import SunPanel from './SunPanel';
 import WorldClocks, { HomeLabel } from './WorldClocks';
+import { ClockFullScreenControls, useClockFullScreen } from './ClockFullScreen';
 import { useSun } from './useSun';
 import { loadState, saveState } from './storage';
 
@@ -84,6 +85,7 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
   const [open, setOpen] = useState(false);
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
+  const fullScreen = useClockFullScreen();
   const now = useNow();
   const { place, sun } = useSun(now, state.location, zoneId);
   // The latest state, for callbacks that run later (the location prompt can stay open for a while).
@@ -294,7 +296,9 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
     </section>
   );
   return (
-    <div className="clock-app">
+    <div
+      className={`clock-app${fullScreen.active ? ' clock-app--fullscreen' : ''}`}
+    >
       <WorldClocks
         state={state}
         now={now}
@@ -304,7 +308,9 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
         labels={labels}
         change={change}
         homeCard={homeCard}
+        onRequestFullScreen={fullScreen.request}
       />
+      <ClockFullScreenControls controller={fullScreen} labels={labels} />
 
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
@@ -314,6 +320,7 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
           className={message.kind === 'error' ? 'mini-error' : 'mini-notice'}
           role={message.kind === 'error' ? 'alert' : 'status'}
           data-testid="clock-message"
+          data-clock-message
         >
           {message.text}
         </p>

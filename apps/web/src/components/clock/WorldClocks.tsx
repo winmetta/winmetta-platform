@@ -37,7 +37,8 @@ import {
   maxClocks,
   sortByOffset,
 } from '../../lib/clock/world';
-import { CheckIcon, PencilIcon, TrashIcon } from '../icons';
+import { CheckIcon, PencilIcon, PlusIcon, TrashIcon } from '../icons';
+import { ClockFullScreenButton } from './ClockFullScreen';
 import type { Labels } from './ClockIsland';
 
 type Change = (patch: Partial<ClockState>, event?: ClockEvent) => void;
@@ -502,6 +503,7 @@ export default function WorldClocks({
   labels,
   change,
   homeCard,
+  onRequestFullScreen,
 }: {
   state: ClockState;
   now: number | undefined;
@@ -512,6 +514,7 @@ export default function WorldClocks({
   change: Change;
   /** The current-location clock, shown among the others in time order. */
   homeCard: (editMode: boolean) => ReactNode;
+  onRequestFullScreen: () => void;
 }) {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -597,6 +600,12 @@ export default function WorldClocks({
       )}
       {!adding && (
         <div className="clock-world-actions">
+          {!editMode && (
+            <ClockFullScreenButton
+              label={labels.clockFullScreen}
+              onClick={onRequestFullScreen}
+            />
+          )}
           {!full && (
             <button
               type="button"
@@ -604,6 +613,7 @@ export default function WorldClocks({
               className="mini-button mini-button--small"
               onClick={() => setAdding(true)}
             >
+              <PlusIcon />
               {labels.clockAddClock}
             </button>
           )}

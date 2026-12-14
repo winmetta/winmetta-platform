@@ -31,6 +31,104 @@ const openSettings = async (page: Page) => {
 test.describe('in Pacific time', () => {
   test.use({ timezoneId: 'America/Los_Angeles', locale: 'en-US' });
 
+  test('warns before full screen, hides app controls, and reveals a temporary exit button', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'wakeLock', {
+        configurable: true,
+        value: {
+          request: async (type: string) => {
+            sessionStorage.setItem('clock-wake-lock', type);
+            return {
+              addEventListener: () => undefined,
+              release: async () => undefined,
+            };
+          },
+        },
+      });
+    });
+    await page.goto('/en/mini-apps/clock/');
+    await page.getByRole('button', { name: 'Full screen' }).click();
+    const warning = page.getByRole('dialog');
+    await expect(warning).toContainText('uses more battery');
+    await expect(warning).toContainText('Plug in your device');
+    await expect(warning).toContainText('press Esc');
+    await expect(
+      warning.getByRole('button', { name: 'Enter full screen' }),
+    ).toHaveClass(/mini-button--primary/);
+    await expect(
+      warning.getByRole('button', { name: 'Enter full screen' }).locator('svg'),
+    ).toHaveCount(1);
+    await expect(warning.getByRole('button', { name: 'Cancel' })).toHaveClass(
+      /mini-button--quiet/,
+    );
+    const warningBox = await warning.boundingBox();
+    const viewport = page.viewportSize();
+    expect(warningBox).not.toBeNull();
+    expect(viewport).not.toBeNull();
+    expect(
+      Math.abs(warningBox!.x + warningBox!.width / 2 - viewport!.width / 2),
+    ).toBeLessThan(1);
+    expect(
+      Math.abs(warningBox!.y + warningBox!.height / 2 - viewport!.height / 2),
+    ).toBeLessThan(1);
+    await warning.getByRole('button', { name: 'Enter full screen' }).click();
+
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-clock-fullscreen',
+      'true',
+    );
+    await expect
+      .poll(() =>
+        page.evaluate(() => sessionStorage.getItem('clock-wake-lock')),
+      )
+      .toBe('screen');
+    await expect(page.locator('.mini-header')).toBeHidden();
+    await expect(page.locator('.mini-footer')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Add clock' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Settings' })).toBeHidden();
+
+    await page.locator('.mini-app-content').click({ position: { x: 5, y: 5 } });
+    const exit = page.getByRole('button', { name: 'Exit full screen' });
+    await expect(exit).toBeVisible();
+    await exit.click();
+    await expect(page.locator('body')).not.toHaveAttribute(
+      'data-clock-fullscreen',
+    );
+    await expect(page.locator('.mini-header')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add clock' })).toBeVisible();
+  });
+
+  test('Esc exits full screen', async ({ page }) => {
+    await page.goto('/en/mini-apps/clock/');
+    await page.getByRole('button', { name: 'Full screen' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', {
+        name: 'Enter full screen',
+      })
+      .click();
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-clock-fullscreen',
+      'true',
+    );
+    await page.keyboard.press('Escape');
+    await expect(page.locator('body')).not.toHaveAttribute(
+      'data-clock-fullscreen',
+    );
+  });
+
+  test('the Burmese page shows the reviewed full-screen warning', async ({
+    page,
+  }) => {
+    await page.goto('/my/mini-apps/clock/');
+    await page.getByRole('button', { name: 'Full screen' }).click();
+    await expect(page.getByRole('dialog')).toContainText(
+      'မျက်နှာပြင်အပြည့် (Full screen) ဖွင့်ထားပါက ပံ့ပိုးပေးသည့် ဖုန်းနှင့် ကွန်ပျူတာကဲ့သို့သော အီလက်ထရွန်နစ် စက်ပစ္စည်းများတွင် မျက်နှာပြင်ကို ဆက်လက်ပွင့်နေစေပြီး ဘက်ထရီ ပိုကုန်စေပါသည်။ ဖြစ်နိုင်လျှင် စက်ကို အားသွင်းကြိုး တပ်ထားပါ။ မျက်နှာပြင်အပြည့်မှ ထွက်ရန် ညာဘက်အပေါ်ထောင့်ရှိ ထွက်ရန်ခလုတ် (exit button) ပေါ်လာစေရန် နေရာတစ်ခုခုကို နှိပ်ပြီးနောက် ထိုခလုတ်ကို နှိပ်ပါ သို့မဟုတ် Esc ခလုတ်ကို နှိပ်ပါ။',
+    );
+  });
+
   test('shows the time, a plain zone name and an approximate sunrise and sunset', async ({
     page,
   }) => {
@@ -468,7 +566,9 @@ test.describe('world clocks', () => {
     await ready(page);
     await expect(page.getByTestId('clock-home-label')).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Add clock' }).click();
+    const addClock = page.getByRole('button', { name: 'Add clock' });
+    await expect(addClock.locator('svg')).toHaveCount(1);
+    await addClock.click();
     await expect(page.getByLabel('Search time zones')).toBeFocused();
     await expect(page.getByText('population data from GeoNames')).toBeVisible();
     await page.getByLabel('Search time zones').fill('myanmar');
