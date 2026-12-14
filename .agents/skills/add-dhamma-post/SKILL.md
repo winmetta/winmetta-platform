@@ -13,7 +13,7 @@ The rules for posts are in `AGENTS.md` §7 ("Dhamma Posts — adding or editing 
 - **Missing languages:** all three sections (`my`, `en`, `zh-Hans`) are required. If the user gives only some, draft the others as close, literal translations, and tell the user exactly which sections are your drafts. Review Burmese and Chinese drafts with the `gemini-language-review` skill and apply the findings that hold up; readers correct them later through the in-app feedback flow, so don't hold the post for a native-speaker review. Don't mark drafts inside the file; it is published as written.
 - **Names and terms:** correct Pāḷi diacritics (Pāḷi, Abhidhamma, kusala) and titles (Sayadaw, Ven., U), and keep Pāḷi terms the teacher wrote in brackets or bold.
 - **Burmese must be Unicode.** If pasted text looks like Zawgyi (the validator says so), ask for a Unicode copy instead of converting it by hand.
-- **Chinese must be Simplified.** When the validator lists Traditional characters, convert those, and tell the user a Chinese reader should check the wording.
+- **Chinese must be Simplified.** When the validator lists Traditional characters, convert those, and review the wording with the `gemini-language-review` skill.
 
 ## Add a post
 
