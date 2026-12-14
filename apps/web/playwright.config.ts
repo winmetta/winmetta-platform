@@ -4,6 +4,8 @@ const deployed = process.env.BASE_URL;
 // Own port, so the tests never reuse a developer's dev server on 6001 (it serves unbuilt pages).
 export default defineConfig({
   testDir: './tests',
+  // CI defaults to half the cores; the tests share one read-only preview server, so use them all.
+  workers: process.env.CI ? '100%' : undefined,
   use: { baseURL: deployed ?? 'http://127.0.0.1:6009' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
