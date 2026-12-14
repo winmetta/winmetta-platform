@@ -611,7 +611,7 @@ Excluded entirely: automatic feeds of WordPress content, copying the existing si
 The root configuration lives in the repo and is the source of truth; this plan no longer copies it, because the copies drifted (workspaces, engines and scripts changed after Phase 0). Read these files instead:
 
 * [`package.json`](../package.json): workspaces (`apps/*`), the `packageManager` and `engines` declarations, and the npm scripts.
-* [`turbo.json`](../turbo.json): task graph. The `build` task lists `SITE_URL`, `PUBLIC_ALLOW_INDEXING` and `PUBLIC_LIBRARY_CDN_BASE` as inputs, so a build with different values is never served from the Turborepo cache.
+* [`turbo.json`](../turbo.json): task graph. The `build` task lists every environment variable that changes the built site (`SITE_URL`, `PUBLIC_ALLOW_INDEXING`, `PUBLIC_LIBRARY_CDN_BASE` and the feature flags, dictionary, analytics and feedback variables) as inputs, so a build with different values is never served from the Turborepo cache. CI saves `.turbo` with `actions/cache`. When a build starts reading a new variable, add it to that list.
 * [`mise.toml`](../mise.toml) and [`.nvmrc`](../.nvmrc): Node major version (mise for developers, `.nvmrc` for CI; keep them equal, the setup script checks).
 
 Pin npm consistently in local setup and CI using the root `packageManager` declaration; `engines.npm` alone is not the Turborepo package-manager declaration. Re-verify the npm version at kickoff, commit the generated lockfile and use `npm ci` for repeat installs.
