@@ -63,9 +63,9 @@ const newId = () =>
     ? crypto.randomUUID()
     : `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
-/** The name a visitor typed, or the friendly zone name; a zone that is gone has neither to show. */
+/** The optional location name a visitor gave the clock. */
 export function rowTitle(clock: WorldClock): string | undefined {
-  return clock.name ?? entryForZone(clock.zone)?.name;
+  return clock.name;
 }
 
 /** A small icon-only button for a repeated row action; the accessible name says what and for which clock. */
@@ -167,7 +167,7 @@ export function HomeLabel({
     return (
       <NameForm
         id="clock-home-name"
-        initial={name ?? ''}
+        initial={name ?? title}
         labels={labels}
         onSave={(next) => {
           setEditing(false);
@@ -183,9 +183,11 @@ export function HomeLabel({
   }
   return (
     <div className="clock-head">
-      <p className="clock-label" data-testid="clock-home-label">
-        {title}
-      </p>
+      {title && (
+        <p className="clock-label" data-testid="clock-home-label">
+          {title}
+        </p>
+      )}
       {offset && (
         <p className="clock-offset" data-testid="clock-offset">
           {offset}
@@ -194,7 +196,7 @@ export function HomeLabel({
       {editMode && (
         <IconButton
           id="clock-home-rename"
-          label={`${labels.clockRename} ${title}`}
+          label={`${labels.clockRename} ${title || labels.clockHomeName}`}
           onClick={() => setEditing(true)}
         >
           <PencilIcon />
@@ -227,7 +229,9 @@ function ClockRow({
 }) {
   const [editing, setEditing] = useState(false);
   const known = isKnownZone(clock.zone);
-  const title = rowTitle(clock) ?? labels.clockZoneGone;
+  const zoneName = entryForZone(clock.zone)?.name;
+  const title = rowTitle(clock);
+  const accessibleTitle = title || zoneName || labels.clockZoneGone;
   const parts = known ? formatClock(now, options, clock.zone) : undefined;
   const difference =
     known && homeZone ? compareZones(now, homeZone, clock.zone) : undefined;
@@ -251,7 +255,7 @@ function ClockRow({
       data-look={look}
       data-phase={phase}
       data-testid="clock-world-row"
-      aria-label={title}
+      aria-label={accessibleTitle}
     >
       {editing ? (
         <NameForm
@@ -266,9 +270,11 @@ function ClockRow({
         />
       ) : (
         <div className="clock-head">
-          <p className="clock-label" data-testid="clock-world-label">
-            {title}
-          </p>
+          {title && (
+            <p className="clock-label" data-testid="clock-world-label">
+              {title}
+            </p>
+          )}
           {parts && (
             <p className="clock-offset" data-testid="clock-world-offset">
               {parts.offset}
@@ -278,7 +284,7 @@ function ClockRow({
             <span className="clock-actions">
               <IconButton
                 id={renameId}
-                label={`${labels.clockRename} ${title}`}
+                label={`${labels.clockRename} ${accessibleTitle}`}
                 onClick={() => setEditing(true)}
               >
                 <PencilIcon />
@@ -654,7 +660,12 @@ export default function WorldClocks({
         </div>
       )}
       <ConfirmRemove
-        title={removing && (rowTitle(removing) ?? labels.clockZoneGone)}
+        title={
+          removing &&
+          (rowTitle(removing) ||
+            entryForZone(removing.zone)?.name ||
+            labels.clockZoneGone)
+        }
         labels={labels}
         onConfirm={() => removing && remove(removing.id)}
         onCancel={() => {

@@ -1057,7 +1057,7 @@
   "clockSearchNone": "No time zone matches your search.",
   "clockPick": "Time zones",
   "clockNameLabel": "Name",
-  "clockNameHelp": "Optional. Starts with the time zone name. Clear it to use the default name. Up to 30 characters.",
+  "clockNameHelp": "Optional. Starts with the time zone name. Clear it to leave the clock name blank. Up to 30 characters.",
   "clockCreditGeoNames": "The order of the countries listed for each time zone uses population data from GeoNames (geonames.org), licensed under CC BY 4.0.",
   "clockAdd": "Add",
   "clockCancel": "Cancel",

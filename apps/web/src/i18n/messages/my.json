@@ -1057,7 +1057,7 @@
   "clockSearchNone": "သင်ရှာသော အချိန်ဇုန် မတွေ့ပါ။",
   "clockPick": "Time zones",
   "clockNameLabel": "အမည်",
-  "clockNameHelp": "မဖြည့်လည်း ရပါသည်။ အချိန်ဇုန်အမည်ကို ကြိုဖြည့်ထားပါသည်။ မူလအမည်ကို အသုံးပြုရန် ဖျက်နိုင်ပါသည်။ စာလုံး ၃၀ အထိ ရေးနိုင်ပါသည်။",
+  "clockNameHelp": "မဖြည့်လည်း ရပါသည်။ အချိန်ဇုန်အမည်ကို ကြိုဖြည့်ထားပါသည်။ နာရီအမည်ကို မပြရန် ဖျက်နိုင်ပါသည်။ စာလုံး ၃၀ အထိ ရေးနိုင်ပါသည်။",
   "clockCreditGeoNames": "The order of the countries listed for each time zone uses population data from GeoNames (geonames.org), licensed under CC BY 4.0.",
   "clockAdd": "Add",
   "clockCancel": "Cancel",

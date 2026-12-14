@@ -87,7 +87,7 @@ describe('clock state', () => {
     expect(readState(writeState(state))).toEqual({ status: 'ok', state });
   });
 
-  it('cleans names again on read, and drops one that cleans to nothing', () => {
+  it('cleans names again on read, dropping empty clock names but preserving a cleared home name', () => {
     const raw = JSON.stringify({
       version: 2,
       homeName: '  \u200b ',
@@ -96,7 +96,7 @@ describe('clock state', () => {
       ],
     });
     const { state } = readState(raw);
-    expect(state.homeName).toBeUndefined();
+    expect(state.homeName).toBe('');
     expect(state.clocks[0]!.name).toBe('Yangon office');
   });
 

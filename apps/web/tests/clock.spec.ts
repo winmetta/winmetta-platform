@@ -327,16 +327,27 @@ test.describe('in Pacific time', () => {
   test('Reset settings returns the defaults and forgets the location', async ({
     page,
   }) => {
+    await page.clock.install({ time: winter });
     await page.goto('/en/mini-apps/clock/');
     await openSettings(page);
     await page.getByLabel('Look').selectOption('soft');
     await page.getByLabel('Latitude').fill('10');
     await page.getByLabel('Longitude').fill('20');
     await page.getByRole('button', { name: 'Save location' }).click();
-    await page.getByRole('button', { name: 'Reset settings' }).click();
+    const resetButton = page.getByRole('button', { name: 'Reset settings' });
+    await resetButton.click();
+    const resetNotice = page.getByTestId('clock-reset-message');
+    await expect(resetNotice).toBeVisible();
+    await expect(resetNotice).toContainText('Settings reset.');
+    await expect(resetNotice.locator('svg')).toHaveCount(1);
+    await expect(page.locator('.clock-reset-row')).toContainText(
+      'Settings reset.',
+    );
     await expect(page.getByLabel('Look')).toHaveValue('auto');
     await expect(page.getByLabel('Latitude')).toHaveValue('');
     expect(JSON.parse((await saved(page))!).location).toBeUndefined();
+    await page.clock.fastForward(3001);
+    await expect(resetNotice).toHaveCount(0);
   });
 });
 
@@ -704,7 +715,7 @@ test.describe('world clocks', () => {
     ]);
   });
 
-  test('pre-fills the editable name and allows the default name to be used', async ({
+  test('pre-fills the editable name but keeps an intentionally empty clock title blank', async ({
     page,
   }) => {
     await page.clock.install({ time: winter });
@@ -721,9 +732,85 @@ test.describe('world clocks', () => {
     const savedClockData = await saved(page);
     expect(savedClockData).toContain('Asia/Tokyo');
     expect(savedClockData).not.toContain('"name"');
-    await expect(page.getByTestId('clock-world-label')).toHaveText(
-      'Japan Standard Time',
+    await expect(page.getByTestId('clock-world-label')).toHaveCount(0);
+  });
+
+  test('pre-fills Rename with the visible clock name and hides it when cleared', async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      ([key]) => {
+        if (sessionStorage.getItem('clock-name-test-seed')) return;
+        localStorage.setItem(
+          key!,
+          JSON.stringify({
+            version: 2,
+            clocks: [
+              {
+                id: 'pacific',
+                zone: 'America/Los_Angeles',
+                name: 'Pacific Time',
+              },
+            ],
+          }),
+        );
+        sessionStorage.setItem('clock-name-test-seed', '1');
+      },
+      [storageKey],
     );
+    await page.clock.install({ time: winter });
+    await page.goto('/en/mini-apps/clock/');
+    await ready(page);
+    const row = page.getByTestId('clock-world-row');
+    await expect(row.getByTestId('clock-world-label')).toHaveText(
+      'Pacific Time',
+    );
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await row.getByRole('button', { name: 'Rename Pacific Time' }).click();
+    const name = row.getByRole('textbox', { name: 'Name' });
+    await expect(name).toHaveValue('Pacific Time');
+    await name.fill('');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(row.getByTestId('clock-world-label')).toHaveCount(0);
+    expect(await saved(page)).not.toContain('"name"');
+    expect(await saved(page)).not.toContain('Pacific Time');
+    await page.reload();
+    await ready(page);
+    await expect(
+      page.getByTestId('clock-world-row').getByTestId('clock-world-label'),
+    ).toHaveCount(0);
+  });
+
+  test('pre-fills the current location label and hides it when cleared', async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      ([key]) => {
+        if (sessionStorage.getItem('clock-home-name-test-seed')) return;
+        localStorage.setItem(
+          key!,
+          JSON.stringify({
+            version: 2,
+            clocks: [{ id: 'tokyo', zone: 'Asia/Tokyo', name: 'Tokyo' }],
+          }),
+        );
+        sessionStorage.setItem('clock-home-name-test-seed', '1');
+      },
+      [storageKey],
+    );
+    await page.goto('/en/mini-apps/clock/');
+    await ready(page);
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await page.getByRole('button', { name: 'Rename Current Location' }).click();
+    const name = page.getByRole('textbox', { name: 'Name' });
+    await expect(name).toHaveValue('Current Location');
+    await name.fill('');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByTestId('clock-home-label')).toHaveCount(0);
+    expect(await saved(page)).toContain('"homeName":""');
+    await page.reload();
+    await ready(page);
+    await expect(page.getByTestId('clock-home-label')).toHaveCount(0);
   });
 
   test('keeps the Settings button last, below the world clocks and Add clock', async ({

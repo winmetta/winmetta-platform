@@ -25,11 +25,7 @@ const worldClockSchema = z.object({
   id: z.string().regex(/^[\w-]{1,40}$/),
   zone: z.string().min(1).max(64),
   // Cleaned again on read, so a hand-edited value cannot bring back what clean-up removes.
-  name: z
-    .string()
-    .transform(cleanName)
-    .transform((name) => name || undefined)
-    .optional(),
+  name: z.string().transform(cleanName).optional(),
 });
 
 const stateSchema = z.object({
@@ -53,7 +49,7 @@ const stateSchema = z.object({
   homeName: z
     .string()
     .transform(cleanName)
-    .transform((name) => name || undefined)
+    // Preserve an explicitly cleared name so HomeLabel can distinguish it from the default label.
     .optional(),
 });
 

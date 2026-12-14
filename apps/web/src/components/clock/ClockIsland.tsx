@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MessageKey } from '../../i18n/messages';
 import { track } from '../../lib/analytics';
-import { ChevronDownIcon, CloseIcon, GearIcon } from '../icons';
+import { ChevronDownIcon, CloseIcon, GearIcon, InfoIcon } from '../icons';
 import {
   locationError,
   locationSet,
@@ -81,6 +81,8 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
   const [detected, setDetected] = useState<Look>('flat');
   const [zoneId, setZoneId] = useState<string>();
   const [message, setMessage] = useState<Message>();
+  const [showResetNotice, setShowResetNotice] = useState(false);
+  const resetNoticeTimer = useRef<number | undefined>(undefined);
   const [locating, setLocating] = useState(false);
   const [open, setOpen] = useState(false);
   const [latitude, setLatitude] = useState('');
@@ -91,6 +93,8 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
   // The latest state, for callbacks that run later (the location prompt can stay open for a while).
   const latest = useRef(state);
   latest.current = state;
+
+  useEffect(() => () => window.clearTimeout(resetNoticeTimer.current), []);
 
   useEffect(() => {
     const result = loadState();
@@ -206,9 +210,18 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
     setState(next);
     setLatitude('');
     setLongitude('');
-    if (!saveState(next))
+    if (!saveState(next)) {
       setMessage({ kind: 'error', text: labels.clockNoStorage });
-    else setMessage({ kind: 'status', text: labels.clockSettingsReset });
+      setShowResetNotice(false);
+    } else {
+      setMessage(undefined);
+      setShowResetNotice(true);
+      window.clearTimeout(resetNoticeTimer.current);
+      resetNoticeTimer.current = window.setTimeout(
+        () => setShowResetNotice(false),
+        3000,
+      );
+    }
     send(settingsReset());
   }
 
@@ -252,9 +265,7 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
           labels={labels}
           editMode={editMode}
           offset={parts?.offset}
-          onSave={(name) =>
-            change({ homeName: name || undefined }, worldRename('home'))
-          }
+          onSave={(name) => change({ homeName: name }, worldRename('home'))}
         />
       ) : (
         parts && (
@@ -483,7 +494,7 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
                 </div>
               </fieldset>
 
-              <div>
+              <div className="clock-reset-row">
                 <button
                   type="button"
                   className="mini-button mini-button--small mini-button--danger"
@@ -491,6 +502,17 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
                 >
                   {labels.clockReset}
                 </button>
+                {showResetNotice && (
+                  <span
+                    className="clock-reset-notice"
+                    role="status"
+                    aria-live="polite"
+                    data-testid="clock-reset-message"
+                  >
+                    <InfoIcon />
+                    {labels.clockSettingsReset}
+                  </span>
+                )}
               </div>
             </div>
           </div>
