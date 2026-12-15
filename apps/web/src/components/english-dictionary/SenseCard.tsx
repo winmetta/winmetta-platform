@@ -74,11 +74,9 @@ export default function SenseCard({
         )}
       </div>
       <footer className="mini-actions-row grid gap-2">
-        <p className="mini-help mini-help--small">
-          {sense.status === 'reviewed'
-            ? labels.sourceChecked
-            : labels.sourceUnchecked}
-        </p>
+        {sense.status === 'reviewed' && (
+          <p className="mini-help mini-help--small">{labels.sourceChecked}</p>
+        )}
         {!rating && (rated || (review?.canRate ?? false)) && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {rated && (

@@ -73,7 +73,7 @@ const stored = (page: Page, name: string) =>
 test.describe('lookup and browsing', () => {
   test.skip(live, SAMPLES);
 
-  test('an example word finds its senses, with the Gemini notice always shown', async ({
+  test('an example word finds its senses without attribution in each definition panel', async ({
     page,
   }) => {
     await open(page);
@@ -88,7 +88,7 @@ test.describe('lookup and browsing', () => {
     ).toBeVisible();
     await expect(page.locator('article')).toHaveCount(2);
     await expect(page.locator('article').first()).toContainText('ဆိုးသော');
-    await expect(page.locator('article').first()).toContainText(
+    await expect(page.locator('article').first()).not.toContainText(
       'Translated with Google Gemini · not yet checked by a person',
     );
     // Never "AI", never "verified" or "reviewed" for an unchecked meaning.
