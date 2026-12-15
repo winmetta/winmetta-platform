@@ -630,7 +630,8 @@ test.describe('world clocks', () => {
     await expect(page.getByTestId('clock-world-label')).toHaveText(
       'Myanmar Time',
     );
-    await expect(row).toContainText('2:30:00AM');
+    // The fake clock keeps ticking, so match any second rather than :00.
+    await expect(row).toContainText(/2:30:\d{2}AM/);
     await expect(row).toContainText('Myanmar Time');
     await expect(row.getByTestId('clock-world-offset')).toHaveText(
       'GMT +06:30',
