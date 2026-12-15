@@ -19,7 +19,6 @@ export const labelKeys = {
   prefix: 'engDictPrefix',
   also: 'engDictAlso',
   noteLabel: 'engDictNoteLabel',
-  sourceUnchecked: 'engDictSourceUnchecked',
   sourceChecked: 'engDictSourceChecked',
   noTranslation: 'engDictNoTranslation',
   share: 'engDictShare',
