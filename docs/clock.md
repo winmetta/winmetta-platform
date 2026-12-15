@@ -11,13 +11,14 @@
 | Decision | Choice | Notes |
 | --- | --- | --- |
 | Name and address | **Clock**, `/<locale>/mini-apps/clock/` | The request said "word clock"; it describes a numeric clock, so this is a normal clock. Rename if a spelled-out time was meant. |
-| Language | **English labels and Western digits in both locales**; Burmese only for alerts, notices and errors | The bell's rule ([meditation-bell.md](meditation-bell.md) §7.1, design-guide §9 "Language exception"). |
+| Language | **English labels and Western digits in both locales**; Burmese warning, alerts, notices and errors | The bell's rule ([meditation-bell.md](meditation-bell.md) §7.1, design-guide §9 "Language exception"). The full-screen battery warning uses the Burmese wording supplied for Clock. |
 | Time | The browser's clock, **12-hour with AM/PM and seconds** by default | 24-hour and no seconds are settings. |
 | Zone line | `Pacific Standard Time`: the **long** zone name for the date shown, with no offset in it | Never an IANA id (`America/Los_Angeles`). Settings: Long (default), Short (`PST`, or the long name where Intl has no abbreviation), Offset only (no zone line). Changed 2026-12-13. |
 | Offset | `GMT -08:00` (a space, the sign, hours and minutes), always shown at the top right of the card, on the same line as the location name (alone when the Current Location card has no name) | Changed 2026-12-13 from `GMT-0800` inside the zone line. |
 | Date | `Saturday, December 12, 2026` | Changed 2026-12-13 from `Sat Dec 12 2026`. |
 | Looks | **Soft**, **Tonal**, **Flat**, picked by detecting the device, changeable in Settings. Light by day and dark by night, with no Appearance setting (2026-12-12) | Neutral names. No platform or company name in any label, message key, class, file name or metadata (§3). |
 | Sunrise and sunset | **On by default**, switch off in Settings | Computed in the browser; no service. |
+| Full screen | A button before Add clock opens a battery warning, then shows only the clocks and requests a Screen Wake Lock where supported | Suggests plugging in; tap anywhere to reveal the temporary exit button, or press Esc. The wake lock is released on exit and requested again when a hidden page becomes visible. |
 | Location | **Approximate from the time zone by default**; "Use my location" (opt-in) or typed latitude and longitude | Coordinates never leave the device (§5). |
 | Storage | `localStorage` key `winmetta.clock`, versioned, Zod-validated | Like the bell ([meditation-bell.md](meditation-bell.md) §6.1). |
 | Analytics | Cookieless counts of settings and location use; never coordinates, zone, time or typed text | [analytics.md](analytics.md) §3, questions 62–64. |
@@ -54,6 +55,8 @@ A **Settings** button with a gear and a chevron sits under the clock, like the m
 
 Look (Automatic, Soft, Tonal, Flat); Time format (12-hour, 24-hour); Show seconds; Show date; Time zone name (Long, Short, Offset only); Show sunrise and sunset; Location (Approximate, Use my location, Enter latitude and longitude); Reset settings. The location rows stay enabled when sunrise and sunset is off, because the place also sets the day and night colours (section 3).
 
+The **Full screen** button appears before **Add clock**. Before entering, a dialog explains battery use, suggests plugging in and says how to exit. Full screen hides the mini-app header, footer and clock controls, expands the clocks to the screen, and asks the browser to keep the display awake with the Screen Wake Lock API where supported. A tap or click reveals an exit button at the top right for six seconds; **Esc** exits immediately. The wake lock is released on exit and reacquired when the page becomes visible again. Browser support and device policy can still prevent the screen from staying awake.
+
 ## 5. Sunrise, sunset and location
 
 - `lib/clock/sun.ts` is the public NOAA solar algorithm, tested against published reference times. Polar day and night return no times and the app says "Sun stays up today" or "Sun stays down today". It is recomputed when the date changes.
@@ -74,5 +77,5 @@ Events are built by `lib/clock/events.ts`, fixed values only ([analytics.md](ana
 ## 8. Tests and go-live
 
 - **Unit:** the zone line across zones and dates (Pacific and Eastern across the daylight change, Singapore, Yangon, Kolkata, Kathmandu, London; never a `/`); detection across real user-agent shapes; the solar algorithm against reference values, including polar day and night; the storage schema; the events.
-- **End to end:** both locales load without console errors; a fixed instant and time zone give the exact zone line and sun times; the detected look and the saved override; settings survive a reload; the sunrise switch; granting and refusing location; no coordinates reach the tracker.
+- **End to end:** both locales load without console errors; a fixed instant and time zone give the exact zone line and sun times; the detected look and the saved override; settings survive a reload; the sunrise switch; granting and refusing location; full-screen warning, shell and controls hiding, Wake Lock request, temporary exit control and Esc exit; no coordinates reach the tracker.
 - **Go-live:** the Burmese review is done (2026-12-13) and `PUBLIC_MINI_APPS` is already on in production. Still open: a screenshot comparison of each look with its device, and keyboard and reduced-motion checks.

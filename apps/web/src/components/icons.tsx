@@ -45,6 +45,13 @@ export const CheckIcon = () => (
     <path d="m5 12 5 5L20 7" />
   </Svg>
 );
+/** Information about a control or choice. */
+export const InfoIcon = () => (
+  <Svg>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 8h.01" />
+  </Svg>
+);
 /** A document, before a file size. */
 export const FileIcon = () => (
   <Svg>
@@ -62,6 +69,24 @@ export const FolderIcon = () => (
 export const CloseIcon = () => (
   <Svg>
     <path d="M6 6l12 12M18 6 6 18" />
+  </Svg>
+);
+/** Expand into an immersive, full-screen layout. */
+export const ExpandIcon = () => (
+  <Svg>
+    <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3M21 16v3a2 2 0 0 1-2 2h-3" />
+  </Svg>
+);
+/** Leave the immersive, full-screen layout. */
+export const MinimizeIcon = () => (
+  <Svg>
+    <path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5" />
+  </Svg>
+);
+/** Add an item. */
+export const PlusIcon = () => (
+  <Svg>
+    <path d="M12 5v14M5 12h14" />
   </Svg>
 );
 /** Rename and edit: a pencil. */

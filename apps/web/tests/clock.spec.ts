@@ -31,6 +31,104 @@ const openSettings = async (page: Page) => {
 test.describe('in Pacific time', () => {
   test.use({ timezoneId: 'America/Los_Angeles', locale: 'en-US' });
 
+  test('warns before full screen, hides app controls, and reveals a temporary exit button', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'wakeLock', {
+        configurable: true,
+        value: {
+          request: async (type: string) => {
+            sessionStorage.setItem('clock-wake-lock', type);
+            return {
+              addEventListener: () => undefined,
+              release: async () => undefined,
+            };
+          },
+        },
+      });
+    });
+    await page.goto('/en/mini-apps/clock/');
+    await page.getByRole('button', { name: 'Full screen' }).click();
+    const warning = page.getByRole('dialog');
+    await expect(warning).toContainText('uses more battery');
+    await expect(warning).toContainText('Plug in your device');
+    await expect(warning).toContainText('press Esc');
+    await expect(
+      warning.getByRole('button', { name: 'Enter full screen' }),
+    ).toHaveClass(/mini-button--primary/);
+    await expect(
+      warning.getByRole('button', { name: 'Enter full screen' }).locator('svg'),
+    ).toHaveCount(1);
+    await expect(warning.getByRole('button', { name: 'Cancel' })).toHaveClass(
+      /mini-button--quiet/,
+    );
+    const warningBox = await warning.boundingBox();
+    const viewport = page.viewportSize();
+    expect(warningBox).not.toBeNull();
+    expect(viewport).not.toBeNull();
+    expect(
+      Math.abs(warningBox!.x + warningBox!.width / 2 - viewport!.width / 2),
+    ).toBeLessThan(1);
+    expect(
+      Math.abs(warningBox!.y + warningBox!.height / 2 - viewport!.height / 2),
+    ).toBeLessThan(1);
+    await warning.getByRole('button', { name: 'Enter full screen' }).click();
+
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-clock-fullscreen',
+      'true',
+    );
+    await expect
+      .poll(() =>
+        page.evaluate(() => sessionStorage.getItem('clock-wake-lock')),
+      )
+      .toBe('screen');
+    await expect(page.locator('.mini-header')).toBeHidden();
+    await expect(page.locator('.mini-footer')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Add clock' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Settings' })).toBeHidden();
+
+    await page.locator('.mini-app-content').click({ position: { x: 5, y: 5 } });
+    const exit = page.getByRole('button', { name: 'Exit full screen' });
+    await expect(exit).toBeVisible();
+    await exit.click();
+    await expect(page.locator('body')).not.toHaveAttribute(
+      'data-clock-fullscreen',
+    );
+    await expect(page.locator('.mini-header')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Add clock' })).toBeVisible();
+  });
+
+  test('Esc exits full screen', async ({ page }) => {
+    await page.goto('/en/mini-apps/clock/');
+    await page.getByRole('button', { name: 'Full screen' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', {
+        name: 'Enter full screen',
+      })
+      .click();
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-clock-fullscreen',
+      'true',
+    );
+    await page.keyboard.press('Escape');
+    await expect(page.locator('body')).not.toHaveAttribute(
+      'data-clock-fullscreen',
+    );
+  });
+
+  test('the Burmese page shows the reviewed full-screen warning', async ({
+    page,
+  }) => {
+    await page.goto('/my/mini-apps/clock/');
+    await page.getByRole('button', { name: 'Full screen' }).click();
+    await expect(page.getByRole('dialog')).toContainText(
+      'မျက်နှာပြင်အပြည့် (Full screen) ဖွင့်ထားပါက ပံ့ပိုးပေးသည့် ဖုန်းနှင့် ကွန်ပျူတာကဲ့သို့သော အီလက်ထရွန်နစ် စက်ပစ္စည်းများတွင် မျက်နှာပြင်ကို ဆက်လက်ပွင့်နေစေပြီး ဘက်ထရီ ပိုကုန်စေပါသည်။ ဖြစ်နိုင်လျှင် စက်ကို အားသွင်းကြိုး တပ်ထားပါ။ မျက်နှာပြင်အပြည့်မှ ထွက်ရန် ညာဘက်အပေါ်ထောင့်ရှိ ထွက်ရန်ခလုတ် (exit button) ပေါ်လာစေရန် နေရာတစ်ခုခုကို နှိပ်ပြီးနောက် ထိုခလုတ်ကို နှိပ်ပါ သို့မဟုတ် Esc ခလုတ်ကို နှိပ်ပါ။',
+    );
+  });
+
   test('shows the time, a plain zone name and an approximate sunrise and sunset', async ({
     page,
   }) => {
@@ -229,22 +327,35 @@ test.describe('in Pacific time', () => {
   test('Reset settings returns the defaults and forgets the location', async ({
     page,
   }) => {
+    await page.clock.install({ time: winter });
     await page.goto('/en/mini-apps/clock/');
     await openSettings(page);
     await page.getByLabel('Look').selectOption('soft');
     await page.getByLabel('Latitude').fill('10');
     await page.getByLabel('Longitude').fill('20');
     await page.getByRole('button', { name: 'Save location' }).click();
-    await page.getByRole('button', { name: 'Reset settings' }).click();
+    const resetButton = page.getByRole('button', { name: 'Reset settings' });
+    await resetButton.click();
+    const resetNotice = page.getByTestId('clock-reset-message');
+    await expect(resetNotice).toBeVisible();
+    await expect(resetNotice).toContainText('Settings reset.');
+    await expect(resetNotice.locator('svg')).toHaveCount(1);
+    await expect(page.locator('.clock-reset-row')).toContainText(
+      'Settings reset.',
+    );
     await expect(page.getByLabel('Look')).toHaveValue('auto');
     await expect(page.getByLabel('Latitude')).toHaveValue('');
     expect(JSON.parse((await saved(page))!).location).toBeUndefined();
+    await page.clock.fastForward(3001);
+    await expect(resetNotice).toHaveCount(0);
   });
 });
 
 test('Settings opens a panel above its button and closes with the cross', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 480 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/en/mini-apps/clock/');
   const toggle = page.getByRole('button', { name: 'Settings', exact: true });
   const panel = page.locator('#clock-panel');
@@ -255,6 +366,8 @@ test('Settings opens a panel above its button and closes with the cross', async 
   await expect(panel).toBeVisible();
   const above = await Promise.all([panel.boundingBox(), toggle.boundingBox()]);
   expect(above[0]!.y + above[0]!.height).toBeLessThanOrEqual(above[1]!.y);
+  const settings = await page.locator('.clock-settings').boundingBox();
+  expect(settings!.y + settings!.height).toBeCloseTo(480, 0);
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(panel).toBeHidden();
   await expect(toggle).toBeFocused();
@@ -451,6 +564,20 @@ test.describe('world clocks', () => {
       'pending',
     );
 
+  test('scrolls the Add clock panel to the top of the screen', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 480 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/en/mini-apps/clock/');
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.getByRole('button', { name: 'Add clock' }).click();
+    const panel = page.locator('form.clock-add');
+    await expect(panel).toBeVisible();
+    await expect(page.getByLabel('Search time zones')).toBeFocused();
+    expect((await panel.boundingBox())!.y).toBeCloseTo(96, 0);
+  });
+
   test('adds, renames and removes a clock, and labels the current location only with two or more', async ({
     page,
   }) => {
@@ -468,19 +595,43 @@ test.describe('world clocks', () => {
     await ready(page);
     await expect(page.getByTestId('clock-home-label')).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Add clock' }).click();
+    const addClock = page.getByRole('button', { name: 'Add clock' });
+    await expect(addClock.locator('svg')).toHaveCount(1);
+    await addClock.click();
     await expect(page.getByLabel('Search time zones')).toBeFocused();
+    const searchHelp = page.getByRole('button', {
+      name: 'About time zone search',
+    });
+    await searchHelp.click();
+    await expect(searchHelp).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByText(/Search by country/)).toBeVisible();
+    await searchHelp.click();
     await expect(page.getByText('population data from GeoNames')).toBeVisible();
     await page.getByLabel('Search time zones').fill('myanmar');
+    await expect(
+      page.getByRole('button', { name: /\+06:30 Myanmar Time/ }),
+    ).toBeVisible();
     await page.getByLabel('Search time zones').press('Enter');
-    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue(
+      'Myanmar Time',
+    );
+    const addPickedClock = page.getByRole('button', {
+      name: 'Add',
+      exact: true,
+    });
+    await expect(addPickedClock.locator('svg')).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Cancel' })).toHaveClass(
+      /mini-button--quiet/,
+    );
+    await addPickedClock.click();
 
     const row = page.getByTestId('clock-world-row');
     await expect(row).toHaveCount(1);
     await expect(page.getByTestId('clock-world-label')).toHaveText(
       'Myanmar Time',
     );
-    await expect(row).toContainText('2:30:00AM');
+    // The fake clock keeps ticking, so match any second rather than :00.
+    await expect(row).toContainText(/2:30:\d{2}AM/);
     await expect(row).toContainText('Myanmar Time');
     await expect(row.getByTestId('clock-world-offset')).toHaveText(
       'GMT +06:30',
@@ -503,7 +654,7 @@ test.describe('world clocks', () => {
 
     // A name replaces the zone name; reload keeps it.
     await row.getByRole('button', { name: /^Rename/ }).click();
-    await page.getByLabel('Name (optional)').fill('ရန်ကုန်');
+    await row.getByRole('textbox', { name: 'Name' }).fill('ရန်ကုန်');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByTestId('clock-world-label')).toHaveText('ရန်ကုန်');
     await page.reload();
@@ -581,6 +732,110 @@ test.describe('world clocks', () => {
       'London',
       'Yangon',
     ]);
+  });
+
+  test('pre-fills the editable name but keeps an intentionally empty clock title blank', async ({
+    page,
+  }) => {
+    await page.clock.install({ time: winter });
+    await page.goto('/en/mini-apps/clock/');
+    await ready(page);
+    await page.getByRole('button', { name: 'Add clock' }).click();
+    await page.getByLabel('Search time zones').fill('japan');
+    await page.getByLabel('Search time zones').press('Enter');
+    const name = page.getByRole('textbox', { name: 'Name' });
+    await expect(name).toHaveValue('Japan Standard Time');
+    await name.fill('');
+    await expect(name).toHaveValue('');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    const savedClockData = await saved(page);
+    expect(savedClockData).toContain('Asia/Tokyo');
+    expect(savedClockData).not.toContain('"name"');
+    await expect(page.getByTestId('clock-world-label')).toHaveCount(0);
+  });
+
+  test('pre-fills Rename with the visible clock name and hides it when cleared', async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      ([key]) => {
+        if (sessionStorage.getItem('clock-name-test-seed')) return;
+        localStorage.setItem(
+          key!,
+          JSON.stringify({
+            version: 2,
+            clocks: [
+              {
+                id: 'pacific',
+                zone: 'America/Los_Angeles',
+                name: 'Pacific Time',
+              },
+            ],
+          }),
+        );
+        sessionStorage.setItem('clock-name-test-seed', '1');
+      },
+      [storageKey],
+    );
+    await page.clock.install({ time: winter });
+    await page.goto('/en/mini-apps/clock/');
+    await ready(page);
+    const row = page.getByTestId('clock-world-row');
+    await expect(row.getByTestId('clock-world-label')).toHaveText(
+      'Pacific Time',
+    );
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await row.getByRole('button', { name: 'Rename Pacific Time' }).click();
+    const name = row.getByRole('textbox', { name: 'Name' });
+    await expect(name).toHaveValue('Pacific Time');
+    await expect(row.getByRole('button', { name: 'Save' })).toHaveClass(
+      /mini-button--primary/,
+    );
+    await expect(row.getByRole('button', { name: 'Cancel' })).toHaveClass(
+      /mini-button--quiet/,
+    );
+    await name.fill('');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(row.getByTestId('clock-world-label')).toHaveCount(0);
+    expect(await saved(page)).not.toContain('"name"');
+    expect(await saved(page)).not.toContain('Pacific Time');
+    await page.reload();
+    await ready(page);
+    await expect(
+      page.getByTestId('clock-world-row').getByTestId('clock-world-label'),
+    ).toHaveCount(0);
+  });
+
+  test('pre-fills the current location label and hides it when cleared', async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      ([key]) => {
+        if (sessionStorage.getItem('clock-home-name-test-seed')) return;
+        localStorage.setItem(
+          key!,
+          JSON.stringify({
+            version: 2,
+            clocks: [{ id: 'tokyo', zone: 'Asia/Tokyo', name: 'Tokyo' }],
+          }),
+        );
+        sessionStorage.setItem('clock-home-name-test-seed', '1');
+      },
+      [storageKey],
+    );
+    await page.goto('/en/mini-apps/clock/');
+    await ready(page);
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await page.getByRole('button', { name: 'Rename Current Location' }).click();
+    const name = page.getByRole('textbox', { name: 'Name' });
+    await expect(name).toHaveValue('Current Location');
+    await name.fill('');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByTestId('clock-home-label')).toHaveCount(0);
+    expect(await saved(page)).toContain('"homeName":""');
+    await page.reload();
+    await ready(page);
+    await expect(page.getByTestId('clock-home-label')).toHaveCount(0);
   });
 
   test('keeps the Settings button last, below the world clocks and Add clock', async ({
@@ -684,9 +939,11 @@ test.describe('world clocks', () => {
       .getByTestId('clock-world-row')
       .getByRole('button', { name: /^Rename/ })
       .click();
-    await expect(page.getByLabel('Name (optional)')).toHaveValue(
-      'W'.repeat(30),
-    );
+    await expect(
+      page
+        .getByTestId('clock-world-row')
+        .getByRole('textbox', { name: 'Name' }),
+    ).toHaveValue('W'.repeat(30));
   });
 
   test('stops a name at 30 characters while typing, and says when a search finds nothing', async ({
@@ -702,8 +959,8 @@ test.describe('world clocks', () => {
     ).toBeVisible();
     await page.getByLabel('Search time zones').fill('japan');
     await page.getByLabel('Search time zones').press('Enter');
-    await page.getByLabel('Name (optional)').fill('x'.repeat(45));
-    await expect(page.getByLabel('Name (optional)')).toHaveValue(
+    await page.getByRole('textbox', { name: 'Name' }).fill('x'.repeat(45));
+    await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue(
       'x'.repeat(30),
     );
   });
@@ -728,14 +985,14 @@ test.describe('world clocks', () => {
     await page.getByLabel('Search time zones').fill('secretsearch');
     await page.getByLabel('Search time zones').fill('myanmar');
     await page.getByLabel('Search time zones').press('Enter');
-    await page.getByLabel('Name (optional)').fill('SecretName');
+    await page.getByRole('textbox', { name: 'Name' }).fill('SecretName');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await page.getByRole('button', { name: 'Edit', exact: true }).click();
     await page
       .getByRole('button', { name: /^Rename/ })
       .first()
       .click();
-    await page.getByLabel('Name (optional)').fill('SecretRename');
+    await page.getByRole('textbox', { name: 'Name' }).fill('SecretRename');
     await page.getByRole('button', { name: 'Save' }).click();
     const events = await page.evaluate(
       () => (window as unknown as { __events: unknown[] }).__events,

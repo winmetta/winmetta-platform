@@ -37,7 +37,8 @@ import {
   maxClocks,
   sortByOffset,
 } from '../../lib/clock/world';
-import { CheckIcon, PencilIcon, TrashIcon } from '../icons';
+import { CheckIcon, InfoIcon, PencilIcon, PlusIcon, TrashIcon } from '../icons';
+import { ClockFullScreenButton } from './ClockFullScreen';
 import type { Labels } from './ClockIsland';
 
 type Change = (patch: Partial<ClockState>, event?: ClockEvent) => void;
@@ -62,9 +63,9 @@ const newId = () =>
     ? crypto.randomUUID()
     : `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
-/** The name a visitor typed, or the friendly zone name; a zone that is gone has neither to show. */
+/** The optional location name a visitor gave the clock. */
 export function rowTitle(clock: WorldClock): string | undefined {
-  return clock.name ?? entryForZone(clock.zone)?.name;
+  return clock.name;
 }
 
 /** A small icon-only button for a repeated row action; the accessible name says what and for which clock. */
@@ -130,12 +131,15 @@ function NameForm({
         onChange={(e) => setValue(limitName(e.target.value))}
         onKeyDown={(e) => e.key === 'Escape' && onCancel()}
       />
-      <button type="submit" className="mini-button mini-button--small">
+      <button
+        type="submit"
+        className="mini-button mini-button--small mini-button--primary"
+      >
         {labels.clockSave}
       </button>
       <button
         type="button"
-        className="mini-button mini-button--small"
+        className="mini-button mini-button--small mini-button--quiet"
         onClick={onCancel}
       >
         {labels.clockCancel}
@@ -166,7 +170,7 @@ export function HomeLabel({
     return (
       <NameForm
         id="clock-home-name"
-        initial={name ?? ''}
+        initial={name ?? title}
         labels={labels}
         onSave={(next) => {
           setEditing(false);
@@ -182,9 +186,11 @@ export function HomeLabel({
   }
   return (
     <div className="clock-head">
-      <p className="clock-label" data-testid="clock-home-label">
-        {title}
-      </p>
+      {title && (
+        <p className="clock-label" data-testid="clock-home-label">
+          {title}
+        </p>
+      )}
       {offset && (
         <p className="clock-offset" data-testid="clock-offset">
           {offset}
@@ -193,7 +199,7 @@ export function HomeLabel({
       {editMode && (
         <IconButton
           id="clock-home-rename"
-          label={`${labels.clockRename} ${title}`}
+          label={`${labels.clockRename} ${title || labels.clockHomeName}`}
           onClick={() => setEditing(true)}
         >
           <PencilIcon />
@@ -226,7 +232,9 @@ function ClockRow({
 }) {
   const [editing, setEditing] = useState(false);
   const known = isKnownZone(clock.zone);
-  const title = rowTitle(clock) ?? labels.clockZoneGone;
+  const zoneName = entryForZone(clock.zone)?.name;
+  const title = rowTitle(clock);
+  const accessibleTitle = title || zoneName || labels.clockZoneGone;
   const parts = known ? formatClock(now, options, clock.zone) : undefined;
   const difference =
     known && homeZone ? compareZones(now, homeZone, clock.zone) : undefined;
@@ -250,7 +258,7 @@ function ClockRow({
       data-look={look}
       data-phase={phase}
       data-testid="clock-world-row"
-      aria-label={title}
+      aria-label={accessibleTitle}
     >
       {editing ? (
         <NameForm
@@ -265,9 +273,11 @@ function ClockRow({
         />
       ) : (
         <div className="clock-head">
-          <p className="clock-label" data-testid="clock-world-label">
-            {title}
-          </p>
+          {title && (
+            <p className="clock-label" data-testid="clock-world-label">
+              {title}
+            </p>
+          )}
           {parts && (
             <p className="clock-offset" data-testid="clock-world-offset">
               {parts.offset}
@@ -277,7 +287,7 @@ function ClockRow({
             <span className="clock-actions">
               <IconButton
                 id={renameId}
-                label={`${labels.clockRename} ${title}`}
+                label={`${labels.clockRename} ${accessibleTitle}`}
                 onClick={() => setEditing(true)}
               >
                 <PencilIcon />
@@ -329,19 +339,30 @@ function AddPanel({
   onAdd: (entry: WorldZone, name: string, how: 'search' | 'list') => void;
   onClose: () => void;
 }) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<WorldZone>();
   const [how, setHow] = useState<'search' | 'list'>('list');
   const [name, setName] = useState('');
-  const matches = searchEntries(query);
+  const [showSearchHelp, setShowSearchHelp] = useState(false);
+  const offsetTime = Date.now();
+  const matches = searchEntries(query, offsetTime);
 
   // Keyboard and screen-reader users land in the search box when the panel opens.
   useEffect(() => {
-    document.getElementById('clock-add-search')?.focus();
+    const reduce = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    formRef.current?.scrollIntoView({
+      block: 'start',
+      behavior: reduce ? 'auto' : 'smooth',
+    });
+    document.getElementById('clock-add-search')?.focus({ preventScroll: true });
   }, []);
 
   const pick = (entry: WorldZone) => {
     setPicked(entry);
+    setName(entry.name);
     setHow(query.trim() ? 'search' : 'list');
     window.requestAnimationFrame(() =>
       document.getElementById('clock-add-name')?.focus(),
@@ -356,12 +377,31 @@ function AddPanel({
     if (picked) onAdd(picked, cleanName(name), how);
   };
   return (
-    <form className="clock-panel clock-add" onSubmit={submit}>
+    <form ref={formRef} className="clock-panel clock-add" onSubmit={submit}>
       <div className="mini-stack">
         <div className="clock-field">
-          <label className="mini-label" htmlFor="clock-add-search">
-            {labels.clockSearch}
-          </label>
+          <div className="clock-search-label">
+            <label className="mini-label" htmlFor="clock-add-search">
+              {labels.clockSearch}
+            </label>
+            <button
+              type="button"
+              className="clock-search-help-toggle"
+              aria-label={labels.clockSearchHelpLabel}
+              aria-expanded={showSearchHelp}
+              aria-controls="clock-search-help"
+              onClick={() => setShowSearchHelp((open) => !open)}
+            >
+              <InfoIcon />
+            </button>
+          </div>
+          <p
+            className="mini-help clock-search-help"
+            id="clock-search-help"
+            hidden={!showSearchHelp}
+          >
+            {labels.clockSearchHelp}
+          </p>
           <input
             id="clock-add-search"
             className="mini-field"
@@ -393,7 +433,7 @@ function AddPanel({
                   aria-pressed={picked?.zone === entry.zone}
                   onClick={() => pick(entry)}
                 >
-                  {pickerLabel(entry)}
+                  {pickerLabel(entry, offsetTime)}
                 </button>
               </li>
             ))}
@@ -408,7 +448,6 @@ function AddPanel({
               id="clock-add-name"
               className="mini-field"
               autoComplete="off"
-              placeholder={picked.name}
               value={name}
               onChange={(e) => setName(limitName(e.target.value))}
             />
@@ -419,14 +458,15 @@ function AddPanel({
         <div className="clock-location-actions">
           <button
             type="submit"
-            className="mini-button mini-button--small"
+            className="mini-button mini-button--small mini-button--primary"
             disabled={!picked || count >= maxClocks}
           >
+            <PlusIcon />
             {labels.clockAdd}
           </button>
           <button
             type="button"
-            className="mini-button mini-button--small"
+            className="mini-button mini-button--small mini-button--quiet"
             onClick={onClose}
           >
             {labels.clockCancel}
@@ -502,6 +542,7 @@ export default function WorldClocks({
   labels,
   change,
   homeCard,
+  onRequestFullScreen,
 }: {
   state: ClockState;
   now: number | undefined;
@@ -512,6 +553,7 @@ export default function WorldClocks({
   change: Change;
   /** The current-location clock, shown among the others in time order. */
   homeCard: (editMode: boolean) => ReactNode;
+  onRequestFullScreen: () => void;
 }) {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -597,6 +639,12 @@ export default function WorldClocks({
       )}
       {!adding && (
         <div className="clock-world-actions">
+          {!editMode && (
+            <ClockFullScreenButton
+              label={labels.clockFullScreen}
+              onClick={onRequestFullScreen}
+            />
+          )}
           {!full && (
             <button
               type="button"
@@ -604,6 +652,7 @@ export default function WorldClocks({
               className="mini-button mini-button--small"
               onClick={() => setAdding(true)}
             >
+              <PlusIcon />
               {labels.clockAddClock}
             </button>
           )}
@@ -622,7 +671,12 @@ export default function WorldClocks({
         </div>
       )}
       <ConfirmRemove
-        title={removing && (rowTitle(removing) ?? labels.clockZoneGone)}
+        title={
+          removing &&
+          (rowTitle(removing) ||
+            entryForZone(removing.zone)?.name ||
+            labels.clockZoneGone)
+        }
         labels={labels}
         onConfirm={() => removing && remove(removing.id)}
         onCancel={() => {

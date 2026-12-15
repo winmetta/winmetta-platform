@@ -2,6 +2,7 @@
 // zone data, the label of each entry, finding the entry a saved zone belongs to, and the search.
 import data from './world-zones.generated.json';
 import type { WorldZone } from './world-zones-build';
+import { sortByOffset, zoneOffset } from './world';
 
 const countryNames = data.countries as Record<string, string>;
 const entries = data.zones as WorldZone[];
@@ -16,12 +17,19 @@ export function entryForZone(zone: string): WorldZone | undefined {
   return entries.find((entry) => entry.members.includes(zone));
 }
 
-/** `Pacific Time (PST/PDT) · US, MX`: up to three countries, then `+N` for the rest. */
-export function pickerLabel(entry: WorldZone): string {
+/** `-08:00 Pacific Time (PST/PDT) · US, MX`: current offset, then the name and countries. */
+export function pickerLabel(entry: WorldZone, ms = Date.now()): string {
   const shown = entry.countries.slice(0, 3).join(', ');
   const more = entry.countries.length - 3;
   const name = `${entry.name}${entry.abbreviation ? ` (${entry.abbreviation})` : ''}`;
-  return `${name} · ${shown}${more > 0 ? ` +${more}` : ''}`;
+  const offset = zoneOffset(ms, entry.zone) ?? entry.offsets[0];
+  const absolute = Math.abs(offset);
+  const hours = Math.floor(absolute / 60)
+    .toString()
+    .padStart(2, '0');
+  const minutes = (absolute % 60).toString().padStart(2, '0');
+  const formatted = `${offset < 0 ? '-' : '+'}${hours}:${minutes}`;
+  return `${formatted} ${name} · ${shown}${more > 0 ? ` +${more}` : ''}`;
 }
 
 const fold = (text: string) =>
@@ -126,9 +134,9 @@ const idText = (id: string) => `${words(id).join(' ')} ${words(id).join('')}`;
  * `pst` and `myanmar` all find something. Entries that only match through a zone id (`Los_Angeles`,
  * `asia/yangon`, `mexicocity`) or a place name (`mandalay`) come after those. An empty search gives the whole list.
  */
-export function searchEntries(query: string): WorldZone[] {
+export function searchEntries(query: string, ms = Date.now()): WorldZone[] {
   const typed = words(query);
-  if (!typed.length) return [...pickableEntries];
+  if (!typed.length) return sortByCurrentOffset(pickableEntries, ms);
   const starts: WorldZone[] = [];
   const rest: WorldZone[] = [];
   const byId: WorldZone[] = [];
@@ -155,5 +163,17 @@ export function searchEntries(query: string): WorldZone[] {
     const withIds = `${haystack} ${[...idsOf(entry), ...placesOf(entry)].map(idText).join(' ')}`;
     if (typed.every((word) => withIds.includes(word))) byId.push(entry);
   }
-  return [...starts, ...rest, ...byId];
+  return [
+    ...sortByCurrentOffset(starts, ms),
+    ...sortByCurrentOffset(rest, ms),
+    ...sortByCurrentOffset(byId, ms),
+  ];
+}
+
+/** Sort a match group from the earliest current offset to the latest, keeping ties in list order. */
+function sortByCurrentOffset(entries: readonly WorldZone[], ms: number) {
+  return sortByOffset(
+    ms,
+    entries.map((entry) => ({ entry, zone: entry.zone })),
+  ).map(({ entry }) => entry);
 }

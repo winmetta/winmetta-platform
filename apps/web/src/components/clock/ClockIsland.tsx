@@ -1,9 +1,9 @@
 // The Clock (docs/clock.md): the time, the zone line, sunrise and sunset, and the Settings panel. English
-// labels in both locales on purpose; only alerts and notices differ. Nothing leaves the browser.
+// labels in both locales on purpose; warnings, alerts and notices can differ. Nothing leaves the browser.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MessageKey } from '../../i18n/messages';
 import { track } from '../../lib/analytics';
-import { ChevronDownIcon, CloseIcon, GearIcon } from '../icons';
+import { ChevronDownIcon, CloseIcon, GearIcon, InfoIcon } from '../icons';
 import {
   locationError,
   locationSet,
@@ -35,6 +35,7 @@ import {
 } from '../../lib/clock/sun';
 import SunPanel from './SunPanel';
 import WorldClocks, { HomeLabel } from './WorldClocks';
+import { ClockFullScreenControls, useClockFullScreen } from './ClockFullScreen';
 import { useSun } from './useSun';
 import { loadState, saveState } from './storage';
 
@@ -80,15 +81,32 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
   const [detected, setDetected] = useState<Look>('flat');
   const [zoneId, setZoneId] = useState<string>();
   const [message, setMessage] = useState<Message>();
+  const [showResetNotice, setShowResetNotice] = useState(false);
+  const resetNoticeTimer = useRef<number | undefined>(undefined);
+  const settingsRef = useRef<HTMLDivElement>(null);
   const [locating, setLocating] = useState(false);
   const [open, setOpen] = useState(false);
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
+  const fullScreen = useClockFullScreen();
   const now = useNow();
   const { place, sun } = useSun(now, state.location, zoneId);
   // The latest state, for callbacks that run later (the location prompt can stay open for a while).
   const latest = useRef(state);
   latest.current = state;
+
+  useEffect(() => () => window.clearTimeout(resetNoticeTimer.current), []);
+
+  useEffect(() => {
+    if (!open) return;
+    const reduce = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    settingsRef.current?.scrollIntoView({
+      block: 'end',
+      behavior: reduce ? 'auto' : 'smooth',
+    });
+  }, [open]);
 
   useEffect(() => {
     const result = loadState();
@@ -204,9 +222,18 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
     setState(next);
     setLatitude('');
     setLongitude('');
-    if (!saveState(next))
+    if (!saveState(next)) {
       setMessage({ kind: 'error', text: labels.clockNoStorage });
-    else setMessage({ kind: 'status', text: labels.clockSettingsReset });
+      setShowResetNotice(false);
+    } else {
+      setMessage(undefined);
+      setShowResetNotice(true);
+      window.clearTimeout(resetNoticeTimer.current);
+      resetNoticeTimer.current = window.setTimeout(
+        () => setShowResetNotice(false),
+        3000,
+      );
+    }
     send(settingsReset());
   }
 
@@ -250,9 +277,7 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
           labels={labels}
           editMode={editMode}
           offset={parts?.offset}
-          onSave={(name) =>
-            change({ homeName: name || undefined }, worldRename('home'))
-          }
+          onSave={(name) => change({ homeName: name }, worldRename('home'))}
         />
       ) : (
         parts && (
@@ -294,7 +319,9 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
     </section>
   );
   return (
-    <div className="clock-app">
+    <div
+      className={`clock-app${fullScreen.active ? ' clock-app--fullscreen' : ''}`}
+    >
       <WorldClocks
         state={state}
         now={now}
@@ -304,7 +331,9 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
         labels={labels}
         change={change}
         homeCard={homeCard}
+        onRequestFullScreen={fullScreen.request}
       />
+      <ClockFullScreenControls controller={fullScreen} labels={labels} />
 
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
@@ -314,13 +343,14 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
           className={message.kind === 'error' ? 'mini-error' : 'mini-notice'}
           role={message.kind === 'error' ? 'alert' : 'status'}
           data-testid="clock-message"
+          data-clock-message
         >
           {message.text}
         </p>
       )}
 
       {/* Always last: the Settings button sits below everything else, above the footer (design-guide.md §9). */}
-      <div className="clock-settings">
+      <div className="clock-settings" ref={settingsRef}>
         {open && (
           <div id="clock-panel" className="clock-panel">
             <button
@@ -476,7 +506,7 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
                 </div>
               </fieldset>
 
-              <div>
+              <div className="clock-reset-row">
                 <button
                   type="button"
                   className="mini-button mini-button--small mini-button--danger"
@@ -484,6 +514,17 @@ export default function ClockIsland({ labels }: { labels: Labels }) {
                 >
                   {labels.clockReset}
                 </button>
+                {showResetNotice && (
+                  <span
+                    className="clock-reset-notice"
+                    role="status"
+                    aria-live="polite"
+                    data-testid="clock-reset-message"
+                  >
+                    <InfoIcon />
+                    {labels.clockSettingsReset}
+                  </span>
+                )}
               </div>
             </div>
           </div>
