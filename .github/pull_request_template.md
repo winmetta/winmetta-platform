@@ -25,11 +25,11 @@ Never include secrets, personal data or private links (this repository is public
 
 ## Not included / follow-ups
 
-<!-- Known gaps, reviews still needed (for example Burmese-speaker review), later phases. -->
+<!-- Known gaps, reviews still needed (for example a skipped Gemini language review), later phases. -->
 
 ## Checklist
 
 - [ ] Title follows Conventional Commits and the description matches the final state of the PR
 - [ ] Docs and `AGENTS.md` updated where behaviour or conventions changed
-- [ ] New Burmese text is Unicode and flagged for review if I drafted it
+- [ ] New Burmese text is Unicode and was reviewed with `gemini-language-review` (or the PR says why not)
 - [ ] No secrets, personal data or contact details in the diff
