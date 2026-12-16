@@ -1,8 +1,12 @@
 /* Sabbath and Holy Days (docs/sabbath-calendar.md §4). Uses the shared --mini-* colours. A day is marked by
    shape as well as colour: a Sabbath is filled, an eve has a dashed frame, a holy day carries a star, today
-   has a heavy outline. The moon symbol is drawn with CSS (no image, no emoji). */
+   has a heavy red outline (the shared --danger red, 6.5:1 on white; the outline is heavy, so colour is not
+   the only mark). The moon symbol is drawn with CSS (no image, no emoji). */
 
 .sabbath-app {
+  /* A deep amber for the full-moon holy days, a hue no other mark uses (6.3:1 on white, 5:1 on the Sabbath
+     fill). The token `--amber` is in global.css: the shared palette had no warm colour. */
+  --sabbath-holy: var(--amber);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
@@ -12,14 +16,67 @@
   margin-inline: auto;
 }
 
+.sabbath-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+/* Previous, Today and Next sit at the end of the heading line, small, and drop under the heading, still at
+   the end, only when the line is too narrow. */
 .sabbath-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  margin-inline-start: auto;
+}
+
+.sabbath-nav .mini-button,
+.sabbath-nav .mini-step {
+  min-height: 36px;
+  /* Previous, Today and Next share one size. */
+  font-size: 0.875rem;
+}
+
+.sabbath-nav .mini-step {
+  gap: 0;
+  padding-inline: 2px;
 }
 
 .sabbath-nav .mini-button {
-  min-height: 44px;
+  padding-inline: 8px;
+}
+
+.sabbath-nav .mini-arrow svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* On a phone the heading is a little smaller too, so the month and the three buttons fit on one line. */
+@media (max-width: 480px) {
+  .sabbath-heading {
+    font-size: 1.25rem;
+  }
+}
+
+/* Burmese needs more line height than the 1.5 of .mini-help, or the stacked marks crowd. Only this mini app
+   for now (docs/design-guide.md §9); the other mini apps keep their own line height until they are checked. */
+:lang(my) .sabbath-app .mini-help {
+  line-height: 1.95;
+}
+
+/* The help text does not touch the switch above it. */
+.sabbath-rule .mini-choices + .mini-help {
+  margin-top: 0.75rem;
+}
+
+/* Two help lines in a row (the rule and what is saved, the note and the privacy line) are two paragraphs. */
+.sabbath-app .mini-help + .mini-help {
+  margin-top: 0.875rem;
 }
 
 .sabbath-jump {
@@ -41,6 +98,10 @@
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.3;
+}
+
+:lang(my) .sabbath-heading {
+  line-height: 1.6;
 }
 
 .sabbath-subheading {
@@ -81,6 +142,17 @@
   background: var(--mini-surface);
 }
 
+/* Sunday and Saturday columns: a light grey cell, so the week end reads at a glance. It comes before the
+   Sabbath fill, which wins on a Sabbath that falls on a week end. The weekday is also in the column
+   heading and in each cell's spoken text, so colour is not the only mark. */
+.sabbath-day[data-weekend] {
+  background: color-mix(in srgb, var(--mini-line) 38%, var(--mini-surface));
+}
+
+.sabbath-grid th[data-weekend] {
+  color: var(--mini-ink);
+}
+
 .sabbath-day[data-sabbath] {
   border-color: var(--mini-accent);
   background: var(--mini-selected);
@@ -97,7 +169,7 @@
 }
 
 .sabbath-day[data-today] {
-  outline: 3px solid var(--mini-ink);
+  outline: 3px solid var(--danger);
   outline-offset: -2px;
 }
 
@@ -120,11 +192,19 @@
   font-size: 0.9375rem;
 }
 
+/* A full-moon holy day: an amber star, bigger than the other marks, and an amber bar along the bottom of
+   the cell, so it stands out from a Sabbath (blue fill) and an eve (dashed frame). */
+.sabbath-day[data-holy] {
+  box-shadow: inset 0 -5px 0 var(--sabbath-holy);
+}
+
 .sabbath-star {
   grid-area: star;
   justify-self: end;
-  color: var(--mini-accent);
-  font-size: 0.8125rem;
+  color: var(--sabbath-holy);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .sabbath-fortnight {
@@ -197,12 +277,20 @@
   background: var(--mini-selected);
 }
 
+.sabbath-key[data-kind='holy'] {
+  color: var(--sabbath-holy);
+  box-shadow: inset 0 -4px 0 var(--sabbath-holy);
+  padding-bottom: 4px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
 .sabbath-key[data-kind='eve'] {
   border: 1px dashed var(--mini-accent);
 }
 
 .sabbath-key[data-kind='today'] {
-  outline: 3px solid var(--mini-ink);
+  outline: 3px solid var(--danger);
   outline-offset: -2px;
 }
 
@@ -249,4 +337,106 @@
   .sabbath-mmonth {
     font-size: 0.75rem;
   }
+}
+
+.sabbath-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.sabbath-sources a.mini-source-link {
+  align-items: center;
+  line-height: 1.4;
+}
+
+.sabbath-sources a.mini-source-link svg {
+  display: block;
+  align-self: center;
+  margin: 0;
+  vertical-align: middle;
+}
+
+/* The help article: a modal over the page, one scrolling column (the dialog is outside the island). */
+html:has(.sabbath-help[open]) {
+  overflow: hidden;
+}
+
+.sabbath-help {
+  width: min(42rem, calc(100vw - 2rem));
+  max-width: none;
+  height: min(42rem, calc(100dvh - 2rem));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--mini-line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--mini-ink);
+}
+
+.sabbath-help[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sabbath-help::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+@media (max-width: 639px) {
+  .sabbath-help {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+.sabbath-help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 0.5rem;
+}
+
+.sabbath-help-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.sabbath-help-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.75rem 1rem 1.5rem;
+  border-top: 1px solid var(--mini-line);
+  overscroll-behavior: contain;
+  line-height: 1.65;
+}
+
+:lang(my) .sabbath-help-body {
+  line-height: 1.95;
+}
+
+.sabbath-help-topics {
+  margin: 0 0 0.5rem;
+  padding-inline-start: 1.25rem;
+}
+
+.sabbath-help-body h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.sabbath-help-body p {
+  margin: 0 0 0.75rem;
+}
+
+.sabbath-help-body a {
+  color: var(--mini-accent);
 }

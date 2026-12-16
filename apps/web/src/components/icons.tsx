@@ -135,6 +135,18 @@ export const ChevronDownIcon = () => (
     <path d="M6 9l6 6 6-6" />
   </Svg>
 );
+/** A chevron that points left (Previous). Shown large, like the dropdown arrow: docs/design-guide.md §6. */
+export const ChevronLeftIcon = () => (
+  <Svg>
+    <path d="M15 6l-6 6 6 6" />
+  </Svg>
+);
+/** A chevron that points right (Next). */
+export const ChevronRightIcon = () => (
+  <Svg>
+    <path d="M9 6l6 6-6 6" />
+  </Svg>
+);
 /** Try again. */
 export const RetryIcon = () => (
   <Svg>

@@ -57,12 +57,49 @@ test('shows the device month with Myanmar dates, Sabbath days, the eve and today
   expect(errors).toEqual([]);
 });
 
+test('the Myanmar and Sasana years use Burmese digits in Burmese', async ({
+  page,
+}) => {
+  await page.clock.install({ time: today });
+  await page.goto('/my/mini-apps/sabbath-calendar/');
+  await expect(page.getByTestId('sabbath-years')).toContainText(
+    'မြန်မာနှစ် ၁၃၈၈၊ သာသနာနှစ် ၂၅၇၀၊',
+  );
+});
+
+test('the Sunday and Saturday columns are marked as the week end', async ({
+  page,
+}) => {
+  await ready(page);
+  // 2026-12-06 is a Sunday, 12-12 a Saturday, 12-16 a Wednesday.
+  for (const date of ['2026-12-06', '2026-12-12', '2026-12-13'])
+    await expect(page.locator(`td[data-date="${date}"]`)).toHaveAttribute(
+      'data-weekend',
+      'true',
+    );
+  await expect(page.locator('td[data-date="2026-12-16"]')).not.toHaveAttribute(
+    'data-weekend',
+    /.*/,
+  );
+  await expect(page.locator('th[data-weekend]')).toHaveCount(2);
+  // A week-end cell has a different background from a weekday cell.
+  const bg = (date: string) =>
+    page
+      .locator(`td[data-date="${date}"]`)
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await bg('2026-12-06')).not.toBe(await bg('2026-12-16'));
+});
+
 test('lists the next Sabbath days from today', async ({ page }) => {
   await ready(page);
   const items = page.getByTestId('sabbath-next-list').locator('li');
   await expect(items.first()).toHaveAttribute('data-date', '2026-12-17');
   await expect(items.first()).toContainText('Tomorrow');
   await expect(items.nth(1)).toHaveAttribute('data-date', '2026-12-24');
+  await expect(items.first()).toContainText('Thu, 17 December 2026');
+  await expect(
+    page.getByTestId('sabbath-days').locator('li').first(),
+  ).toContainText('Tue, 1 December 2026');
   await expect(items.nth(1)).toContainText('In 8 days');
 });
 
@@ -237,4 +274,32 @@ test('sends only fixed words to the tracker, never a date or year', async ({
   expect(text).toContain('sabbath_range_edge');
   expect(text).not.toMatch(/\d/);
   expect(text).not.toMatch(/2026|2027|1850|December|January/);
+});
+
+test('opens the help article from the link and closes it with Back', async ({
+  page,
+}) => {
+  await ready(page);
+  const dialog = page.locator('#sabbath-help');
+  await expect(dialog).toBeHidden();
+  await page
+    .getByRole('link', { name: 'How Sabbath days and years work' })
+    .click();
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByRole('heading', { name: /Sasana year/ }),
+  ).toBeVisible();
+  await dialog.getByRole('link', { name: /Sasana year/ }).click();
+  await expect(page).toHaveURL(/#help=sasana-year$/);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
+test('opens a help topic straight from the address', async ({ page }) => {
+  await page.goto('/en/mini-apps/sabbath-calendar/#help=watat');
+  await expect(page.locator('#sabbath-help')).toBeVisible();
+  // Closing a dialog opened by a direct load keeps the page and drops the hash.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#sabbath-help')).toBeHidden();
+  await expect(page).toHaveURL(/\/sabbath-calendar\/$/);
 });

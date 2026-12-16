@@ -9,6 +9,7 @@ import '../../../../styles/sabbath-calendar.css';
 import SabbathCalendarIsland, {
   type Labels,
 } from '../../../../components/sabbath-calendar/SabbathCalendarIsland';
+import SabbathHelpDialog from '../../../../components/sabbath-calendar/SabbathHelpDialog.astro';
 import { localeCodes, type Locale } from '../../../../i18n/locales';
 import { messages, t, type MessageKey } from '../../../../i18n/messages';
 import { miniAppBySlug } from '../../../../lib/mini-apps';
@@ -34,4 +35,5 @@ const labels = Object.fromEntries(
 <MiniAppShell locale={locale} title={name} path="mini-apps/sabbath-calendar/">
   <MiniAppHeader slot="app-header" {locale} title={name} icon={app.icon} />
   <SabbathCalendarIsland client:load labels={labels} locale={locale} />
+  <SabbathHelpDialog {locale} />
 </MiniAppShell>

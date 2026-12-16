@@ -14,7 +14,7 @@
 | Scope of version 1 | A Gregorian month view with the Myanmar date on each day, a list of the month's special days and the next Sabbath days | Narrow on purpose: no reminders, no export, no Thingyan or public holidays. |
 | Sabbath rule | Default: **four days a month** (`RULE_MMCAL`: waxing 8, full moon, waning 8, new moon). Option: **six days** (`RULE_WITH_FOURTEENTH`, adds waxing 14 and waning 14) | Shown as a two-way choice above the calendar, with the days each rule uses in plain words. Teachers may still change the default. |
 | Holy days | The package's `HOLY_DAYS` table (Kason, Waso, Thadingyut, Tazaungmon and Tabaung full moons), names only | No descriptions are written here. In a watat year only the second Waso full moon is listed (the package's rule). |
-| Highlight | Sabbath: filled; Sabbath eve (`isSabbathEve`): dashed frame; holy day: a star; today: heavy outline | Never colour alone; each day has screen-reader text with the full date, the Myanmar date and the marks. |
+| Highlight | Sabbath: filled; Sabbath eve (`isSabbathEve`): dashed frame; holy day: a bigger amber star (`--sabbath-holy`) and an amber bar along the bottom of the cell; today: heavy red outline (`--danger`) | Never colour alone; each day has screen-reader text with the full date, the Myanmar date and the marks. |
 | Range | 1900–2100, the package's `SUPPORTED_RANGE` | At the edge Previous or Next is disabled with a notice; a year typed outside the range gives an error and keeps the month shown. |
 | Today | The device's own calendar date (`todayOf`), never a timestamp | The page is empty until mounted (the server does not know the visitor's date). |
 | Where it appears | Last tile of the Mini Apps listing | Registry entry `sabbath-calendar`, status `beta`. |
@@ -33,7 +33,9 @@ Gregorian day number, a moon symbol (empty = new moon, half = waxing or waning, 
 
 ## 4. Look
 
-Shared `mini-*` look (design-guide §9), compact controls, a 7-column table that fits 320 px, light palette only (the site has no dark mode). The list of special days repeats the grid in words, for narrow screens and screen readers.
+Shared `mini-*` look (design-guide §9), 44 px controls (Month and Year the same height), Previous, Today and Next in a compact 36 px row at the end of the month heading line (wrapping under it, right-aligned, when too narrow), Previous and Next as `.mini-step` buttons with chevrons (design-guide §9), Today as a jump button (`.mini-button--jump`, design-guide §9; the app has no primary action), two help lines in a row as separate paragraphs, extra Burmese line height (design-guide §9), a 7-column table that fits 320 px, light palette only (the site has no dark mode). The list of special days repeats the grid in words, for narrow screens and screen readers.
+
+**Help article.** `SabbathHelpDialog.astro` is a modal with seven topics (Sabbath days, moon phases, Myanmar year, Sasana year, watat years, full-moon holy days, why a date can differ), plain text from the `sabbathHelp*` messages. A link at the end of the intro opens it (`#help`, or `#help=<topic>`, e.g. `#help=watat`); Back or Escape closes it. Holy days are named, not explained, until teachers confirm the list. The Burmese text was reviewed with Gemini (2026-12-16; 10 of 12 suggestions applied) and still needs reader review.
 
 ## 5. Storage
 
