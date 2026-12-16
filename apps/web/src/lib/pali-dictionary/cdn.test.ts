@@ -98,6 +98,38 @@ describe('cdnBackend', () => {
     expect(response.related).toEqual(['ဓမ္မာ']);
   });
 
+  it('carries an English gloss (x) as english, and nothing for entries without one', async () => {
+    const withGloss = {
+      ...shard,
+      w: [
+        [
+          dhamma,
+          'ဓမ္မ',
+          'dhamma',
+          [
+            { s: 'a', d: 'ဓမ္မ (ပ)', x: 'the truth', g: 388 },
+            { s: 'b', d: 'plain' },
+          ],
+        ],
+      ],
+    };
+    const lookup = cdnBackend(
+      'https://cdn.test/dict',
+      server({
+        ...files(),
+        [`/s/${shardStem(dhamma.slice(0, 3), false)}.json`]: withGloss,
+      }),
+    );
+    const entries = parseLookupResponse(await lookup({ q: 'ဓမ္မ' })).groups[0]!
+      .entries;
+    expect(entries[0]).toMatchObject({
+      definitionText: 'ဓမ္မ (ပ)',
+      english: 'the truth',
+      printedPage: 388,
+    });
+    expect(entries[1]!.english).toBeUndefined();
+  });
+
   it('matches a loose spelling', async () => {
     const lookup = cdnBackend('https://cdn.test/dict', server(files()));
     expect(

@@ -21,6 +21,8 @@ const entrySchema = z.object({
   pos: z.string().optional(),
   etymology: z.string().optional(),
   definitionText: z.string(),
+  /** An English gloss (the dataset's `english_gloss`; only `u-hoke-sein-mep` has one). */
+  english: z.string().optional(),
   volumeCode: z.string().optional(),
   printedPage: z.number().int().positive().optional(),
   quality: z.enum(['proofed', 'ocr', 'incomplete']),

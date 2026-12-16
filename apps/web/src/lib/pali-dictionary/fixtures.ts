@@ -19,6 +19,12 @@ export const sources: readonly SourceMeta[] = [
     title: 'Sample guide (index only)',
     licenseId: 'sample',
   },
+  // The real id of the Burmese–English–Pāḷi dictionary: an English gloss, and the Pāḷi words in the text.
+  {
+    sourceId: 'u-hoke-sein-mep',
+    title: 'Sample Burmese–English–Pāḷi dictionary',
+    licenseId: 'sample',
+  },
   {
     sourceId: 'sutethana-thayokpya',
     title: 'Sample reference book',
@@ -94,6 +100,20 @@ export const words: readonly SampleWord[] = [
         definitionText: '',
         volumeCode: '03',
         printedPage: 374,
+      },
+    ],
+  },
+  {
+    headword: 'ကျောင်း',
+    headwordIast: '',
+    entries: [
+      {
+        ...a(23),
+        sourceId: 'u-hoke-sein-mep',
+        definitionText: 'ဝိဟာရ (ပ), သေနာသန (န)',
+        english: 'a monastery',
+        volumeCode: undefined,
+        printedPage: 70,
       },
     ],
   },

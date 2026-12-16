@@ -80,6 +80,8 @@ export interface Labels {
   volume: string;
   /** Has a {page} placeholder. */
   page: string;
+  /** The label before the Pāḷi words of an entry that has an English gloss. */
+  paliEquivalents: string;
   ocr: string;
   also: string;
   indexOnly: string;
@@ -599,7 +601,7 @@ function Problem({
   );
 }
 
-/** An entry's text; or, for an index entry that has none, a note and a link to the book's page when it is in the library. */
+/** An entry's text (an English gloss and its Pāḷi words, or the definition); or, for an index entry that has none, a note and a link to the book's page when it is in the library. */
 function EntryText({
   entry,
   labels,
@@ -609,6 +611,22 @@ function EntryText({
   labels: Labels;
   bookBase: string;
 }) {
+  if (entry.english?.trim()) {
+    // An English gloss comes first; the definition text then holds the Pāḷi equivalents (Myanmar script).
+    return (
+      <>
+        <p lang="en">{entry.english}</p>
+        {entry.definitionText.trim() && (
+          <p className="mini-help">
+            {labels.paliEquivalents}{' '}
+            <span lang="my" translate="no">
+              {entry.definitionText}
+            </span>
+          </p>
+        )}
+      </>
+    );
+  }
   if (entry.definitionText.trim()) return <p>{entry.definitionText}</p>;
   const link = bookLink(
     bookBase,
