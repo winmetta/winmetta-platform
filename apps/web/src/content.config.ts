@@ -13,12 +13,12 @@ import { postsLoader } from './lib/posts/loader';
 // pages, resources and categories still load Phase 0 fixtures (not read by any page);
 // classes, teachers and retreats are the curated public content.
 export const collections = {
-  // The MLR guides vendored from winmetta/mlr (npm run mlr:sync): English in docs/, Burmese in docs/my/.
+  // The MLR guides shipped in the @winmetta/mlr npm package: English in docs/, Burmese in docs/my/.
   // The typing mini app shows them in its Help dialog (docs/typing-practice.md §3b).
   mlrDocs: defineCollection({
     loader: glob({
       pattern: ['*.md', 'my/*.md'],
-      base: '../../packages/mlr/docs',
+      base: '../../node_modules/@winmetta/mlr/docs',
     }),
   }),
   pages: defineCollection({

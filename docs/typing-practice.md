@@ -15,13 +15,13 @@ Four views, switched with the joined choice control (design-guide.md §9):
 
 ## 2. Where MLR comes from
 
-`@winmetta/mlr` is not on npm yet, so `packages/mlr` is a **vendored copy** of the source repo: the codec (`encode`, `decode`), the fuzzy IME, the spec JSON and the conformance tests with their vectors (340 tests run here too). It is MLR **v1.0.0**, synced from `winmetta/mlr` `main` (commit in `VENDORED.json`); run `npm run mlr:sync` again when `winmetta/mlr` changes. MLR is not released yet, so its design changes stay in v1.0.0 until the first public release.
+The app uses the published npm package [`@winmetta/mlr`](https://www.npmjs.com/package/@winmetta/mlr) (`^1.0.0`, in `apps/web/package.json`): the codec (`encode`, `decode`), the fuzzy IME, the spec JSON, `MlrError` and the four Help guides and the logo (under `docs/` in the package). It is MLR **v1.0.0**, built from the public repo `winmetta/mlr`; Dependabot proposes updates monthly.
 
-- **Never edit it by hand.** Change `winmetta/mlr`, then run `npm run mlr:sync` (copies from `../mlr`, or `-- --from <dir>`, and records the source commit and a SHA-256 of every file in `packages/mlr/VENDORED.json`).
-- `npm run mlr:check` (and `packages/mlr/tests/vendored.test.ts`, so CI) fails if a vendored file no longer matches `VENDORED.json`.
-- The web app type-checks more strictly than `winmetta/mlr` does, so `exports` points types at generated declarations (`packages/mlr/types/`, made by the sync) and code at the source.
-- Prettier and ESLint skip `packages/mlr` so the files stay identical to the source.
-- When `@winmetta/mlr` is published, replace `packages/mlr` with the npm dependency and delete the sync script. The plan, with the steps on both sides, is in `winmetta/mlr`: [docs/publishing-plan.md](https://github.com/winmetta/mlr/blob/main/docs/publishing-plan.md).
+- **Never copy it into this repo.** To change MLR, change `winmetta/mlr`, publish a new version (a maintainer does this from their own terminal), then raise the version here. Before 2026-12-16 this was a vendored copy in `packages/mlr`, kept by `npm run mlr:sync`; both are gone.
+- The Help guides are read by the `mlrDocs` content collection and the logo is imported from `node_modules/@winmetta/mlr/docs/`. The package's `exports` only expose the code, so these two read the files by path.
+- The conformance tests and `spec/test-vectors.json` stay in `winmetta/mlr` and are not in the package. The typing tests here check that every lesson and reference item round-trips through the codec.
+- The published declarations must pass this app's strict type-check (`npm run typecheck`).
+- The plan and its history are in `winmetta/mlr`: [docs/publishing-plan.md](https://github.com/winmetta/mlr/blob/main/docs/publishing-plan.md).
 
 ## 3. Keyboard
 
@@ -47,7 +47,7 @@ The Chart view is a list of nine sections beside (on a narrow screen, above) the
 | Digits, spacing and marks | digits, the `-` separator and the space |
 | Build a syllable | four choices (consonant, medial, vowel ending, tone) that show the syllable, its glyph and `k + y + aa = kyaa` |
 
-All of it is computed from the vendored `packages/mlr` spec and checked with the codec (`reference.ts`, `reference.test.ts`); the curated stack, mark, letter and word lists are spellings from the spec's test vectors. Only spellings that can be typed on the layout appear, so IME-only keys such as `hY` and `Yin:` are left out. Some combinations are not offered: the builder shows a note when the codec refuses one (`h` + `wut` reads as `hw` + `ut`).
+All of it is computed from the `@winmetta/mlr` spec and checked with the codec (`reference.ts`, `reference.test.ts`); the curated stack, mark, letter and word lists are spellings from the spec's test vectors. Only spellings that can be typed on the layout appear, so IME-only keys such as `hY` and `Yin:` are left out. Some combinations are not offered: the builder shows a note when the codec refuses one (`h` + `wut` reads as `hw` + `ut`).
 
 ## 3c. Convert
 
@@ -61,9 +61,9 @@ A fourth view for converting whole texts, built on the codec like everything els
 
 ## 3b. Help
 
-A Help dialog explains MLR without leaving the app. It has five tabs: four guides that live in `winmetta/mlr` and are vendored into `packages/mlr/docs/` by `npm run mlr:sync` (English in `docs/`, Burmese in `docs/my/`; `mlr:check` covers them like the code): **Text basics** (`text-basics.md`), **How MLR works** (`how-it-works.md`, with a live round-trip "Try it" built on the codec: `MlrRoundTrip.tsx`), **Sentences** (built by the app, not a guide: eight common Burmese sentences in Unicode beside the MLR keys that type them, in `lib/typing-practice/sentences.ts`; the MLR is made by `encode`, and a test checks each sentence round-trips; the English meanings are plain glosses in both languages), **Compare** (`compare.md`: MLR against MLCTS, ALA-LC, Burglish and Google Input, Zawgyi, Win Innwa and Myanmar Unicode) and **Glossary** (`glossary.md`). Edit the guides in `winmetta/mlr`, never in the copy, and keep them self-contained (relative links only, no mention of the app).
+A Help dialog explains MLR without leaving the app. It has five tabs: four guides that live in `winmetta/mlr` and ship in the `@winmetta/mlr` package under `docs/` (English in `docs/`, Burmese in `docs/my/`): **Text basics** (`text-basics.md`), **How MLR works** (`how-it-works.md`, with a live round-trip "Try it" built on the codec: `MlrRoundTrip.tsx`), **Sentences** (built by the app, not a guide: eight common Burmese sentences in Unicode beside the MLR keys that type them, in `lib/typing-practice/sentences.ts`; the MLR is made by `encode`, and a test checks each sentence round-trips; the English meanings are plain glosses in both languages), **Compare** (`compare.md`: MLR against MLCTS, ALA-LC, Burglish and Google Input, Zawgyi, Win Innwa and Myanmar Unicode) and **Glossary** (`glossary.md`). Edit the guides in `winmetta/mlr`, and keep them self-contained (relative links only, no mention of the app).
 
-- **Build:** `content.config.ts` has an `mlrDocs` collection over the vendored folder. `HelpDialog.astro` renders every guide at build time into a native `<dialog>`, so there is no extra request and the text is in the page. Its script rewrites the guides' relative links: a link to another guide switches tab, a link into the repository opens on GitHub in a new tab, an anchor scrolls inside the dialog, and it hides the guides' `English | မြန်မာ` language line.
+- **Build:** `content.config.ts` has an `mlrDocs` collection over the package's `docs` folder. `HelpDialog.astro` renders every guide at build time into a native `<dialog>`, so there is no extra request and the text is in the page. Its script rewrites the guides' relative links: a link to another guide switches tab, a link into the repository opens on GitHub in a new tab, an anchor scrolls inside the dialog, and it hides the guides' `English | မြန်မာ` language line.
 - **Opening:** any link to `#help=basics`, `#help=how`, `#help=sentences`, `#help=compare` or `#help=glossary`. The intro's "MLR (Myanmar Lossless Romanization)" link opens How MLR works; a "Learn:" line under the intro links to all four, and the Chart has a "How does MLR work?" link. The address follows the open tab (`replaceState`), so Back closes the dialog and a topic can be shared.
 - **Behaviour:** centred on a wide screen, the whole screen on a phone; Esc, the Close button, the backdrop and Back close it; the page behind does not scroll; the tabs are a real tablist with arrow keys. The Try it box hydrates when scrolled into view and shows its starting example without JavaScript.
 - **Analytics:** `typing_help_open` with the topic each time a tab is shown (`docs/analytics.md`).

@@ -724,7 +724,7 @@ html:has(.help-dialog[open]) {
   overscroll-behavior: contain;
 }
 
-/* The vendored guides are plain Markdown: give it a calm, readable page. */
+/* The MLR guides are plain Markdown: give it a calm, readable page. */
 .help-doc {
   font-size: 1rem;
   line-height: 1.65;

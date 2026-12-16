@@ -13,7 +13,6 @@ export default ts.config(
       '**/node_modules/**',
       '**/test-results/**',
       '**/playwright-report/**',
-      'packages/mlr/**',
     ],
   },
   js.configs.recommended,

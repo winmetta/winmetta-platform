@@ -178,7 +178,7 @@ Please check meaning, spelling, politeness level and whether a reader who knows 
 
 ## 7. The Help guides
 
-The four Help tabs show guides that are Markdown files in the `winmetta/mlr` repository, copied into this app. The Burmese versions are in `mlr/docs/my/` (copied to `winmetta-platform/packages/mlr/docs/my/`). They are long and are reviewed there, not in this table:
+The four Help tabs show guides that are Markdown files in the `winmetta/mlr` repository, shipped in the `@winmetta/mlr` npm package. The Burmese versions are in `mlr/docs/my/`. They are long and are reviewed there, not in this table:
 
 | Tab | English | Burmese (to review) |
 | --- | --- | --- |
