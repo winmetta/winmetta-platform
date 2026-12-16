@@ -65,7 +65,12 @@ describe('the mock and the contract', () => {
         word.headword,
       );
     }
-    expect(words.length).toBe(13);
+    expect(words.length).toBe(14);
+    expect(
+      words.some((w) =>
+        w.entries.some((e) => e.english && e.sourceId === 'u-hoke-sein-mep'),
+      ),
+    ).toBe(true);
     expect(words.some((w) => w.entries.some((e) => e.quality === 'ocr'))).toBe(
       true,
     );

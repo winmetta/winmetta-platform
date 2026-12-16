@@ -309,6 +309,23 @@ test('Win Innwa typing: Shift+F stacks, and the word is found', async ({
   ).toBeVisible();
 });
 
+test('an entry with an English gloss shows it first, tagged English, then the Pāḷi words', async ({
+  page,
+}) => {
+  test.skip(live, SAMPLES);
+  await open(page);
+  await page.locator('#dictionary-input').fill('ကျောင်း');
+  await lookUp(page);
+  const card = page.locator('article', { hasText: 'a monastery' });
+  await expect(card.locator('p[lang="en"]')).toHaveText('a monastery');
+  const paliWords = card.locator('span[lang="my"]');
+  await expect(paliWords).toHaveText('ဝိဟာရ (ပ), သေနာသန (န)');
+  await expect(card.getByText('Pāḷi:')).toBeVisible();
+  await expect(card.getByText('Page 70')).toBeVisible();
+  // The Pāḷi words come once, in the labelled line.
+  await expect(card.getByText('ဝိဟာရ')).toHaveCount(1);
+});
+
 test('a word with no entry says so', async ({ page }) => {
   test.skip(live, SAMPLES);
   await open(page);
