@@ -92,6 +92,9 @@ test.describe('in Pacific time', () => {
     await page.locator('.mini-app-content').click({ position: { x: 5, y: 5 } });
     const exit = page.getByRole('button', { name: 'Exit full screen' });
     await expect(exit).toBeVisible();
+    await expect(exit).toHaveText('Exit full screen');
+    await expect(exit.locator('svg')).toHaveCount(1);
+    expect((await exit.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await exit.click();
     await expect(page.locator('body')).not.toHaveAttribute(
       'data-clock-fullscreen',
@@ -114,6 +117,25 @@ test.describe('in Pacific time', () => {
       'true',
     );
     await page.keyboard.press('Escape');
+    await expect(page.locator('body')).not.toHaveAttribute(
+      'data-clock-fullscreen',
+    );
+  });
+
+  test('the Burmese exit button keeps "full screen" in English', async ({
+    page,
+  }) => {
+    await page.goto('/my/mini-apps/clock/');
+    await page.getByRole('button', { name: 'Full screen' }).click();
+    await page.getByRole('dialog').getByRole('button').first().click();
+    await page.locator('.mini-app-content').click({ position: { x: 5, y: 5 } });
+    const exit = page.getByRole('button', { name: 'ထွက်ရန် (full screen)' });
+    await expect(exit).toBeVisible();
+    await expect(exit.locator('svg')).toHaveCount(1);
+    const box = (await exit.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await exit.click();
     await expect(page.locator('body')).not.toHaveAttribute(
       'data-clock-fullscreen',
     );

@@ -1,7 +1,7 @@
 // Full-screen presentation and Screen Wake Lock lifecycle for the Clock mini app.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Labels } from './ClockIsland';
-import { ExpandIcon, MinimizeIcon } from '../icons';
+import { ExitIcon, ExpandIcon } from '../icons';
 import { useClockWakeLock } from './useClockWakeLock';
 
 export type ClockFullScreenController = ReturnType<typeof useClockFullScreen>;
@@ -114,11 +114,11 @@ export function ClockFullScreenControls({
       {controller.active && controller.showExit && (
         <button
           type="button"
-          className="clock-fullscreen-exit"
-          aria-label={labels.clockExitFullScreen}
+          className="mini-button clock-fullscreen-exit"
           onClick={controller.exit}
         >
-          <MinimizeIcon />
+          <ExitIcon />
+          <span>{labels.clockExitFullScreen}</span>
         </button>
       )}
       <FullScreenWarningDialog controller={controller} labels={labels} />
