@@ -22,7 +22,15 @@ test('shows the device month with Myanmar dates, Sabbath days, the eve and today
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  // The analytics build loads a tracker from another host, which CI cannot reach; a failed
+  // resource load is not an app error.
+  page.on(
+    'console',
+    (m) =>
+      m.type() === 'error' &&
+      !m.text().startsWith('Failed to load resource') &&
+      errors.push(m.text()),
+  );
   await ready(page);
   await expect(
     page.getByRole('heading', { name: 'December 2026' }),
