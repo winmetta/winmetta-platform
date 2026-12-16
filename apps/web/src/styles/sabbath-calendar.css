@@ -1,0 +1,252 @@
+/* Sabbath and Holy Days (docs/sabbath-calendar.md §4). Uses the shared --mini-* colours. A day is marked by
+   shape as well as colour: a Sabbath is filled, an eve has a dashed frame, a holy day carries a star, today
+   has a heavy outline. The moon symbol is drawn with CSS (no image, no emoji). */
+
+.sabbath-app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  width: 100%;
+  min-width: 0;
+  max-width: 36rem;
+  margin-inline: auto;
+}
+
+.sabbath-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sabbath-nav .mini-button {
+  min-height: 44px;
+}
+
+.sabbath-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.sabbath-jump-field {
+  min-width: 8rem;
+}
+
+.sabbath-jump-field input[type='number'] {
+  width: 7rem;
+}
+
+.sabbath-heading {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sabbath-subheading {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.sabbath-month > .mini-help {
+  margin-block: 0.25rem 0.75rem;
+}
+
+.sabbath-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 3px;
+}
+
+.sabbath-grid th {
+  padding-block: 4px;
+  color: var(--mini-quiet);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.sabbath-day,
+.sabbath-empty {
+  height: 4.25rem;
+  padding: 0;
+  vertical-align: top;
+}
+
+.sabbath-day {
+  position: relative;
+  border: 1px solid var(--mini-line);
+  border-radius: 8px;
+  background: var(--mini-surface);
+}
+
+.sabbath-day[data-sabbath] {
+  border-color: var(--mini-accent);
+  background: var(--mini-selected);
+  font-weight: 700;
+}
+
+.sabbath-day[data-eve] {
+  border-style: dashed;
+  border-color: var(--mini-accent);
+}
+
+.sabbath-day[data-sabbath][data-eve] {
+  border-style: dashed;
+}
+
+.sabbath-day[data-today] {
+  outline: 3px solid var(--mini-ink);
+  outline-offset: -2px;
+}
+
+.sabbath-cell {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'num star'
+    'moon fortnight'
+    'month month';
+  align-items: center;
+  column-gap: 3px;
+  padding: 3px 4px;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.sabbath-num {
+  grid-area: num;
+  font-size: 0.9375rem;
+}
+
+.sabbath-star {
+  grid-area: star;
+  justify-self: end;
+  color: var(--mini-accent);
+  font-size: 0.8125rem;
+}
+
+.sabbath-fortnight {
+  grid-area: fortnight;
+  color: var(--mini-quiet);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.sabbath-mmonth {
+  grid-area: month;
+  overflow-wrap: anywhere;
+  color: var(--mini-quiet);
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+
+/* The moon: a circle that is empty (new), half filled on the right (waxing), on the left (waning) or full. */
+.sabbath-moon {
+  grid-area: moon;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1.5px solid var(--mini-ink);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.sabbath-moon[data-phase='full'] {
+  background: var(--mini-ink);
+}
+
+.sabbath-moon[data-phase='waxing'] {
+  background: linear-gradient(to right, transparent 50%, var(--mini-ink) 50%);
+}
+
+.sabbath-moon[data-phase='waning'] {
+  background: linear-gradient(to left, transparent 50%, var(--mini-ink) 50%);
+}
+
+.sabbath-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0.75rem 0 0.25rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.sabbath-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sabbath-key {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--mini-line);
+  border-radius: 5px;
+  background: var(--mini-surface);
+  color: var(--mini-accent);
+  font-size: 0.75rem;
+}
+
+.sabbath-key[data-kind='sabbath'] {
+  border-color: var(--mini-accent);
+  background: var(--mini-selected);
+}
+
+.sabbath-key[data-kind='eve'] {
+  border: 1px dashed var(--mini-accent);
+}
+
+.sabbath-key[data-kind='today'] {
+  outline: 3px solid var(--mini-ink);
+  outline-offset: -2px;
+}
+
+.sabbath-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sabbath-list li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--mini-line);
+  border-radius: 10px;
+  background: var(--mini-tile);
+}
+
+.sabbath-list-date {
+  font-weight: 650;
+}
+
+.sabbath-list-detail {
+  color: var(--mini-quiet);
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 480px) {
+  .sabbath-day,
+  .sabbath-empty {
+    height: 5rem;
+  }
+
+  .sabbath-num {
+    font-size: 1.0625rem;
+  }
+
+  .sabbath-fortnight {
+    font-size: 0.8125rem;
+  }
+
+  .sabbath-mmonth {
+    font-size: 0.75rem;
+  }
+}
