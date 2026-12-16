@@ -112,22 +112,21 @@ export function compareSources(
 }
 
 /**
- * The list to show: every known source, then any source in the current answer the list does not know, so
+ * The list to show: every known source, then any source in the current answer the list does not know (before the last one), so
  * its licence and attribution still have a place on the page.
  */
 export function sourcesToShow(
   answered: readonly { sourceId: string; title: string; author?: string }[],
 ): SourceInfo[] {
   const known = new Set(ORDER);
-  return [
-    ...SOURCES,
-    ...answered
-      .filter((source) => !known.has(source.sourceId))
-      .map((source) => ({
-        sourceId: source.sourceId,
-        title: source.title,
-        author: source.author ?? '',
-        scope: '',
-      })),
-  ];
+  const unknown = answered
+    .filter((source) => !known.has(source.sourceId))
+    .map((source) => ({
+      sourceId: source.sourceId,
+      title: source.title,
+      author: source.author ?? '',
+      scope: '',
+    }));
+  // Before the last listed source, as in answers.
+  return [...SOURCES.slice(0, -1), ...unknown, ...SOURCES.slice(-1)];
 }

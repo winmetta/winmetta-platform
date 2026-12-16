@@ -35,7 +35,8 @@ describe('source order', () => {
       { sourceId: 'new-one', title: 'New', author: 'A' },
     ]);
     expect(shown).toHaveLength(SOURCES.length + 1);
-    expect(shown.at(-1)).toEqual({
+    expect(shown.at(-1)?.sourceId).toBe('tipitaka-abhidhana');
+    expect(shown.at(-2)).toEqual({
       sourceId: 'new-one',
       title: 'New',
       author: 'A',
