@@ -729,7 +729,7 @@
   "paliDictShare": "Share",
   "paliDictShareLabel": "Copy a link to this word",
   "paliDictShared": "Link copied",
-  "paliDictSources": "About these sources",
+  "paliDictSources": "About all available sources",
   "paliDictNone": "No entry for {word}. Check the spelling, or try another typing method.",
   "paliDictDidYouMean": "Did you mean {word}?",
   "paliDictError": "The dictionary could not be reached.",

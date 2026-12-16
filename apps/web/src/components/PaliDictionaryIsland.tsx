@@ -19,6 +19,7 @@ import {
   type Entry,
   LookupError,
   type LookupResponse,
+  type SourceMeta,
 } from '../lib/pali-dictionary/contract';
 import { lookup } from '../lib/pali-dictionary/client';
 import * as events from '../lib/pali-dictionary/events';
@@ -43,6 +44,7 @@ import {
   showFilter,
   visibleGroups,
 } from '../lib/pali-dictionary/state';
+import { SOURCES } from '../lib/pali-dictionary/sources-info';
 import '../styles/mini-app.css';
 import '../styles/burmese-fonts.css';
 
@@ -412,6 +414,7 @@ export default function PaliDictionaryIsland({
           />
         )}
       </div>
+      <SourcesList labels={labels} sources={response?.sources ?? []} />
       <PaliSelectionBar
         area={answers}
         labels={{
@@ -647,6 +650,55 @@ function PlaceText({ text, href }: { text: string; href: string | null }) {
   );
 }
 
+/** Shown in both languages: the ids and scope are Roman text, so the list is the same for every reader. */
+function SourcesList({
+  labels,
+  sources,
+}: {
+  labels: Labels;
+  /** The dictionaries in the current answer, which add their licence and attribution to the list. */
+  sources: SourceMeta[];
+}) {
+  const answered = new Map(sources.map((source) => [source.sourceId, source]));
+  return (
+    <details className="mini-panel" open>
+      <summary>{labels.sources}</summary>
+      <ol className="grid gap-3 pt-2 ps-6 list-decimal">
+        {SOURCES.map((source) => {
+          const used = answered.get(source.sourceId);
+          return (
+            <li key={source.sourceId} className="mini-help">
+              <span lang="my">{source.title}</span>
+              <br />
+              <span lang="my">{source.author}</span>
+              <br />
+              Source ID: <code translate="no">{source.sourceId}</code>
+              <br />
+              Scope: {source.scope}
+              {used && (
+                <>
+                  {visibleLicense(used.licenseId) && (
+                    <>
+                      <br />
+                      License: {visibleLicense(used.licenseId).slice(3)}
+                    </>
+                  )}
+                  {used.attribution && (
+                    <>
+                      <br />
+                      {used.attribution}
+                    </>
+                  )}
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </details>
+  );
+}
+
 type Groups = ReturnType<typeof visibleGroups>;
 
 function Results({
@@ -799,20 +851,6 @@ function Results({
           {copied ? labels.shared : labels.share}
         </button>
       </div>
-      <details className="mini-panel">
-        <summary>{labels.sources}</summary>
-        <ul className="grid gap-2 pt-2">
-          {response.sources.map((source) => (
-            <li key={source.sourceId} className="mini-help">
-              {source.title}
-              {source.author ? `, ${source.author}` : ''}
-              {source.year ? `, ${source.year}` : ''}
-              {visibleLicense(source.licenseId)}
-              {source.attribution ? ` · ${source.attribution}` : ''}
-            </li>
-          ))}
-        </ul>
-      </details>
     </div>
   );
 }

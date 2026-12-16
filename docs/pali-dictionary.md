@@ -46,7 +46,7 @@ Mobile first, designed at 375 px, then wider ([design-guide.md](design-guide.md)
 - a muted **"Also matches"** row of near words (prefix matches and spelling variants), each a small button that fills the box and looks it up;
 - a **Share** standard button that copies the address with `?q=` (the query is Unicode, so it works whatever method typed it; the site's analytics reports page views without the query string).
 
-**About these sources** (a disclosure under the results): the list of dictionaries in the answer with author and year, and the licence line each needs. Rows that come from the CC BY-SA 4.0 OCR fill (`license_id`) must show the required attribution (the dictionary's `AGENTS.md`).
+**About all available sources** (a list under the results, shown always, even before a lookup, and the same in English and Burmese): every dictionary in `lib/pali-dictionary/sources-info.ts`, in display order (answers use the same order, the Tipiṭaka Abhidhāna last), each with Burmese title, author, source ID and scope; the dictionaries in the current answer add the licence line each needs. Rows that come from the CC BY-SA 4.0 OCR fill (`license_id`) must show the required attribution (the dictionary's `AGENTS.md`).
 
 **Wide screens** add columns, never new features: the field on the start side, results on the end side, sharing grid rows so labels and buttons line up.
 
@@ -136,7 +136,7 @@ interface Entry {
 
 ## 5. Data and licences
 
-The page ships only datasets the dictionary repository marks publishable. Its `pm3` enrichment, whose upstream rights are unverified, is left out of the default `u-hoke-sein` and of both master databases in v0.2.0. Two masters exist: `pali-myanmar-master-pd.db` (public-domain decision and CC0 only, 387,137 entries) and `pali-myanmar-master.db` (adds 39,243 OCR rows under CC BY-SA 4.0). The shards in v0.2.0 are built from the **full** master, so they include those OCR rows (`l: "CC-BY-SA-4.0"`). A page that shows them must show the attribution text in the shards' `sources.json` and the share-alike terms. **Decided 2026-11-29: ship the full set with the CC BY-SA 4.0 attribution.** The page shows the attribution text from `sources.json` and the share-alike terms wherever it shows an OCR row, and a row's licence in the "About these sources" line. The `pndaza` digitizations are treated as public domain by a documented Win Metta decision (2026-11-26) and credited as the dataset says.
+The page ships only datasets the dictionary repository marks publishable. Its `pm3` enrichment, whose upstream rights are unverified, is left out of the default `u-hoke-sein` and of both master databases in v0.2.0. Two masters exist: `pali-myanmar-master-pd.db` (public-domain decision and CC0 only, 387,137 entries) and `pali-myanmar-master.db` (adds 39,243 OCR rows under CC BY-SA 4.0). The shards in v0.2.0 are built from the **full** master, so they include those OCR rows (`l: "CC-BY-SA-4.0"`). A page that shows them must show the attribution text in the shards' `sources.json` and the share-alike terms. **Decided 2026-11-29: ship the full set with the CC BY-SA 4.0 attribution.** The page shows the attribution text from `sources.json` and the share-alike terms wherever it shows an OCR row, and a row's licence in the "About all available sources" list. The `pndaza` digitizations are treated as public domain by a documented Win Metta decision (2026-11-26) and credited as the dataset says.
 
 ---
 
