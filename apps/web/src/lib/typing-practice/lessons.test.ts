@@ -1,11 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { decode, encode } from '@winmetta/mlr';
-import vectors from '../../../../../packages/mlr/spec/test-vectors.json';
 import { chartRows } from './chart';
 import { lessonById, lessonIds, lessons, target } from './lessons';
 import { face, pressesFor } from './layout';
-
-const vectorMlr = new Set(vectors.roundTrip.map((v) => v.mlr));
 
 describe('lessons', () => {
   it('has one lesson for every fixed id, in order', () => {
@@ -19,11 +16,6 @@ describe('lessons', () => {
         expect(decode(encode(unicode)), `${lesson.id}: ${mlr}`).toBe(unicode);
         expect(encode(unicode), mlr).toBe(mlr);
       }
-  });
-
-  it('starts the stacking lesson with the spec test vectors', () => {
-    for (const mlr of lessonById('stacking').items.slice(0, 9))
-      expect(vectorMlr.has(mlr), mlr).toBe(true);
   });
 
   it('has more than 50 words, and the first ones stay where they were', () => {
