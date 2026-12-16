@@ -110,7 +110,7 @@ test('Privacy explains browser storage and bell analytics in both locales', asyn
     name: 'တရားထိုင်ခေါင်းလောင်း အချက်အလက်များ',
   });
   await expect(stored).toContainText('အပတ်စဉ် အချိန်ဇယား');
-  await expect(stored).toContainText('ဘရောက်ဇာထဲမှာပင် ဖတ်ပါသည်');
+  await expect(stored).toContainText('ဘရောက်ဇာ (browser)ထဲမှာပင် ဖတ်ပါသည်');
   await expect(
     page.getByText('ခေါင်းလောင်းနှင့် နှိုးစက် မြည်မည့်အချိန်များ', {
       exact: false,

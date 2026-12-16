@@ -129,7 +129,7 @@ Please check meaning, spelling, politeness level and whether a reader who knows 
 | `bellErrAlarmFar`   | Error when the alarm time is more than 16 hours away                           | Pick a time within the next 16 hours.                                                        | နောက် 16 နာရီအတွင်း အချိန်ကို ရွေးပါ။                                        | Translated | AI, #74    |        |
 | `bellNoticeMissed`  | Notice after returning to the page when a bell time passed while it was closed | Your {time} bell was missed while this page was closed.                                      | ဤစာမျက်နှာ ပိတ်ထားစဉ် {time} ခေါင်းလောင်း မမြည်လိုက်ပါ။                        | Translated | AI, #74    |        |
 | `bellNoticeBroken`  | Notice when saved settings could not be read                                   | Your saved bell settings could not be read. They were kept aside and the bell started fresh. | သိမ်းထားသော ခေါင်းလောင်း သတ်မှတ်ချက်များကို ဖတ်၍မရပါ။ ဘေးချထားပြီး အသစ်ပြန်စပါမည်။ | Translated | AI, #74    |        |
-| `bellNoticeBlocked` | Notice when the browser blocks storage                                         | This browser is blocking storage, so your bell settings will not be saved.                   | ဤဘရောက်ဆာက သိမ်းဆည်းခွင့်ကို ပိတ်ထားသဖြင့် သတ်မှတ်ချက်များ မသိမ်းနိုင်ပါ။                 | Translated | AI, #74    |        |
+| `bellNoticeBlocked` | Notice when the browser blocks storage                                         | This browser is blocking storage, so your bell settings will not be saved.                   | ဤဘရောက်ဇာ (browser)က သိမ်းဆည်းခွင့်ကို ပိတ်ထားသဖြင့် သတ်မှတ်ချက်များ မသိမ်းနိုင်ပါ။                 | Translated | AI, #74    |        |
 
 ## 7. Schedule: weekly list and next bell
 
