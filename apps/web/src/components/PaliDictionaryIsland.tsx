@@ -384,37 +384,39 @@ export default function PaliDictionaryIsland({
         <p className="mini-help">{labels.selectHint}</p>
       </form>
 
-      <div
-        ref={answers}
-        className="grid gap-3"
-        role="status"
-        aria-live="polite"
-        data-phase={state.phase}
-      >
-        <Problem
-          state={state}
-          labels={labels}
-          onRetry={search}
-          onAlternate={(word) => useWord(word, 'alternate')}
-        />
-        {response && response.groups.length > 0 && state.phase !== 'none' && (
-          <Results
-            response={response}
-            groups={groups}
-            filter={state.filter}
+      <div className="grid gap-3">
+        <div
+          ref={answers}
+          className="grid gap-3"
+          role="status"
+          aria-live="polite"
+          data-phase={state.phase}
+        >
+          <Problem
+            state={state}
             labels={labels}
-            bookBase={bookBase}
-            copied={copied}
-            onFilter={(sourceId) => {
-              send(events.filter(sourceId ? 'one' : 'all'));
-              dispatch({ type: 'filter', sourceId });
-            }}
-            onRelated={(word) => useWord(word, 'related')}
-            onShare={share}
+            onRetry={search}
+            onAlternate={(word) => useWord(word, 'alternate')}
           />
-        )}
+          {response && response.groups.length > 0 && state.phase !== 'none' && (
+            <Results
+              response={response}
+              groups={groups}
+              filter={state.filter}
+              labels={labels}
+              bookBase={bookBase}
+              copied={copied}
+              onFilter={(sourceId) => {
+                send(events.filter(sourceId ? 'one' : 'all'));
+                dispatch({ type: 'filter', sourceId });
+              }}
+              onRelated={(word) => useWord(word, 'related')}
+              onShare={share}
+            />
+          )}
+        </div>
+        <SourcesList labels={labels} sources={response?.sources ?? []} />
       </div>
-      <SourcesList labels={labels} sources={response?.sources ?? []} />
       <PaliSelectionBar
         area={answers}
         labels={{
@@ -661,7 +663,7 @@ function SourcesList({
 }) {
   const answered = new Map(sources.map((source) => [source.sourceId, source]));
   return (
-    <details className="mini-panel" open>
+    <details className="mini-panel">
       <summary>{labels.sources}</summary>
       <ol className="grid gap-3 pt-2 ps-6 list-decimal">
         {sourcesToShow(sources).map((source) => {
