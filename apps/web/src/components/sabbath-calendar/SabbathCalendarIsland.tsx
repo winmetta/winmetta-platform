@@ -12,6 +12,8 @@ import {
 import type { MessageKey } from '../../i18n/messages';
 import { format } from '../../i18n/messages';
 import { track } from '../../lib/analytics';
+import { numberingSystemOf } from '../../lib/library-url';
+import { ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon } from '../icons';
 import {
   clampMonth,
   firstYear,
@@ -36,6 +38,7 @@ import {
   monthChange,
   rangeEdge,
   ruleChange,
+  sourceClick,
   type CalendarEvent,
 } from '../../lib/sabbath-calendar/events';
 import { loadRule, saveRule } from '../../lib/sabbath-calendar/storage';
@@ -170,6 +173,18 @@ export default function SabbathCalendarIsland({
       year: g.year,
     });
 
+  /** The date with a short weekday for the lists ("Tue, 1 December 2026"). */
+  const listDateText = (g: GregorianDate) =>
+    format(labels.sabbathDateWeekday, {
+      weekday:
+        labels[
+          weekdayKeys[
+            new Date(Date.UTC(g.year, g.month - 1, g.day)).getUTCDay()
+          ]!
+        ],
+      date: dateText(g),
+    });
+
   /** What a screen reader hears for a day (the visible cell is compact). */
   const spokenDay = (d: DayInfo, isToday: boolean) =>
     [
@@ -215,11 +230,19 @@ export default function SabbathCalendarIsland({
     );
   }
 
+  // The Myanmar and Sasana years follow the interface language's digits (၁၃၈၈ in Burmese), with no
+  // thousands separator. Gregorian dates keep Latin digits in both languages (docs/design-guide.md §1).
+  const yearDigits = new Intl.NumberFormat(locale, {
+    numberingSystem: numberingSystemOf(locale),
+    useGrouping: false,
+  });
+  const eraYear = (year: number) => yearDigits.format(year);
+
   const yearsLine = view.years
     .map((y) =>
       format(labels.sabbathYearsLine, {
-        year: y.myanmarYear,
-        sasana: y.sasanaYear,
+        year: eraYear(y.myanmarYear),
+        sasana: eraYear(y.sasanaYear),
         type: y.isWatat ? labels.sabbathWatat : labels.sabbathCommon,
       }),
     )
@@ -227,42 +250,9 @@ export default function SabbathCalendarIsland({
 
   return (
     <div className="sabbath-app" data-testid="sabbath">
-      <p className="mini-help">{labels.sabbathIntro}</p>
-
-      <div
-        className="sabbath-nav"
-        role="group"
-        aria-label={labels.sabbathNavLabel}
-      >
-        <button
-          type="button"
-          className="mini-button mini-button--small"
-          onClick={() => move(-1)}
-          disabled={atFirst}
-          aria-label={labels.sabbathPrevious}
-          data-testid="sabbath-previous"
-        >
-          <span aria-hidden="true">‹</span> {labels.sabbathPreviousShort}
-        </button>
-        <button
-          type="button"
-          className="mini-button mini-button--small"
-          onClick={() => show(clampMonth(today), monthChange('today'))}
-          data-testid="sabbath-today-button"
-        >
-          {labels.sabbathToday}
-        </button>
-        <button
-          type="button"
-          className="mini-button mini-button--small"
-          onClick={() => move(1)}
-          disabled={atLast}
-          aria-label={labels.sabbathNext}
-          data-testid="sabbath-next"
-        >
-          {labels.sabbathNextShort} <span aria-hidden="true">›</span>
-        </button>
-      </div>
+      <p className="mini-help">
+        {labels.sabbathIntro} <a href="#help">{labels.sabbathHelpLink}</a>
+      </p>
 
       <div className="sabbath-jump">
         <div className="sabbath-jump-field">
@@ -271,7 +261,7 @@ export default function SabbathCalendarIsland({
           </label>
           <select
             id="sabbath-month"
-            className="mini-field mini-field--small"
+            className="mini-field"
             value={ref.month}
             onChange={(e) =>
               jump({ year: ref.year, month: Number(e.target.value) })
@@ -290,7 +280,7 @@ export default function SabbathCalendarIsland({
           </label>
           <input
             id="sabbath-year"
-            className="mini-field mini-field--small"
+            className="mini-field"
             type="number"
             inputMode="numeric"
             value={yearText}
@@ -327,9 +317,51 @@ export default function SabbathCalendarIsland({
       )}
 
       <section aria-labelledby="sabbath-heading" className="sabbath-month">
-        <h2 id="sabbath-heading" className="sabbath-heading">
-          {monthLabel(ref)}
-        </h2>
+        <div className="sabbath-head">
+          <h2 id="sabbath-heading" className="sabbath-heading">
+            {monthLabel(ref)}
+          </h2>
+          <div
+            className="sabbath-nav"
+            role="group"
+            aria-label={labels.sabbathNavLabel}
+          >
+            <button
+              type="button"
+              className="mini-step"
+              onClick={() => move(-1)}
+              disabled={atFirst}
+              aria-label={labels.sabbathPrevious}
+              data-testid="sabbath-previous"
+            >
+              <span className="mini-arrow">
+                <ChevronLeftIcon />
+              </span>
+              {labels.sabbathPreviousShort}
+            </button>
+            <button
+              type="button"
+              className="mini-button mini-button--small mini-button--jump"
+              onClick={() => show(clampMonth(today), monthChange('today'))}
+              data-testid="sabbath-today-button"
+            >
+              {labels.sabbathToday}
+            </button>
+            <button
+              type="button"
+              className="mini-step"
+              onClick={() => move(1)}
+              disabled={atLast}
+              aria-label={labels.sabbathNext}
+              data-testid="sabbath-next"
+            >
+              {labels.sabbathNextShort}
+              <span className="mini-arrow">
+                <ChevronRightIcon />
+              </span>
+            </button>
+          </div>
+        </div>
         <p className="mini-help" data-testid="sabbath-years">
           {yearsLine}
         </p>
@@ -341,7 +373,11 @@ export default function SabbathCalendarIsland({
           <thead>
             <tr>
               {[0, 1, 2, 3, 4, 5, 6].map((w) => (
-                <th key={w} scope="col">
+                <th
+                  key={w}
+                  scope="col"
+                  data-weekend={w === 0 || w === 6 || undefined}
+                >
                   <span aria-hidden="true">{labels[weekdayKeys[w]!]}</span>
                   <span className="sr-only">
                     {weekdayName(w as Weekday, locale)}
@@ -367,6 +403,7 @@ export default function SabbathCalendarIsland({
                       data-eve={d.sabbathEve || undefined}
                       data-holy={d.holyDayIds.length > 0 || undefined}
                       data-today={isToday || undefined}
+                      data-weekend={c === 0 || c === 6 || undefined}
                       aria-current={isToday ? 'date' : undefined}
                     >
                       <span className="sr-only">{spokenDay(d, isToday)}</span>
@@ -475,7 +512,9 @@ export default function SabbathCalendarIsland({
         <ul className="sabbath-list" data-testid="sabbath-days">
           {special.map((d) => (
             <li key={isoDate(d.gregorian)} data-date={isoDate(d.gregorian)}>
-              <span className="sabbath-list-date">{dateText(d.gregorian)}</span>
+              <span className="sabbath-list-date">
+                {listDateText(d.gregorian)}
+              </span>
               <span className="sabbath-list-detail">
                 {myanmarText(d)}
                 {' · '}
@@ -506,8 +545,7 @@ export default function SabbathCalendarIsland({
             {upcoming.map((d) => (
               <li key={isoDate(d.gregorian)} data-date={isoDate(d.gregorian)}>
                 <span className="sabbath-list-date">
-                  {weekdayName(d.myanmar.weekday as Weekday, locale)}{' '}
-                  {dateText(d.gregorian)}
+                  {listDateText(d.gregorian)}
                 </span>
                 <span className="sabbath-list-detail">
                   {myanmarText(d)}
@@ -531,6 +569,34 @@ export default function SabbathCalendarIsland({
           {labels.sabbathNoteTitle}
         </h2>
         <p className="mini-help">{labels.sabbathNote}</p>
+        <p className="mini-help sabbath-sources">
+          {(
+            [
+              [
+                'https://github.com/yan9a/mmcal',
+                labels.sabbathSourceAlgorithm,
+                'algorithm',
+              ],
+              [
+                'https://github.com/winmetta/mmcal-ts',
+                labels.sabbathSourceCode,
+                'code',
+              ],
+            ] as const
+          ).map(([href, text, source]) => (
+            <a
+              key={href}
+              onClick={() => send(sourceClick(source))}
+              className="mini-link mini-source-link"
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>{text}</span>
+              <ExternalLinkIcon />
+            </a>
+          ))}
+        </p>
         <p className="mini-help mini-help--small">{labels.sabbathPrivacy}</p>
       </section>
     </div>

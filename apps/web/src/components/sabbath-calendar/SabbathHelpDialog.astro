@@ -1,0 +1,140 @@
+---
+// The help article of Sabbath and Holy Days (docs/sabbath-calendar.md): what a Sabbath day, the Myanmar year and the
+// Sasana year are, so a reader understands the dates. Plain text from the messages, in one scrolling dialog. Open it
+// with a link to #help (or #help=<topic> to scroll to one topic); the script keeps the address in step, so Back closes it.
+import { t, type MessageKey } from '../../i18n/messages';
+import type { Locale } from '../../i18n/locales';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const text = (key: string) => t(locale, key as MessageKey);
+
+const TOPICS = [
+  { id: 'sabbath', key: 'Sabbath' },
+  { id: 'moon', key: 'Moon' },
+  { id: 'myanmar-year', key: 'MyanmarYear' },
+  { id: 'sasana-year', key: 'SasanaYear' },
+  { id: 'watat', key: 'Watat' },
+  { id: 'holy', key: 'Holy' },
+  { id: 'differ', key: 'Differ' },
+].map(({ id, key }) => ({
+  id,
+  title: text(`sabbathHelp${key}Title`),
+  paragraphs: text(`sabbathHelp${key}Body`).split('\n'),
+}));
+---
+
+<dialog
+  id="sabbath-help"
+  class="sabbath-help"
+  aria-labelledby="sabbath-help-title"
+>
+  <div class="sabbath-help-head">
+    <h2 id="sabbath-help-title">{text('sabbathHelpTitle')}</h2>
+    <button
+      type="button"
+      class="mini-button mini-button--small"
+      data-help-close
+      aria-label={text('sabbathHelpClose')}
+    >
+      ✕ {text('sabbathHelpClose')}
+    </button>
+  </div>
+  <div class="sabbath-help-body" lang={locale}>
+    <nav aria-label={text('sabbathHelpTopics')}>
+      <ul class="sabbath-help-topics">
+        {TOPICS.map(({ id, title }) => (
+          <li>
+            <a href={`#help=${id}`} data-help-topic={id}>
+              {title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    {TOPICS.map(({ id, title, paragraphs }) => (
+      <section id={`help-${id}`} aria-labelledby={`help-${id}-title`}>
+        <h3 id={`help-${id}-title`}>{title}</h3>
+        {paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+      </section>
+    ))}
+  </div>
+</dialog>
+
+<script>
+  import { track } from '../../lib/analytics';
+  import { HELP_TOPICS, helpOpen } from '../../lib/sabbath-calendar/events';
+
+  const dialog = document.querySelector<HTMLDialogElement>('#sabbath-help');
+  if (dialog) {
+    const body = dialog.querySelector<HTMLElement>('.sabbath-help-body');
+    // Opened by following a link (a history entry was added), so closing goes back rather than adding one.
+    let pushed = false;
+
+    const parse = (hash: string): string | null => {
+      const m = /^#help(?:=([a-z-]+))?$/.exec(hash);
+      return m ? (m[1] ?? '') : null;
+    };
+
+    // Counts the help article by topic, as a fixed word (never anything from the address).
+    const count = (topic: string) => {
+      const known = HELP_TOPICS.find((t) => t === topic);
+      const event = helpOpen(known ?? 'overview');
+      track(event.name, event.data);
+    };
+
+    const show = (topic: string) => {
+      if (!dialog.open) {
+        dialog.showModal();
+        count(topic);
+      }
+      const target = topic
+        ? dialog.querySelector<HTMLElement>(`#help-${CSS.escape(topic)}`)
+        : null;
+      if (target) target.scrollIntoView();
+      else if (body) body.scrollTop = 0;
+    };
+
+    // `followed` is true for a hash change (a history entry was added) and false for a direct load or reload.
+    const sync = (followed: boolean) => {
+      const topic = parse(location.hash);
+      if (topic !== null) {
+        if (followed && !dialog.open) pushed = true;
+        show(topic);
+      } else if (dialog.open) dialog.close();
+    };
+
+    window.addEventListener('hashchange', () => sync(true));
+    sync(false);
+
+    dialog.addEventListener('close', () => {
+      if (parse(location.hash) !== null) {
+        if (pushed) history.back();
+        else
+          history.replaceState(null, '', location.pathname + location.search);
+      }
+      pushed = false;
+    });
+
+    dialog.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      if (target === dialog || target.closest('[data-help-close]')) {
+        dialog.close();
+        return;
+      }
+      // A topic link scrolls inside the dialog and keeps the address in step without adding history.
+      const link = target.closest<HTMLAnchorElement>('a[data-help-topic]');
+      if (link) {
+        event.preventDefault();
+        const topic = link.dataset.helpTopic ?? '';
+        history.replaceState(null, '', `#help=${topic}`);
+        count(topic);
+        show(topic);
+      }
+    });
+  }
+</script>

@@ -10,17 +10,17 @@ Pāḷi is written in Burmese script with stacked consonants, kinzi and a few ex
 
 ## 1. Decisions (proposed 2026-11-27)
 
-| Decision | Choice | Notes |
-| --- | --- | --- |
-| Scope | **Generic.** No lookup, search, headword or dictionary vocabulary in the package | The dictionary applies its own key to the Unicode this package returns. |
-| Where the code lives | **A workspace package**, `packages/myanmar-input`, `@winmetta/myanmar-input` | Created because sharing is real: the Pāḷi Dictionary plus at least one more field. Private, not published to npm yet. |
-| Layers | **Core** (pure TypeScript, no DOM), **DOM adapter** (`./dom`), and the **shared React field** in `apps/web/src/components/ui` | The package returns codes, never sentences, and owns no styling, fonts, messages or analytics, like `myanmar-convert`. |
-| Methods | **Auto-correct** (default), **Unicode**, **Win Innwa** | Renamed 2026-11-28 (was Auto and As typed). Auto-correct fixes invalid spelling and also detects Zawgyi; a forced Zawgyi method is reserved, not built. |
-| What an app stores | **Unicode only** | In Win Innwa mode the box holds raw glyph codes so the font draws them; apps submit and store the Unicode the package returns. |
-| Where the choice lives | **Site-wide setting**, one key, a row on `/<locale>/settings/` | Decided 2026-11-27. A Win Innwa typist chooses once. Section 6. |
-| Pāḷi stacking in Win Innwa | **Shift+F dead key** from pndaza's Keyman layout, plus an on-screen keys tray | Decided 2026-11-27 for now. The table comes from a third-party layout and is not yet checked with a native Win Innwa typist (section 5). |
-| Canonicalizing | **One seam**, `canonicalize(text) → { text, fixes }`, backed by an interim file until `@winmetta/pali-text` ships | Section 7. |
-| Where it runs | **In the browser only**; nothing typed is sent or stored by the package | |
+| Decision                   | Choice                                                                                                                        | Notes                                                                                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scope                      | **Generic.** No lookup, search, headword or dictionary vocabulary in the package                                              | The dictionary applies its own key to the Unicode this package returns.                                                                                 |
+| Where the code lives       | **A workspace package**, `packages/myanmar-input`, `@winmetta/myanmar-input`                                                  | Created because sharing is real: the Pāḷi Dictionary plus at least one more field. Private, not published to npm yet.                                   |
+| Layers                     | **Core** (pure TypeScript, no DOM), **DOM adapter** (`./dom`), and the **shared React field** in `apps/web/src/components/ui` | The package returns codes, never sentences, and owns no styling, fonts, messages or analytics, like `myanmar-convert`.                                  |
+| Methods                    | **Auto-correct** (default), **Unicode**, **Win Innwa**                                                                        | Renamed 2026-11-28 (was Auto and As typed). Auto-correct fixes invalid spelling and also detects Zawgyi; a forced Zawgyi method is reserved, not built. |
+| What an app stores         | **Unicode only**                                                                                                              | In Win Innwa mode the box holds raw glyph codes so the font draws them; apps submit and store the Unicode the package returns.                          |
+| Where the choice lives     | **Site-wide setting**, one key, a row on `/<locale>/settings/`                                                                | Decided 2026-11-27. A Win Innwa typist chooses once. Section 6.                                                                                         |
+| Pāḷi stacking in Win Innwa | **Shift+F dead key** from pndaza's Keyman layout, plus an on-screen keys tray                                                 | Decided 2026-11-27 for now. The table comes from a third-party layout and is not yet checked with a native Win Innwa typist (section 5).                |
+| Canonicalizing             | **One seam**, `canonicalize(text) → { text, fixes }`, backed by an interim file until `@winmetta/pali-text` ships             | Section 7.                                                                                                                                              |
+| Where it runs              | **In the browser only**; nothing typed is sent or stored by the package                                                       |                                                                                                                                                         |
 
 Out of scope: converting pasted files (use the converter), other legacy fonts, Shan, Mon and Karen, transliteration (Burmese ↔ Latin, IAST), spelling correction, predictive text, and fields that are not Burmese text (email, URL, numbers).
 
@@ -28,11 +28,11 @@ Out of scope: converting pasted files (use the converter), other legacy fonts, S
 
 ## 2. Methods
 
-| Method | The box holds | The package does |
-| --- | --- | --- |
+| Method                     | The box holds                                                    | The package does                                                                                                                                                                                               |
+| -------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Auto-correct** (default) | What the OS keyboard produces: Myanmar Unicode, Zawgyi, or Latin | Fix invalid Burmese spelling (a ေ typed before its consonant, marks in the wrong order, a stack after a vowel and the like) whatever the encoding, detect Zawgyi and convert it to Unicode, report what it did |
-| **Unicode** | Keys exactly as typed, taken as Unicode | Nothing. Apps may still normalize later (for example the dictionary key). |
-| **Win Innwa** | Win Innwa glyph codes, shown in the Win Innwa font | `winInnwaToUnicode` from `myanmar-convert`; the dead-key engine; the keys tray |
+| **Unicode**                | Keys exactly as typed, taken as Unicode                          | Nothing. Apps may still normalize later (for example the dictionary key).                                                                                                                                      |
+| **Win Innwa**              | Win Innwa glyph codes, shown in the Win Innwa font               | `winInnwaToUnicode` from `myanmar-convert`; the dead-key engine; the keys tray                                                                                                                                 |
 
 ### 2.1 How Auto-correct decides
 
@@ -129,13 +129,13 @@ Why it is needed: Win Innwa draws stacked Pāḷi consonants on Latin-1 code poi
 
 **Stacking:** press **Shift+F**, then the key of the consonant to stack. A key not in the table cancels the dead key.
 
-| Key after Shift+F | Stacked glyph | Key | Stacked glyph | Key | Stacked glyph |
-| --- | --- | --- | --- | --- | --- |
-| `u` | ú က | `p` | ö စ | `'` | ´ ဒ |
-| `c` | © ခ | `q` | ä ဆ | `"` | ¨ ဓ |
-| `*` | ¾ ဂ | `Z` | Æ ဇ | `e` | é န |
-| `C` | ¢ ဃ | `Q` | Ñ ဈ | `y` `z` `A` `b` `r` `v` | Ü æ Á Ç ® ’ (ပ ဖ ဗ ဘ မ လ) |
-| `#` | ³ ဋ | `X` | ² ဌ | `P` | Ö ဏ |
+| Key after Shift+F | Stacked glyph | Key | Stacked glyph | Key                     | Stacked glyph             |
+| ----------------- | ------------- | --- | ------------- | ----------------------- | ------------------------- |
+| `u`               | ú က           | `p` | ö စ           | `'`                     | ´ ဒ                       |
+| `c`               | © ခ           | `q` | ä ဆ           | `"`                     | ¨ ဓ                       |
+| `*`               | ¾ ဂ           | `Z` | Æ ဇ           | `e`                     | é န                       |
+| `C`               | ¢ ဃ           | `Q` | Ñ ဈ           | `y` `z` `A` `b` `r` `v` | Ü æ Á Ç ® ’ (ပ ဖ ဗ ဘ မ လ) |
+| `#`               | ³ ဋ           | `X` | ² ဌ           | `P`                     | Ö ဏ                       |
 
 - **ta and tha** stack only after တ: Shift+F then `w` gives å, then `x` gives ¬ (ထ). After a short na, the layout writes them as Å (U+00C5) and ¦ (U+00A6). Our glyph table has å and ¬ only; check whether the bundled font has Å and ¦ and whether they matter for န္တ.
 - **Ligatures** (one glyph each): after `#`, Shift+F `#` gives ¥ (ဋ္ဋ) and Shift+F `X` gives | (ဋ္ဌ); after `!`, Shift+F `!` gives × (ဍ္ဍ) and Shift+F `B` gives ¹ (ဍ္ဎ); after `P`, Shift+F `!` gives @ (ဏ္ဍ).
@@ -196,7 +196,7 @@ Per `AGENTS.md` ("New mini apps"), no typed text ever reaches the tracker. Event
 - `input_keys_use`: `app` (the mini app's registry id), `kind` (`stack`, `letter`, `ligature`, `kinzi`, or `keyboard` for the on-screen keyboard, sent once per page view);
 - `input_auto_fix`: `app`, `fix` (a fixed code from the package's `Fix` and `Note` lists), once per lookup or submit when Auto-correct changed something or could not tell.
 
-The shared field sends these, so every app that uses it counts them the same way, and an app adds only its own events (for the Pāḷi Dictionary, [pali-dictionary.md](pali-dictionary.md) §9). The Privacy page gets a sentence in both languages: the typing choice is saved on this device only.  The Privacy page has the sentence in both languages (`privacyInputAnalytics`, Burmese flagged for review).
+The shared field sends these, so every app that uses it counts them the same way, and an app adds only its own events (for the Pāḷi Dictionary, [pali-dictionary.md](pali-dictionary.md) §9). The Privacy page gets a sentence in both languages: the typing choice is saved on this device only. The Privacy page has the sentence in both languages (`privacyInputAnalytics`, Burmese flagged for review).
 
 ## 11. Open questions
 

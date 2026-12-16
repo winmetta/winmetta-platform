@@ -197,6 +197,18 @@
   height: 18px;
 }
 
+/* A left or right arrow in a button (Previous, Next, Back): a drawn chevron as big and as bold as the
+   dropdown arrow (20 px, stroke 2.5), never a ‹ › text glyph (docs/design-guide.md §6). */
+.mini-arrow {
+  display: inline-flex;
+}
+
+.mini-button .mini-arrow svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.5;
+}
+
 /* A destructive action (Clear, Reset, Delete): red, docs/design-guide.md §9. */
 .mini-button--danger {
   border-color: var(--danger);
@@ -236,6 +248,73 @@
   border-color: var(--mini-accent);
   background: transparent;
   color: var(--mini-accent);
+}
+
+/* A step button (Previous, Next): its own control, not a `.mini-button`. It moves one step along a series, so
+   it has no outline and no background: accent text and a big chevron at its outer edge, tinted only
+   on hover (docs/design-guide.md §9). */
+.mini-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 12px 14px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--mini-accent);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-step:first-child {
+  padding-inline: 8px 14px;
+}
+
+.mini-step:last-child {
+  padding-inline: 14px 8px;
+}
+
+.mini-step .mini-arrow svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.5;
+}
+
+.mini-step:disabled {
+  color: var(--mini-quiet);
+  opacity: 0.6;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .mini-step:not(:disabled):hover {
+    background: color-mix(in srgb, var(--mini-accent) 12%, transparent);
+  }
+}
+
+.mini-step:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+/* A jump action (Today, Now): takes you to a place rather than one step on, so it looks different from
+   Previous and Next (a plain outline) and from the one main action (`--primary`, filled): a paper
+   surface, a bold accent outline and accent text (docs/design-guide.md §9). */
+.mini-button--jump {
+  border: 2px solid var(--mini-accent);
+  background: var(--paper);
+  color: var(--mini-accent);
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .mini-button--jump:not(:disabled):hover {
+    background: var(--mini-selected);
+  }
 }
 
 .mini-button--quiet {

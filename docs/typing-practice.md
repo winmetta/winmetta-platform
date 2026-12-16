@@ -35,17 +35,17 @@ Keys are drawn by the app and the device keyboard never opens (there is no text 
 
 The Chart view is a list of nine sections beside (on a narrow screen, above) the section itself. The section list is the shared vertical choice list (`.mini-choices--list`); below 640px the page stacks, with the list in two columns. Every cell shows the Burmese letter with its MLR key under it, and tapping one opens it in the details panel and lights the keys.
 
-| Section | Shows |
-| --- | --- |
-| Consonants | the 33 consonants in the traditional grid |
-| Vowels and endings | open vowels, nasal endings, stopped endings and the variants, each after `k` |
-| Tones | one table: each rhyme with its creaky, plain and high form (`ka`, `kaa`, `kaa:`) |
-| Medials | the medials after a consonant (`kya`, `kra`, `kwa`) and the letters that begin with `h` or `sh` |
-| Stacked letters | stacks (`x`), kinzi (`ngx`) and marks (`f`, `M`) in whole words |
-| Letters on their own | independent vowels and special words |
-| Words | about 55 real words in three groups (Dhamma, everyday, greetings and phrases), which put the other sections together; each is checked to be the codec's own spelling |
-| Digits, spacing and marks | digits, the `-` separator and the space |
-| Build a syllable | four choices (consonant, medial, vowel ending, tone) that show the syllable, its glyph and `k + y + aa = kyaa` |
+| Section                   | Shows                                                                                                                                                                |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Consonants                | the 33 consonants in the traditional grid                                                                                                                            |
+| Vowels and endings        | open vowels, nasal endings, stopped endings and the variants, each after `k`                                                                                         |
+| Tones                     | one table: each rhyme with its creaky, plain and high form (`ka`, `kaa`, `kaa:`)                                                                                     |
+| Medials                   | the medials after a consonant (`kya`, `kra`, `kwa`) and the letters that begin with `h` or `sh`                                                                      |
+| Stacked letters           | stacks (`x`), kinzi (`ngx`) and marks (`f`, `M`) in whole words                                                                                                      |
+| Letters on their own      | independent vowels and special words                                                                                                                                 |
+| Words                     | about 55 real words in three groups (Dhamma, everyday, greetings and phrases), which put the other sections together; each is checked to be the codec's own spelling |
+| Digits, spacing and marks | digits, the `-` separator and the space                                                                                                                              |
+| Build a syllable          | four choices (consonant, medial, vowel ending, tone) that show the syllable, its glyph and `k + y + aa = kyaa`                                                       |
 
 All of it is computed from the `@winmetta/mlr` spec and checked with the codec (`reference.ts`, `reference.test.ts`); the curated stack, mark, letter and word lists are spellings from the spec's test vectors. Only spellings that can be typed on the layout appear, so IME-only keys such as `hY` and `Yin:` are left out. Some combinations are not offered: the builder shows a note when the codec refuses one (`h` + `wut` reads as `hw` + `ut`).
 
