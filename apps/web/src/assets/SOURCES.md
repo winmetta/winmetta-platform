@@ -38,6 +38,7 @@ Drawn for Win Metta from basic shapes (a rounded square with one simple symbol; 
 | mini-apps/pali-dictionary.svg            | Designed for Win Metta (basic shapes and Burmese words); the words ပါဠိ and အဘိဓာန် are outlined from Noto Sans Myanmar Bold (SIL OFL 1.1), a Burmese reader should check them                    |
 | mini-apps/english-myanmar-dictionary.svg | Designed for Win Metta (a rounded square and the words English, မြန်မာ and Dictionary); the letters are outlined from Noto Sans Myanmar Bold (SIL OFL 1.1), a Burmese reader should check မြန်မာ |
 | mini-apps/clock.svg                      | Designed for Win Metta (basic shapes: a clock face and a small sun); a working version until the set is redone in Canva                                                                        |
+| mini-apps/sabbath-calendar.svg           | Designed for Win Metta (basic shapes: a calendar page with a moon); a working version until the set is redone in Canva                                                                         |
 
 ## Zoom help guides
 
