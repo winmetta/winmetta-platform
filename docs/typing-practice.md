@@ -15,11 +15,11 @@ Four views, switched with the joined choice control (design-guide.md §9):
 
 ## 2. Where MLR comes from
 
-The app uses the published npm package [`@winmetta/mlr`](https://www.npmjs.com/package/@winmetta/mlr) (`^1.0.0`, in `apps/web/package.json`): the codec (`encode`, `decode`), the fuzzy IME, the spec JSON, `MlrError` and the four Help guides and the logo (under `docs/` in the package). It is MLR **v1.0.0**, built from the public repo `winmetta/mlr`; Dependabot proposes updates monthly.
+The app uses the published npm package [`@winmetta/mlr`](https://www.npmjs.com/package/@winmetta/mlr) (`^1.1.0`, in `apps/web/package.json`): the codec (`encode`, `decode`), the fuzzy IME, the spec JSON, `MlrError` and the four Help guides and the logo (under `docs/` in the package). The spec is MLR **v1.0.0** (package 1.1.0 added the test-vector and `docs` exports, not spec changes), built from the public repo `winmetta/mlr`; Dependabot proposes updates monthly.
 
 - **Never copy it into this repo.** To change MLR, change `winmetta/mlr`, publish a new version (a maintainer does this from their own terminal), then raise the version here. Before 2026-12-16 this was a vendored copy in `packages/mlr`, kept by `npm run mlr:sync`; both are gone.
-- The Help guides are read by the `mlrDocs` content collection and the logo is imported from `node_modules/@winmetta/mlr/docs/`. The package's `exports` only expose the code, so these two read the files by path.
-- The conformance tests and `spec/test-vectors.json` stay in `winmetta/mlr` and are not in the package. The typing tests here check that every lesson and reference item round-trips through the codec.
+- The Help guides are read by the `mlrDocs` content collection and the logo is imported as `@winmetta/mlr/docs/logo.svg` (the package exports `./docs/*`). The collection reads the folder by path, `node_modules/@winmetta/mlr/docs`, because Astro's glob loader needs a directory.
+- The package exports the conformance vectors as `@winmetta/mlr/test-vectors.json` (the tests themselves stay in `winmetta/mlr`). The typing tests here check that every lesson and reference item round-trips through the codec and that the curated lists come from the vectors.
 - The published declarations must pass this app's strict type-check (`npm run typecheck`).
 - The plan and its history are in `winmetta/mlr`: [docs/publishing-plan.md](https://github.com/winmetta/mlr/blob/main/docs/publishing-plan.md).
 

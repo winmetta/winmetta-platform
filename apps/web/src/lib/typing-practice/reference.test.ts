@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decode, encode } from '@winmetta/mlr';
+import vectors from '@winmetta/mlr/test-vectors.json';
 import { face } from './layout';
 import {
   build,
@@ -11,6 +12,8 @@ import {
   toneRows,
   type SectionId,
 } from './reference';
+
+const vectorMlr = new Set(vectors.roundTrip.map((v) => v.mlr));
 
 const everyCell = () =>
   sectionIds.flatMap((id: SectionId) =>
@@ -49,6 +52,12 @@ describe('chart sections', () => {
         expect(kind, `${c.mlr}: ${ch}`).toBeDefined();
         expect(kind, `${c.mlr}: ${ch}`).not.toBe('alias');
       }
+  });
+
+  it('takes the curated stacking, letters and spacing from the spec vectors', () => {
+    for (const [name, list] of Object.entries(curated))
+      if (name !== 'words')
+        for (const mlr of list) expect(vectorMlr.has(mlr), mlr).toBe(true);
   });
 
   it('spells every word the way the codec writes it, with no duplicates', () => {
