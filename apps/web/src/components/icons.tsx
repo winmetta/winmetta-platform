@@ -77,10 +77,10 @@ export const ExpandIcon = () => (
     <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3M21 16v3a2 2 0 0 1-2 2h-3" />
   </Svg>
 );
-/** Leave the immersive, full-screen layout. */
-export const MinimizeIcon = () => (
+/** Leave a view or mode: an arrow going out through a door (Exit full screen). */
+export const ExitIcon = () => (
   <Svg>
-    <path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5" />
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
   </Svg>
 );
 /** Add an item. */
