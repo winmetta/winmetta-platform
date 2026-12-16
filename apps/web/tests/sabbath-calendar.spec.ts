@@ -303,3 +303,15 @@ test('opens a help topic straight from the address', async ({ page }) => {
   await expect(page.locator('#sabbath-help')).toBeHidden();
   await expect(page).toHaveURL(/\/sabbath-calendar\/$/);
 });
+
+test('uses three-letter English weekdays in the Burmese headers and lists', async ({
+  page,
+}) => {
+  await page.clock.install({ time: today });
+  await page.goto('/my/mini-apps/sabbath-calendar/');
+  await page.getByTestId('sabbath').waitFor();
+  await expect(page.locator('th[data-weekend]').first()).toContainText('Sun');
+  await expect(
+    page.getByTestId('sabbath-days').locator('li').first(),
+  ).toContainText('Tue၊ 1');
+});

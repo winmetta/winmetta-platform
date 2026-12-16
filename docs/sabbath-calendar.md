@@ -18,7 +18,7 @@
 | Range | 1900–2100, the package's `SUPPORTED_RANGE` | At the edge Previous or Next is disabled with a notice; a year typed outside the range gives an error and keeps the month shown. |
 | Today | The device's own calendar date (`todayOf`), never a timestamp | The page is empty until mounted (the server does not know the visitor's date). |
 | Where it appears | Last tile of the Mini Apps listing | Registry entry `sabbath-calendar`, status `beta`. |
-| Language | Fully translated (`en`, `my`) | Western digits for dates and years in both languages; the package supplies Myanmar month names and fortnight labels (which use Myanmar digits in `my`). |
+| Language | Fully translated (`en`, `my`) | Short weekdays are the English three letters (Sun to Sat) in both languages, by the owner's decision of 2026-12-16 (they replaced နွေ, လာ, ဂါ…); screen readers still hear the full Burmese weekday. Western digits for dates and years in both languages; the package supplies Myanmar month names and fortnight labels (which use Myanmar digits in `my`). |
 | Settings panel | None: the rule choice is core to what the calendar shows, so it is a visible choice above the grid, not in a Settings panel | Revisit if more settings arrive. |
 
 ## 2. What a day shows
