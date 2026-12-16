@@ -19,6 +19,7 @@ import {
   type Entry,
   LookupError,
   type LookupResponse,
+  type SourceMeta,
 } from '../lib/pali-dictionary/contract';
 import { lookup } from '../lib/pali-dictionary/client';
 import * as events from '../lib/pali-dictionary/events';
@@ -43,6 +44,7 @@ import {
   showFilter,
   visibleGroups,
 } from '../lib/pali-dictionary/state';
+import { sourcesToShow } from '../lib/pali-dictionary/sources-info';
 import '../styles/mini-app.css';
 import '../styles/burmese-fonts.css';
 
@@ -382,35 +384,38 @@ export default function PaliDictionaryIsland({
         <p className="mini-help">{labels.selectHint}</p>
       </form>
 
-      <div
-        ref={answers}
-        className="grid gap-3"
-        role="status"
-        aria-live="polite"
-        data-phase={state.phase}
-      >
-        <Problem
-          state={state}
-          labels={labels}
-          onRetry={search}
-          onAlternate={(word) => useWord(word, 'alternate')}
-        />
-        {response && response.groups.length > 0 && state.phase !== 'none' && (
-          <Results
-            response={response}
-            groups={groups}
-            filter={state.filter}
+      <div className="grid gap-3">
+        <div
+          ref={answers}
+          className="grid gap-3"
+          role="status"
+          aria-live="polite"
+          data-phase={state.phase}
+        >
+          <Problem
+            state={state}
             labels={labels}
-            bookBase={bookBase}
-            copied={copied}
-            onFilter={(sourceId) => {
-              send(events.filter(sourceId ? 'one' : 'all'));
-              dispatch({ type: 'filter', sourceId });
-            }}
-            onRelated={(word) => useWord(word, 'related')}
-            onShare={share}
+            onRetry={search}
+            onAlternate={(word) => useWord(word, 'alternate')}
           />
-        )}
+          {response && response.groups.length > 0 && state.phase !== 'none' && (
+            <Results
+              response={response}
+              groups={groups}
+              filter={state.filter}
+              labels={labels}
+              bookBase={bookBase}
+              copied={copied}
+              onFilter={(sourceId) => {
+                send(events.filter(sourceId ? 'one' : 'all'));
+                dispatch({ type: 'filter', sourceId });
+              }}
+              onRelated={(word) => useWord(word, 'related')}
+              onShare={share}
+            />
+          )}
+        </div>
+        <SourcesList labels={labels} sources={response?.sources ?? []} />
       </div>
       <PaliSelectionBar
         area={answers}
@@ -647,6 +652,63 @@ function PlaceText({ text, href }: { text: string; href: string | null }) {
   );
 }
 
+/** Shown in both languages: the ids and scope are Roman text, so the list is the same for every reader. */
+function SourcesList({
+  labels,
+  sources,
+}: {
+  labels: Labels;
+  /** The dictionaries in the current answer, which add their licence and attribution to the list. */
+  sources: SourceMeta[];
+}) {
+  const answered = new Map(sources.map((source) => [source.sourceId, source]));
+  return (
+    <details className="mini-panel">
+      <summary>{labels.sources}</summary>
+      <ol className="grid gap-3 pt-2 ps-6 list-decimal">
+        {sourcesToShow(sources).map((source) => {
+          const used = answered.get(source.sourceId);
+          return (
+            <li key={source.sourceId} className="mini-help">
+              <span lang="my">{source.title}</span>
+              <br />
+              {source.author && (
+                <>
+                  <span lang="my">{source.author}</span>
+                  <br />
+                </>
+              )}
+              Source ID: <code translate="no">{source.sourceId}</code>
+              {source.scope && (
+                <>
+                  <br />
+                  Scope: {source.scope}
+                </>
+              )}
+              {used && (
+                <>
+                  {visibleLicense(used.licenseId) && (
+                    <>
+                      <br />
+                      License: {visibleLicense(used.licenseId).slice(3)}
+                    </>
+                  )}
+                  {used.attribution && (
+                    <>
+                      <br />
+                      {used.attribution}
+                    </>
+                  )}
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </details>
+  );
+}
+
 type Groups = ReturnType<typeof visibleGroups>;
 
 function Results({
@@ -799,20 +861,6 @@ function Results({
           {copied ? labels.shared : labels.share}
         </button>
       </div>
-      <details className="mini-panel">
-        <summary>{labels.sources}</summary>
-        <ul className="grid gap-2 pt-2">
-          {response.sources.map((source) => (
-            <li key={source.sourceId} className="mini-help">
-              {source.title}
-              {source.author ? `, ${source.author}` : ''}
-              {source.year ? `, ${source.year}` : ''}
-              {visibleLicense(source.licenseId)}
-              {source.attribution ? ` · ${source.attribution}` : ''}
-            </li>
-          ))}
-        </ul>
-      </details>
     </div>
   );
 }

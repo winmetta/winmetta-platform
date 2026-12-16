@@ -4,6 +4,7 @@
 import { toHeadwordNorm } from '@winmetta/pali-text';
 import { z } from 'zod';
 import type { LookupRequest, LookupResponse } from './contract';
+import { compareSources } from './sources-info';
 
 const CONSONANT = /[က-အ]/g;
 /** A prefix suggestion needs two or more consonants (docs/pali-dictionary.md §4). */
@@ -149,7 +150,7 @@ export function answerFromShard(
           quality: entry.q ?? ('proofed' as const),
           licenseId: entry.l ?? info.get(entry.s)?.license ?? 'unknown',
         }))
-        .sort((a, b) => rank(a.sourceId) - rank(b.sourceId)),
+        .sort((a, b) => compareSources(a.sourceId, b.sourceId, rank)),
     }))
     .filter((group) => group.entries.length > 0)
     .slice(0, request.limit ?? 20);
@@ -193,7 +194,7 @@ function sourcesUsed(
     }
   const rankOf = (id: string) => info.get(id)?.rank ?? Number.MAX_SAFE_INTEGER;
   return [...used.entries()]
-    .sort(([a], [b]) => rankOf(a) - rankOf(b))
+    .sort(([a], [b]) => compareSources(a, b, rankOf))
     .map(([id, ids]) => {
       const source = info.get(id);
       if (!source) return null;
