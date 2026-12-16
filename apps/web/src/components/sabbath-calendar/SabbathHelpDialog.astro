@@ -66,6 +66,9 @@ const TOPICS = [
 </dialog>
 
 <script>
+  import { track } from '../../lib/analytics';
+  import { HELP_TOPICS, helpOpen } from '../../lib/sabbath-calendar/events';
+
   const dialog = document.querySelector<HTMLDialogElement>('#sabbath-help');
   if (dialog) {
     const body = dialog.querySelector<HTMLElement>('.sabbath-help-body');
@@ -77,8 +80,18 @@ const TOPICS = [
       return m ? (m[1] ?? '') : null;
     };
 
+    // Counts the help article by topic, as a fixed word (never anything from the address).
+    const count = (topic: string) => {
+      const known = HELP_TOPICS.find((t) => t === topic);
+      const event = helpOpen(known ?? 'overview');
+      track(event.name, event.data);
+    };
+
     const show = (topic: string) => {
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) {
+        dialog.showModal();
+        count(topic);
+      }
       const target = topic
         ? dialog.querySelector<HTMLElement>(`#help-${CSS.escape(topic)}`)
         : null;
@@ -119,6 +132,7 @@ const TOPICS = [
         event.preventDefault();
         const topic = link.dataset.helpTopic ?? '';
         history.replaceState(null, '', `#help=${topic}`);
+        count(topic);
         show(topic);
       }
     });

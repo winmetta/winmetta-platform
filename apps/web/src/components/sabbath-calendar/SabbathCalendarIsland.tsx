@@ -38,6 +38,7 @@ import {
   monthChange,
   rangeEdge,
   ruleChange,
+  sourceClick,
   type CalendarEvent,
 } from '../../lib/sabbath-calendar/events';
 import { loadRule, saveRule } from '../../lib/sabbath-calendar/storage';
@@ -569,12 +570,23 @@ export default function SabbathCalendarIsland({
         </h2>
         <p className="mini-help">{labels.sabbathNote}</p>
         <p className="mini-help sabbath-sources">
-          {[
-            ['https://github.com/yan9a/mmcal', labels.sabbathSourceAlgorithm],
-            ['https://github.com/winmetta/mmcal-ts', labels.sabbathSourceCode],
-          ].map(([href, text]) => (
+          {(
+            [
+              [
+                'https://github.com/yan9a/mmcal',
+                labels.sabbathSourceAlgorithm,
+                'algorithm',
+              ],
+              [
+                'https://github.com/winmetta/mmcal-ts',
+                labels.sabbathSourceCode,
+                'code',
+              ],
+            ] as const
+          ).map(([href, text, source]) => (
             <a
               key={href}
+              onClick={() => send(sourceClick(source))}
               className="mini-link mini-source-link"
               href={href}
               target="_blank"

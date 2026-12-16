@@ -26,3 +26,28 @@ export const rangeEdge = (edge: RangeEdge): CalendarEvent => ({
   name: 'sabbath_range_edge',
   data: { edge },
 });
+
+export const HELP_TOPICS = [
+  'overview',
+  'sabbath',
+  'moon',
+  'myanmar-year',
+  'sasana-year',
+  'watat',
+  'holy',
+  'differ',
+] as const;
+export type HelpTopic = (typeof HELP_TOPICS)[number];
+export type SourceLink = 'algorithm' | 'code';
+
+/** The help article was opened, or the reader went to one of its topics ('overview' = from the top). */
+export const helpOpen = (topic: HelpTopic): CalendarEvent => ({
+  name: 'sabbath_help_open',
+  data: { topic },
+});
+
+/** The reader followed a source link under "About these dates". */
+export const sourceClick = (source: SourceLink): CalendarEvent => ({
+  name: 'sabbath_source_click',
+  data: { source },
+});

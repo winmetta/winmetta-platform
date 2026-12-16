@@ -8,22 +8,22 @@
 
 ## 1. Decisions (proposed 2026-12-08, updated 2026-12-09)
 
-| Decision | Choice | Notes |
-| --- | --- | --- |
-| Scope for now | **English headwords → Burmese meanings** | One card per sense: part of speech, English sense, Burmese translation, Burmese explanation, usage note. No pronunciation, no examples (the data has none). The reverse direction (Burmese → English) is designed in section 13. |
-| Name | **English–Myanmar Dictionary**; slug `english-myanmar-dictionary`; message key `miniAppEnglishDictionaryName` | "Myanmar" in the name, as the language rule in [AGENTS.md](../AGENTS.md) prefers. The Burmese name needs a reader's review. |
-| Lookup | **Static files on the CDN**, no server | Same approach as the Pāḷi shards (section 6). The page address and same-origin referrer can carry full search terms; the Privacy notice explains how Win Metta may use them. |
-| Browsing | **A–Z index, then pages of senses**, like a book | Same files as lookup (section 2.2). |
-| Wording about the source | The page-level notice says the meanings were translated with Google Gemini and have not yet been checked by a person. | Names the tool, does not say "AI". The notice carries the draft status; unchecked sense cards do not repeat it. Never remove the status from the notice or disclosure: the data repository forbids presenting unreviewed machine output as verified (section 5). |
-| Reviewing | **Opt-in**, off until the reader says yes | A card at the top on the first visit, then a switch on the Settings page (section 3.1). |
-| Where a rating is made | **Inline, on each sense card**, never in a popup | The reader sees the current meaning while writing the correction (section 3.2). |
-| Review store | **A small Lambda that writes one JSON object per review to a private S3 bucket**, no database | Chosen over DynamoDB on 2026-12-08: an authorized person exports whole days of files, so a table's queries are not needed (section 7). |
-| Identity | **No account. A random contributor code**, made in the browser when the reader opts in (decided 2026-12-09) | It groups one browser's reviews, so a replaced review counts once, lets reviewers check that a contributor's reviews agree, and leaves room for later features (section 8.2). Sent with every review; never sent to analytics and never copied into the public data repository. No name, no address. Bots can make new codes, so it is not an abuse control by itself (section 7.3). |
-| Abuse control | **Proof-of-work token, reserved concurrency and a kill switch.** No WAF, no CAPTCHA | Decided 2026-12-08 (section 7.3). The token's HMAC key lives in **AWS Systems Manager Parameter Store as a SecureString** (decided 2026-12-09). |
-| Retention | **Raw reviews are deleted 90 days after the day they were exported**, with a backstop for a lapsed export | Decided 2026-12-09; mechanism and backstop in section 8.3. |
-| Export | **Manual** | Automate only when the volume or the number of reviewers makes the manual run a real burden (section 8). |
-| Local data | **The reader's own reviews and contributor code stay in this browser** (reviews up to a cap); the dictionary files are kept in the browser's Cache Storage, which Settings > Clear removes | Section 3.3. |
-| Language | **Fully translated** (`en`, `my`); Burmese flagged for review | Its readers are Burmese and English speakers. |
+| Decision                 | Choice                                                                                                                                                                                     | Notes                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Scope for now            | **English headwords → Burmese meanings**                                                                                                                                                   | One card per sense: part of speech, English sense, Burmese translation, Burmese explanation, usage note. No pronunciation, no examples (the data has none). The reverse direction (Burmese → English) is designed in section 13.                                                                                                                                                     |
+| Name                     | **English–Myanmar Dictionary**; slug `english-myanmar-dictionary`; message key `miniAppEnglishDictionaryName`                                                                              | "Myanmar" in the name, as the language rule in [AGENTS.md](../AGENTS.md) prefers. The Burmese name needs a reader's review.                                                                                                                                                                                                                                                          |
+| Lookup                   | **Static files on the CDN**, no server                                                                                                                                                     | Same approach as the Pāḷi shards (section 6). The page address and same-origin referrer can carry full search terms; the Privacy notice explains how Win Metta may use them.                                                                                                                                                                                                         |
+| Browsing                 | **A–Z index, then pages of senses**, like a book                                                                                                                                           | Same files as lookup (section 2.2).                                                                                                                                                                                                                                                                                                                                                  |
+| Wording about the source | The page-level notice says the meanings were translated with Google Gemini and have not yet been checked by a person.                                                                      | Names the tool, does not say "AI". The notice carries the draft status; unchecked sense cards do not repeat it. Never remove the status from the notice or disclosure: the data repository forbids presenting unreviewed machine output as verified (section 5).                                                                                                                     |
+| Reviewing                | **Opt-in**, off until the reader says yes                                                                                                                                                  | A card at the top on the first visit, then a switch on the Settings page (section 3.1).                                                                                                                                                                                                                                                                                              |
+| Where a rating is made   | **Inline, on each sense card**, never in a popup                                                                                                                                           | The reader sees the current meaning while writing the correction (section 3.2).                                                                                                                                                                                                                                                                                                      |
+| Review store             | **A small Lambda that writes one JSON object per review to a private S3 bucket**, no database                                                                                              | Chosen over DynamoDB on 2026-12-08: an authorized person exports whole days of files, so a table's queries are not needed (section 7).                                                                                                                                                                                                                                               |
+| Identity                 | **No account. A random contributor code**, made in the browser when the reader opts in (decided 2026-12-09)                                                                                | It groups one browser's reviews, so a replaced review counts once, lets reviewers check that a contributor's reviews agree, and leaves room for later features (section 8.2). Sent with every review; never sent to analytics and never copied into the public data repository. No name, no address. Bots can make new codes, so it is not an abuse control by itself (section 7.3). |
+| Abuse control            | **Proof-of-work token, reserved concurrency and a kill switch.** No WAF, no CAPTCHA                                                                                                        | Decided 2026-12-08 (section 7.3). The token's HMAC key lives in **AWS Systems Manager Parameter Store as a SecureString** (decided 2026-12-09).                                                                                                                                                                                                                                      |
+| Retention                | **Raw reviews are deleted 90 days after the day they were exported**, with a backstop for a lapsed export                                                                                  | Decided 2026-12-09; mechanism and backstop in section 8.3.                                                                                                                                                                                                                                                                                                                           |
+| Export                   | **Manual**                                                                                                                                                                                 | Automate only when the volume or the number of reviewers makes the manual run a real burden (section 8).                                                                                                                                                                                                                                                                             |
+| Local data               | **The reader's own reviews and contributor code stay in this browser** (reviews up to a cap); the dictionary files are kept in the browser's Cache Storage, which Settings > Clear removes | Section 3.3.                                                                                                                                                                                                                                                                                                                                                                         |
+| Language                 | **Fully translated** (`en`, `my`); Burmese flagged for review                                                                                                                              | Its readers are Burmese and English speakers.                                                                                                                                                                                                                                                                                                                                        |
 
 Out of scope for now: inflected forms ("running" does not find "run"), search inside meanings, audio, a public list or count of reviews, accounts, contributor rankings, streaks, badges and progress percentages ([design-guide.md](design-guide.md) §7).
 
@@ -50,15 +50,15 @@ Mobile first, designed at 375 px, then wider, from the shared `mini-*` classes. 
 
 ### 2.3 States (every control that waits has all of them)
 
-| State | What the reader sees |
-| --- | --- |
-| Empty | Three example words as small buttons, a one-line help, the Google Gemini notice. |
-| Loading | The button shows busy; the previous results stay until the new ones arrive. A letter file is fetched once, then cached. |
-| Found | The cards. |
-| No result | "No entry for …" with what to try: check the spelling, or browse by letter. |
-| Error | A message with **Try again**; earlier results are kept ([design-guide.md](design-guide.md) §5). |
-| Too long | A query over 64 characters is refused (a word is expected; the data's headwords are short). The limit is a proposal. |
-| Reviews paused | The endpoint answered `429`. Section 3.2. |
+| State          | What the reader sees                                                                                                    |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Empty          | Three example words as small buttons, a one-line help, the Google Gemini notice.                                        |
+| Loading        | The button shows busy; the previous results stay until the new ones arrive. A letter file is fetched once, then cached. |
+| Found          | The cards.                                                                                                              |
+| No result      | "No entry for …" with what to try: check the spelling, or browse by letter.                                             |
+| Error          | A message with **Try again**; earlier results are kept ([design-guide.md](design-guide.md) §5).                         |
+| Too long       | A query over 64 characters is refused (a word is expected; the data's headwords are short). The limit is a proposal.    |
+| Reviews paused | The endpoint answered `429`. Section 3.2.                                                                               |
 
 ---
 
@@ -94,11 +94,11 @@ With reviewing on, each card has a **Rate** text action. It opens a panel **insi
 
 Only small things go in `localStorage`; the dictionary does not (it is about 7 MB, which does not fit the usual quota; the quota figure is general knowledge, not checked here). The dictionary files are kept in the browser's Cache Storage (cache `winmetta-english-myanmar-dictionary`) under versioned URLs, so Settings > Clear can remove them; a file is cached only after it parses as JSON.
 
-| Key | Holds | Notes |
-| --- | --- | --- |
-| `winmetta.english-myanmar-dictionary.review-choice` | `on`, `off` or absent | Absent means "not asked yet". |
-| `winmetta.english-myanmar-dictionary.contributor` | A random UUID (version 4), made with `crypto.randomUUID()` | Made when the reader first says yes. Never shown, never sent anywhere but the review endpoint, never sent to analytics. It does not move between browsers: a new browser is a new contributor. |
-| `winmetta.english-myanmar-dictionary.reviews` | A JSON map: sense ID → `{ verdict, at, text? }` | Every rated sense keeps its ID and verdict, so "Rated" stays correct. The suggested **text** is kept for the latest **X** senses only (proposal: 200). The oldest text is dropped first. |
+| Key                                                 | Holds                                                      | Notes                                                                                                                                                                                          |
+| --------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `winmetta.english-myanmar-dictionary.review-choice` | `on`, `off` or absent                                      | Absent means "not asked yet".                                                                                                                                                                  |
+| `winmetta.english-myanmar-dictionary.contributor`   | A random UUID (version 4), made with `crypto.randomUUID()` | Made when the reader first says yes. Never shown, never sent anywhere but the review endpoint, never sent to analytics. It does not move between browsers: a new browser is a new contributor. |
+| `winmetta.english-myanmar-dictionary.reviews`       | A JSON map: sense ID → `{ verdict, at, text? }`            | Every rated sense keeps its ID and verdict, so "Rated" stays correct. The suggested **text** is kept for the latest **X** senses only (proposal: 200). The oldest text is dropped first.       |
 
 "Clear" in Settings removes all three keys and the cached files. Nothing here is sent to the analytics tracker (the privacy rules in [analytics.md](analytics.md)).
 
@@ -111,16 +111,16 @@ Two routes, both behind the same Lambda (section 7):
 1. `GET /api/reviews/challenge` returns `{ token, bits }`.
 2. `POST /api/reviews`, a JSON body of at most 8 KB. Nothing but these fields is read; unknown fields are dropped.
 
-| Field | Rule |
-| --- | --- |
-| `id` | A random UUID the browser makes for this review; also makes a retry idempotent |
-| `contributor` | The contributor code from section 3.3; must be a UUID version 4 |
-| `dict` | The dictionary release tag the reader saw, for example `v0.1.0`; must be a tag the service knows |
-| `sense` | The data's sense ID (for example `626164-0`); must exist in that release |
-| `headword`, `shown` | The headword and the Burmese translation the reader saw, copied for readability; each at most 200 characters |
-| `verdict` | `good`, `fix` or `fix_unsure` |
-| `text` | Required for `fix`, 1 to 300 characters of Myanmar Unicode (U+1000–U+109F and the usual punctuation); not allowed for the other verdicts |
-| `pow` | `{ token, nonce }`, the proof of work (section 7.3) |
+| Field               | Rule                                                                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                | A random UUID the browser makes for this review; also makes a retry idempotent                                                           |
+| `contributor`       | The contributor code from section 3.3; must be a UUID version 4                                                                          |
+| `dict`              | The dictionary release tag the reader saw, for example `v0.1.0`; must be a tag the service knows                                         |
+| `sense`             | The data's sense ID (for example `626164-0`); must exist in that release                                                                 |
+| `headword`, `shown` | The headword and the Burmese translation the reader saw, copied for readability; each at most 200 characters                             |
+| `verdict`           | `good`, `fix` or `fix_unsure`                                                                                                            |
+| `text`              | Required for `fix`, 1 to 300 characters of Myanmar Unicode (U+1000–U+109F and the usual punctuation); not allowed for the other verdicts |
+| `pow`               | `{ token, nonce }`, the proof of work (section 7.3)                                                                                      |
 
 The Lambda adds the **server time** (UTC); the browser's clock is never trusted. It does not store the request's IP address or headers.
 
@@ -171,13 +171,13 @@ A copy of the feedback endpoint ([feedback.md](feedback.md), its decisions and L
 
 ### 7.2 Why S3 and not DynamoDB
 
-| | S3 objects | DynamoDB |
-| --- | --- | --- |
-| Write permission | `PutObject` only; cannot read | Needs read for conditional writes |
-| Reviewer workflow | Export whole days of files | Queries and scans |
-| Per-sense caps and dedupe | Not enforced by the service; deduped at export by contributor code | Possible |
-| Retention | Export markers and a lifecycle backstop (section 8.3) | TTL or a job |
-| Operational surface | A bucket | A table, capacity, backups |
+|                           | S3 objects                                                         | DynamoDB                          |
+| ------------------------- | ------------------------------------------------------------------ | --------------------------------- |
+| Write permission          | `PutObject` only; cannot read                                      | Needs read for conditional writes |
+| Reviewer workflow         | Export whole days of files                                         | Queries and scans                 |
+| Per-sense caps and dedupe | Not enforced by the service; deduped at export by contributor code | Possible                          |
+| Retention                 | Export markers and a lifecycle backstop (section 8.3)              | TTL or a job                      |
+| Operational surface       | A bucket                                                           | A table, capacity, backups        |
 
 S3 was chosen because the exports are whole days, so queries are not needed. The cost is that **no per-sense cap** can be enforced; abuse is handled in section 7.3 and by triage after export (section 8).
 
@@ -243,16 +243,16 @@ Every feature is counted without personal information ([AGENTS.md](../AGENTS.md)
 
 **Decided 2026-12-08: no headwords and no sense IDs are sent to analytics. Decided 2026-12-09: the contributor code is never sent either.** Rated words and the code are stored in the review objects, not in Umami, so analytics only counts fixed values and buckets. A "which words do people look up" count would need a change to the analytics rules and the Privacy page, and is not part of this design (section 12).
 
-| Event | Properties | Question it answers |
-| --- | --- | --- |
-| `dict_lookup` | `match` (`exact`, `prefix`, `none`), `length` bucket (1–5, 6–15, 16+), `results` bucket (0, 1, 2–3, 4+) | Is it used; how often is nothing found |
-| `dict_browse` | `kind` (`letter`, `page`) | Do people browse or search |
-| `dict_review_prompt` | `choice` (`accept`, `decline`, `later`) | Do readers want to help |
-| `dict_review_setting` | `to` (`on`, `off`), `via` (`prompt`, `settings`) | Is the switch used |
-| `dict_rate_open` | none | Do readers start a review |
-| `dict_rate_submit` | `verdict` (`good`, `fix`, `fix_unsure`), `ok` (true, false) | What verdicts come in; do sends fail |
-| `dict_review_error` | `kind` (`paused`, `rejected`, `network`, `challenge`) | What goes wrong |
-| `dict_data_clear` | none | Is the clear button used |
+| Event                 | Properties                                                                                              | Question it answers                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `dict_lookup`         | `match` (`exact`, `prefix`, `none`), `length` bucket (1–5, 6–15, 16+), `results` bucket (0, 1, 2–3, 4+) | Is it used; how often is nothing found |
+| `dict_browse`         | `kind` (`letter`, `page`)                                                                               | Do people browse or search             |
+| `dict_review_prompt`  | `choice` (`accept`, `decline`, `later`)                                                                 | Do readers want to help                |
+| `dict_review_setting` | `to` (`on`, `off`), `via` (`prompt`, `settings`)                                                        | Is the switch used                     |
+| `dict_rate_open`      | none                                                                                                    | Do readers start a review              |
+| `dict_rate_submit`    | `verdict` (`good`, `fix`, `fix_unsure`), `ok` (true, false)                                             | What verdicts come in; do sends fail   |
+| `dict_review_error`   | `kind` (`paused`, `rejected`, `network`, `challenge`)                                                   | What goes wrong                        |
+| `dict_data_clear`     | none                                                                                                    | Is the clear button used               |
 
 Events are built by pure functions in `lib/english-dictionary/events.ts` and tested for fixed values only. The end-to-end check asserts that no request to the tracker contains the typed text, a headword, a sense ID, the contributor code or a suggestion.
 
@@ -328,7 +328,7 @@ In the data repository (a separate change): the build step for the slim letter f
 
 The same senses, looked up by their Burmese meaning. A reader chooses "Burmese → English", types a Burmese word with the shared Burmese field and sees the English headwords whose Burmese meaning (the **gloss**) matches. Decided 2026-12-11: the switch is explicit (it never changes by itself; when a lookup finds nothing and the text is in the other script, a one-line hint offers to switch), there is no Burmese browse in the first version, the files live in the same release folder, and text inside explanations is not searched. The build is behind `PUBLIC_DICTIONARY_REVERSE` (default off). Built in stages: the data repository first, then the page.
 
-**Matching.** The typed text and every gloss become a *match key*: the canonical mark order of `canonicalize` (`packages/myanmar-input`), then `normalizeSearch` (`packages/search-text`: NFC, zero-width removal, ဥ folded to ဉ, Burmese digits to ASCII, Latin diacritics folded, lower case), then all spaces removed. ၀ (digit) and ဝ (letter) stay different. The data repository computes the same key (`src/match_key.py`); both sides are tested against one vector file, and the manifest carries `keyVersion`, which the page checks. A gloss written as several alternatives (` / `, `၊`, `;`, a trailing note in brackets dropped) is indexed once per alternative. A word is found in four tiers, best first:
+**Matching.** The typed text and every gloss become a _match key_: the canonical mark order of `canonicalize` (`packages/myanmar-input`), then `normalizeSearch` (`packages/search-text`: NFC, zero-width removal, ဥ folded to ဉ, Burmese digits to ASCII, Latin diacritics folded, lower case), then all spaces removed. ၀ (digit) and ဝ (letter) stay different. The data repository computes the same key (`src/match_key.py`); both sides are tested against one vector file, and the manifest carries `keyVersion`, which the page checks. A gloss written as several alternatives (`/`, `၊`, `;`, a trailing note in brackets dropped) is indexed once per alternative. A word is found in four tiers, best first:
 
 1. **exact**: the same key as an alternative;
 2. **stem**: the same key after one trailing `သည်`, `သော`, `ခြင်း` or `များ` is removed from both (at least two code points stay), so `ပြေး` finds `ပြေးသည်` and the reverse;

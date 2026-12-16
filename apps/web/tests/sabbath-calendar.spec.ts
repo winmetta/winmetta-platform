@@ -265,6 +265,10 @@ test('sends only fixed words to the tracker, never a date or year', async ({
   await page.getByTestId('sabbath-rule-six').click();
   await page.getByLabel('Year', { exact: true }).fill('1850');
   await page.getByLabel('Year', { exact: true }).press('Enter');
+  await page
+    .getByRole('link', { name: 'How Sabbath days and years work' })
+    .click();
+  await page.getByRole('link', { name: /Sasana year/ }).click();
   const events = await page.evaluate(
     () => (window as unknown as { __events: unknown[] }).__events,
   );
@@ -272,6 +276,8 @@ test('sends only fixed words to the tracker, never a date or year', async ({
   expect(text).toContain('sabbath_month_change');
   expect(text).toContain('sabbath_rule_change');
   expect(text).toContain('sabbath_range_edge');
+  expect(text).toContain('sabbath_help_open');
+  expect(text).toContain('sasana-year');
   expect(text).not.toMatch(/\d/);
   expect(text).not.toMatch(/2026|2027|1850|December|January/);
 });

@@ -1154,5 +1154,5 @@
   "sabbathMonth12": "December",
   "privacySabbathTitle": "Sabbath and Holy Days data",
   "privacySabbath": "If you use Sabbath and Holy Days, your browser stores which Sabbath rule you chose (4 or 6 days a month) on this device. The calendar is worked out in your browser from the date on your device. Nothing is sent to us or to anyone else.",
-  "privacySabbathAnalytics": "When analytics is enabled, we count Sabbath and Holy Days feature use: whether months are changed, which rule is chosen, and whether the end of the calendar is reached. We never count the dates or years you look at."
+  "privacySabbathAnalytics": "When analytics is enabled, we count Sabbath and Holy Days feature use: whether months are changed, which rule is chosen, whether the end of the calendar is reached, which help topics are opened, and whether the source links are followed. We never count the dates or years you look at."
 }
