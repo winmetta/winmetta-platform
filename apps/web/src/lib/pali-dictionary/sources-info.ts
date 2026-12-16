@@ -10,7 +10,7 @@ export interface SourceInfo {
   title: string;
   /** The author or compiler, in Burmese, with a romanised name where the dataset gives one. */
   author: string;
-  /** How much the source holds, in English. */
+  /** How much the source holds, in English. Empty for a source this list does not know. */
   scope: string;
 }
 
@@ -109,4 +109,25 @@ export function compareSources(
   return (
     displayPosition(a) - displayPosition(b) || datasetRank(a) - datasetRank(b)
   );
+}
+
+/**
+ * The list to show: every known source, then any source in the current answer the list does not know, so
+ * its licence and attribution still have a place on the page.
+ */
+export function sourcesToShow(
+  answered: readonly { sourceId: string; title: string; author?: string }[],
+): SourceInfo[] {
+  const known = new Set(ORDER);
+  return [
+    ...SOURCES,
+    ...answered
+      .filter((source) => !known.has(source.sourceId))
+      .map((source) => ({
+        sourceId: source.sourceId,
+        title: source.title,
+        author: source.author ?? '',
+        scope: '',
+      })),
+  ];
 }

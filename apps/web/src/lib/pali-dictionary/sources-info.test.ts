@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SOURCES, compareSources } from './sources-info';
+import { SOURCES, compareSources, sourcesToShow } from './sources-info';
 
 describe('source order', () => {
   it('lists the requested order, with the Tipiṭaka Abhidhāna last', () => {
@@ -27,5 +27,19 @@ describe('source order', () => {
       'x',
       'tipitaka-abhidhana',
     ]);
+  });
+
+  it('adds a source in the answer that the list does not know', () => {
+    const shown = sourcesToShow([
+      { sourceId: 'u-hoke-sein', title: 'x' },
+      { sourceId: 'new-one', title: 'New', author: 'A' },
+    ]);
+    expect(shown).toHaveLength(SOURCES.length + 1);
+    expect(shown.at(-1)).toEqual({
+      sourceId: 'new-one',
+      title: 'New',
+      author: 'A',
+      scope: '',
+    });
   });
 });

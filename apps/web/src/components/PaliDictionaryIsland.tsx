@@ -44,7 +44,7 @@ import {
   showFilter,
   visibleGroups,
 } from '../lib/pali-dictionary/state';
-import { SOURCES } from '../lib/pali-dictionary/sources-info';
+import { sourcesToShow } from '../lib/pali-dictionary/sources-info';
 import '../styles/mini-app.css';
 import '../styles/burmese-fonts.css';
 
@@ -664,17 +664,25 @@ function SourcesList({
     <details className="mini-panel" open>
       <summary>{labels.sources}</summary>
       <ol className="grid gap-3 pt-2 ps-6 list-decimal">
-        {SOURCES.map((source) => {
+        {sourcesToShow(sources).map((source) => {
           const used = answered.get(source.sourceId);
           return (
             <li key={source.sourceId} className="mini-help">
               <span lang="my">{source.title}</span>
               <br />
-              <span lang="my">{source.author}</span>
-              <br />
+              {source.author && (
+                <>
+                  <span lang="my">{source.author}</span>
+                  <br />
+                </>
+              )}
               Source ID: <code translate="no">{source.sourceId}</code>
-              <br />
-              Scope: {source.scope}
+              {source.scope && (
+                <>
+                  <br />
+                  Scope: {source.scope}
+                </>
+              )}
               {used && (
                 <>
                   {visibleLicense(used.licenseId) && (
