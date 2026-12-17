@@ -88,6 +88,23 @@ describe('sourceVolumeLinks', () => {
     }
   });
 
+  it('lists the volumes in numeric order, not in key order', () => {
+    const codes = sourceVolumeLinks(BASE, 'tipitaka-abhidhana').map(
+      (volume) => volume.volumeCode,
+    );
+    expect(codes.slice(0, 8)).toEqual([
+      '01',
+      '02',
+      '03',
+      '4a',
+      '4b',
+      '4c',
+      '05',
+      '06',
+    ]);
+    expect(codes.at(-1)).toBe('21');
+  });
+
   it('gives nothing for a source without volumes in the library', () => {
     expect(sourceVolumeLinks(BASE, 'u-hoke-sein')).toEqual([]);
     expect(sourceVolumeLinks(BASE, 'u-hoke-sein-mep')).toEqual([]);
