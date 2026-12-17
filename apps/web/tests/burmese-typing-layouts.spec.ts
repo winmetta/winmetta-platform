@@ -41,6 +41,17 @@ test.describe('with a computer keyboard', () => {
     await expect(typed(page)).toHaveText('ေ ');
   });
 
+  test('the on-screen delete key removes the last key press', async ({
+    page,
+  }) => {
+    await openLayouts(page);
+    await choose(page, 'Myanmar (Visual order)');
+    await page.keyboard.press('u');
+    await page.keyboard.press('a');
+    await page.getByRole('button', { name: 'Delete last' }).click();
+    await expect(typed(page)).toHaveText('က');
+  });
+
   test('the same key types something else on macOS Myanmar - QWERTY', async ({
     page,
   }) => {
