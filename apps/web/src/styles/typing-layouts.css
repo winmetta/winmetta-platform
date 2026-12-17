@@ -155,3 +155,11 @@ button.tl-key:focus-visible {
     transition: none;
   }
 }
+
+/* The two actions under the typed text sit side by side, level, with a gap. */
+.tl .mini-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
