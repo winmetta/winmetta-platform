@@ -174,6 +174,11 @@ export default function LayoutTyper({
     setLast('');
   };
 
+  const deleteLast = () => {
+    setTyped(backspace);
+    setLast('');
+  };
+
   const clickKey = (code: string) => {
     const m = { shift, option };
     const output = code === 'Space' ? ' ' : outputFor(layoutId, code, m);
@@ -239,17 +244,6 @@ export default function LayoutTyper({
             <div className="mini-actions-row">
               <button
                 type="button"
-                className="mini-button mini-button--small"
-                onClick={() => {
-                  setTyped(backspace);
-                  setLast('');
-                }}
-                disabled={typed.length === 0}
-              >
-                {labels.backspace}
-              </button>
-              <button
-                type="button"
                 className="mini-button mini-button--small mini-button--danger"
                 onClick={() => {
                   setTyped([]);
@@ -298,6 +292,21 @@ export default function LayoutTyper({
                         aria-label={labels.space}
                         onClick={() => clickKey('Space')}
                       />
+                    );
+                  }
+                  if (key.code === 'Backspace') {
+                    return (
+                      <button
+                        key={key.code}
+                        type="button"
+                        className={className}
+                        style={style}
+                        tabIndex={-1}
+                        aria-label={labels.backspace}
+                        onClick={deleteLast}
+                      >
+                        {key.cap}
+                      </button>
                     );
                   }
                   if (!key.typing) {
