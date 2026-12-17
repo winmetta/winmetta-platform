@@ -133,9 +133,11 @@ export default function LayoutTyper({
       const output =
         event.code === 'Space' ? ' ' : outputFor(id, event.code, m);
       if (!output) return;
-      // A button that has focus keeps its own Space and Enter; every other key is typed here.
+      // A control button that has focus keeps its own Space and Enter; a key on the board does not (a click
+      // leaves it focused), so every other key is typed here.
       if (
         event.target instanceof HTMLButtonElement &&
+        !event.target.closest('.tl-board') &&
         (event.code === 'Space' || event.code === 'Enter')
       )
         return;

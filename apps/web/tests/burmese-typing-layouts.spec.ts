@@ -31,6 +31,16 @@ test.describe('with a computer keyboard', () => {
     await expect(typed(page)).toHaveText('ကေ');
   });
 
+  test('Space after clicking an on-screen key types a space', async ({
+    page,
+  }) => {
+    await openLayouts(page);
+    await choose(page, 'Myanmar (Visual order)');
+    await page.locator('.tl-board button[aria-label^="A "]').click();
+    await page.keyboard.press('Space');
+    await expect(typed(page)).toHaveText('ေ ');
+  });
+
   test('the same key types something else on macOS Myanmar - QWERTY', async ({
     page,
   }) => {
