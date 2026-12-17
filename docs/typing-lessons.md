@@ -245,11 +245,21 @@ Each step is its own pull request through `github-pr-workflow`.
 4. **Words, sentences and reading data:** category by category, each with its verification report and Gemini review.
 5. **Polish:** the e2e specs, finger guide and Windows verification when available.
 
-## 12. Open items
+## 12. Future: audio for reading (todo, not scheduled)
+
+Later, learners should be able to **listen** to each letter, each word and each sentence, so they learn to read Burmese while they learn to type it. Nothing in the first builds depends on it.
+
+- **Source of the audio:** recordings made by volunteers with the [audio-recording-service](https://github.com/winmetta/audio-recording-service) app, once that app is finished. Until then there is no audio and no placeholder voice (no machine speech).
+- **Unit of audio:** one clip per letter, word or sentence, keyed by the lesson item, so a lesson item can show a listen button when its clip exists and nothing when it does not.
+- **To decide then:** how clips are stored and served (cost and offline use), who approves a volunteer recording before it ships, the wording of the volunteers' consent and credit, and whether the Credits section names the speakers.
+- **Keep ready now:** give every lesson item a stable id (section 3.1) so clips can be attached later without renumbering.
+
+## 13. Open items
 
 - **Windows Notepad test** for the ေ order, both Windows layouts (todo, section 2). The macOS layouts' ေ order is also unchecked.
 - **Pass marks** (section 3.3) need real learners; tune them from the `mtp_lesson_finish` buckets once the app is live.
 - Exact book titles and author names for the Credits.
 - A Canva icon, per the design guide.
 - Burmese review of every lesson title and message with Gemini, then reader feedback on the live app.
+- Audio for reading (section 12) waits for the audio-recording-service and its volunteer recordings.
 - Whether the Ghost Story text belongs in the Reading category at all, since it is Dhamma content and may need the teacher's approval.
