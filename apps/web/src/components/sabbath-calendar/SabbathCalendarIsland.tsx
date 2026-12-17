@@ -409,7 +409,7 @@ export default function SabbathCalendarIsland({
                         {m.moonPhase === 'waxing' ||
                         m.moonPhase === 'waning' ? (
                           <span className="sabbath-fortnight">
-                            {m.fortnightDay}
+                            {digits.format(m.fortnightDay)}
                           </span>
                         ) : null}
                         {m.moonPhase === 'full' || m.moonPhase === 'new' ? (

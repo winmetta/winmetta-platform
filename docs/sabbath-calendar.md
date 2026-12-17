@@ -23,7 +23,7 @@
 
 ## 2. What a day shows
 
-Gregorian day number, a moon symbol (a disc whose lit part grows day by day from a thin crescent to the full moon and shrinks back to the new moon, lit on the right while waxing and on the left while waning; `lib/sabbath-calendar/moon.ts`, `MoonIcon.tsx`), the day of its fortnight (on a full or new moon day the words "Full moon" or "New moon", လပြည့် or လကွယ်, instead), a star on a holy day, and the Myanmar month name on the first day of a Gregorian or Myanmar month. The Myanmar month name on a day and the line with the Myanmar year, Sasana year and year type are bold (owner's decision of 2026-12-16). The heading shows the Myanmar year, the Sasana year and whether the year is watat (leap); a month that holds Thingyan shows both years.
+Gregorian day number, a moon symbol (a disc whose lit part grows day by day from a thin crescent to the full moon and shrinks back to the new moon, lit on the right while waxing and on the left while waning; `lib/sabbath-calendar/moon.ts`, `MoonIcon.tsx`), the day of its fortnight (1 to 14, in Burmese digits ၁ to ၁၄ in `my`; on a full or new moon day the words "Full moon" or "New moon", လပြည့် or လကွယ်, instead), a star on a holy day, and the Myanmar month name on the first day of a Gregorian or Myanmar month. The Myanmar month name on a day and the line with the Myanmar year, Sasana year and year type are bold (owner's decision of 2026-12-16). The heading shows the Myanmar year, the Sasana year and whether the year is watat (leap); a month that holds Thingyan shows both years.
 
 ## 3. Code
 
