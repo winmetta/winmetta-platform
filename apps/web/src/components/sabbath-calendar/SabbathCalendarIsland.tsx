@@ -191,7 +191,7 @@ export default function SabbathCalendarIsland({
     const burmese = numberingSystemOf(locale) === 'mymr';
     return format(labels.sabbathDateWeekday, {
       weekday: burmese
-        ? weekdayName((dayOfWeek === 0 ? 7 : dayOfWeek) as Weekday, locale)
+        ? weekdayName(dayOfWeek as Weekday, locale)
         : labels[weekdayKeys[dayOfWeek]!],
       date: burmese
         ? format(labels.sabbathDateLong, {
