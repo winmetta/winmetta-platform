@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import manifest from '../../library/manifest.json';
-import { bookKeys, bookLink, sourceBookLink } from './books';
+import { bookKeys, bookLink, sourceBookLink, sourceVolumeLinks } from './books';
 
 const BASE = 'https://cdn.example';
 
@@ -72,5 +72,24 @@ describe('bookLink', () => {
   it('only names books that are in the library', () => {
     const keys = new Set(manifest.map((file: { key: string }) => file.key));
     for (const key of bookKeys()) expect(keys.has(key)).toBe(true);
+  });
+});
+
+describe('sourceVolumeLinks', () => {
+  it('lists the library volumes of a multi-volume book', () => {
+    const guide = sourceVolumeLinks(BASE, 'pitaka-lamnyun');
+    expect(guide.map((volume) => volume.volumeCode)).toEqual([
+      '01',
+      '02',
+      '03',
+    ]);
+    for (const volume of guide) {
+      expect(decodeURIComponent(volume.url)).toMatch(/\.pdf$/);
+    }
+  });
+
+  it('gives nothing for a source without volumes in the library', () => {
+    expect(sourceVolumeLinks(BASE, 'u-hoke-sein')).toEqual([]);
+    expect(sourceVolumeLinks(BASE, 'u-hoke-sein-mep')).toEqual([]);
   });
 });

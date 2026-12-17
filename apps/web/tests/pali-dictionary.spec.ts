@@ -326,6 +326,25 @@ test('an entry with an English gloss shows it first, tagged English, then the P�
   await expect(card.getByText('ဝိဟာရ')).toHaveCount(1);
 });
 
+test('the sources list links a source to its PDF in the library, and only when it has one', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByText('About all available sources').click();
+  const item = (id: string) =>
+    page.locator('li', { has: page.locator(`code:text-is("${id}")`) });
+  // A single-file edition: one link to the PDF.
+  const single = item('u-hoke-sein').getByRole('link', { name: 'Book (PDF)' });
+  await expect(single).toHaveAttribute('href', /\.pdf$/);
+  // A multi-volume book: a link per volume.
+  const volumes = item('pitaka-lamnyun').getByRole('link');
+  await expect(volumes).toHaveCount(3);
+  await expect(volumes.first()).toHaveText('01');
+  await expect(volumes.first()).toHaveAttribute('href', /\.pdf$/);
+  // The reverse dictionary has no PDF in the library.
+  await expect(item('u-hoke-sein-mep').getByRole('link')).toHaveCount(0);
+});
+
 test('a word with no entry says so', async ({ page }) => {
   test.skip(live, SAMPLES);
   await open(page);
