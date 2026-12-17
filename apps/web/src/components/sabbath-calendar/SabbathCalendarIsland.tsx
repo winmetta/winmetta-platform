@@ -42,6 +42,7 @@ import {
   type CalendarEvent,
 } from '../../lib/sabbath-calendar/events';
 import { loadRule, saveRule } from '../../lib/sabbath-calendar/storage';
+import { listDateText } from '../../lib/sabbath-calendar/list-date';
 
 /** Every `sabbath*` message, passed in by the page. */
 export type Labels = Record<Extract<MessageKey, `sabbath${string}`>, string>;
@@ -179,29 +180,7 @@ export default function SabbathCalendarIsland({
       year: g.year,
     });
 
-  /**
-   * The date with its weekday for the lists. English keeps the short form and Latin digits
-   * ("Tue, 1 December 2026"); Burmese writes the full weekday and Burmese digits
-   * ("ကြာသပတေး၊ ၁၇ ဒီဇင်ဘာ ၂၀၂၆", decided 2026-12-16).
-   */
-  const listDateText = (g: GregorianDate) => {
-    const dayOfWeek = new Date(
-      Date.UTC(g.year, g.month - 1, g.day),
-    ).getUTCDay();
-    const burmese = numberingSystemOf(locale) === 'mymr';
-    return format(labels.sabbathDateWeekday, {
-      weekday: burmese
-        ? weekdayName(dayOfWeek as Weekday, locale)
-        : labels[weekdayKeys[dayOfWeek]!],
-      date: burmese
-        ? format(labels.sabbathDateLong, {
-            day: digits.format(g.day),
-            month: labels[monthKeys[g.month - 1]!],
-            year: digits.format(g.year),
-          })
-        : dateText(g),
-    });
-  };
+  const listDate = (g: GregorianDate) => listDateText(g, locale, labels);
 
   /** What a screen reader hears for a day (the visible cell is compact). */
   const spokenDay = (d: DayInfo, isToday: boolean) =>
@@ -527,9 +506,7 @@ export default function SabbathCalendarIsland({
         <ul className="sabbath-list" data-testid="sabbath-days">
           {special.map((d) => (
             <li key={isoDate(d.gregorian)} data-date={isoDate(d.gregorian)}>
-              <span className="sabbath-list-date">
-                {listDateText(d.gregorian)}
-              </span>
+              <span className="sabbath-list-date">{listDate(d.gregorian)}</span>
               <span className="sabbath-list-detail">
                 {myanmarText(d)}
                 {' · '}
@@ -560,7 +537,7 @@ export default function SabbathCalendarIsland({
             {upcoming.map((d) => (
               <li key={isoDate(d.gregorian)} data-date={isoDate(d.gregorian)}>
                 <span className="sabbath-list-date">
-                  {listDateText(d.gregorian)}
+                  {listDate(d.gregorian)}
                 </span>
                 <span className="sabbath-list-detail">
                   {myanmarText(d)}
