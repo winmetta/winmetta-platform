@@ -110,3 +110,21 @@ What the later stage should do:
 2. **Bring back the On/Off switch** ("Sound hints", on by default), its saved value (`hints` in `winmetta.typing-practice`), the `hints` value of `typing_setting_change` in analytics.md, and the Privacy paragraph's mention of it, in both languages.
 3. **Add audio** (a Listen button in the details panel) only when there are recordings from a Burmese speaker; until then the panel has no audio control.
 4. **Show a hint for the vowel keys too**, since MLR spells long vowels with two presses (`aa`, `ii`, `uu`) and a learner may want the sound beside them.
+
+## 10. Keyboard layouts (decided 2026-12-16, data module built)
+
+**Goal:** besides typing MLR, a learner can practise on the Myanmar keyboard layout their computer already has, so what they learn works in any app. Decided in conversation on 2026-12-16; only the data layer exists so far (`lib/typing-practice/os-layouts.ts`, tested in `os-layouts.test.ts`). There is no layout view yet.
+
+**Layouts at launch:** Windows "Myanmar (Visual order)", Windows "Myanmar (Phonetic order)", macOS "Myanmar" and macOS "Myanmar - QWERTY". Desktop keyboards only. Phones get a notice that the app needs a computer keyboard; iPads and Android tablets do not, since they may have a keyboard attached. Phone layouts (Gboard, the iPhone Burmese keyboard) come later, after their key maps are captured from real devices (they are not published). The data module is kept free of lessons, MLR and the screen so a phone layout can sit beside it, and the practice check should compare the text the learner produced, not only the keys pressed.
+
+**Default layout:** macOS Myanmar on macOS and iOS; Windows Visual order on Windows and when the system cannot be told. Detection only picks the default, and the reader can always choose another layout (`detectOs`, `defaultLayout`). A Mac that reports touch points is an iPad in desktop mode.
+
+**What was checked (2026-12-16, US ANSI keys):**
+
+- macOS: both layouts were read from the system with `UCKeyTranslate` for Base, Shift, Option and Option+Shift. Neither has dead keys. "Myanmar" is a typewriter-style layout (Q is ဆ, A is ေ, Shift+F is ္); "Myanmar - QWERTY" is phonetic (K is က, F is ္) and has keys that type several characters (W types ိ+ု, `]` types ေ+ာ+်, Shift+Z types the kinzi sequence).
+- Windows: the table for `KBDMYAN.DLL` on [kbdlayout.info](https://kbdlayout.info/KBDMYAN/shiftstates). Both Windows layouts share it, with no dead or ligature keys, and Ctrl+Alt (AltGr) types Latin letters.
+- **macOS "Myanmar" and Windows have identical Base and Shift characters on all 47 keys** (94 values compared). The test keeps this true. So there are two key maps, not four. Whatever sets the two Windows layouts apart is not in the key table; it may be only the typing order, which is unverified (below).
+
+**Unverified:** how each layout orders the vowel sign ေ (typed before or after the consonant) and what it stores. Web sources disagree (the old `learn_burmese` app said Visual order types ေ after the consonant; other sources say before), and nothing on a Mac or in the key tables settles it. Every layout carries `typingOrder: 'unverified'`, and the Windows layouts must be marked unverified in the app until someone runs this on Windows: add both layouts in Windows Settings, open Notepad, press A then U for each layout, and note which characters come out and in what order.
+
+**Planned (not built):** a layout picker and an on-screen keyboard that shows the chosen layout (white by default, with a dark keyboard setting saved on the device; design-guide.md "Brand colors" allows a mini app its own appearance when it helps usability); a finger guide showing which finger types the next key (hands drawn as our own SVG, never covering key labels); lessons for layout mode (not MLR spellings). The layouts' English names are the operating systems' own names and are not translated.
