@@ -310,7 +310,7 @@ test('opens a help topic straight from the address', async ({ page }) => {
   await expect(page).toHaveURL(/\/sabbath-calendar\/$/);
 });
 
-test('uses three-letter English weekdays in the Burmese headers and lists', async ({
+test('uses three-letter English weekday headers and full Burmese weekdays and digits in the Burmese lists', async ({
   page,
 }) => {
   await page.clock.install({ time: today });
@@ -319,5 +319,8 @@ test('uses three-letter English weekdays in the Burmese headers and lists', asyn
   await expect(page.locator('th[data-weekend]').first()).toContainText('Sun');
   await expect(
     page.getByTestId('sabbath-days').locator('li').first(),
-  ).toContainText('Tue၊ 1');
+  ).toContainText('အင်္ဂါ၊ ၁ ဒီဇင်ဘာ ၂၀၂၆');
+  await expect(
+    page.getByTestId('sabbath-next-list').locator('li').first(),
+  ).toContainText('ကြာသပတေး၊ ၁၇ ဒီဇင်ဘာ ၂၀၂၆');
 });
