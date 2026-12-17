@@ -40,6 +40,7 @@ import {
   type Settings,
 } from '../lib/typing-practice/settings';
 import { ChevronDownIcon, CloseIcon, RetryIcon, SettingsIcon } from './icons';
+import LayoutTyper, { type LayoutLabels } from './LayoutTyper';
 import MlrConverter, { type ConvertLabels } from './MlrConverter';
 import PracticeList, { type ListLabels } from './PracticeList';
 import TypingChart, { type RefLabels } from './TypingChart';
@@ -52,6 +53,8 @@ export interface Labels {
   tabChart: string;
   tabPractice: string;
   tabConvert: string;
+  tabLayouts: string;
+  layouts: LayoutLabels;
   convert: ConvertLabels;
   output: string;
   outputEmpty: string;
@@ -94,8 +97,14 @@ export interface Labels {
   list: ListLabels;
 }
 
-type View = 'keyboard' | 'chart' | 'practice' | 'convert';
-const views: readonly View[] = ['keyboard', 'chart', 'practice', 'convert'];
+type View = 'keyboard' | 'chart' | 'practice' | 'convert' | 'layouts';
+const views: readonly View[] = [
+  'keyboard',
+  'chart',
+  'practice',
+  'convert',
+  'layouts',
+];
 
 interface Detail {
   glyph: string;
@@ -103,6 +112,10 @@ interface Detail {
   partial: boolean;
   alias?: boolean;
 }
+
+/** The Convert view has its own text box and the Layouts view reads the keys itself: the main keyboard leaves them alone. */
+const ownsKeyboard = (view: View): boolean =>
+  view === 'convert' || view === 'layouts';
 
 const send = (event: events.TypingEvent): void => track(event.name, event.data);
 
@@ -353,8 +366,8 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      // The Convert view has its own text box: leave every key to the browser.
-      if (viewRef.current === 'convert') return;
+      // The Convert view has its own text box, and the Layouts view reads the keys itself: leave them alone.
+      if (ownsKeyboard(viewRef.current)) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const target = event.target;
       if (
@@ -420,6 +433,7 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
     chart: labels.tabChart,
     practice: labels.tabPractice,
     convert: labels.tabConvert,
+    layouts: labels.tabLayouts,
   };
   const layer: Layer = shift ? 'shift' : 'base';
   const markIds = new Set(marks.map((m) => m.id));
@@ -572,7 +586,11 @@ export default function TypingPracticeIsland({ labels }: { labels: Labels }) {
         />
       </div>
 
-      <div className="tp-gate" hidden={view === 'convert'}>
+      <div className="tp-gate" hidden={view !== 'layouts'}>
+        <LayoutTyper labels={labels.layouts} active={view === 'layouts'} />
+      </div>
+
+      <div className="tp-gate" hidden={ownsKeyboard(view)}>
         <div className="tp-io">
           <section className="mini-panel tp-output">
             <span className="mini-label">{labels.output}</span>

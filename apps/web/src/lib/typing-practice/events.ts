@@ -7,7 +7,7 @@ import type { SectionId } from './reference';
 
 export type TypingEvent = { name: string; data: Record<string, string> };
 
-export type View = 'keyboard' | 'chart' | 'practice' | 'convert';
+export type View = 'keyboard' | 'chart' | 'practice' | 'convert' | 'layouts';
 export type Source = 'screen' | 'physical';
 export type MissBucket = '0' | '1-2' | '3+';
 
