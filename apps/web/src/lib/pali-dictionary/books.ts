@@ -223,13 +223,20 @@ export function bookLink(
   return `${fileUrl(base, book.key)}#page=${pdfPage}`;
 }
 
-/** The volumes of a multi-volume book that are in the library, in the book's order, each opening at the first page. */
+/** The volumes of a multi-volume book that are in the library, in volume order, each opening at the first page. */
 export function sourceVolumeLinks(
   base: string,
   sourceId: string,
 ): { volumeCode: string; url: string }[] {
-  return Object.entries(BOOKS[sourceId] ?? {}).map(([volumeCode, book]) => ({
-    volumeCode,
-    url: fileUrl(base, book.key),
-  }));
+  // Object keys like '10' come before '01', so sort by number, then by letter (4a, 4b, 4c, 05).
+  return Object.entries(BOOKS[sourceId] ?? {})
+    .map(([volumeCode, book]) => ({
+      volumeCode,
+      url: fileUrl(base, book.key),
+    }))
+    .sort(
+      (a, b) =>
+        parseInt(a.volumeCode, 10) - parseInt(b.volumeCode, 10) ||
+        a.volumeCode.localeCompare(b.volumeCode),
+    );
 }
