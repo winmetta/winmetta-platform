@@ -41,6 +41,14 @@ test.describe('with a computer keyboard', () => {
     await expect(typed(page)).toHaveText('ေ ');
   });
 
+  test('the typed text is also shown as MLR', async ({ page }) => {
+    await openLayouts(page);
+    await choose(page, 'Myanmar (Visual order)');
+    await page.keyboard.press('u');
+    await page.keyboard.press('a');
+    await expect(page.locator('.tl .tl-mlr')).toHaveText('ke');
+  });
+
   test('the on-screen delete key removes the last key press', async ({
     page,
   }) => {
