@@ -22,6 +22,8 @@ const FIXED = new Set([
   'keyboard',
   'chart',
   'practice',
+  'convert',
+  'layouts',
   'screen',
   'physical',
   'legend',

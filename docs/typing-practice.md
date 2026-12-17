@@ -6,12 +6,13 @@ A learner sees which ASCII keys type which Burmese letters in **MLR** (Myanmar L
 
 ## 1. Screens
 
-Four views, switched with the joined choice control (design-guide.md §9):
+Five views, switched with the joined choice control (design-guide.md §9):
 
 - **Keyboard only** (the tab's label since 2026-12-01; `view` value `keyboard`): the on-screen keyboard (§3) alone. The keyboard is also shown under the Chart and Practice views, so this tab is the one with nothing else on the page. Typing fills "Typed text"; the "Letter details" panel (§6) shows the key and its code point. After a key that can start a two-letter consonant (`k`, `t`, `h`…), the keys that complete it are highlighted (`k` then `h` for ခ). MLR needs a vowel letter after every consonant, so a consonant waits as dimmed Latin (`kh`) until `a` or another vowel key comes (`kha`).
 - **Chart:** a reference of how MLR works end to end (§3a). Tapping a cell shows its details and highlights the keys to press on the keyboard below.
 - **Practice:** one lesson at a time (§5), chosen from a vertical list of buttons on the left (all six always visible, one selected, `.mini-choices--list`), with the item to type on the right (a single column on a phone). The target letter or word is shown, and "Not that one" or "Got it" appears beside the "Type this" title. The next key is highlighted, a wrong key is refused with "Not that one. Press k.", and a finished item moves on after a short pause. There are no scores, streaks or timers (design-guide.md §7).
 - **Convert** (added 2026-12-12): turns Burmese text into MLR and MLR into Burmese (§3c). It has no keyboard, typed-text panel or settings.
+- **Layouts** (added 2026-12-16, section 10): practise on the Myanmar keyboard layout Windows or macOS ships. It has its own keyboard and text box, so the other views' keyboard and settings are hidden while it is open.
 
 ## 2. Where MLR comes from
 
@@ -113,7 +114,7 @@ What the later stage should do:
 
 ## 10. Keyboard layouts (decided 2026-12-16, data module built)
 
-**Goal:** besides typing MLR, a learner can practise on the Myanmar keyboard layout their computer already has, so what they learn works in any app. Decided in conversation on 2026-12-16; only the data layer exists so far (`lib/typing-practice/os-layouts.ts`, tested in `os-layouts.test.ts`). There is no layout view yet.
+**Goal:** besides typing MLR, a learner can practise on the Myanmar keyboard layout their computer already has, so what they learn works in any app. Decided in conversation on 2026-12-16; the data layer is `lib/typing-practice/os-layouts.ts`; the **Layouts view** (added 2026-12-16) is `components/LayoutTyper.tsx`, with the keyboard shape in `layout-board.ts`, what was typed in `layout-session.ts` and the saved choices in `layout-settings.ts`.
 
 **Layouts at launch:** Windows "Myanmar (Visual order)", Windows "Myanmar (Phonetic order)", macOS "Myanmar" and macOS "Myanmar - QWERTY". Desktop keyboards only. Phones get a notice that the app needs a computer keyboard; iPads and Android tablets do not, since they may have a keyboard attached. Phone layouts (Gboard, the iPhone Burmese keyboard) come later, after their key maps are captured from real devices (they are not published). The data module is kept free of lessons, MLR and the screen so a phone layout can sit beside it, and the practice check should compare the text the learner produced, not only the keys pressed.
 
@@ -127,4 +128,16 @@ What the later stage should do:
 
 **Unverified:** how each layout orders the vowel sign ေ (typed before or after the consonant) and what it stores. Web sources disagree (the old `learn_burmese` app said Visual order types ေ after the consonant; other sources say before), and nothing on a Mac or in the key tables settles it. Every layout carries `typingOrder: 'unverified'`, and the Windows layouts must be marked unverified in the app until someone runs this on Windows: add both layouts in Windows Settings, open Notepad, press A then U for each layout, and note which characters come out and in what order.
 
-**Planned (not built):** a layout picker and an on-screen keyboard that shows the chosen layout (white by default, with a dark keyboard setting saved on the device; design-guide.md "Brand colors" allows a mini app its own appearance when it helps usability); a finger guide showing which finger types the next key (hands drawn as our own SVG, never covering key labels); lessons for layout mode (not MLR spellings). The layouts' English names are the operating systems' own names and are not translated.
+**The Layouts view (built 2026-12-16):**
+
+- A picker with the four layouts, grouped under Windows and macOS (the layouts' English names are the operating systems' own, so they are not translated). The default is chosen after the page loads (`detectOs`, `defaultLayout`); a saved choice wins.
+- A full-width on-screen keyboard (US ANSI shape, up to 64rem wide so the keys are about the size of a real keyboard's) showing, on each key, the character the layout types in the current state, with the US keycap letter in the corner. A sign on its own is drawn on a dotted circle. Holding Shift shows the Shift layer, and on macOS holding Option shows the Option layer.
+- The physical keyboard types: the page reads `event.code` (the physical key), so the layout does not have to be installed, and the pressed key is marked. Clicking a key types it too. Keys with Ctrl or Command, and Alt on Windows, are left to the browser. Backspace removes what the last key typed (one key can type several characters).
+- A "Typed text" panel with Delete last and Clear, and the last key's character and code points. The text shows the keys in the order they were pressed; **nothing is reordered**.
+- The Windows layouts show a note that they are not yet tested on Windows (see "Unverified" above).
+- **Dark keyboard** switch under the keyboard (white by default, saved on this device). The keyboard theme is only this switch's choice, a mini app appearance the design guide allows ("Brand colors"); it does not follow the system appearance.
+- On a phone (iPhone, or Android with a mobile browser) the view shows a note asking for a computer keyboard instead of the keyboard.
+- Saved on this device only, in `winmetta.typing-layouts`: the chosen layout and the dark keyboard (`layout-settings.ts`). The Privacy paragraph names both. Nothing typed leaves the browser.
+- Analytics: the view appears as `layouts` in `typing_tab`; no new events (docs/analytics.md section 3).
+
+**Planned (not built):** a finger guide showing which finger types the next key (hands drawn as our own SVG, never covering key labels); lessons for layout mode (not MLR spellings); an analytics event for the layout chosen, if useful.
