@@ -193,6 +193,20 @@
   font-size: 0.9375rem;
 }
 
+/* The base :lang(my) rule gives every element a line height of 2, which pushes the moon far below the day
+   number in Burmese. Keep the day number, moon and fortnight day as tight as in English; the Burmese words
+   (phase, month) keep room for their stacked marks. */
+:lang(my) .sabbath-cell > .sabbath-num,
+:lang(my) .sabbath-cell > .sabbath-fortnight,
+:lang(my) .sabbath-cell > .sabbath-star {
+  line-height: 1.15;
+}
+
+:lang(my) .sabbath-cell > .sabbath-phase,
+:lang(my) .sabbath-cell > .sabbath-mmonth {
+  line-height: 1.5;
+}
+
 /* A full-moon holy day: an amber star, bigger than the other marks, and an amber bar along the bottom of
    the cell, so it stands out from a Sabbath (blue fill) and an eve (dashed frame). */
 .sabbath-day[data-holy] {
