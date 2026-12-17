@@ -83,18 +83,18 @@ const other = (code: string, cap: string, width: number): BoardKey => ({
 
 const typingRow = (codes: readonly KeyCode[]): BoardKey[] => codes.map(typing);
 
-/** The bottom row: Windows has a Windows key and a menu key, macOS has control, option and command. */
+/** The bottom row: Windows has a Windows key and a menu key, macOS has ctrl, opt and cmd (short so they fit the keys). */
 function bottomRow(platform: Platform): BoardKey[] {
   const space = (width: number) => other('Space', '', width);
   if (platform === 'mac') {
     return [
-      other('ControlLeft', 'control', 5),
-      other('AltLeft', 'option', 5),
-      other('MetaLeft', 'command', 6),
+      other('ControlLeft', 'ctrl', 5),
+      other('AltLeft', 'opt', 5),
+      other('MetaLeft', 'cmd', 6),
       space(28),
-      other('MetaRight', 'command', 6),
-      other('AltRight', 'option', 5),
-      other('ControlRight', 'control', 5),
+      other('MetaRight', 'cmd', 6),
+      other('AltRight', 'opt', 5),
+      other('ControlRight', 'ctrl', 5),
     ];
   }
   return [
