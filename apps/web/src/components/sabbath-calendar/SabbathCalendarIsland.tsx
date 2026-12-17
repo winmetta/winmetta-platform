@@ -1,10 +1,12 @@
 // The Sabbath Calendar (docs/sabbath-calendar.md): a month view with the Myanmar date on every day, the
 // Sabbath days, Sabbath eves and full-moon holy days highlighted, and a list of the next Sabbath days.
 // The calendar engine is @winmetta/myanmar-calendar; nothing leaves the browser.
+import { MoonIcon } from './MoonIcon';
 import { useEffect, useMemo, useState } from 'react';
 import {
   fortnightLabel,
   monthNameOf,
+  moonPhaseName,
   weekdayName,
   HOLY_DAYS,
   type Weekday,
@@ -356,7 +358,7 @@ export default function SabbathCalendarIsland({
             </button>
           </div>
         </div>
-        <p className="mini-help" data-testid="sabbath-years">
+        <p className="mini-help sabbath-years" data-testid="sabbath-years">
           {yearsLine}
         </p>
 
@@ -403,14 +405,16 @@ export default function SabbathCalendarIsland({
                       <span className="sr-only">{spokenDay(d, isToday)}</span>
                       <span aria-hidden="true" className="sabbath-cell">
                         <span className="sabbath-num">{d.gregorian.day}</span>
-                        <span
-                          className="sabbath-moon"
-                          data-phase={m.moonPhase}
-                        />
+                        <MoonIcon day={m} />
                         {m.moonPhase === 'waxing' ||
                         m.moonPhase === 'waning' ? (
                           <span className="sabbath-fortnight">
                             {m.fortnightDay}
+                          </span>
+                        ) : null}
+                        {m.moonPhase === 'full' || m.moonPhase === 'new' ? (
+                          <span className="sabbath-phase">
+                            {moonPhaseName(m.moonPhase, locale)}
                           </span>
                         ) : null}
                         {d.holyDayIds.length > 0 && (

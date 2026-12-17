@@ -324,3 +324,37 @@ test('uses three-letter English weekday headers and full Burmese weekdays and di
     page.getByTestId('sabbath-next-list').locator('li').first(),
   ).toContainText('ကြာသပတေး၊ ၁၇ ဒီဇင်ဘာ ၂၀၂၆');
 });
+
+test('explains the history and the twelve months with their customs', async ({
+  page,
+}) => {
+  await page.goto('/en/mini-apps/sabbath-calendar/#help=months');
+  const section = page.locator('#help-months');
+  await expect(section).toBeVisible();
+  await expect(section).toContainText('Tagu (တန်ခူး), March to April');
+  await expect(section).toContainText('Tabaung (တပေါင်း)');
+  await expect(section.locator('p')).toHaveCount(13);
+  await expect(page.locator('#help-history')).toContainText('638 CE');
+});
+
+test('shows the months as a bold list and a table, with အင်္ဂလိပ်လ in Burmese', async ({
+  page,
+}) => {
+  await page.goto('/en/mini-apps/sabbath-calendar/#help=months');
+  const section = page.locator('#help-months');
+  await expect(section.locator('p strong')).toHaveCount(12);
+  const table = section.getByRole('table', {
+    name: 'The twelve months at a glance',
+  });
+  await expect(table.locator('tbody tr')).toHaveCount(12);
+  await expect(
+    table.getByRole('row', { name: /Waso .*June–July/ }),
+  ).toBeVisible();
+
+  await page.goto('/my/mini-apps/sabbath-calendar/#help=months');
+  const my = page.locator('#help-months');
+  await expect(my).toContainText('အင်္ဂလိပ်လ');
+  await expect(my).not.toContainText('ဂရီဂိုရီယန်လ');
+  await expect(my.locator('table tbody tr')).toHaveCount(12);
+  await expect(my.locator('p strong').first()).toHaveText('တန်ခူး');
+});

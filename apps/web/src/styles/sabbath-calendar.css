@@ -130,7 +130,7 @@
 
 .sabbath-day,
 .sabbath-empty {
-  height: 4.25rem;
+  height: 4.75rem;
   padding: 0;
   vertical-align: top;
 }
@@ -179,6 +179,7 @@
   grid-template-areas:
     'num star'
     'moon fortnight'
+    'phase phase'
     'month month';
   align-items: center;
   column-gap: 3px;
@@ -214,34 +215,40 @@
   font-weight: 600;
 }
 
+.sabbath-phase {
+  grid-area: phase;
+  overflow-wrap: anywhere;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
 .sabbath-mmonth {
   grid-area: month;
   overflow-wrap: anywhere;
   color: var(--mini-quiet);
   font-size: 0.625rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
-/* The moon: a circle that is empty (new), half filled on the right (waxing), on the left (waning) or full. */
+/* "Myanmar year 1388, Sasana year 2570, watat year" under the month heading. */
+.sabbath-years {
+  color: var(--mini-ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+:lang(my) .sabbath-years {
+  line-height: 1.7;
+}
+
+/* The moon: an SVG disc whose lit part grows from a crescent to full, then shrinks again (MoonIcon). */
 .sabbath-moon {
   grid-area: moon;
-  width: 0.75rem;
-  height: 0.75rem;
-  border: 1.5px solid var(--mini-ink);
-  border-radius: 50%;
-  background: transparent;
-}
-
-.sabbath-moon[data-phase='full'] {
-  background: var(--mini-ink);
-}
-
-.sabbath-moon[data-phase='waxing'] {
-  background: linear-gradient(to right, transparent 50%, var(--mini-ink) 50%);
-}
-
-.sabbath-moon[data-phase='waning'] {
-  background: linear-gradient(to left, transparent 50%, var(--mini-ink) 50%);
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--mini-ink);
 }
 
 .sabbath-legend {
@@ -435,6 +442,47 @@ html:has(.sabbath-help[open]) {
 
 .sabbath-help-body p {
   margin: 0 0 0.75rem;
+}
+
+.sabbath-help-scroll {
+  margin: 1rem 0 0.75rem;
+  overflow-x: auto;
+  border: 1px solid var(--mini-line);
+  border-radius: 0.75rem;
+}
+
+.sabbath-help-table {
+  width: 100%;
+  min-width: 30rem;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.sabbath-help-table caption {
+  padding: 0.5rem 0.75rem;
+  font-weight: 700;
+  text-align: start;
+}
+
+.sabbath-help-table th,
+.sabbath-help-table td {
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+  vertical-align: top;
+}
+
+.sabbath-help-table thead th {
+  font-size: 0.875rem;
+  border-block: 1px solid var(--mini-line);
+}
+
+.sabbath-help-table tbody tr + tr > * {
+  border-top: 1px solid var(--mini-line);
+}
+
+.sabbath-help-table tbody th {
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .sabbath-help-body a {

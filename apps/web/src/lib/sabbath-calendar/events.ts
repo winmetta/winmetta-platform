@@ -33,6 +33,8 @@ export const HELP_TOPICS = [
   'moon',
   'myanmar-year',
   'sasana-year',
+  'history',
+  'months',
   'watat',
   'holy',
   'differ',
