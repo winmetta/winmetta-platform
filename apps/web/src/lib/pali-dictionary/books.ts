@@ -222,3 +222,14 @@ export function bookLink(
   if (pdfPage > book.pages) return null;
   return `${fileUrl(base, book.key)}#page=${pdfPage}`;
 }
+
+/** The volumes of a multi-volume book that are in the library, in the book's order, each opening at the first page. */
+export function sourceVolumeLinks(
+  base: string,
+  sourceId: string,
+): { volumeCode: string; url: string }[] {
+  return Object.entries(BOOKS[sourceId] ?? {}).map(([volumeCode, book]) => ({
+    volumeCode,
+    url: fileUrl(base, book.key),
+  }));
+}

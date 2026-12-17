@@ -1,6 +1,7 @@
 // The Pāḷi Dictionary page (docs/pali-dictionary.md §2). The typed word goes only to the lookup,
 // never to the analytics tracker; events carry fixed values (lib/pali-dictionary/events.ts).
 import {
+  Fragment,
   useCallback,
   useEffect,
   useId,
@@ -28,7 +29,11 @@ import {
   readHistory,
   writeHistory,
 } from '../lib/pali-dictionary/history';
-import { bookLink, sourceBookLink } from '../lib/pali-dictionary/books';
+import {
+  bookLink,
+  sourceBookLink,
+  sourceVolumeLinks,
+} from '../lib/pali-dictionary/books';
 import { queryOf, withQuery } from '../lib/pali-dictionary/url';
 import { appendWord } from '../lib/pali-dictionary/selection';
 import {
@@ -87,6 +92,8 @@ export interface Labels {
   indexOnly: string;
   /** Has a {page} placeholder. */
   openBook: string;
+  bookPdf: string;
+  bookPdfVolumes: string;
   selectHint: string;
   addToBox: string;
   replaceBox: string;
@@ -417,7 +424,11 @@ export default function PaliDictionaryIsland({
             />
           )}
         </div>
-        <SourcesList labels={labels} sources={response?.sources ?? []} />
+        <SourcesList
+          labels={labels}
+          bookBase={bookBase}
+          sources={response?.sources ?? []}
+        />
       </div>
       <PaliSelectionBar
         area={answers}
@@ -670,12 +681,48 @@ function PlaceText({ text, href }: { text: string; href: string | null }) {
   );
 }
 
+/** For a source in the Dhamma Library: a link to its PDF, or to each volume's PDF; nothing for a source that is not there. */
+function SourcePdfLinks({
+  labels,
+  bookBase,
+  sourceId,
+}: {
+  labels: Labels;
+  bookBase: string;
+  sourceId: string;
+}) {
+  const book = sourceBookLink(bookBase, sourceId);
+  const volumes = book ? [] : sourceVolumeLinks(bookBase, sourceId);
+  if (!book && volumes.length === 0) return null;
+  return (
+    <>
+      <br />
+      {book ? (
+        <PlaceText text={labels.bookPdf} href={book} />
+      ) : (
+        <>
+          {labels.bookPdfVolumes}{' '}
+          {volumes.map(({ volumeCode, url }, index) => (
+            <Fragment key={volumeCode}>
+              {index > 0 && ' · '}
+              <PlaceText text={volumeCode} href={url} />
+            </Fragment>
+          ))}
+        </>
+      )}
+    </>
+  );
+}
+
 /** Shown in both languages: the ids and scope are Roman text, so the list is the same for every reader. */
 function SourcesList({
   labels,
+  bookBase,
   sources,
 }: {
   labels: Labels;
+  /** The Dhamma Library's file address, for the links to a source's PDF. */
+  bookBase: string;
   /** The dictionaries in the current answer, which add their licence and attribution to the list. */
   sources: SourceMeta[];
 }) {
@@ -703,6 +750,11 @@ function SourcesList({
                   Scope: {source.scope}
                 </>
               )}
+              <SourcePdfLinks
+                labels={labels}
+                bookBase={bookBase}
+                sourceId={source.sourceId}
+              />
               {used && (
                 <>
                   {visibleLicense(used.licenseId) && (
