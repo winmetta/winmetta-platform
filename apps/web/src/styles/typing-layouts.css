@@ -45,11 +45,11 @@
   /* One quarter of a key is a column; a row is 60 columns, so a full row is 15 keys. */
   container-type: inline-size;
   --tl-gap: 0.25rem;
-  --tl-key-bg: var(--mini-tile);
+  --tl-key-bg: var(--paper);
   --tl-key-ink: var(--mini-ink);
   --tl-key-quiet: var(--mini-quiet);
   --tl-key-line: var(--mini-control-line);
-  --tl-mod-bg: color-mix(in srgb, var(--mini-tile) 70%, var(--sand));
+  --tl-mod-bg: color-mix(in srgb, var(--paper) 55%, var(--sand));
   --tl-board-bg: var(--sand);
   --tl-down-bg: var(--mini-accent);
   --tl-down-ink: var(--paper);
@@ -127,8 +127,24 @@ button.tl-key:focus-visible {
 }
 
 .tl-glyph {
-  /* The Burmese letter, large and centred. */
+  /* The Burmese letter, large, centred and kept to the upper part of the key so it never meets the letter cap
+     printed in the lower corner. */
+  align-self: start;
+  padding-top: 0.25rem;
   line-height: 1.4;
+}
+
+.tl-mlr-label {
+  margin-top: 0.5rem;
+}
+
+.tl-mlr {
+  min-height: 2rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 1.25rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-all;
 }
 
 .tl-cap {

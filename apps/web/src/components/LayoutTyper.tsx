@@ -3,6 +3,7 @@
 // reader does not need the layout installed. Nothing typed leaves the browser.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { format } from '../i18n/messages';
+import { convert } from '../lib/typing-practice/convert';
 import {
   boardRows,
   capGlyph,
@@ -44,6 +45,11 @@ export interface LayoutLabels {
   board: string;
   output: string;
   outputEmpty: string;
+  /** The label above the MLR spelling of what was typed. */
+  mlr: string;
+  /** Has an {at} placeholder: the position of the first character MLR cannot write. */
+  unwritableAt: string;
+  unwritable: string;
   backspace: string;
   clear: string;
   switchOn: string;
@@ -188,6 +194,7 @@ export default function LayoutTyper({
   };
 
   const text = textOf(typed);
+  const mlr = useMemo(() => convert('toMlr', text), [text]);
 
   return (
     <div className="tl">
@@ -239,6 +246,18 @@ export default function LayoutTyper({
                 <span className="tl-empty">{labels.outputEmpty}</span>
               ) : (
                 text
+              )}
+            </div>
+            <span className="mini-label tl-mlr-label">{labels.mlr}</span>
+            <div className="tl-mlr" lang="en" aria-live="polite">
+              {!mlr.ok ? (
+                <span className="tl-empty">
+                  {mlr.at === null
+                    ? labels.unwritable
+                    : format(labels.unwritableAt, { at: String(mlr.at) })}
+                </span>
+              ) : (
+                mlr.text
               )}
             </div>
             <div className="mini-actions-row">
