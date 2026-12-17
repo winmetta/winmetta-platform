@@ -166,6 +166,12 @@ export default function SabbathCalendarIsland({
   const myanmarText = (d: DayInfo) =>
     `${monthNameOf(d.myanmar, locale)}, ${fortnightLabel(d.myanmar, locale)}`;
 
+  /** Whole numbers in the interface language's digits, with no thousands separator. */
+  const digits = new Intl.NumberFormat(locale, {
+    numberingSystem: numberingSystemOf(locale),
+    useGrouping: false,
+  });
+
   const dateText = (g: GregorianDate) =>
     format(labels.sabbathDateLong, {
       day: g.day,
@@ -173,17 +179,29 @@ export default function SabbathCalendarIsland({
       year: g.year,
     });
 
-  /** The date with a short weekday for the lists ("Tue, 1 December 2026"). */
-  const listDateText = (g: GregorianDate) =>
-    format(labels.sabbathDateWeekday, {
-      weekday:
-        labels[
-          weekdayKeys[
-            new Date(Date.UTC(g.year, g.month - 1, g.day)).getUTCDay()
-          ]!
-        ],
-      date: dateText(g),
+  /**
+   * The date with its weekday for the lists. English keeps the short form and Latin digits
+   * ("Tue, 1 December 2026"); Burmese writes the full weekday and Burmese digits
+   * ("ကြာသပတေး၊ ၁၇ ဒီဇင်ဘာ ၂၀၂၆", decided 2026-12-16).
+   */
+  const listDateText = (g: GregorianDate) => {
+    const dayOfWeek = new Date(
+      Date.UTC(g.year, g.month - 1, g.day),
+    ).getUTCDay();
+    const burmese = numberingSystemOf(locale) === 'mymr';
+    return format(labels.sabbathDateWeekday, {
+      weekday: burmese
+        ? weekdayName((dayOfWeek === 0 ? 7 : dayOfWeek) as Weekday, locale)
+        : labels[weekdayKeys[dayOfWeek]!],
+      date: burmese
+        ? format(labels.sabbathDateLong, {
+            day: digits.format(g.day),
+            month: labels[monthKeys[g.month - 1]!],
+            year: digits.format(g.year),
+          })
+        : dateText(g),
     });
+  };
 
   /** What a screen reader hears for a day (the visible cell is compact). */
   const spokenDay = (d: DayInfo, isToday: boolean) =>
@@ -231,12 +249,9 @@ export default function SabbathCalendarIsland({
   }
 
   // The Myanmar and Sasana years follow the interface language's digits (၁၃၈၈ in Burmese), with no
-  // thousands separator. Gregorian dates keep Latin digits in both languages (docs/design-guide.md §1).
-  const yearDigits = new Intl.NumberFormat(locale, {
-    numberingSystem: numberingSystemOf(locale),
-    useGrouping: false,
-  });
-  const eraYear = (year: number) => yearDigits.format(year);
+  // thousands separator. Gregorian dates keep Latin digits in the grid and headings, but the two lists use
+  // Burmese digits in Burmese (docs/sabbath-calendar.md §1).
+  const eraYear = (year: number) => digits.format(year);
 
   const yearsLine = view.years
     .map((y) =>
