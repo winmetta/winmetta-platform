@@ -56,8 +56,8 @@ The practice text is **built from `units`, `rounds` and the lesson's pattern** (
 
 ### 3.2 What counts as typed, accuracy and speed
 
-- The learner sees the target text and the next key on the on-screen board. A correct key advances; a wrong key is counted and does not advance (it flashes). Backspace steps back one key.
-- **Accuracy:** the lesson ends when the whole target is typed. Because every wrong key is refused, the final text always equals the target, so a finished lesson is by definition 100% correct. The result also shows the number of wrong keys, for the learner, never as a score.
+- The learner sees the target text and the next key on the on-screen board. Every key goes into the typed text, right or wrong, and a wrong key is marked as it appears. Backspace removes the last key, so the learner fixes a mistake by backing up and typing again.
+- **Accuracy:** the lesson can only be finished while the typed text equals the target exactly, so a finished lesson is always 100% correct in its final text. The result also shows how many wrong keys were pressed on the way (including ones later fixed), for the learner, never as a score.
 - **Speed (WPM):** `(code points of the target ÷ 5) ÷ minutes`, from the first key to the last, with corrections and pauses included. The same 5-per-word convention typing tutors use ([Monkeytype guide](https://themonkeytype.org/guide/)), applied to Unicode code points so the figure does not depend on which layout types them. A 40-code-point lesson typed in one minute is 8 WPM.
 - **Complete** = the target typed through **and** WPM at or above the category pass mark. Finishing slower is recorded as "typed, below the pass speed" so the learner sees progress, but the lesson stays not complete.
 
@@ -88,7 +88,7 @@ Lesson counts come from the sources. Titles in English are working titles; Burme
 | --- | --- | --- | --- |
 | 1 | Keyboard basics | 3: the first keys of the chosen layout, Shift, Space | Ours, per layout |
 | 2 | Consonants | 8: one lesson per row of the 33-letter chart, then a mixed review | Grade 1 consonant chart; MLR groups |
-| 3 | Vowels | 8: Grade 1 lessons 1 to 8, plus 1 for the single letters | Class page, Grade 1 book |
+| 3 | Vowels | 9: Grade 1 lessons 1 to 8 (V1 to V8), plus V9 for the single letters | Class page, Grade 1 book |
 | 4 | Medials | 6: Grade 1 lessons 9 to 14 | Class page, Grade 1 book |
 | 5 | Endings | 15: Grade 2 lessons 1 to 15 (lesson 15 is the stacked Pāḷi letters) | Class page, Grade 2 book |
 | 6 | Stacking and kinzi | 4 | Grade 2 lesson 15; MLR stacking items |
@@ -198,7 +198,7 @@ interface Progress {
 All in the shared `mini-*` look (design-guide.md section 9), white keyboard by default and dark as the learner's choice, as in the Layouts view.
 
 1. **Lessons.** The layout picker (grouped Windows and macOS) and the categories as sections, each lesson a row with its title, its units, a check mark when done and the best speed. A line "Continue" opens the next lesson the learner has not completed; every row opens its lesson directly. A count such as "5 of 8 done" sits on each category heading.
-2. **Practice.** The target text with the typed part marked, the on-screen board with the next key highlighted (hints can be switched off), a **Skip** button (to the next lesson, without marking this one) and **Back to lessons**. Wrong keys flash and are counted; Backspace steps back.
+2. **Practice.** The target text with the typed part marked, the on-screen board with the next key highlighted (hints can be switched off), a **Skip** button (to the next lesson, without marking this one) and **Back to lessons**. Wrong keys are marked in the text and counted; Backspace removes the last key.
 3. **Result.** Time, speed, wrong keys, and whether the lesson is complete, with **Repeat**, **Next lesson** and **Back to lessons**. Below the pass speed: "Typed. Try again for N WPM." with no penalty.
 4. **Credits** at the end of the app (section 8).
 
