@@ -1,0 +1,255 @@
+# Myanmar Typing Practice (mini app, planned)
+
+**Status:** plan only, written 2026-12-17. Nothing is built. When built it is a Beta mini app behind `PUBLIC_MINI_APPS`, like the others. This is **not** the [MLR Burmese Typing](typing-practice.md) app: it has nothing to do with MLR and learners never see MLR in it.
+
+**Working name and slug:** Myanmar Typing Practice, `myanmar-typing-practice` (`/<locale>/mini-apps/myanmar-typing-practice/`). The name is a proposal and can change before the registry entry is added.
+
+## 1. Purpose and decisions
+
+A free practice tool for ordinary desktop users who type Myanmar Unicode with a keyboard layout their computer already has: Windows **Myanmar (Visual order)**, Windows **Myanmar (Phonetic order)**, macOS **Myanmar** and macOS **Myanmar – QWERTY**. It teaches the keys through graded lessons, from the Win Metta Let's Learn Burmese class order, and records what the learner has completed on their own device.
+
+Decided with the Tech Lead on 2026-12-17:
+
+- A separate mini app, not another view of the MLR app. Desktop only first; phones get the same notice as the Layouts view (`needsComputerKeyboard`).
+- Lessons are grouped in **categories**. Every lesson is open: the learner can pick any lesson, **skip** one, **continue** to the next, or **repeat** one. The app suggests where to go next but never locks anything. **Completed lessons are shown.**
+- A lesson is **complete only when the final text is 100% correct and the typing speed reaches that category's pass mark** (section 3). Backspace is allowed, so the 100% is about the final text, never about a first attempt.
+- A lesson can repeat its letters or words several times (section 3.4) to build fluency.
+- Progress is saved **on the device only**, with no account (section 6).
+- Lesson content is based on the class order, the class PDFs and the MLR chart (section 4), written as our own data. MyanTyper was read for ideas only (section 9). The PDFs are credited in a Credits section at the bottom of the app (section 8). The government textbook was approved for copying with credit, 2026-12-17.
+- No streaks, scores against other people, badges or any engagement pattern (AGENTS.md section 6). Completed lessons and a best speed are progress records, not rewards.
+
+## 2. Layouts, keys and the ေ order
+
+The key tables already exist in `apps/web/src/lib/typing-practice/os-layouts.ts` (four layouts, four states each: Base, Shift, Option, Option+Shift) with the on-screen board in `layout-board.ts`. Both are reused as they are, and the Layouts view's phone notice and OS detection too.
+
+**The practice judges physical keys**, as the Layouts view reads them (`KeyboardEvent.code` plus Shift and Option), not the text the operating system would insert. The learner does not need the layout installed, and the app does not depend on how Windows or macOS store the text.
+
+**Key plan.** A lesson target is canonical Unicode text. For each layout the app turns it into the sequence of key presses that types it:
+
+1. At each position, take the longest prefix of the rest of the target that one key state of this layout types (some macOS QWERTY keys type several code points).
+2. Where a layout types the vowel sign ေ (U+1031) **before** its consonant, move ေ in front of the consonant's keys. That is one data field per layout, `vowelEOrder: 'before' | 'after'`.
+3. If a target cannot be planned on a layout, that lesson is not offered on it. A unit test plans every lesson on every layout, so this cannot ship by accident.
+
+**ေ order is unverified.** Working assumptions, all to be confirmed: Windows Visual order, `before` (MyanTyper's docs say the ေ key, `A`, is pressed before the consonant on KBDMYAN; its source never reads inserted text and its docs name no Windows testing); Windows Phonetic order, `after`; macOS Myanmar and macOS Myanmar – QWERTY, unverified. The field is data, so the Notepad result changes one value, never lesson text.
+
+**Todo (not yet done):** run the Windows Notepad test on a Windows machine: add each layout, press `A` then `U`, and record the code points and their order. Remind the Tech Lead when Windows layouts come up.
+
+## 3. Lesson model
+
+### 3.1 Data
+
+A lesson is plain data in the repo (`apps/web/src/content/typing-lessons/*.json` or a TypeScript module; decided when building):
+
+```ts
+interface Lesson {
+  id: string; // stable, never renamed: "vowels-03"
+  category: CategoryId;
+  title: MessageKey | { en: string; my: string };
+  units: string[]; // what the lesson drills, in Unicode
+  rounds: number; // how many times the units repeat (section 3.4)
+  source: SourceId; // where the content comes from (section 4, section 8)
+  verified: boolean; // spelling checked (section 5); only verified lessons ship
+}
+```
+
+The practice text is **built from `units`, `rounds` and the lesson's pattern** (section 3.4), so a lesson has one definition and every layout gets its own key plan.
+
+### 3.2 What counts as typed, accuracy and speed
+
+- The learner sees the target text and the next key on the on-screen board. A correct key advances; a wrong key is counted and does not advance (it flashes). Backspace steps back one key.
+- **Accuracy:** the lesson ends when the whole target is typed. Because every wrong key is refused, the final text always equals the target, so a finished lesson is by definition 100% correct. The result also shows the number of wrong keys, for the learner, never as a score.
+- **Speed (WPM):** `(code points of the target ÷ 5) ÷ minutes`, from the first key to the last, with corrections and pauses included. The same 5-per-word convention typing tutors use ([Monkeytype guide](https://themonkeytype.org/guide/)), applied to Unicode code points so the figure does not depend on which layout types them. A 40-code-point lesson typed in one minute is 8 WPM.
+- **Complete** = the target typed through **and** WPM at or above the category pass mark. Finishing slower is recorded as "typed, below the pass speed" so the learner sees progress, but the lesson stays not complete.
+
+### 3.3 Pass marks
+
+Starting values, kept in one table so they are easy to tune. They are an engineering guess: TypingClub's early lessons ask for [2 to 11 WPM](https://static.typingclub.com/m/edclubdocs/media/pdf/Grade3_Typing_Handbook.pdf), the large [CHI 2018 study](https://dl.acm.org/doi/pdf/10.1145/3173574.3174220) found a 52 WPM average among people who chose to take a test, and the only Burmese figures found are [vendor claims of 25 to 35 WPM](https://www.typingtesttool.com/burmese-typing-test) for office work. No Burmese research was found.
+
+| Category | Pass WPM |
+| --- | --- |
+| Keyboard basics | 5 |
+| Consonants | 8 |
+| Vowels, Medials | 10 |
+| Endings, Numbers | 12 |
+| Stacking | 10 |
+| Words | 15 |
+| Sentences | 18 |
+| Reading | 20 |
+
+### 3.4 Repeats
+
+`rounds` repeats the lesson's units in a fixed pattern until the target is about 40 to 70 code points: `unit unit unit` blocks for the first round, then units in changing order, then pairs. A lesson with more units (the review lessons) needs fewer rounds. Short lessons stay short: a learner who wants more presses Repeat.
+
+## 4. Categories and lessons
+
+Lesson counts come from the sources. Titles in English are working titles; Burmese titles are written and reviewed with the Gemini language review when the lesson data is built.
+
+| # | Category | Lessons | Source |
+| --- | --- | --- | --- |
+| 1 | Keyboard basics | 3: the first keys of the chosen layout, Shift, Space | Ours, per layout |
+| 2 | Consonants | 8: one lesson per row of the 33-letter chart, then a mixed review | Grade 1 consonant chart; MLR groups |
+| 3 | Vowels | 8: Grade 1 lessons 1 to 8, plus 1 for the single letters | Class page, Grade 1 book |
+| 4 | Medials | 6: Grade 1 lessons 9 to 14 | Class page, Grade 1 book |
+| 5 | Endings | 15: Grade 2 lessons 1 to 15 (lesson 15 is the stacked Pāḷi letters) | Class page, Grade 2 book |
+| 6 | Stacking and kinzi | 4 | Grade 2 lesson 15; MLR stacking items |
+| 7 | Numbers and time | 4: Burmese digits, number words, ordinals, days and seasons | Reading Practice 3 and 4 |
+| 8 | Words | about 20: themes from the vocabulary lists | Practice PDF; picture words in Grade 1 and 2 |
+| 9 | Sentences, spoken | about 10 | Practice PDF; dialogues in Reading Practice 6, 12, 13, 14 |
+| 10 | Sentences, formal | about 10 | Reading Practice 1 to 10 |
+| 11 | Reading | about 12 short passages | Reader stories and poems; Ghost Story text |
+
+Total: about 100 lessons. The counts for categories 8 to 11 are estimates; the Words and Sentences lessons are cut when the lists are extracted.
+
+### 4.1 Consonants (2)
+
+Rows from the Grade 1 chart (the standard order; matches the MLR groups). Lesson C1 to C7 drill one row each, C8 mixes all 33:
+
+- C1 က ခ ဂ ဃ င; C2 စ ဆ ဇ ဈ ည; C3 ဋ ဌ ဍ ဎ ဏ; C4 တ ထ ဒ ဓ န; C5 ပ ဖ ဗ ဘ မ; C6 ယ ရ လ ဝ သ; C7 ဟ ဠ အ.
+
+### 4.2 Vowels, Medials and Endings (3 to 5)
+
+The syllable sets are the class's own lesson titles (https://winmetta.org/sayadaw-u-garudhamma-burmese-class/), typed on the base letter အ and on rotating consonants. A bare sign such as ာ cannot be typed alone, so every drill uses a base letter. Rows below are the class page's titles, abbreviated.
+
+| Lesson | Class title (Grade 1, Vowels) |
+| --- | --- |
+| V1 | အ အာ အား ာ ား ါ ါး |
+| V2 | အိ အီ အီး ိ ီ ီး |
+| V3 | အု အူ အူး ု ူ ူး ဥ ဦ ဦး |
+| V4 | အေ အေ့ အေး ေ ေ့ ေး ဧ ၍ (the ေ order matters from here) |
+| V5 | အဲ အဲ့ (အယ့်) အယ် ဲ ဲ့ ယ် |
+| V6 | အော အော့ အော် ော ော့ ော် သြ ဪ |
+| V7 | အန် အန့် အန်း အမ် အမ့် အမ်း အံ အံ့ ံ ံ့ |
+| V8 | အို အို့ အိုး ို ို့ ိုး အိုယ် အိုယ့် |
+| V9 | Single letters: ဣ ဤ ဥ ဦ ဧ ဩ ဪ ၍ (Grade 1 reference sheet) |
+
+| Lesson | Class title (Grade 1, Medials) |
+| --- | --- |
+| M1 | ကျ ချ ဂျ ပျ ဖျ ဗျ မျ လျ ကြ ခြ ပြ ဖြ ဗြ မြ ငြ |
+| M2 | ကွ ခွ ငွ စွ ဆွ ဇွ တွ ထွ ဒွ နွ ပွ ဖွ ဗွ ဘွ မွ ယွ ရွ လွ သွ |
+| M3 | ငှ ညှ နှ မှ ယှ ရှ လှ ဝှ |
+| M4 | ကျွ ချွ ကြွ ခြွ မြွ |
+| M5 | မျှ လျှ မြှ ငြှ |
+| M6 | မွှ နွှ ရွှ လွှ ညွှ မြွှ |
+
+Grade 2 (Endings), titles from the class page plus the book's lesson 15: E1 အင် အင့် အင်း and ည် forms; E2 အောင် forms; E3 အိုင် forms; E4 အိန် and အိမ် forms; E5 အုံ and ုန် forms; E6 အွန် and ွမ် forms; E7 အက်; E8 အောက်; E9 အိုက်; E10 အစ်; E11 အတ် အပ်; E12 အွတ် အွပ်; E13 အိတ် အိပ်; E14 အုတ် အုပ်; E15 the stacked Pāḷi letters (shared with category 6).
+
+A check of every character in these titles found them typeable on all four layouts (2026-12-17).
+
+### 4.3 Numbers and time (7)
+
+From Reading Practice 4, lesson 10 (a numbers table 1 to 199, 1,000, 10,000, ordinals 1st to 21st) and Reading Practice 3 lesson 4 (days of the week). N1 the digits ၀ to ၉; N2 number words (တစ်, နှစ်, … ဆယ်); N3 ordinals (ပထမ ဒုတိယ တတိယ …); N4 days and seasons (တနင်္လာ အင်္ဂါ ဗုဒ္ဓဟူး ကြာသပတေး သောကြာ စနေ တနင်္ဂနွေ; နွေရာသီ မိုးရာသီ ဆောင်းရာသီ).
+
+### 4.4 Words, Sentences and Reading (8 to 11)
+
+- **Words:** themed lists from the Practice PDF's vocabulary pages (nouns, adjectives, verbs, pronouns, prepositions; the file has an English gloss for each, so the app can show the meaning) and the picture word lists at the end of each Grade 1 and 2 lesson. The Readers' vocabulary tables list English words with Burmese glosses; only the Burmese glosses are used.
+- **Sentences, spoken:** Practice PDF example sentences; the spoken dialogues in Reading Practice 6 (lessons 2 and 3), 12 (lessons 10 and 11), 13 and 14. Lines end -တယ်, -ပါတယ်, -လား.
+- **Sentences, formal:** Reading Practice 1 to 10 sentence pairs (-သည်, -ပါသည်). The English half is never used as target text.
+- **Reading:** short passages cut from the readers' stories and poems (Cinderella, Ali Baba, The Hare and the Tortoise, The Lion and the Mouse, The King's Nightingale, Tom Thumb, Gulliver, The Foolish Man, The Moon in the Well and others) and from the Ghost Story PDF. The Ghost Story text is Dhamma content from the teacher: keep it word for word (AGENTS.md section 7, "Content") and release it only after the teacher's wording is checked.
+
+## 5. Where the lesson data comes from
+
+The class PDFs are **not committed**. They are downloaded to the git-ignored `.cache/typing-lessons-source/` for extraction, and only the extracted, checked lesson data is committed, each item tagged with its source (section 8).
+
+| File (class page) | Pages | What it is | How it is read |
+| --- | --- | --- | --- |
+| Burmese Grade 1 Book (မြန်မာဖတ်စာ သူငယ်တန်း) | 18 | Ministry of Education textbook; 14 drill lessons, consonant and vowel sheets | Scanned images; read visually |
+| Burmese Grade 2 Book (မြန်မာဖတ်စာ ပထမတန်း) | 18 | 15 drill lessons (the class page lists 14) | Scanned images; read visually |
+| Burmese Practice (two files, 2023-06-03 and 2026-12-10) | 46 | Vocabulary with English gloss, poems, word categories, example sentences | **Has a text layer in the Win Innwa font**: `pdftotext`, then `@winmetta/myanmar-convert` (Win Innwa to Unicode). The two files have identical text |
+| Burmese Reading Practice 1 to 3 | 16, 21, 31 | English-grammar reader ("Reader Four"): grammar notes, Reader Four lessons 1 to 8; formal Burmese | Scanned images |
+| Burmese Reading Practice 4 and 5 | 33, 27 | Reader Four lessons 9 to 19 (the file names do not match the contents); numbers, ordinals, picture sentences, a fable | Scanned images |
+| Burmese Reading Practice 6 to 9 | 28, 21, 30, 19 | Reader Five lessons 1 to 12 and the start of Reader Six; stories, dialogues, poems | Scanned images |
+| Burmese Reading Practice 10, 12, 13, 14 | 20, 27, 18, 22 | Reader Six lessons 2 to 13, Reader Seven lessons 1 to 4; spoken dialogues (12, 13, 14) | Scanned images |
+| Ghost Story | 131 | Dhamma story text in mixed encodings | Text layer; per-line encoding detection, then conversion |
+
+There is no Reading Practice 11 on the class page. The readers are English-for-Burmese-speakers courses; their page headers read ဆရာဦးညဏ်လင်း (to be confirmed with the Tech Lead before it is printed in the Credits).
+
+**Verification of every item before it ships** (nothing from an image is trusted on its first read):
+
+1. The text is normalised to canonical Unicode order and fails the build on a Zawgyi marker or a Unicode-order problem (`burmese-pali-orthography` rules).
+2. The key planner types it on all four layouts (section 2).
+3. The Burmese is reviewed with the `gemini-language-review` skill, and each finding is checked by a person.
+4. Items taken from images are flagged `verified: false` until the Tech Lead has looked at them against the page. Only `verified: true` lessons are built into the app.
+5. Wording of Dhamma texts is never changed (AGENTS.md section 7, "Content").
+
+## 6. Progress
+
+Saved only in this browser, never sent anywhere (`localStorage`, key `winmetta.myanmar-typing-practice`).
+
+```ts
+interface Progress {
+  version: 1;
+  layout: LayoutId | null; // the learner's choice; null = detected default
+  dark: boolean; // keyboard appearance, same as the Layouts view
+  hints: boolean; // show the next key on the board
+  done: Record<LayoutId, Record<LessonId, { bestWpm: number; at: string }>>;
+  last: { layout: LayoutId; lesson: LessonId } | null;
+}
+```
+
+- **Per layout.** A lesson done on macOS Myanmar is not done on Windows Visual order, because the keys differ. The list shows the current layout's check marks only.
+- **Stable ids.** Lessons are keyed by id and never renumbered; a removed lesson's record is ignored, never an error.
+- **Safe reading.** Corrupt or unknown-version JSON falls back to an empty record, never a crash. The app works with storage unavailable (private mode), and says so.
+- **Two tabs.** Each write reads the stored record first and merges, so one tab never erases the other's progress.
+- **Export and import** a JSON file (a plain text action). Cleared site data loses progress, so the app says progress is kept only on this device and offers the export.
+- **Reset** lives in the app's settings and in the shared Settings page's Reset (design-guide.md "Settings pages").
+
+## 7. Screens
+
+All in the shared `mini-*` look (design-guide.md section 9), white keyboard by default and dark as the learner's choice, as in the Layouts view.
+
+1. **Lessons.** The layout picker (grouped Windows and macOS) and the categories as sections, each lesson a row with its title, its units, a check mark when done and the best speed. A line "Continue" opens the next lesson the learner has not completed; every row opens its lesson directly. A count such as "5 of 8 done" sits on each category heading.
+2. **Practice.** The target text with the typed part marked, the on-screen board with the next key highlighted (hints can be switched off), a **Skip** button (to the next lesson, without marking this one) and **Back to lessons**. Wrong keys flash and are counted; Backspace steps back.
+3. **Result.** Time, speed, wrong keys, and whether the lesson is complete, with **Repeat**, **Next lesson** and **Back to lessons**. Below the pass speed: "Typed. Try again for N WPM." with no penalty.
+4. **Credits** at the end of the app (section 8).
+
+Phones see the Layouts view's notice instead of the practice. The page needs a keyboard-first focus model: the practice listens on `window` like the Layouts view, and never traps Tab or Escape.
+
+## 8. Credits
+
+An "About the sources" section at the bottom of the app, in English and Burmese, naming:
+
+- the class and its teacher (Let's Learn Burmese, Sayadaw U Garudhamma) for the lesson order and syllable sets;
+- the Grade 1 and Grade 2 Burmese reading books (Myanmar Ministry of Education textbooks, as printed on their covers) and the Burmese Practice and Reading Practice booklets (exact titles and author names as printed, to be confirmed before release);
+- the MLR chart, for the consonant groups.
+
+Credit is not a licence. If a rights holder asks us to remove content, each lesson's `source` tag lets us remove exactly that content. MyanTyper is not a source and is not credited as one (section 9).
+
+## 9. MyanTyper
+
+[MyanTyper](https://myantyper.com) (AGPL-3.0 code, CC BY-SA 4.0 lesson content) was read for **ideas only**: its category order, and the fact that its docs place ေ before the consonant on the Visual order layout. **No code or lesson text is copied or ported.** Our matching, key planning and lessons are written from scratch from the sources in section 4, so the AGPL and share-alike terms do not apply.
+
+## 10. Counting use
+
+Per AGENTS.md section 6 ("New mini apps"), every feature is counted with a cookieless Umami event and fixed properties only; never the text, a key or a word. The events are added to `docs/analytics.md` sections 3 and 3.1 before the code. Proposed:
+
+| Event | Properties |
+| --- | --- |
+| `mtp_open` | `layout` (the four ids or `default`), `os` (`windows`, `mac`, `other`) |
+| `mtp_layout_change` | `layout` |
+| `mtp_lesson_start` | `category`, `lesson` (the stable id), `source` (`list`, `continue`, `repeat`, `next`) |
+| `mtp_lesson_finish` | `category`, `lesson`, `result` (`complete`, `below-speed`), `wpm` (bucket of 5), `wrong` (bucket: 0, 1-2, 3-5, 6+) |
+| `mtp_lesson_skip` | `category`, `lesson` |
+| `mtp_lesson_leave` | `category`, `lesson`, `progress` (bucket of 25%) |
+| `mtp_setting_change` | `setting` (`dark`, `hints`), `on` |
+| `mtp_progress_export`, `mtp_progress_import`, `mtp_progress_reset` | `result` where it can fail |
+
+Questions they answer: which categories learners reach and leave, which lessons are hard (below-speed and wrong-key buckets), whether skip and repeat are used, and which layouts are used. The Privacy page gets a paragraph in both languages (the storage key, the layout and the completed lessons, all kept on the device).
+
+## 11. Build order
+
+Each step is its own pull request through `github-pr-workflow`.
+
+1. **Core library, with tests, no UI:** the lesson model, the key planner (all four layouts, `vowelEOrder` as data), scoring and speed, progress storage with merge and export, and `lessons.test.ts` checks (ids unique and stable, every lesson plannable on every layout, canonical order).
+2. **Extraction tooling and the first data:** the script that builds data from the PDFs (text layer, converter, normaliser, verification report), then categories 1 to 7 (letters, vowels, medials, endings, stacking, numbers).
+3. **The app shell:** registry entry, icon (a simple hand-made SVG until a Canva icon exists), the page, the Lessons list and Practice screens, messages in both languages, the settings, Credits, Privacy paragraph and events.
+4. **Words, sentences and reading data:** category by category, each with its verification report and Gemini review.
+5. **Polish:** the e2e specs, finger guide and Windows verification when available.
+
+## 12. Open items
+
+- **Windows Notepad test** for the ေ order, both Windows layouts (todo, section 2). The macOS layouts' ေ order is also unchecked.
+- **Pass marks** (section 3.3) need real learners; tune them from the `mtp_lesson_finish` buckets once the app is live.
+- Exact book titles and author names for the Credits.
+- A Canva icon, per the design guide.
+- Burmese review of every lesson title and message with Gemini, then reader feedback on the live app.
+- Whether the Ghost Story text belongs in the Reading category at all, since it is Dhamma content and may need the teacher's approval.
