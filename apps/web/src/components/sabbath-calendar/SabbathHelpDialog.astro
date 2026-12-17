@@ -16,6 +16,8 @@ const TOPICS = [
   { id: 'moon', key: 'Moon' },
   { id: 'myanmar-year', key: 'MyanmarYear' },
   { id: 'sasana-year', key: 'SasanaYear' },
+  { id: 'history', key: 'History' },
+  { id: 'months', key: 'Months' },
   { id: 'watat', key: 'Watat' },
   { id: 'holy', key: 'Holy' },
   { id: 'differ', key: 'Differ' },
@@ -24,6 +26,15 @@ const TOPICS = [
   title: text(`sabbathHelp${key}Title`),
   paragraphs: text(`sabbathHelp${key}Body`).split('\n'),
 }));
+
+// **bold** in a message is shown bold (the month names); everything else stays plain text.
+const parts = (p: string) =>
+  p.split(/\*\*(.+?)\*\*/).map((value, i) => ({ value, bold: i % 2 === 1 }));
+
+// The months topic also has a table: one row per line, cells split by "|" (month, Gregorian months, holiday).
+const monthRows = text('sabbathHelpMonthsTableRows')
+  .split('\n')
+  .map((row) => row.split('|'));
 ---
 
 <dialog
@@ -58,8 +69,42 @@ const TOPICS = [
       <section id={`help-${id}`} aria-labelledby={`help-${id}-title`}>
         <h3 id={`help-${id}-title`}>{title}</h3>
         {paragraphs.map((p) => (
-          <p>{p}</p>
+          <p>
+            {parts(p).map(({ value, bold }) =>
+              bold ? <strong>{value}</strong> : value,
+            )}
+          </p>
         ))}
+        {id === 'months' && (
+          <div
+            class="sabbath-help-scroll"
+            tabindex="0"
+            role="region"
+            aria-labelledby="help-months-table-title"
+          >
+            <table class="sabbath-help-table">
+              <caption id="help-months-table-title">
+                {text('sabbathHelpMonthsTableTitle')}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{text('sabbathHelpMonthsColMonth')}</th>
+                  <th scope="col">{text('sabbathHelpMonthsColGregorian')}</th>
+                  <th scope="col">{text('sabbathHelpMonthsColHoliday')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {monthRows.map(([month, gregorian, holiday]) => (
+                  <tr>
+                    <th scope="row">{month}</th>
+                    <td>{gregorian}</td>
+                    <td>{holiday}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     ))}
   </div>
