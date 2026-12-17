@@ -17,7 +17,9 @@ Use the shared CSS tokens for the Canva kit swatches. Consult the kit before add
 
 Use `--brand`, `--brand-strong`, `--text-muted` and `--border-strong` for accessible roles that need more contrast than the original swatches provide. Derive additional light surfaces from the shared swatches, and check the resulting foreground and background pairs. Aim for at least 4.5:1 for normal text and 3:1 for control boundaries where those boundaries identify the control. Use semantic colors for errors and confirmations.
 
-The main site uses the shared site components. Mini apps use the same brand tokens and can map them onto their own mobile-first controls. Meditation Bell uses sand for neutral controls, sky for selected controls and deep blue for primary actions. The main site and mini apps use the light palette for every system appearance. Theme selection is deferred.
+The main site uses the shared site components. Mini apps use the same brand tokens and can map them onto their own mobile-first controls. Meditation Bell uses sand for neutral controls, sky for selected controls and deep blue for primary actions. The main site uses the light palette for every system appearance, and mini apps do too by default, so a mini app looks like part of the same site. Theme selection for the main site is deferred.
+
+**A mini app may use its own appearance when that makes it easier to use or more useful** (for example a dark keyboard in a typing practice app, or a layout that needs more room), not for the sake of this guide. Keep it consistent with the site wherever that costs the reader nothing. When a mini app departs from the shared look, its own doc says what differs and why, the choice is a setting saved on the device (not a site-wide theme) unless the app cannot work without it, and the contrast rules above still apply to the new colours.
 
 ## 1. Clickable or not, and button or not
 
