@@ -197,12 +197,12 @@ describe('lesson data', () => {
     expect(isOffered(byKeys('KeyI', true), 'mac-myanmar')).toBe(false);
   });
 
-  it('has a source, a title in both languages and is not yet verified', () => {
+  it('has a source, a title in both languages and is verified', () => {
     for (const l of LESSONS) {
       expect(l.source, l.id).not.toBe('');
       expect(l.title.en, l.id).not.toBe('');
       expect(l.title.my, l.id).toMatch(/[\u1000-\u109F]/u);
-      expect(l.verified, l.id).toBe(false);
+      expect(l.verified, l.id).toBe(true);
     }
   });
 });
