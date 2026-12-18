@@ -94,12 +94,12 @@ Lesson counts come from the sources. Titles in English are working titles; Burme
 | 5 | Endings | 91: every consonant of the chart with each final-consonant group of Grade 2 lessons 1 to 14 (13 groups); lesson 15 is the stacked Pāḷi letters, in category 6 | Class page, Grade 2 book |
 | 6 | Stacking and kinzi | 3 | Grade 2 lesson 15; MLR stacking items |
 | 7 | Numbers and time | 7: Burmese digits, number words, ordinals, days of the week | Reading Practice 3 and 4 |
-| 8 | Words | about 20: themes from the vocabulary lists | Practice PDF; picture words in Grade 1 and 2 |
+| 8 | Words | 61 (built 2026-12-18): 231 words of the Practice booklet in 11 themes (four sets of reading words, nouns, pronouns, adjectives, verbs, adverbs, prepositions, and school and everyday words), up to 8 words and about 36 code points a lesson | Practice booklet vocabulary pages 1, 4, 8, 11, 18 to 30 and 42 |
 | 9 | Sentences, spoken | about 10 | Practice PDF; dialogues in Reading Practice 6, 12, 13, 14 |
 | 10 | Sentences, formal | about 10 | Reading Practice 1 to 10 |
 | 11 | Reading | about 12 short passages | Reader stories and poems; Ghost Story text |
 
-Total: 228 lessons in categories 2 to 7 (counted from the data), plus the estimates for categories 8 to 11; the Words and Sentences lessons are cut when the lists are extracted.
+Total: 289 lessons in categories 2 to 8 (counted from the data: 228 in categories 2 to 7 and 61 Words), plus the estimates for categories 9 to 11; the Sentences lessons are cut when the lists are extracted.
 
 ### 4.0 Key positions (after the chart lessons in category 2)
 
@@ -255,7 +255,8 @@ Each step is its own pull request through `github-pr-workflow`.
 4. **Extraction tooling, then words, sentences and reading data.**
    - **Tooling (built 2026-12-18):** `scripts/typing-lessons/pdf-lines.py` reads a PDF with a text layer and tags each piece of text by the real family of its embedded font (Win Innwa or other), because the PDFs hide the font names and Win Innwa is made of ASCII letters, so English and Burmese cannot be told apart from the text alone. `scripts/typing-lessons/extract-pdf.mjs` (`just typing-extract FILE`) converts the Win Innwa pieces to Unicode with `@winmetta/myanmar-convert` and writes every line, with its page and position, to `.cache/typing-lessons-source/<name>.extracted.json`, flagging lines with no Myanmar letters, Latin letters or a Zawgyi marker. Nothing from it is committed. It needs `uv` (it installs PyMuPDF and fontTools on first run).
    - **Result on the Burmese Practice PDF (2026-12-10 file, 46 pages):** 1,809 lines, 1,132 with Burmese, none flagged. The conversion reads cleanly (checked by eye on the vocabulary, poem, sentence and story pages). Page map: 1 to 17 picture vocabulary, poems and example sentences; 18 to 31 and 41 to 46 vocabulary tables with their quiz pages (noun, pronoun, adjective, verb, preposition, subject) where the English gloss is on a row of its own, so words are paired with their gloss by position (`bbox`), not by line order; 32 to 40 paragraphs, example sentences with translations and a story of the Buddha's birth (Dhamma content: wording is kept, section 4.4).
-   - **Next, category by category:** pair the vocabulary into the Words lessons, cut the example sentences into the Sentences lessons, each with its verification report and Gemini review. The scanned Readers need a visual read and the Ghost Story PDF a per-line encoding check, so they come after.
+   - **Words (built 2026-12-18):** `scripts/typing-lessons/pair-vocabulary.mjs` pairs each word with its English gloss by row (the gloss is on its own line, usually right of the word), and `scripts/typing-lessons/build-words.mjs` writes `apps/web/src/lib/myanmar-typing/words-data.ts` (word, gloss, page) and a report: alternatives such as `ကျွန်ုပ် / ငါ` become separate words, repeats across pages are kept once (48 skipped), and the converter's dot-below-before-asat order is put in canonical order. `lesson-data.ts` cuts the themes into the 61 Words lessons; the gloss is kept for a later "show the meaning" feature and is not shown yet. Page 28 and 29 (a pronoun table in cells) are not used; the pronouns come from page 20. Gemini compared each word with its gloss; the findings are in section 13.
+   - **Next, category by category:** cut the example sentences into the Sentences lessons, each with its verification report and Gemini review. The scanned Readers need a visual read and the Ghost Story PDF a per-line encoding check, so they come after.
 5. **Polish:** the e2e specs, finger guide and Windows verification when available.
 
 ## 12. Future: audio for reading (todo, not scheduled)
@@ -271,7 +272,8 @@ Later, learners should be able to **listen** to each letter, each word and each 
 
 - **Windows Notepad test** for the ေ order, both Windows layouts (todo, section 2). The macOS layouts' ေ order is also unchecked.
 - **Pass marks** (section 3.3) need real learners; tune them from the `mtp_lesson_finish` buckets once the app is live.
-- Exact book titles and author names for the Credits.
+- Exact book titles and author names for the Credits (the Credits now name the class's Burmese Practice booklet in general terms).
+- **Possible typos in the Practice booklet's Words**, kept as printed because a teacher's wording is not changed on Gemini's word (AGENTS.md section 7): `ခြေအိပ်` (sock, Gemini: ခြေအိတ်), `မျက်နှာချက်` (ceiling, Gemini: မျက်နှာကြက်), `ဖြေးနှေးစွာ` (slowly, Gemini: ဖြည်းနှေးစွာ), and the English gloss `easily` next to the adjective `လွယ်ကူသော` (the booklet's Adjective list, where `easy` is meant; the gloss is not shown). The Tech Lead decides; a correction is one change in the builder's input.
 - A Canva icon, per the design guide.
 - Burmese review of every lesson title and message with Gemini, then reader feedback on the live app.
 - Audio for reading (section 12) waits for the audio-recording-service and its volunteer recordings.

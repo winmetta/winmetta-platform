@@ -23,6 +23,11 @@ describe('buildLine', () => {
     });
   });
 
+  it('drops the private-use check box that Wingdings text carries', () => {
+    const line = buildLine(1, [{ font: 'latin', text: '\uF0FC I- ' }], bbox);
+    assert.equal(line.en, 'I-');
+  });
+
   it('does not flag a line that is only a bullet symbol', () => {
     const line = buildLine(1, [{ font: 'innwa', text: '\u2663' }], bbox);
     assert.deepEqual(line.problems, []);

@@ -18,6 +18,7 @@
 // (They were last reordered on 2026-12-17, before any screen used them.)
 import type { KeyCode } from '../typing-practice/os-layouts';
 import type { CategoryId, KeyGroup, Lesson } from './lessons';
+import { WORD_THEMES } from './words-data';
 
 /** Burmese digits for the lesson numbers in titles. */
 const MY_DIGITS =
@@ -42,6 +43,10 @@ export const CATEGORY_LABELS: Readonly<
   stacking: {
     en: 'Stacked letters',
     my: '\u1017\u103B\u100A\u103A\u1038\u1006\u1004\u103A\u1037',
+  },
+  words: {
+    en: 'Words',
+    my: '\u1005\u1000\u102C\u1038\u101C\u102F\u1036\u1038',
   },
   numbers: { en: 'Numbers', my: '\u1002\u100F\u1014\u103A\u1038' },
 };
@@ -74,6 +79,48 @@ function chunk(units: readonly string[], size: number): string[][] {
   const out: string[][] = [];
   for (let i = 0; i < units.length; i += each)
     out.push(units.slice(i, i + each));
+  return out;
+}
+
+/**
+ * Splits words into lessons of at most `size` words and about `budget` code points (each word counts one more for the
+ * space after it), keeping the order, so a lesson of long words stays as short to type as one of short words. A lesson
+ * needs two items, so a lesson left with one takes a word from its neighbour, or joins it.
+ */
+function chunkWords(
+  units: readonly string[],
+  size: number,
+  budget: number,
+): string[][] {
+  const out: string[][] = [];
+  let current: string[] = [];
+  let length = 0;
+  for (const unit of units) {
+    const n = Array.from(unit).length + 1;
+    if (current.length > 0 && (current.length >= size || length + n > budget)) {
+      out.push(current);
+      current = [];
+      length = 0;
+    }
+    current.push(unit);
+    length += n;
+  }
+  if (current.length > 0) out.push(current);
+  for (let i = 0; i < out.length; i += 1) {
+    const lone = out[i]!;
+    if (lone.length !== 1 || out.length === 1) continue;
+    const next = out[i + 1];
+    const before = out[i - 1];
+    if (next && next.length > 2) lone.push(next.shift()!);
+    else if (before && before.length > 2) lone.unshift(before.pop()!);
+    else if (next) {
+      lone.push(...next);
+      out.splice(i + 1, 1);
+    } else if (before) {
+      before.push(...lone);
+      out.splice(i, 1);
+    }
+  }
   return out;
 }
 
@@ -411,6 +458,15 @@ const GROUPS: readonly Group[] = [
     ),
     source: 'Reading Practice 3, lesson 4 (days); check against the booklet',
   },
+  // Words: the Practice booklet's vocabulary, theme by theme (words-data.ts, built from the PDF by
+  // scripts/typing-lessons/build-words.mjs).
+  ...WORD_THEMES.map((theme): Group => ({
+    category: 'words',
+    units: theme.items.map((item) => item.my),
+    source: `Burmese Practice booklet (2026-12-10), vocabulary \u201C${theme.id}\u201D, page${
+      new Set(theme.items.map((i) => i.page)).size > 1 ? 's' : ''
+    } ${[...new Set(theme.items.map((i) => i.page))].join(', ')}`,
+  })),
 ];
 
 function titleFor(group: Group, n: number): Lesson['title'] {
@@ -438,7 +494,9 @@ function build(): Lesson[] {
   return GROUPS.flatMap((group) =>
     (group.keys || group.drill
       ? [group.units]
-      : chunk(group.units, maxUnits(group.category))
+      : group.category === 'words'
+        ? chunkWords(group.units, 8, 36)
+        : chunk(group.units, maxUnits(group.category))
     ).map((units) => {
       const n = (counts.get(group.category) ?? 0) + 1;
       counts.set(group.category, n);
