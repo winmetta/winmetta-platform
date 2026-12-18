@@ -1216,5 +1216,6 @@
   "mtpNeedsJs": "Myanmar Typing Practice needs JavaScript. Please turn it on in your browser.",
   "mtpBreadcrumb": "You are here",
   "mtpSettings": "Settings",
-  "mtpCloseSettings": "Close"
+  "mtpCloseSettings": "Close",
+  "languageNameNote": "In English, \"Burmese\" and \"Myanmar\" name the same language. Its official name is Myanmar. We use both words so that English readers can see they mean the same thing."
 }
