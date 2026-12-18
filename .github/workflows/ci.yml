@@ -113,6 +113,8 @@ jobs:
         run: node --test infra/analytics/test/collector.test.mjs
       - name: Test the dev server options
         run: node --test scripts/dev-options.test.mjs scripts/dev-setup.test.mjs
+      - name: Test the typing lesson PDF extraction
+        run: node --test scripts/typing-lessons/extract-pdf.test.mjs
 
   infra:
     runs-on: ubuntu-latest
