@@ -207,6 +207,8 @@ All in the shared `mini-*` look (design-guide.md section 9), white keyboard by d
 3. **Result (changed 2026-12-18).** A modal over the finished lesson (Esc leaves for the list): time, speed, wrong keys, and whether the lesson is complete, with **Next lesson** as the main button when complete and **Repeat** as the main button below the pass speed (Enter presses it). The other of the two is the standard button. There is no Back button: the list is one Esc away, and the breadcrumb is behind the modal. Below the pass speed the text says what speed is needed, with no penalty.
 4. **Credits** at the end of the app (section 8), then the **Settings** button, always last (design-guide.md §9): the next-key hint, the dark keyboard and, on the Lessons screen, export, import and reset of progress (reset asks in a modal with Cancel focused).
 
+**Language names (decided 2026-12-18):** the MLR app says "Burmese" and this app says "Myanmar" in their names; both show the same short note (`languageNameNote`) that the two words name one language, officially Myanmar, so English readers see they are the same.
+
 **Addresses (2026-12-18):** every lesson has its own address, `/<locale>/mini-apps/myanmar-typing-practice/#lesson=<id>`. Opening a lesson adds a history step, so Back returns to the list; a shared link or a reload opens the lesson; and the language switch keeps the fragment, so a learner stays on the same lesson. An unknown or not-offered id shows the list.
 
 Phones see the Layouts view's notice instead of the practice. The page needs a keyboard-first focus model: the practice listens on `window` like the Layouts view, and never traps Tab or Escape.

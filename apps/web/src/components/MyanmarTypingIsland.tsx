@@ -68,6 +68,8 @@ import '../styles/myanmar-typing-practice.css';
 
 export interface Labels {
   intro: string;
+  /** Why "Burmese" and "Myanmar" are both used. */
+  nameNote: string;
   phone: string;
   pick: string;
   windowsNote: string;
@@ -876,6 +878,7 @@ export default function MyanmarTypingIsland({
   return (
     <div className="mtp" data-ready={ready ? 'true' : 'false'}>
       <p className="mini-help">{labels.intro}</p>
+      <p className="mini-help mini-help--small">{labels.nameNote}</p>
       <div className="tl-pick">
         <span className="mini-label">{labels.pick}</span>
         {PLATFORMS.map((platform) => (
