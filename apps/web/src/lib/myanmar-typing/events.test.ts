@@ -24,6 +24,7 @@ const FIXED = new Set<string>([
   'continue',
   'repeat',
   'next',
+  'link',
   'back',
   'skip',
   'complete',

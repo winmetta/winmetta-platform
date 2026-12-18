@@ -207,6 +207,8 @@ All in the shared `mini-*` look (design-guide.md section 9), white keyboard by d
 3. **Result.** Time, speed, wrong keys, and whether the lesson is complete, with **Repeat**, **Next lesson** and **Back to lessons**. Below the pass speed: "Typed. Try again for N WPM." with no penalty.
 4. **Credits** at the end of the app (section 8).
 
+**Addresses (2026-12-18):** every lesson has its own address, `/<locale>/mini-apps/myanmar-typing-practice/#lesson=<id>`. Opening a lesson adds a history step, so Back returns to the list; a shared link or a reload opens the lesson; and the language switch keeps the fragment, so a learner stays on the same lesson. An unknown or not-offered id shows the list.
+
 Phones see the Layouts view's notice instead of the practice. The page needs a keyboard-first focus model: the practice listens on `window` like the Layouts view, and never traps Tab or Escape.
 
 ## 8. Credits
@@ -233,7 +235,7 @@ Per AGENTS.md section 6 ("New mini apps"), every feature is counted with a cooki
 | --- | --- |
 | `mtp_open` | `layout` (the layout shown: the saved one or the guessed default) |
 | `mtp_layout_change` | `layout` |
-| `mtp_lesson_start` | `category`, `lesson` (the stable id), `via` (`list`, `continue`, `repeat`, `next`) |
+| `mtp_lesson_start` | `category`, `lesson` (the stable id), `via` (`list`, `continue`, `repeat`, `next`, `link`) |
 | `mtp_lesson_finish` | `category`, `lesson`, `result` (`complete`, `below-speed`), `wpm` (bucket: under 5, 5-9, 10-14, 15-19, 20 or more), `wrong` (bucket: 0, 1-2, 3-5, 6 or more) |
 | `mtp_lesson_leave` | `category`, `lesson`, `how` (`back`, `skip`), `done` (quarter of the text typed: 0-24, 25-49, 50-74, 75-99) |
 | `mtp_setting_change` | `setting` (`dark`, `hints`), `on` |

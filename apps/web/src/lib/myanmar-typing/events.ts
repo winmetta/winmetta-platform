@@ -1,4 +1,4 @@
-// Analytics events of the Myanmar Typing Practice mini app (docs/typing-lessons.md section 9, analytics.md §3).
+// Analytics events of the Myanmar Typing Practice mini app (docs/typing-lessons.md section 10, analytics.md §3).
 // Every property is a fixed word, a lesson or category id from the fixed lesson list, or a bucket: never what
 // the learner typed, a key, an exact speed or count, or a time. Pure builders; the island passes the result to
 // `track`.
@@ -8,7 +8,7 @@ import type { CategoryId, Outcome } from './lessons';
 export type PracticeEvent = { name: string; data: Record<string, string> };
 
 /** How a lesson was opened. */
-export type StartVia = 'list' | 'continue' | 'repeat' | 'next';
+export type StartVia = 'list' | 'continue' | 'repeat' | 'next' | 'link';
 export type LeaveHow = 'back' | 'skip';
 export type ProgressAction = 'export' | 'import' | 'import-failed' | 'reset';
 export type WpmBucket = 'under-5' | '5-9' | '10-14' | '15-19' | '20-plus';

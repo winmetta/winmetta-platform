@@ -138,6 +138,21 @@ type Screen =
       outcome: Outcome;
     };
 
+/** A lesson has its own address: `#lesson=<id>`. The language switch keeps the fragment, so it stays on the lesson. */
+const lessonFromHash = (): string | null =>
+  /^#lesson=([\w-]+)$/.exec(window.location.hash)?.[1] ?? null;
+
+/** Moves to a lesson's address (or the list's) as a history step, so Back returns to where the learner was. */
+function setAddress(lessonId: string | null) {
+  const url =
+    window.location.pathname +
+    window.location.search +
+    (lessonId ? `#lesson=${lessonId}` : '');
+  const now =
+    window.location.pathname + window.location.search + window.location.hash;
+  if (url !== now) window.history.pushState(null, '', url);
+}
+
 const editable = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   target.closest('select, input, textarea, [contenteditable]') !== null;
@@ -373,6 +388,7 @@ export default function MyanmarTypingIsland({
   }, [session, screen]);
 
   const begin = (lesson: Lesson, via: events.StartVia) => {
+    setAddress(lesson.id);
     // A button that was clicked (Skip, Repeat, Next) must not keep Space for itself in the new run.
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
@@ -389,7 +405,7 @@ export default function MyanmarTypingIsland({
     send(events.lessonStart(lesson.category, lesson.id, via));
   };
 
-  const leave = (how: events.LeaveHow) => {
+  const leave = (how: events.LeaveHow, keepAddress = false) => {
     if (screen.kind === 'practice' && session) {
       send(
         events.lessonLeave(
@@ -403,17 +419,46 @@ export default function MyanmarTypingIsland({
     }
     setSession(null);
     setScreen({ kind: 'list' });
+    if (!keepAddress) setAddress(null);
   };
 
   const skip = () => {
     if (screen.kind !== 'practice') return;
     const following = lessonAfter(catalog, screen.lesson.id);
-    leave('skip');
+    leave('skip', true);
     if (following) begin(following, 'next');
+    else setAddress(null);
   };
+
+  // Open the lesson named in the address (a shared link, a language switch, or the browser's Back and Forward).
+  const latest = useRef({ begin, leave, catalog });
+  latest.current = { begin, leave, catalog };
+  useEffect(() => {
+    if (!ready || phone) return;
+    const follow = (first: boolean) => {
+      const { begin, leave, catalog } = latest.current;
+      const id = lessonFromHash();
+      const lesson = id
+        ? catalog
+            .flatMap((category) => category.lessons)
+            .find((l) => l.id === id)
+        : undefined;
+      if (lesson) {
+        // The address is already right: do not add another history step.
+        begin(lesson, first ? 'link' : 'list');
+      } else if (!first) {
+        leave('back', true);
+      }
+    };
+    follow(true);
+    const onPop = () => follow(false);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [ready, phone]);
 
   const choose = (id: LayoutId) => {
     update({ ...progress, layout: id });
+    setAddress(null);
     setScreen({ kind: 'list' });
     setSession(null);
     send(events.layoutChange(id));
@@ -557,7 +602,7 @@ export default function MyanmarTypingIsland({
     );
     const target = lessonTarget(screen.lesson, layoutId);
     return (
-      <div className="mtp">
+      <div className="mtp" data-ready="true">
         <div className="mini-actions-row">
           <button
             type="button"
@@ -623,7 +668,7 @@ export default function MyanmarTypingIsland({
     const lesson = screen.lesson;
     const following = lessonAfter(catalog, lesson.id);
     return (
-      <div className="mtp">
+      <div className="mtp" data-ready="true">
         <section className="mini-panel mtp-result" role="status">
           <h2 ref={resultHeading} tabIndex={-1}>
             {screen.outcome === 'complete'
@@ -653,6 +698,7 @@ export default function MyanmarTypingIsland({
               onClick={() => {
                 setSession(null);
                 setScreen({ kind: 'list' });
+                setAddress(null);
               }}
             >
               <ChevronLeftIcon />

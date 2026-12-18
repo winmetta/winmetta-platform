@@ -155,6 +155,31 @@ test('exports, imports and resets progress', async ({ page }) => {
   await expect(page.getByText(/not a progress file/)).toBeVisible();
 });
 
+test('each lesson has its own address, and Back returns to the list', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: /^Continue/ }).click();
+  await expect(page).toHaveURL(new RegExp(`#lesson=${first.id}$`));
+  await page.goBack();
+  await expect(page).not.toHaveURL(/#lesson=/);
+  await expect(page.getByRole('button', { name: /^Continue/ })).toBeVisible();
+  await page.goForward();
+  await expect(page.getByText('Type this')).toBeVisible();
+});
+
+test('a lesson address opens that lesson, in either language', async ({
+  page,
+}) => {
+  await open(page, `${PATH}#lesson=${first.id}`);
+  await expect(page.getByText('Type this')).toBeVisible();
+  await open(page, `/my/mini-apps/myanmar-typing-practice/#lesson=${first.id}`);
+  await expect(page.getByText('ဤစာကို ရိုက်ပါ')).toBeVisible();
+  // An unknown lesson shows the list.
+  await open(page, `${PATH}#lesson=nope`);
+  await expect(page.getByRole('button', { name: /^Continue/ })).toBeVisible();
+});
+
 test('a phone sees the notice instead of the lessons', async ({
   page,
   isMobile,
