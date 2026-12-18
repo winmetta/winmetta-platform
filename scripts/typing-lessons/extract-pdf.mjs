@@ -25,6 +25,8 @@ const { hasZawgyiMarker } = await import(
 const MYANMAR = /[\u1000-\u109F]/u;
 // Characters Win Innwa text should never convert to: Latin letters, which mean a segment was not Win Innwa.
 const LATIN = /[A-Za-z]/u;
+// Wingdings check boxes and bullets arrive as private-use characters (U+F0FC); they are not text.
+const PRIVATE_USE = /[\uE000-\uF8FF]/gu;
 
 /** One extracted line: the English text, the Burmese text, and the problems found in it. */
 export function buildLine(page, segments, bbox) {
@@ -32,7 +34,7 @@ export function buildLine(page, segments, bbox) {
   const my = [];
   for (const { font, text } of segments) {
     if (font === 'innwa') my.push(winInnwaToUnicode(text.trim()));
-    else en.push(text.trim());
+    else en.push(text.replace(PRIVATE_USE, '').trim());
   }
   const burmese = my.join(' ').replace(/\s+/gu, ' ').trim();
   const english = en.join(' ').replace(/\s+/gu, ' ').trim();

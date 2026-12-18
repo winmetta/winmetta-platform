@@ -146,6 +146,12 @@ library-manifest:
 typing-extract file:
     node scripts/typing-lessons/extract-pdf.mjs {{ file }}
 
+# Rebuild apps/web/src/lib/myanmar-typing/words-data.ts (the Words lessons' word list) from the extracted Practice PDF and print what was kept and dropped; run `just typing-extract` first: just typing-words .cache/typing-lessons-source/Burmese-Practice-2026-12-10.extracted.json
+[group('content')]
+typing-words file:
+    node scripts/typing-lessons/build-words.mjs {{ file }}
+    npx prettier --write apps/web/src/lib/myanmar-typing/words-data.ts
+
 # ---------------------------------------------------------------- Infrastructure (checks only)
 
 # Test the whole feedback feature locally, no AWS: Lambda checks, then the browser tests with the flags on and off.
