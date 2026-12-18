@@ -56,7 +56,6 @@ import {
 } from '../lib/typing-practice/os-layouts';
 import {
   ChevronDownIcon,
-  ChevronLeftIcon,
   ChevronRightIcon,
   CloseIcon,
   DownloadIcon,
@@ -73,6 +72,7 @@ export interface Labels {
   windowsNote: string;
   board: string;
   lessons: string;
+  breadcrumb: string;
   lessonList: string;
   continue: string;
   allDone: string;
@@ -507,6 +507,27 @@ export default function MyanmarTypingIsland({
   const categoryName = (category: CatalogCategory) =>
     CATEGORY_LABELS[category.id]?.[locale] ?? category.id;
 
+  const breadcrumb = (lesson: Lesson, toList: () => void) => (
+    <nav aria-label={labels.breadcrumb} className="mtp-crumbs">
+      <ol>
+        <li>
+          <a
+            href={window.location.pathname + window.location.search}
+            onClick={(event) => {
+              event.preventDefault();
+              toList();
+            }}
+          >
+            {labels.lessons}
+          </a>
+        </li>
+        <li aria-current="page" lang={locale}>
+          {title(lesson)}
+        </li>
+      </ol>
+    </nav>
+  );
+
   const board = (nextPress: ReturnType<typeof nextKey>, fix: boolean) => (
     <div
       className={progress.dark ? 'tl-board tl-board--dark' : 'tl-board'}
@@ -603,27 +624,16 @@ export default function MyanmarTypingIsland({
     const target = lessonTarget(screen.lesson, layoutId);
     return (
       <div className="mtp" data-ready="true">
-        <div className="mini-actions-row">
+        <div className="mtp-bar">
+          {breadcrumb(screen.lesson, () => leave('back'))}
           <button
             type="button"
-            className="mini-button mini-button--small"
-            onClick={() => leave('back')}
-          >
-            <ChevronLeftIcon />
-            <span>{labels.back}</span>
-          </button>
-          <button
-            type="button"
-            className="mini-button mini-button--small"
+            className="mini-button mini-button--small mini-button--quiet"
             onClick={skip}
           >
-            <ChevronRightIcon />
-            <span>{labels.skip}</span>
+            {labels.skip}
           </button>
         </div>
-        <h2 className="mini-label" lang={locale}>
-          {title(screen.lesson)}
-        </h2>
         <div>
           <span className="mini-label">{labels.target}</span>
           <p className="mtp-target" lang="my">
@@ -669,6 +679,11 @@ export default function MyanmarTypingIsland({
     const following = lessonAfter(catalog, lesson.id);
     return (
       <div className="mtp" data-ready="true">
+        {breadcrumb(lesson, () => {
+          setSession(null);
+          setScreen({ kind: 'list' });
+          setAddress(null);
+        })}
         <section className="mini-panel mtp-result" role="status">
           <h2 ref={resultHeading} tabIndex={-1}>
             {screen.outcome === 'complete'
@@ -701,8 +716,7 @@ export default function MyanmarTypingIsland({
                 setAddress(null);
               }}
             >
-              <ChevronLeftIcon />
-              <span>{labels.back}</span>
+              {labels.back}
             </button>
             {following && (
               <button

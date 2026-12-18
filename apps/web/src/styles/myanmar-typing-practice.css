@@ -255,3 +255,39 @@
   padding-top: 0;
   border-top: 0;
 }
+
+.mtp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* "Lessons > Consonants 1: …": the first part is a link back to the list, the last is where the learner is. */
+.mtp-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 600;
+}
+
+.mtp-crumbs li + li::before {
+  content: '>';
+  margin-inline: 0.5rem;
+  color: var(--mini-quiet);
+  font-weight: 400;
+}
+
+[dir='rtl'] .mtp-crumbs li + li::before {
+  content: '<';
+}
+
+.mtp-crumbs a {
+  color: var(--mini-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

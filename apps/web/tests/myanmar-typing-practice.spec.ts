@@ -108,7 +108,11 @@ test('counts what is used without sending what is typed', async ({ page }) => {
     page.getByRole('heading', { name: 'Lesson complete' }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Repeat' }).click();
-  await page.getByRole('button', { name: 'Back to lessons' }).click();
+  // The breadcrumb's first part leads back to the list.
+  await expect(
+    page.getByRole('navigation', { name: 'You are here' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Lessons' }).click();
   const sent = await page.evaluate(
     () => (window as unknown as { sentEvents: unknown[] }).sentEvents,
   );
