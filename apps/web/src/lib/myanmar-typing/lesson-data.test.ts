@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { hasZawgyiMarker } from '@winmetta/myanmar-convert/zawgyi';
 import { LAYOUT_ORDER } from '../typing-practice/os-layouts';
 import { CATEGORY_LABELS, LESSONS } from './lesson-data';
-import { CATEGORY_IDS, lessonTarget } from './lessons';
+import { CATEGORY_IDS, isOffered, lessonTarget, unitsFor } from './lessons';
 import { layoutsThatCanType } from './planner';
 
 const MYANMAR = /^[\u1000-\u109F ]+$/u;
@@ -40,17 +40,22 @@ describe('lesson data', () => {
 
   it('has items that are Myanmar text only, without repeats within a lesson', () => {
     for (const l of LESSONS) {
-      expect(l.units.length, l.id).toBeGreaterThan(0);
-      expect(new Set(l.units).size, l.id).toBe(l.units.length);
-      for (const unit of l.units) expect(unit, l.id).toMatch(MYANMAR);
+      for (const layout of LAYOUT_ORDER) {
+        const units = unitsFor(l, layout);
+        expect(new Set(units).size, `${l.id} ${layout}`).toBe(units.length);
+        for (const unit of units) expect(unit, l.id).toMatch(MYANMAR);
+      }
+      if (!l.keys) expect(l.units.length, l.id).toBeGreaterThan(0);
     }
   });
 
   it('is Unicode in canonical order, never Zawgyi', () => {
     for (const l of LESSONS) {
-      const target = lessonTarget(l);
-      expect(hasZawgyiMarker(target), l.id).toBe(false);
-      for (const bad of BAD_ORDER) expect(target, l.id).not.toMatch(bad);
+      for (const layout of LAYOUT_ORDER) {
+        const target = lessonTarget(l, layout);
+        expect(hasZawgyiMarker(target), l.id).toBe(false);
+        for (const bad of BAD_ORDER) expect(target, l.id).not.toMatch(bad);
+      }
     }
   });
 
@@ -72,20 +77,92 @@ describe('lesson data', () => {
     }
   });
 
-  it('can be typed on all four layouts', () => {
+  it('can be typed on all four layouts wherever it is offered', () => {
     for (const l of LESSONS) {
-      expect(layoutsThatCanType(lessonTarget(l)), l.id).toEqual([
-        ...LAYOUT_ORDER,
-      ]);
+      for (const layout of LAYOUT_ORDER) {
+        if (!isOffered(l, layout)) continue;
+        expect(
+          layoutsThatCanType(lessonTarget(l, layout)),
+          `${l.id} ${layout}`,
+        ).toContain(layout);
+      }
     }
   });
 
-  it('has a practice text of a sensible length', () => {
-    for (const l of LESSONS) {
-      const length = Array.from(lessonTarget(l)).length;
-      expect(length, l.id).toBeGreaterThanOrEqual(20);
-      expect(length, l.id).toBeLessThanOrEqual(110);
+  it('offers every lesson that is not a key-position lesson on every layout', () => {
+    for (const l of LESSONS.filter((x) => !x.keys)) {
+      for (const layout of LAYOUT_ORDER) {
+        expect(isOffered(l, layout), `${l.id} ${layout}`).toBe(true);
+      }
     }
+  });
+
+  it('offers every key-position lesson on at least one layout, and each layout enough of them', () => {
+    const keyLessons = LESSONS.filter((x) => x.keys);
+    expect(keyLessons.length).toBeGreaterThanOrEqual(20);
+    for (const l of keyLessons) {
+      expect(
+        LAYOUT_ORDER.some((layout) => isOffered(l, layout)),
+        l.id,
+      ).toBe(true);
+    }
+    for (const layout of LAYOUT_ORDER) {
+      const offered = keyLessons.filter((l) => isOffered(l, layout));
+      expect(offered.length, layout).toBeGreaterThanOrEqual(15);
+    }
+  });
+
+  it('has a practice text of a sensible length where it is offered', () => {
+    for (const l of LESSONS) {
+      for (const layout of LAYOUT_ORDER) {
+        if (!isOffered(l, layout)) continue;
+        const length = Array.from(lessonTarget(l, layout)).length;
+        expect(length, `${l.id} ${layout}`).toBeGreaterThanOrEqual(20);
+        expect(length, `${l.id} ${layout}`).toBeLessThanOrEqual(110);
+      }
+    }
+  });
+
+  it('types vowels and endings on က and medials on a consonant', () => {
+    const signs = LESSONS.filter(
+      (x) => x.category === 'vowels' || x.category === 'endings',
+    ).filter((x) => x.source !== 'Standard independent vowels');
+    for (const l of signs) {
+      for (const unit of l.units) {
+        // The class rows also teach the independent vowels, which have no base letter.
+        if (/^[\u1023-\u102A\u104D]/u.test(unit) || unit === '\u101E\u103C')
+          continue;
+        expect(unit.startsWith('\u1000'), `${l.id} ${unit}`).toBe(true);
+      }
+    }
+    for (const l of LESSONS.filter((x) => x.category === 'medials')) {
+      for (const unit of l.units) {
+        expect(unit, l.id).toMatch(/^[\u1000-\u1021][\u103B-\u103E]+$/u);
+      }
+    }
+  });
+
+  it('computes what a key-position lesson types on each layout', () => {
+    const byId = (id: string) => LESSONS.find((l) => l.id === id)!;
+    // Home row, left: ေ ျ ိ ် ါ on the Windows layouts and macOS Myanmar.
+    expect(unitsFor(byId('consonants-01'), 'windows-visual')).toEqual([
+      '\u1000\u1031',
+      '\u1000\u103B',
+      '\u1000\u102D',
+      '\u1000\u103A',
+      '\u1000\u102B',
+    ]);
+    // Home row, right, base: ့ ြ ု ူ း; the same fixed order of keys H J K L ;.
+    expect(unitsFor(byId('consonants-03'), 'mac-myanmar')).toEqual([
+      '\u1000\u1037',
+      '\u1000\u103C',
+      '\u1000\u102F',
+      '\u1000\u1030',
+      '\u1000\u1038',
+    ]);
+    // Right middle finger with Shift has one letter on the Myanmar layouts, so it is not offered there.
+    expect(isOffered(byId('consonants-20'), 'windows-visual')).toBe(false);
+    expect(isOffered(byId('consonants-20'), 'mac-myanmar')).toBe(false);
   });
 
   it('has a source, a title in both languages and is not yet verified', () => {

@@ -46,7 +46,8 @@ interface Lesson {
   category: CategoryId;
   title: MessageKey | { en: string; my: string };
   units: string[]; // what the lesson drills, in Unicode
-  rounds: number; // how many times the units repeat (section 3.4)
+  keys?: { codes: KeyCode[]; shift: boolean }; // key-position lesson: drills the same physical keys on every layout
+  rounds?: number; // how many times the units repeat (section 3.4); chosen from the length when missing
   source: SourceId; // where the content comes from (section 4, section 8)
   verified: boolean; // spelling checked (section 5); only verified lessons ship
 }
@@ -87,28 +88,32 @@ Lesson counts come from the sources. Titles in English are working titles; Burme
 | # | Category | Lessons | Source |
 | --- | --- | --- | --- |
 | 1 | Keyboard basics | 3: the first keys of the chosen layout, Shift, Space | Ours, per layout |
-| 2 | Consonants | 8: one lesson per row of the 33-letter chart, then a mixed review | Grade 1 consonant chart; MLR groups |
-| 3 | Vowels | 9: Grade 1 lessons 1 to 8 (V1 to V8), plus V9 for the single letters | Class page, Grade 1 book |
-| 4 | Medials | 6: Grade 1 lessons 9 to 14 | Class page, Grade 1 book |
-| 5 | Endings | 15: Grade 2 lessons 1 to 15 (lesson 15 is the stacked Pāḷi letters) | Class page, Grade 2 book |
-| 6 | Stacking and kinzi | 4 | Grade 2 lesson 15; MLR stacking items |
-| 7 | Numbers and time | 4: Burmese digits, number words, ordinals, days and seasons | Reading Practice 3 and 4 |
+| 2 | Consonants | 28 key-position lessons first (each row and finger, without and with Shift), then 9 on the 33-letter chart (one per row, then mixed reviews) | Key tables of the layouts; Grade 1 consonant chart |
+| 3 | Vowels | 11: Grade 1 lessons 1 to 8 typed on က (က ကာ ကား …), plus the single letters | Class page, Grade 1 book |
+| 4 | Medials | 9: Grade 1 lessons 9 to 14 plus the attested combinations the titles leave out | Class page, Grade 1 book |
+| 5 | Endings | 9: Grade 2 lessons 1 to 14 typed on က (ကင် ကင့် ကင်း …); lesson 15 is the stacked Pāḷi letters, in category 6 | Class page, Grade 2 book |
+| 6 | Stacking and kinzi | 3 | Grade 2 lesson 15; MLR stacking items |
+| 7 | Numbers and time | 7: Burmese digits, number words, ordinals, days of the week | Reading Practice 3 and 4 |
 | 8 | Words | about 20: themes from the vocabulary lists | Practice PDF; picture words in Grade 1 and 2 |
 | 9 | Sentences, spoken | about 10 | Practice PDF; dialogues in Reading Practice 6, 12, 13, 14 |
 | 10 | Sentences, formal | about 10 | Reading Practice 1 to 10 |
 | 11 | Reading | about 12 short passages | Reader stories and poems; Ghost Story text |
 
-Total: about 100 lessons. The counts for categories 8 to 11 are estimates; the Words and Sentences lessons are cut when the lists are extracted.
+Total: about 76 lessons in categories 2 to 7 (counted from the data), plus the estimates for categories 8 to 11; the Words and Sentences lessons are cut when the lists are extracted.
+
+### 4.0 Key positions (first lessons of category 2)
+
+Added 2026-12-17 at the Tech Lead's request, borrowing the way US typing courses teach finger positions: the six half-rows (QWERT, YUIOP, ASDFG, HJKL;, ZXCVB, NM,./) and the eight fingers (left index R T F G V B, right index Y U H J N M, middle E D C and I K ",", ring W S X and O L ".", little Q A Z and P ; /), each without and with Shift. A lesson names **physical keys**; its items are whatever those keys type on the chosen layout (`unitsFor` in `lessons.ts`): a letter as itself, a vowel sign, medial, asat or dot below on the base letter က, so the drill is real text. Other outputs are left out. A layout where a group has fewer than two items does not offer that lesson (macOS Myanmar – QWERTY has a different key plan, so its lessons differ).
 
 ### 4.1 Consonants (2)
 
-Rows from the Grade 1 chart (the standard order; matches the MLR groups). Lesson C1 to C7 drill one row each, C8 mixes all 33:
+Rows from the Grade 1 chart (the standard order; matches the MLR groups). The chart lessons come after the 28 key-position lessons: seven drill one row each, and two mix letters from every row:
 
 - C1 က ခ ဂ ဃ င; C2 စ ဆ ဇ ဈ ည; C3 ဋ ဌ ဍ ဎ ဏ; C4 တ ထ ဒ ဓ န; C5 ပ ဖ ဗ ဘ မ; C6 ယ ရ လ ဝ သ; C7 ဟ ဠ အ.
 
 ### 4.2 Vowels, Medials and Endings (3 to 5)
 
-The syllable sets are the class's own lesson titles (https://winmetta.org/sayadaw-u-garudhamma-burmese-class/), typed on the base letter အ and on rotating consonants. A bare sign such as ာ cannot be typed alone, so every drill uses a base letter. Rows below are the class page's titles, abbreviated.
+The syllable sets are the class's own lesson titles (https://winmetta.org/sayadaw-u-garudhamma-burmese-class/), typed on the base letter **က** (changed from အ on 2026-12-17, so each item is a real consonant + sign syllable: က ကာ ကား …). Medials use the class titles plus the combinations they leave out that the library's OCR text shows in use (ဂြ ဂွ ညွ သျှ). The tables below give the class titles as printed, on အ.
 
 | Lesson | Class title (Grade 1, Vowels) |
 | --- | --- |

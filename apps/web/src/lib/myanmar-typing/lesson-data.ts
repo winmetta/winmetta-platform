@@ -1,18 +1,22 @@
 // The lesson data of Myanmar Typing Practice for letters, vowels, medials, endings, stacking, numbers
-// and the days of the week// (docs/typing-lessons.md section 4). Words, sentences and reading come in a later stage, and so do the keyboard
-// basics, which differ per layout.
+// and the days of the week (docs/typing-lessons.md section 4). Words, sentences and reading come in a later stage.
 //
-// Checked 2026-12-17 against the class page: every vowel, medial and ending item with a base letter is in the
-// Grade 1 and 2 lesson titles (ဦ is the single code point U+1026 here, ဥ + ီ on the page; သြ is as on the page).
-// Where the content comes from: the letter rows are the standard 33-letter chart; the vowel and medial sets are the
-// titles of the Let's Learn Burmese class lessons (https://winmetta.org/sayadaw-u-garudhamma-burmese-class/);
-// the endings, stacking and number items are standard orthography written for this app, to be checked against the
-// Grade 2 book and the Reading Practice booklets. Every lesson is `verified: false` until the Tech Lead has checked
-// its items against those pages.
+// Where the content comes from:
+//  - Key positions: the physical keys of each row and finger, with what they type on each layout (lessons.ts, `unitsFor`).
+//  - Consonants: the standard 33-letter chart.
+//  - Vowels, medials, endings: the Let's Learn Burmese class lesson titles
+//    (https://winmetta.org/sayadaw-u-garudhamma-burmese-class/), checked 2026-12-17 against the class page and typed
+//    on the base letter က instead of အ, so every item is a real consonant + sign syllable. Medials add the attested
+//    combinations the titles leave out (ဂြ ဂွ ညွ သျှ), found in the library's OCR text (at least 60 uses; other
+//    candidates were too rare or too noisy to trust).
+//  - Stacking and numbers: standard orthography written for this app, to be checked against the Grade 2 book and
+//    the Reading Practice booklets.
+// Every lesson is `verified: false` until the Tech Lead has checked its items.
 //
 // Ids are append-only once the app is live: never rename, reorder or reuse one, because saved progress refers to them.
 // (They were last reordered on 2026-12-17, before any screen used them.)
-import { buildTarget, type CategoryId, type Lesson } from './lessons';
+import type { KeyCode } from '../typing-practice/os-layouts';
+import type { CategoryId, KeyGroup, Lesson } from './lessons';
 
 /** Burmese digits for the lesson numbers in titles. */
 const MY_DIGITS =
@@ -41,15 +45,24 @@ export const CATEGORY_LABELS: Readonly<
   numbers: { en: 'Numbers', my: '\u1002\u100F\u1014\u103A\u1038' },
 };
 
+interface Part {
+  en: string;
+  my: string;
+}
+
 interface Group {
   category: CategoryId;
   units: readonly string[];
+  keys?: KeyGroup;
+  /** Describes a key-position lesson in its title. */
+  describe?: Part;
   source: string;
 }
 
 const CHART = 'Standard 33-letter chart';
 const CLASS_TITLES = 'Class lesson titles (Let\u2019s Learn Burmese)';
 const OURS = 'Standard orthography; check against the Grade 2 book';
+const KEYS = 'Key positions of the layout';
 
 /** Splits a long list into lessons of at most `size` items, keeping the order. */
 function chunk(units: readonly string[], size: number): string[][] {
@@ -63,8 +76,124 @@ function chunk(units: readonly string[], size: number): string[][] {
 
 const split = (text: string): string[] => text.split(' ');
 
+/** The label on a US keyboard keycap, which is how the keys are named in titles. */
+const KEYCAP: Partial<Record<KeyCode, string>> = {
+  Semicolon: ';',
+  Comma: ',',
+  Period: '.',
+  Slash: '/',
+};
+const keycap = (code: KeyCode): string =>
+  KEYCAP[code] ?? code.replace('Key', '');
+
+const ROW_TOP: Part = {
+  en: 'top row',
+  my: '\u1021\u1015\u1031\u102B\u103A\u1010\u1014\u103A\u1038',
+};
+const ROW_HOME: Part = {
+  en: 'home row',
+  my: '\u1021\u101C\u101A\u103A\u1010\u1014\u103A\u1038',
+};
+const ROW_BOTTOM: Part = {
+  en: 'bottom row',
+  my: '\u1021\u1031\u102C\u1000\u103A\u1010\u1014\u103A\u1038',
+};
+const LEFT: Part = { en: 'left', my: '\u1018\u101A\u103A\u1018\u1000\u103A' };
+const RIGHT: Part = { en: 'right', my: '\u100A\u102C\u1018\u1000\u103A' };
+
+const join = (a: Part, b: Part): Part => ({
+  en: `${a.en}, ${b.en}`,
+  my: `${a.my} ${b.my}`,
+});
+
+/** A key-position lesson for some keys, with and without Shift. */
+function keyGroups(name: Part, codes: readonly KeyCode[]): Group[] {
+  const caps = codes.map(keycap).join(' ');
+  return [false, true].map((shift) => ({
+    category: 'consonants' as const,
+    units: [],
+    keys: { codes, shift },
+    describe: {
+      en: `${name.en}, ${shift ? 'with Shift' : 'no Shift'} (${caps})`,
+      my: `${name.my}${shift ? ' Shift' : ''} (${caps})`,
+    },
+    source: KEYS,
+  }));
+}
+
+const ROWS: readonly (readonly [Part, readonly KeyCode[]])[] = [
+  [join(ROW_HOME, LEFT), ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG']],
+  [join(ROW_HOME, RIGHT), ['KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon']],
+  [join(ROW_TOP, LEFT), ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT']],
+  [join(ROW_TOP, RIGHT), ['KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP']],
+  [join(ROW_BOTTOM, LEFT), ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB']],
+  [join(ROW_BOTTOM, RIGHT), ['KeyN', 'KeyM', 'Comma', 'Period', 'Slash']],
+];
+
+const FINGERS: readonly (readonly [Part, readonly KeyCode[]])[] = [
+  [
+    {
+      en: 'left index finger',
+      my: '\u1018\u101A\u103A\u101C\u1000\u103A\u100A\u103E\u102D\u102F\u1038',
+    },
+    ['KeyR', 'KeyT', 'KeyF', 'KeyG', 'KeyV', 'KeyB'],
+  ],
+  [
+    {
+      en: 'right index finger',
+      my: '\u100A\u102C\u101C\u1000\u103A\u100A\u103E\u102D\u102F\u1038',
+    },
+    ['KeyY', 'KeyU', 'KeyH', 'KeyJ', 'KeyN', 'KeyM'],
+  ],
+  [
+    {
+      en: 'left middle finger',
+      my: '\u1018\u101A\u103A\u101C\u1000\u103A\u1001\u101C\u101A\u103A',
+    },
+    ['KeyE', 'KeyD', 'KeyC'],
+  ],
+  [
+    {
+      en: 'right middle finger',
+      my: '\u100A\u102C\u101C\u1000\u103A\u1001\u101C\u101A\u103A',
+    },
+    ['KeyI', 'KeyK', 'Comma'],
+  ],
+  [
+    {
+      en: 'left ring finger',
+      my: '\u1018\u101A\u103A\u101C\u1000\u103A\u101E\u1030\u1000\u103C\u103D\u101A\u103A',
+    },
+    ['KeyW', 'KeyS', 'KeyX'],
+  ],
+  [
+    {
+      en: 'right ring finger',
+      my: '\u100A\u102C\u101C\u1000\u103A\u101E\u1030\u1000\u103C\u103D\u101A\u103A',
+    },
+    ['KeyO', 'KeyL', 'Period'],
+  ],
+  [
+    {
+      en: 'left little finger',
+      my: '\u1018\u101A\u103A\u101C\u1000\u103A\u101E\u1014\u103A\u1038',
+    },
+    ['KeyQ', 'KeyA', 'KeyZ'],
+  ],
+  [
+    {
+      en: 'right little finger',
+      my: '\u100A\u102C\u101C\u1000\u103A\u101E\u1014\u103A\u1038',
+    },
+    ['KeyP', 'Semicolon', 'Slash'],
+  ],
+];
+
 const GROUPS: readonly Group[] = [
-  // Consonants: one lesson per row of the chart, then a mixed review.
+  // Key positions first, the rows and then the fingers, the way US typing courses teach them.
+  ...ROWS.flatMap(([name, codes]) => keyGroups(name, codes)),
+  ...FINGERS.flatMap(([name, codes]) => keyGroups(name, codes)),
+  // Consonants: one lesson per row of the chart, then mixed reviews.
   ...[
     '\u1000 \u1001 \u1002 \u1003 \u1004',
     '\u1005 \u1006 \u1007 \u1008 \u100A',
@@ -79,16 +208,16 @@ const GROUPS: readonly Group[] = [
     units: split(row),
     source: CHART,
   })),
-  // Vowels: the class lesson titles, typed mostly on the base letter အ (a sign cannot be typed alone), then single letters.
+  // Vowels: the class lesson titles on the base letter က, then the independent vowels.
   ...[
-    '\u1021 \u1021\u102C \u1021\u102C\u1038',
-    '\u1021\u102D \u1021\u102E \u1021\u102E\u1038',
-    '\u1021\u102F \u1021\u1030 \u1021\u1030\u1038 \u1025 \u1026 \u1026\u1038',
-    '\u1021\u1031 \u1021\u1031\u1037 \u1021\u1031\u1038 \u1027 \u104D',
-    '\u1021\u1032 \u1021\u1032\u1037 \u1021\u101A\u103A',
-    '\u1021\u1031\u102C \u1021\u1031\u102C\u1037 \u1021\u1031\u102C\u103A \u101E\u103C \u102A',
-    '\u1021\u1014\u103A \u1021\u1014\u103A\u1037 \u1021\u1014\u103A\u1038 \u1021\u1019\u103A \u1021\u1019\u103A\u1037 \u1021\u1019\u103A\u1038 \u1021\u1036 \u1021\u1036\u1037',
-    '\u1021\u102D\u102F \u1021\u102D\u102F\u1037 \u1021\u102D\u102F\u1038 \u1021\u102D\u102F\u101A\u103A \u1021\u102D\u102F\u101A\u103A\u1037',
+    '\u1000 \u1000\u102C \u1000\u102C\u1038',
+    '\u1000\u102D \u1000\u102E \u1000\u102E\u1038',
+    '\u1000\u102F \u1000\u1030 \u1000\u1030\u1038 \u1025 \u1026 \u1026\u1038',
+    '\u1000\u1031 \u1000\u1031\u1037 \u1000\u1031\u1038 \u1027 \u104D',
+    '\u1000\u1032 \u1000\u1032\u1037 \u1000\u101A\u103A',
+    '\u1000\u1031\u102C \u1000\u1031\u102C\u1037 \u1000\u1031\u102C\u103A \u101E\u103C \u102A',
+    '\u1000\u1014\u103A \u1000\u1014\u103A\u1037 \u1000\u1014\u103A\u1038 \u1000\u1019\u103A \u1000\u1019\u103A\u1037 \u1000\u1019\u103A\u1038 \u1000\u1036 \u1000\u1036\u1037',
+    '\u1000\u102D\u102F \u1000\u102D\u102F\u1037 \u1000\u102D\u102F\u1038 \u1000\u102D\u102F\u101A\u103A \u1000\u102D\u102F\u101A\u103A\u1037',
   ].map((row): Group => ({
     category: 'vowels',
     units: split(row),
@@ -99,14 +228,14 @@ const GROUPS: readonly Group[] = [
     units: split('\u1023 \u1024 \u1025 \u1026 \u1027 \u1029 \u102A \u104D'),
     source: 'Standard independent vowels',
   },
-  // Medials: the class lesson titles, long rows split so that no lesson gets too long.
+  // Medials on the consonants they combine with; long rows are split so no lesson gets too long.
   ...[
     '\u1000\u103B \u1001\u103B \u1002\u103B \u1015\u103B \u1016\u103B \u1017\u103B \u1019\u103B \u101C\u103B',
-    '\u1000\u103C \u1001\u103C \u1015\u103C \u1016\u103C \u1017\u103C \u1019\u103C \u1004\u103C',
-    '\u1000\u103D \u1001\u103D \u1004\u103D \u1005\u103D \u1006\u103D \u1007\u103D \u1010\u103D \u1011\u103D \u1012\u103D \u1014\u103D \u1015\u103D \u1016\u103D \u1017\u103D \u1018\u103D \u1019\u103D \u101A\u103D \u101B\u103D \u101C\u103D \u101E\u103D',
+    '\u1000\u103C \u1001\u103C \u1002\u103C \u1004\u103C \u1015\u103C \u1016\u103C \u1017\u103C \u1019\u103C',
+    '\u1000\u103D \u1001\u103D \u1002\u103D \u1004\u103D \u1005\u103D \u1006\u103D \u1007\u103D \u100A\u103D \u1010\u103D \u1011\u103D \u1012\u103D \u1014\u103D \u1015\u103D \u1016\u103D \u1017\u103D \u1018\u103D \u1019\u103D \u101A\u103D \u101B\u103D \u101C\u103D \u101E\u103D',
     '\u1004\u103E \u100A\u103E \u1014\u103E \u1019\u103E \u101A\u103E \u101B\u103E \u101C\u103E \u101D\u103E',
     '\u1000\u103B\u103D \u1001\u103B\u103D \u1000\u103C\u103D \u1001\u103C\u103D \u1019\u103C\u103D',
-    '\u1019\u103B\u103E \u101C\u103B\u103E \u1019\u103C\u103E \u1004\u103C\u103E',
+    '\u1019\u103B\u103E \u101C\u103B\u103E \u1019\u103C\u103E \u1004\u103C\u103E \u101E\u103B\u103E',
     '\u1019\u103D\u103E \u1014\u103D\u103E \u101B\u103D\u103E \u101C\u103D\u103E \u100A\u103D\u103E \u1019\u103C\u103D\u103E',
   ].flatMap((row) =>
     chunk(split(row), 8).map((units): Group => ({
@@ -115,21 +244,21 @@ const GROUPS: readonly Group[] = [
       source: CLASS_TITLES,
     })),
   ),
-  // Endings: syllables with a final consonant, on the base letter အ.
+  // Endings: syllables with a final consonant, on the base letter က.
   ...[
-    '\u1021\u1004\u103A \u1021\u1004\u103A\u1037 \u1021\u1004\u103A\u1038',
-    '\u1021\u1031\u102C\u1004\u103A \u1021\u1031\u102C\u1004\u103A\u1037 \u1021\u1031\u102C\u1004\u103A\u1038',
-    '\u1021\u102D\u102F\u1004\u103A \u1021\u102D\u102F\u1004\u103A\u1037 \u1021\u102D\u102F\u1004\u103A\u1038',
-    '\u1021\u102D\u1014\u103A \u1021\u102D\u1014\u103A\u1037 \u1021\u102D\u1014\u103A\u1038 \u1021\u102D\u1019\u103A \u1021\u102D\u1019\u103A\u1037 \u1021\u102D\u1019\u103A\u1038',
-    '\u1021\u102F\u1014\u103A \u1021\u102F\u1014\u103A\u1037 \u1021\u102F\u1014\u103A\u1038 \u1021\u102F\u1036 \u1021\u102F\u1036\u1037 \u1021\u102F\u1036\u1038',
-    '\u1021\u103D\u1014\u103A \u1021\u103D\u1014\u103A\u1037 \u1021\u103D\u1014\u103A\u1038 \u1021\u103D\u1019\u103A \u1021\u103D\u1019\u103A\u1037 \u1021\u103D\u1019\u103A\u1038',
-    '\u1021\u1000\u103A \u1021\u1005\u103A \u1021\u1010\u103A \u1021\u1015\u103A',
-    '\u1021\u1031\u102C\u1000\u103A \u1021\u102D\u102F\u1000\u103A \u1021\u102D\u1010\u103A \u1021\u102D\u1015\u103A',
-    '\u1021\u102F\u1010\u103A \u1021\u102F\u1015\u103A \u1021\u103D\u1010\u103A \u1021\u103D\u1015\u103A',
+    '\u1000\u1004\u103A \u1000\u1004\u103A\u1037 \u1000\u1004\u103A\u1038',
+    '\u1000\u1031\u102C\u1004\u103A \u1000\u1031\u102C\u1004\u103A\u1037 \u1000\u1031\u102C\u1004\u103A\u1038',
+    '\u1000\u102D\u102F\u1004\u103A \u1000\u102D\u102F\u1004\u103A\u1037 \u1000\u102D\u102F\u1004\u103A\u1038',
+    '\u1000\u102D\u1014\u103A \u1000\u102D\u1014\u103A\u1037 \u1000\u102D\u1014\u103A\u1038 \u1000\u102D\u1019\u103A \u1000\u102D\u1019\u103A\u1037 \u1000\u102D\u1019\u103A\u1038',
+    '\u1000\u102F\u1014\u103A \u1000\u102F\u1014\u103A\u1037 \u1000\u102F\u1014\u103A\u1038 \u1000\u102F\u1036 \u1000\u102F\u1036\u1037 \u1000\u102F\u1036\u1038',
+    '\u1000\u103D\u1014\u103A \u1000\u103D\u1014\u103A\u1037 \u1000\u103D\u1014\u103A\u1038 \u1000\u103D\u1019\u103A \u1000\u103D\u1019\u103A\u1037 \u1000\u103D\u1019\u103A\u1038',
+    '\u1000\u1000\u103A \u1000\u1005\u103A \u1000\u1010\u103A \u1000\u1015\u103A',
+    '\u1000\u1031\u102C\u1000\u103A \u1000\u102D\u102F\u1000\u103A \u1000\u102D\u1010\u103A \u1000\u102D\u1015\u103A',
+    '\u1000\u102F\u1010\u103A \u1000\u102F\u1015\u103A \u1000\u103D\u1010\u103A \u1000\u103D\u1015\u103A',
   ].map((row): Group => ({
     category: 'endings',
     units: split(row),
-    source: OURS,
+    source: CLASS_TITLES,
   })),
   // Stacked letters and kinzi in Pāḷi words the class meets.
   ...[
@@ -177,6 +306,12 @@ const GROUPS: readonly Group[] = [
 
 function titleFor(group: Group, n: number): Lesson['title'] {
   const label = CATEGORY_LABELS[group.category]!;
+  if (group.describe) {
+    return {
+      en: `${label.en} ${n}: ${group.describe.en}`,
+      my: `${label.my} ${myNumber(n)}: ${group.describe.my}`,
+    };
+  }
   const head = group.units.slice(0, 5).join(' ');
   const tail = group.units.length > 5 ? ' \u2026' : '';
   return {
@@ -189,28 +324,24 @@ function titleFor(group: Group, n: number): Lesson['title'] {
 const maxUnits = (category: CategoryId): number =>
   category === 'medials' ? 8 : 6;
 
-/** One round of three repeats is long enough for a lesson with several items; short ones repeat twice. */
-function roundsFor(units: readonly string[]): number {
-  return Array.from(buildTarget(units, 1)).length >= 40 ? 1 : 2;
-}
-
 function build(): Lesson[] {
   const counts = new Map<CategoryId, number>();
   return GROUPS.flatMap((group) =>
-    chunk(group.units, maxUnits(group.category)).map((units) => {
-      const n = (counts.get(group.category) ?? 0) + 1;
-      counts.set(group.category, n);
-      const part = { ...group, units };
-      return {
-        id: `${group.category}-${String(n).padStart(2, '0')}`,
-        category: group.category,
-        title: titleFor(part, n),
-        units,
-        rounds: roundsFor(units),
-        source: group.source,
-        verified: false,
-      };
-    }),
+    (group.keys ? [[]] : chunk(group.units, maxUnits(group.category))).map(
+      (units) => {
+        const n = (counts.get(group.category) ?? 0) + 1;
+        counts.set(group.category, n);
+        return {
+          id: `${group.category}-${String(n).padStart(2, '0')}`,
+          category: group.category,
+          title: titleFor({ ...group, units }, n),
+          units,
+          ...(group.keys ? { keys: group.keys } : {}),
+          source: group.source,
+          verified: false,
+        };
+      },
+    ),
   );
 }
 
