@@ -163,18 +163,9 @@ describe('lesson data', () => {
     }
   });
 
-  it('starts with three keyboard basics lessons: home row, Shift and the space bar', () => {
-    const basics = LESSONS.filter((x) => x.category === 'basics');
-    expect(basics.map((l) => l.id)).toEqual([
-      'basics-01',
-      'basics-02',
-      'basics-03',
-    ]);
-    expect(basics.map((l) => l.keys?.shift)).toEqual([false, true, false]);
-    expect(LESSONS[0]?.category).toBe('basics');
-    for (const l of basics) {
-      expect(l.title.my, l.id).not.toMatch(/\u1037\u103A/u);
-    }
+  it('has no keyboard basics category: the key-position lessons already teach those keys', () => {
+    expect(LESSONS.some((x) => x.category === 'basics')).toBe(false);
+    expect(LESSONS[0]?.category).toBe('consonants');
   });
 
   it('puts medials on consonants and keeps the class medial items', () => {

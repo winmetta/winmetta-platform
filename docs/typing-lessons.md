@@ -87,7 +87,7 @@ Lesson counts come from the sources. Titles in English are working titles; Burme
 
 | # | Category | Lessons | Source |
 | --- | --- | --- | --- |
-| 1 | Keyboard basics | 3 (built 2026-12-18): the home row (A S D F G H J K L ;), the home row with Shift, and the space bar between letters (F J D K). They are key-position lessons, so each types whatever those physical keys type on the chosen layout | Ours |
+| 1 | Keyboard basics | None (dropped 2026-12-18): three lessons (home row, home row with Shift, space bar) were built and removed the same day, because they repeated the key-position lessons of category 2, which already teach the home row, Shift and every finger. Space is typed in every lesson | n/a |
 | 2 | Consonants | 37: the 9 chart lessons first (one per row, then mixed reviews), then 28 key-position lessons (each row and finger, without and with Shift) | Grade 1 consonant chart; key tables of the layouts |
 | 3 | Vowels | 81: every consonant of the chart with each vowel group of Grade 1 lessons 1 to 8 (11 groups, a few consonants per lesson), plus the independent vowels | Class page, Grade 1 book |
 | 4 | Medials | 9: Grade 1 lessons 9 to 14 plus the attested combinations the titles leave out | Class page, Grade 1 book |
@@ -99,7 +99,7 @@ Lesson counts come from the sources. Titles in English are working titles; Burme
 | 10 | Sentences, formal | about 10 | Reading Practice 1 to 10 |
 | 11 | Reading | about 12 short passages | Reader stories and poems; Ghost Story text |
 
-Total: 231 lessons in categories 1 to 7 (counted from the data), plus the estimates for categories 8 to 11; the Words and Sentences lessons are cut when the lists are extracted.
+Total: 228 lessons in categories 2 to 7 (counted from the data), plus the estimates for categories 8 to 11; the Words and Sentences lessons are cut when the lists are extracted.
 
 ### 4.0 Key positions (after the chart lessons in category 2)
 
@@ -250,8 +250,8 @@ Questions they answer: which categories learners reach and leave, which lessons 
 Each step is its own pull request through `github-pr-workflow`.
 
 1. **Core library, with tests, no UI (built 2026-12-17):** the lesson model, the key planner (all four layouts, `vowelEOrder` as data), scoring and speed, progress storage with merge and export, and unit tests of those. The lesson-data checks (ids unique and stable, every lesson plannable on every layout, canonical order) arrive with the lesson data in step 2.
-2. **The first lesson data (built 2026-12-17, all set `verified: true` by the Tech Lead the same day, to be fixed later as needed):** `apps/web/src/lib/myanmar-typing/lesson-data.ts` has 228 lessons in categories 2 to 7 (consonants, vowels, medials, endings, stacking, numbers), with tests (unique stable ids, Myanmar Unicode in canonical order, no Zawgyi marker, every lesson typeable on all four layouts, sensible length). These categories need no PDF extraction: the vowel and medial sets are the class lesson titles, and the rest is standard orthography to be checked against the books. The PDF extraction tooling moves to step 4, where words, sentences and reading need it. Keyboard basics (category 1) were added after the app shell, on 2026-12-18.
-3. **The app shell (built 2026-12-18, Beta):** registry entry, a hand-made SVG icon (until a Canva icon exists), the page and island `apps/web/src/components/MyanmarTypingIsland.tsx` (Lessons, Practice and Result screens, settings, export, import and reset of progress, Credits), `catalog.ts` (what a layout offers, and which lesson Continue opens), messages in both languages, the Privacy paragraph and the events. Keyboard basics (category 1) followed the same day as three key-position lessons.
+2. **The first lesson data (built 2026-12-17, all set `verified: true` by the Tech Lead the same day, to be fixed later as needed):** `apps/web/src/lib/myanmar-typing/lesson-data.ts` has 228 lessons in categories 2 to 7 (consonants, vowels, medials, endings, stacking, numbers), with tests (unique stable ids, Myanmar Unicode in canonical order, no Zawgyi marker, every lesson typeable on all four layouts, sensible length). These categories need no PDF extraction: the vowel and medial sets are the class lesson titles, and the rest is standard orthography to be checked against the books. The PDF extraction tooling moves to step 4, where words, sentences and reading need it. Keyboard basics (category 1) are dropped (section 4).
+3. **The app shell (built 2026-12-18, Beta):** registry entry, a hand-made SVG icon (until a Canva icon exists), the page and island `apps/web/src/components/MyanmarTypingIsland.tsx` (Lessons, Practice and Result screens, settings, export, import and reset of progress, Credits), `catalog.ts` (what a layout offers, and which lesson Continue opens), messages in both languages, the Privacy paragraph and the events. Keyboard basics (category 1) were tried and removed the same day as duplicates of the key-position lessons (section 4).
 4. **Extraction tooling, then words, sentences and reading data:** the script that builds data from the PDFs (text layer, converter, normaliser, verification report), then category by category, each with its verification report and Gemini review.
 5. **Polish:** the e2e specs, finger guide and Windows verification when available.
 
