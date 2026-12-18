@@ -1,0 +1,225 @@
+/* Myanmar Typing Practice (docs/typing-lessons.md section 5). The keyboard itself is `typing-layouts.css`; this
+   file holds the lesson list, the practice text and the result. Colours are the shared --mini-* tokens. */
+
+.mtp {
+  display: grid;
+  gap: 1rem;
+}
+
+.mtp-cats {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mtp-cat {
+  border: 1px solid var(--mini-line);
+  border-radius: 12px;
+  background: var(--mini-surface);
+}
+
+.mtp-cat > summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  color: var(--mini-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mtp-cat > summary:focus-visible {
+  outline: 3px solid var(--mini-accent);
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+
+.mtp-count {
+  color: var(--mini-quiet);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.mtp-lessons {
+  display: grid;
+  margin: 0;
+  padding: 0 0.25rem 0.25rem;
+  list-style: none;
+}
+
+.mtp-lesson {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.75rem;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--mini-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.mtp-lesson:focus-visible {
+  outline: 3px solid var(--mini-accent);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .mtp-lesson:hover {
+    background: var(--mini-tile);
+  }
+}
+
+.mtp-lesson-state {
+  color: var(--mini-quiet);
+  font-size: 0.875rem;
+}
+
+.mtp-lesson-state--done {
+  color: var(--mini-accent);
+  font-weight: 600;
+}
+
+.mtp-target,
+.mtp-typed {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  font-size: 1.75rem;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.mtp-target {
+  background: var(--mini-surface);
+  border: 1px solid var(--mini-line);
+}
+
+.mtp-typed {
+  min-height: 4.5rem;
+  border: 1px dashed var(--mini-control-line);
+  white-space: pre-wrap;
+}
+
+.mtp-wrong-key {
+  color: var(--danger);
+  text-decoration: underline wavy;
+}
+
+.mtp-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.2em;
+  margin-inline-start: 1px;
+  vertical-align: text-bottom;
+  background: var(--mini-accent);
+}
+
+.mtp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  color: var(--mini-quiet);
+  font-size: 0.875rem;
+}
+
+.mtp-result {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.mtp-result h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.mtp-settings {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mtp-switch {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mini-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.mtp-switch:focus-visible {
+  outline: 3px solid var(--mini-accent);
+  outline-offset: 2px;
+}
+
+.mtp-switch-track {
+  position: relative;
+  flex: none;
+  width: 2.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--mini-control-line);
+  border-radius: 999px;
+  background: var(--mini-tile);
+}
+
+.mtp-switch-track::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--mini-quiet);
+  transition: transform 120ms;
+}
+
+.mtp-switch[aria-checked='true'] .mtp-switch-track {
+  border-color: var(--mini-accent);
+  background: var(--mini-selected);
+}
+
+.mtp-switch[aria-checked='true'] .mtp-switch-track::before {
+  background: var(--mini-accent);
+  transform: translateX(1rem);
+}
+
+[dir='rtl'] .mtp-switch[aria-checked='true'] .mtp-switch-track::before {
+  transform: translateX(-1rem);
+}
+
+/* The key to press next, when hints are on. A ring and a tint, so it does not rely on colour alone. */
+.tl-key--next {
+  border-color: var(--mini-accent);
+  box-shadow: inset 0 0 0 3px var(--mini-accent);
+  background: var(--mini-selected);
+  color: var(--mini-accent);
+}
+
+.tl-board--dark .tl-key--next {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.mtp-credits {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.mtp-credits h2 {
+  margin: 0;
+  font-size: 1rem;
+}

@@ -225,18 +225,17 @@ Credit is not a licence. If a rights holder asks us to remove content, each less
 
 ## 10. Counting use
 
-Per AGENTS.md section 6 ("New mini apps"), every feature is counted with a cookieless Umami event and fixed properties only; never the text, a key or a word. The events are added to `docs/analytics.md` sections 3 and 3.1 before the code. Proposed:
+Per AGENTS.md section 6 ("New mini apps"), every feature is counted with a cookieless Umami event and fixed properties only; never the text, a key or a word. The events are in `docs/analytics.md` sections 3 and 3.1 and built in `apps/web/src/lib/myanmar-typing/events.ts` (2026-12-18):
 
 | Event | Properties |
 | --- | --- |
-| `mtp_open` | `layout` (the four ids or `default`), `os` (`windows`, `mac`, `other`) |
+| `mtp_open` | `layout` (the layout shown: the saved one or the guessed default) |
 | `mtp_layout_change` | `layout` |
-| `mtp_lesson_start` | `category`, `lesson` (the stable id), `source` (`list`, `continue`, `repeat`, `next`) |
-| `mtp_lesson_finish` | `category`, `lesson`, `result` (`complete`, `below-speed`), `wpm` (bucket of 5), `wrong` (bucket: 0, 1-2, 3-5, 6+) |
-| `mtp_lesson_skip` | `category`, `lesson` |
-| `mtp_lesson_leave` | `category`, `lesson`, `progress` (bucket of 25%) |
+| `mtp_lesson_start` | `category`, `lesson` (the stable id), `via` (`list`, `continue`, `repeat`, `next`) |
+| `mtp_lesson_finish` | `category`, `lesson`, `result` (`complete`, `below-speed`), `wpm` (bucket: under 5, 5-9, 10-14, 15-19, 20 or more), `wrong` (bucket: 0, 1-2, 3-5, 6 or more) |
+| `mtp_lesson_leave` | `category`, `lesson`, `how` (`back`, `skip`), `done` (quarter of the text typed: 0-24, 25-49, 50-74, 75-99) |
 | `mtp_setting_change` | `setting` (`dark`, `hints`), `on` |
-| `mtp_progress_export`, `mtp_progress_import`, `mtp_progress_reset` | `result` where it can fail |
+| `mtp_progress` | `action` (`export`, `import`, `import-failed`, `reset`) |
 
 Questions they answer: which categories learners reach and leave, which lessons are hard (below-speed and wrong-key buckets), whether skip and repeat are used, and which layouts are used. The Privacy page gets a paragraph in both languages (the storage key, the layout and the completed lessons, all kept on the device).
 
@@ -246,7 +245,7 @@ Each step is its own pull request through `github-pr-workflow`.
 
 1. **Core library, with tests, no UI (built 2026-12-17):** the lesson model, the key planner (all four layouts, `vowelEOrder` as data), scoring and speed, progress storage with merge and export, and unit tests of those. The lesson-data checks (ids unique and stable, every lesson plannable on every layout, canonical order) arrive with the lesson data in step 2.
 2. **The first lesson data (built 2026-12-17, all set `verified: true` by the Tech Lead the same day, to be fixed later as needed):** `apps/web/src/lib/myanmar-typing/lesson-data.ts` has 228 lessons in categories 2 to 7 (consonants, vowels, medials, endings, stacking, numbers), with tests (unique stable ids, Myanmar Unicode in canonical order, no Zawgyi marker, every lesson typeable on all four layouts, sensible length). These categories need no PDF extraction: the vowel and medial sets are the class lesson titles, and the rest is standard orthography to be checked against the books. The PDF extraction tooling moves to step 4, where words, sentences and reading need it. Keyboard basics (category 1) wait for the app shell, because they differ per layout.
-3. **The app shell:** registry entry, icon (a simple hand-made SVG until a Canva icon exists), the page, the Lessons list and Practice screens, messages in both languages, the settings, Credits, Privacy paragraph and events.
+3. **The app shell (built 2026-12-18, Beta):** registry entry, a hand-made SVG icon (until a Canva icon exists), the page and island `apps/web/src/components/MyanmarTypingIsland.tsx` (Lessons, Practice and Result screens, settings, export, import and reset of progress, Credits), `catalog.ts` (what a layout offers, and which lesson Continue opens), messages in both languages, the Privacy paragraph and the events. Keyboard basics (category 1) are still to come.
 4. **Extraction tooling, then words, sentences and reading data:** the script that builds data from the PDFs (text layer, converter, normaliser, verification report), then category by category, each with its verification report and Gemini review.
 5. **Polish:** the e2e specs, finger guide and Windows verification when available.
 
