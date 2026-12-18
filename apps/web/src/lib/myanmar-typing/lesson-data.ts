@@ -2,13 +2,16 @@
 // and the days of the week// (docs/typing-lessons.md section 4). Words, sentences and reading come in a later stage, and so do the keyboard
 // basics, which differ per layout.
 //
+// Checked 2026-12-17 against the class page: every vowel, medial and ending item with a base letter is in the
+// Grade 1 and 2 lesson titles (ဦ is the single code point U+1026 here, ဥ + ီ on the page; သြ is as on the page).
 // Where the content comes from: the letter rows are the standard 33-letter chart; the vowel and medial sets are the
 // titles of the Let's Learn Burmese class lessons (https://winmetta.org/sayadaw-u-garudhamma-burmese-class/);
 // the endings, stacking and number items are standard orthography written for this app, to be checked against the
 // Grade 2 book and the Reading Practice booklets. Every lesson is `verified: false` until the Tech Lead has checked
 // its items against those pages.
 //
-// Ids are append-only: never rename, reorder or reuse one, because saved progress refers to them.
+// Ids are append-only once the app is live: never rename, reorder or reuse one, because saved progress refers to them.
+// (They were last reordered on 2026-12-17, before any screen used them.)
 import { buildTarget, type CategoryId, type Lesson } from './lessons';
 
 /** Burmese digits for the lesson numbers in titles. */
@@ -33,7 +36,7 @@ export const CATEGORY_LABELS: Readonly<
   endings: { en: 'Endings', my: '\u1021\u101E\u1010\u103A' },
   stacking: {
     en: 'Stacked letters',
-    my: '\u1017\u103B\u100A\u103A\u1038\u1006\u1004\u1037\u103A',
+    my: '\u1017\u103B\u100A\u103A\u1038\u1006\u1004\u103A\u1037',
   },
   numbers: { en: 'Numbers', my: '\u1002\u100F\u1014\u103A\u1038' },
 };
@@ -84,8 +87,8 @@ const GROUPS: readonly Group[] = [
     '\u1021\u1031 \u1021\u1031\u1037 \u1021\u1031\u1038 \u1027 \u104D',
     '\u1021\u1032 \u1021\u1032\u1037 \u1021\u101A\u103A',
     '\u1021\u1031\u102C \u1021\u1031\u102C\u1037 \u1021\u1031\u102C\u103A \u101E\u103C \u102A',
-    '\u1021\u1014\u103A \u1021\u1014\u1037\u103A \u1021\u1014\u103A\u1038 \u1021\u1019\u103A \u1021\u1019\u1037\u103A \u1021\u1019\u103A\u1038 \u1021\u1036 \u1021\u1036\u1037',
-    '\u1021\u102D\u102F \u1021\u102D\u102F\u1037 \u1021\u102D\u102F\u1038',
+    '\u1021\u1014\u103A \u1021\u1014\u103A\u1037 \u1021\u1014\u103A\u1038 \u1021\u1019\u103A \u1021\u1019\u103A\u1037 \u1021\u1019\u103A\u1038 \u1021\u1036 \u1021\u1036\u1037',
+    '\u1021\u102D\u102F \u1021\u102D\u102F\u1037 \u1021\u102D\u102F\u1038 \u1021\u102D\u102F\u101A\u103A \u1021\u102D\u102F\u101A\u103A\u1037',
   ].map((row): Group => ({
     category: 'vowels',
     units: split(row),
@@ -94,7 +97,7 @@ const GROUPS: readonly Group[] = [
   {
     category: 'vowels',
     units: split('\u1023 \u1024 \u1025 \u1026 \u1027 \u1029 \u102A \u104D'),
-    source: CLASS_TITLES,
+    source: 'Standard independent vowels',
   },
   // Medials: the class lesson titles, long rows split so that no lesson gets too long.
   ...[
@@ -114,14 +117,15 @@ const GROUPS: readonly Group[] = [
   ),
   // Endings: syllables with a final consonant, on the base letter အ.
   ...[
-    '\u1021\u1004\u103A \u1021\u1004\u1037\u103A \u1021\u1004\u103A\u1038',
-    '\u1021\u1031\u102C\u1004\u103A \u1021\u1031\u102C\u1004\u1037\u103A \u1021\u1031\u102C\u1004\u103A\u1038',
-    '\u1021\u102D\u102F\u1004\u103A \u1021\u102D\u102F\u1004\u1037\u103A \u1021\u102D\u102F\u1004\u103A\u1038',
-    '\u1021\u102D\u1014\u103A \u1021\u102D\u1014\u1037\u103A \u1021\u102D\u1014\u103A\u1038 \u1021\u102D\u1019\u103A \u1021\u102D\u1019\u1037\u103A \u1021\u102D\u1019\u103A\u1038',
-    '\u1021\u102F\u1014\u103A \u1021\u102F\u1014\u1037\u103A \u1021\u102F\u1014\u103A\u1038 \u1021\u102F\u1036 \u1021\u102F\u1036\u1037 \u1021\u102F\u1036\u1038',
+    '\u1021\u1004\u103A \u1021\u1004\u103A\u1037 \u1021\u1004\u103A\u1038',
+    '\u1021\u1031\u102C\u1004\u103A \u1021\u1031\u102C\u1004\u103A\u1037 \u1021\u1031\u102C\u1004\u103A\u1038',
+    '\u1021\u102D\u102F\u1004\u103A \u1021\u102D\u102F\u1004\u103A\u1037 \u1021\u102D\u102F\u1004\u103A\u1038',
+    '\u1021\u102D\u1014\u103A \u1021\u102D\u1014\u103A\u1037 \u1021\u102D\u1014\u103A\u1038 \u1021\u102D\u1019\u103A \u1021\u102D\u1019\u103A\u1037 \u1021\u102D\u1019\u103A\u1038',
+    '\u1021\u102F\u1014\u103A \u1021\u102F\u1014\u103A\u1037 \u1021\u102F\u1014\u103A\u1038 \u1021\u102F\u1036 \u1021\u102F\u1036\u1037 \u1021\u102F\u1036\u1038',
+    '\u1021\u103D\u1014\u103A \u1021\u103D\u1014\u103A\u1037 \u1021\u103D\u1014\u103A\u1038 \u1021\u103D\u1019\u103A \u1021\u103D\u1019\u103A\u1037 \u1021\u103D\u1019\u103A\u1038',
     '\u1021\u1000\u103A \u1021\u1005\u103A \u1021\u1010\u103A \u1021\u1015\u103A',
     '\u1021\u1031\u102C\u1000\u103A \u1021\u102D\u102F\u1000\u103A \u1021\u102D\u1010\u103A \u1021\u102D\u1015\u103A',
-    '\u1021\u102F\u1010\u103A \u1021\u102F\u1015\u103A',
+    '\u1021\u102F\u1010\u103A \u1021\u102F\u1015\u103A \u1021\u103D\u1010\u103A \u1021\u103D\u1015\u103A',
   ].map((row): Group => ({
     category: 'endings',
     units: split(row),

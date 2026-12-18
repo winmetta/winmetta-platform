@@ -6,10 +6,10 @@ import { CATEGORY_IDS, lessonTarget } from './lessons';
 import { layoutsThatCanType } from './planner';
 
 const MYANMAR = /^[\u1000-\u109F ]+$/u;
-// A sign that must follow a consonant is never first, and the dot below comes before the asat.
+// A sign that must follow a consonant is never first, and the asat comes before the dot below (အင့် is င ် ့).
 const BAD_ORDER = [
   /(^| )[\u102B-\u103E]/u,
-  /\u103A\u1037/u,
+  /\u1037\u103A/u,
   /[\u103C]\u103B/u,
   /[\u103D]\u103B|[\u103D]\u103C/u,
   /\u103E[\u103B-\u103D]/u,
