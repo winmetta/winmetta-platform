@@ -163,6 +163,20 @@ describe('lesson data', () => {
     }
   });
 
+  it('starts with three keyboard basics lessons: home row, Shift and the space bar', () => {
+    const basics = LESSONS.filter((x) => x.category === 'basics');
+    expect(basics.map((l) => l.id)).toEqual([
+      'basics-01',
+      'basics-02',
+      'basics-03',
+    ]);
+    expect(basics.map((l) => l.keys?.shift)).toEqual([false, true, false]);
+    expect(LESSONS[0]?.category).toBe('basics');
+    for (const l of basics) {
+      expect(l.title.my, l.id).not.toMatch(/\u1037\u103A/u);
+    }
+  });
+
   it('puts medials on consonants and keeps the class medial items', () => {
     for (const l of LESSONS.filter((x) => x.category === 'medials')) {
       for (const unit of l.units) {
@@ -174,7 +188,10 @@ describe('lesson data', () => {
   it('computes what a key-position lesson types on each layout', () => {
     const byKeys = (first: string, shift: boolean) =>
       LESSONS.find(
-        (l) => l.keys?.codes[0] === first && l.keys.shift === shift,
+        (l) =>
+          l.category === 'consonants' &&
+          l.keys?.codes[0] === first &&
+          l.keys.shift === shift,
       )!;
     // Home row, left: ေ ျ ိ ် ါ on the Windows layouts and macOS Myanmar.
     expect(unitsFor(byKeys('KeyA', false), 'windows-visual')).toEqual([

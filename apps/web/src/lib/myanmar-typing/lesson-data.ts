@@ -32,6 +32,10 @@ const myNumber = (n: number): string =>
 export const CATEGORY_LABELS: Readonly<
   Partial<Record<CategoryId, { en: string; my: string }>>
 > = {
+  basics: {
+    en: 'Keyboard basics',
+    my: '\u1000\u102E\u1038\u1018\u102F\u1010\u103A \u1021\u1001\u103C\u1031\u1001\u1036',
+  },
   consonants: { en: 'Consonants', my: '\u1017\u103B\u100A\u103A\u1038' },
   vowels: { en: 'Vowels', my: '\u101E\u101B' },
   medials: {
@@ -320,7 +324,51 @@ function comboGroups(
   return groups;
 }
 
+const HOME_KEYS: readonly KeyCode[] = [
+  'KeyA',
+  'KeyS',
+  'KeyD',
+  'KeyF',
+  'KeyG',
+  'KeyH',
+  'KeyJ',
+  'KeyK',
+  'KeyL',
+  'Semicolon',
+];
+
 const GROUPS: readonly Group[] = [
+  // Keyboard basics first (section 4): the home row, Shift on it, and the space bar between short words.
+  {
+    category: 'basics',
+    units: [],
+    keys: { codes: HOME_KEYS, shift: false },
+    describe: {
+      en: `home row (${HOME_KEYS.map(keycap).join(' ')})`,
+      my: `${ROW_HOME.my} (${HOME_KEYS.map(keycap).join(' ')})`,
+    },
+    source: KEYS,
+  },
+  {
+    category: 'basics',
+    units: [],
+    keys: { codes: HOME_KEYS, shift: true },
+    describe: {
+      en: 'hold Shift on the home row',
+      my: `Shift ${'\u1014\u103E\u1004\u103A\u1037'} ${ROW_HOME.my}`,
+    },
+    source: KEYS,
+  },
+  {
+    category: 'basics',
+    units: [],
+    keys: { codes: ['KeyF', 'KeyJ', 'KeyD', 'KeyK'], shift: false },
+    describe: {
+      en: 'the space bar between letters (F J D K)',
+      my: `Space ${'\u1001\u101C\u102F\u1010\u103A'} (F J D K)`,
+    },
+    source: KEYS,
+  },
   // Consonants first: one lesson per row of the chart, then mixed reviews.
   ...[
     '\u1000 \u1001 \u1002 \u1003 \u1004',
