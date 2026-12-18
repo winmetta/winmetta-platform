@@ -20,36 +20,36 @@ test('the listing shows a tile per mini app, each linking to its page', async ({
   await expect(links.nth(0)).toContainText('Meditation Bell');
   await expect(links.nth(1)).toHaveAttribute(
     'href',
-    '/en/mini-apps/burmese-text-converter/',
+    '/en/mini-apps/myanmar-typing-practice/',
   );
-  await expect(links.nth(1)).toContainText('Burmese Text Converter');
+  await expect(links.nth(1)).toContainText('Myanmar Typing Practice');
   await expect(links.nth(2)).toHaveAttribute(
-    'href',
-    '/en/mini-apps/pali-dictionary/',
-  );
-  await expect(links.nth(2)).toContainText('Pāḷi Dictionary');
-  await expect(links.nth(3)).toHaveAttribute(
-    'href',
-    '/en/mini-apps/english-myanmar-dictionary/',
-  );
-  await expect(links.nth(3)).toContainText('English–Myanmar Dictionary');
-  await expect(links.nth(4)).toHaveAttribute(
     'href',
     '/en/mini-apps/mlr-burmese-typing/',
   );
-  await expect(links.nth(4)).toContainText('MLR Burmese Typing');
-  await expect(links.nth(5)).toHaveAttribute('href', '/en/mini-apps/clock/');
-  await expect(links.nth(5)).toContainText('Clock');
-  await expect(links.nth(6)).toHaveAttribute(
+  await expect(links.nth(2)).toContainText('MLR Burmese Typing');
+  await expect(links.nth(3)).toHaveAttribute(
+    'href',
+    '/en/mini-apps/burmese-text-converter/',
+  );
+  await expect(links.nth(3)).toContainText('Burmese Text Converter');
+  await expect(links.nth(4)).toHaveAttribute('href', '/en/mini-apps/clock/');
+  await expect(links.nth(4)).toContainText('Clock');
+  await expect(links.nth(5)).toHaveAttribute(
     'href',
     '/en/mini-apps/sabbath-calendar/',
   );
-  await expect(links.nth(6)).toContainText('Sabbath and Holy Days');
+  await expect(links.nth(5)).toContainText('Sabbath and Holy Days');
+  await expect(links.nth(6)).toHaveAttribute(
+    'href',
+    '/en/mini-apps/english-myanmar-dictionary/',
+  );
+  await expect(links.nth(6)).toContainText('English–Myanmar Dictionary');
   await expect(links.nth(7)).toHaveAttribute(
     'href',
-    '/en/mini-apps/myanmar-typing-practice/',
+    '/en/mini-apps/pali-dictionary/',
   );
-  await expect(links.nth(7)).toContainText('Myanmar Typing Practice');
+  await expect(links.nth(7)).toContainText('Pāḷi Dictionary');
   // Normal site page: it keeps the header and footer.
   await expect(page.locator('.site-header')).toBeVisible();
 });

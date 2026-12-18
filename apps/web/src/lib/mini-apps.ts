@@ -39,6 +39,7 @@ export interface MiniApp {
   status: MiniAppStatus;
 }
 
+/** Listing order on the mini apps page and the home page. */
 export const miniApps: readonly MiniApp[] = [
   {
     id: 'meditation-bell',
@@ -49,27 +50,11 @@ export const miniApps: readonly MiniApp[] = [
     status: 'beta',
   },
   {
-    id: 'burmese-text-converter',
-    slug: 'burmese-text-converter',
-    icon: 'burmese-text-converter',
-    name: 'miniAppConverterName',
-    description: 'miniAppConverterDescription',
-    status: 'beta',
-  },
-  {
-    id: 'pali-dictionary',
-    slug: 'pali-dictionary',
-    icon: 'pali-dictionary',
-    name: 'miniAppPaliDictionaryName',
-    description: 'miniAppPaliDictionaryDescription',
-    status: 'beta',
-  },
-  {
-    id: 'english-myanmar-dictionary',
-    slug: 'english-myanmar-dictionary',
-    icon: 'english-myanmar-dictionary',
-    name: 'miniAppEnglishDictionaryName',
-    description: 'miniAppEnglishDictionaryDescription',
+    id: 'myanmar-typing-practice',
+    slug: 'myanmar-typing-practice',
+    icon: 'myanmar-typing-practice',
+    name: 'miniAppMtpName',
+    description: 'miniAppMtpDescription',
     status: 'beta',
   },
   {
@@ -78,6 +63,14 @@ export const miniApps: readonly MiniApp[] = [
     icon: 'mlr-burmese-typing',
     name: 'miniAppTypingName',
     description: 'miniAppTypingDescription',
+    status: 'beta',
+  },
+  {
+    id: 'burmese-text-converter',
+    slug: 'burmese-text-converter',
+    icon: 'burmese-text-converter',
+    name: 'miniAppConverterName',
+    description: 'miniAppConverterDescription',
     status: 'beta',
   },
   {
@@ -97,11 +90,19 @@ export const miniApps: readonly MiniApp[] = [
     status: 'beta',
   },
   {
-    id: 'myanmar-typing-practice',
-    slug: 'myanmar-typing-practice',
-    icon: 'myanmar-typing-practice',
-    name: 'miniAppMtpName',
-    description: 'miniAppMtpDescription',
+    id: 'english-myanmar-dictionary',
+    slug: 'english-myanmar-dictionary',
+    icon: 'english-myanmar-dictionary',
+    name: 'miniAppEnglishDictionaryName',
+    description: 'miniAppEnglishDictionaryDescription',
+    status: 'beta',
+  },
+  {
+    id: 'pali-dictionary',
+    slug: 'pali-dictionary',
+    icon: 'pali-dictionary',
+    name: 'miniAppPaliDictionaryName',
+    description: 'miniAppPaliDictionaryDescription',
     status: 'beta',
   },
 ];
