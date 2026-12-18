@@ -54,7 +54,15 @@ import {
   outputFor,
   type LayoutId,
 } from '../lib/typing-practice/os-layouts';
-import { ChevronDownIcon } from './icons';
+import {
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  DownloadIcon,
+  RetryIcon,
+  UploadIcon,
+} from './icons';
 import '../styles/typing-layouts.css';
 import '../styles/myanmar-typing-practice.css';
 
@@ -556,14 +564,16 @@ export default function MyanmarTypingIsland({
             className="mini-button mini-button--small"
             onClick={() => leave('back')}
           >
-            {labels.back}
+            <ChevronLeftIcon />
+            <span>{labels.back}</span>
           </button>
           <button
             type="button"
             className="mini-button mini-button--small"
             onClick={skip}
           >
-            {labels.skip}
+            <ChevronRightIcon />
+            <span>{labels.skip}</span>
           </button>
         </div>
         <h2 className="mini-label" lang={locale}>
@@ -634,7 +644,8 @@ export default function MyanmarTypingIsland({
               className="mini-button mini-button--primary"
               onClick={() => begin(lesson, 'repeat')}
             >
-              {labels.repeat}
+              <RetryIcon />
+              <span>{labels.repeat}</span>
             </button>
             {following && (
               <button
@@ -642,7 +653,8 @@ export default function MyanmarTypingIsland({
                 className="mini-button"
                 onClick={() => begin(following, 'next')}
               >
-                {labels.next}
+                <ChevronRightIcon />
+                <span>{labels.next}</span>
               </button>
             )}
             <button
@@ -653,7 +665,8 @@ export default function MyanmarTypingIsland({
                 setScreen({ kind: 'list' });
               }}
             >
-              {labels.back}
+              <ChevronLeftIcon />
+              <span>{labels.back}</span>
             </button>
           </div>
         </section>
@@ -705,7 +718,10 @@ export default function MyanmarTypingIsland({
             className="mini-button mini-button--primary"
             onClick={() => begin(continuing, 'continue')}
           >
-            {labels.continue}: <span lang={locale}>{title(continuing)}</span>
+            <ChevronRightIcon />
+            <span>
+              {labels.continue}: <span lang={locale}>{title(continuing)}</span>
+            </span>
           </button>
         ) : (
           <p className="mini-help">{labels.allDone}</p>
@@ -773,14 +789,16 @@ export default function MyanmarTypingIsland({
             className="mini-button mini-button--small"
             onClick={doExport}
           >
-            {labels.export}
+            <DownloadIcon />
+            <span>{labels.export}</span>
           </button>
           <button
             type="button"
             className="mini-button mini-button--small"
             onClick={() => fileInput.current?.click()}
           >
-            {labels.import}
+            <UploadIcon />
+            <span>{labels.import}</span>
           </button>
           <input
             ref={fileInput}
@@ -798,7 +816,8 @@ export default function MyanmarTypingIsland({
               className="mini-button mini-button--small mini-button--danger"
               onClick={() => setAskReset(true)}
             >
-              {labels.reset}
+              <CloseIcon />
+              <span>{labels.reset}</span>
             </button>
           )}
         </div>
@@ -811,14 +830,16 @@ export default function MyanmarTypingIsland({
                 className="mini-button mini-button--small mini-button--danger"
                 onClick={doReset}
               >
-                {labels.resetYes}
+                <CloseIcon />
+                <span>{labels.resetYes}</span>
               </button>
               <button
                 type="button"
                 className="mini-button mini-button--small"
                 onClick={() => setAskReset(false)}
               >
-                {labels.cancel}
+                <CloseIcon />
+                <span>{labels.cancel}</span>
               </button>
             </div>
           </div>

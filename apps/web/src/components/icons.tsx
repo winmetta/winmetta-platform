@@ -178,3 +178,17 @@ export const SwapIcon = () => (
     <path d="M21 16H7" />
   </Svg>
 );
+
+/** A tray with an arrow pointing down: save a file (Export). */
+export const DownloadIcon = () => (
+  <Svg>
+    <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
+  </Svg>
+);
+
+/** A tray with an arrow pointing up: pick a file (Import). */
+export const UploadIcon = () => (
+  <Svg>
+    <path d="M12 16V5M7 9l5-5 5 5M5 20h14" />
+  </Svg>
+);

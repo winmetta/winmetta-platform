@@ -101,8 +101,8 @@ test('counts what is used without sending what is typed', async ({ page }) => {
     };
   });
   await open(page);
-  await page.getByRole('switch', { name: /Show the next key/ }).click();
   await page.getByRole('button', { name: /^Continue/ }).click();
+  await page.getByRole('switch', { name: /Show the next key/ }).click();
   await typeKeys(page, planFor());
   await expect(
     page.getByRole('heading', { name: 'Lesson complete' }),
