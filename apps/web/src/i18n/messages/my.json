@@ -1214,5 +1214,7 @@
   "mtpCancel": "မလုပ်တော့ပါ",
   "mtpLessonList": "ဤကီးဘုတ်ရှိ သင်ခန်းစာများ",
   "mtpNeedsJs": "မြန်မာစာ ရိုက်လေ့ကျင့်ခန်းသည် JavaScript လိုအပ်သည်။ သင့်ဘရောက်ဇာတွင် ဖွင့်ပေးပါ။",
-  "mtpBreadcrumb": "သင်ရှိနေသည့်နေရာ"
+  "mtpBreadcrumb": "သင်ရှိနေသည့်နေရာ",
+  "mtpSettings": "ဆက်တင်များ",
+  "mtpCloseSettings": "ပိတ်ရန်"
 }

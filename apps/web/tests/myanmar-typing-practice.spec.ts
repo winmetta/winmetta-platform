@@ -101,6 +101,7 @@ test('counts what is used without sending what is typed', async ({ page }) => {
   });
   await open(page);
   await page.getByRole('button', { name: /^Continue/ }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('switch', { name: /Show the next key/ }).click();
   await typeKeys(page, planFor());
   await expect(
@@ -141,12 +142,14 @@ test('exports, imports and resets progress', async ({ page }) => {
   await page.getByRole('button', { name: /^Continue/ }).click();
   await typeKeys(page, planFor());
   await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Settings' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export' }).click();
   expect((await download).suggestedFilename()).toBe(
     'myanmar-typing-progress.json',
   );
   await page.getByRole('button', { name: 'Reset progress' }).click();
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused();
   await page.getByRole('button', { name: 'Yes, reset' }).click();
   await expect(page.getByText('Progress reset.')).toBeVisible();
   await expect(page.getByText(/✓ Done/)).toHaveCount(0);

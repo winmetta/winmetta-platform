@@ -56,6 +56,7 @@ import {
 } from '../lib/typing-practice/os-layouts';
 import {
   ChevronDownIcon,
+  GearIcon,
   ChevronRightIcon,
   CloseIcon,
   DownloadIcon,
@@ -72,6 +73,8 @@ export interface Labels {
   windowsNote: string;
   board: string;
   lessons: string;
+  settings: string;
+  closeSettings: string;
   breadcrumb: string;
   lessonList: string;
   continue: string;
@@ -211,6 +214,16 @@ export default function MyanmarTypingIsland({
   const [openCats, setOpenCats] = useState<ReadonlySet<CategoryId>>(new Set());
   const [status, setStatus] = useState('');
   const [askReset, setAskReset] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const resetDialogRef = useRef<HTMLDialogElement>(null);
+  const cancelReset = useRef<HTMLButtonElement>(null);
+  // The reset question is a modal with the safe choice focused.
+  useEffect(() => {
+    const dialog = resetDialogRef.current;
+    if (!askReset || !dialog || dialog.open) return;
+    dialog.showModal();
+    cancelReset.current?.focus();
+  }, [askReset]);
   const fileInput = useRef<HTMLInputElement>(null);
   const resultDialogRef = useRef<HTMLDialogElement>(null);
   const primaryButton = useRef<HTMLButtonElement>(null);
@@ -683,6 +696,113 @@ export default function MyanmarTypingIsland({
     </div>
   );
 
+  const progressControls = (
+    <div className="mtp-progress">
+      <h2 className="mini-label">{labels.progressTitle}</h2>
+      <p className="mini-help mini-help--small">{labels.progressHelp}</p>
+      <div className="mini-actions-row">
+        <button
+          type="button"
+          className="mini-button mini-button--small"
+          onClick={doExport}
+        >
+          <DownloadIcon />
+          <span>{labels.export}</span>
+        </button>
+        <button
+          type="button"
+          className="mini-button mini-button--small"
+          onClick={() => fileInput.current?.click()}
+        >
+          <UploadIcon />
+          <span>{labels.import}</span>
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(event) => {
+            void doImport(event.currentTarget.files?.[0]);
+            event.currentTarget.value = '';
+          }}
+        />
+        <button
+          type="button"
+          className="mini-button mini-button--small mini-button--danger"
+          onClick={() => setAskReset(true)}
+        >
+          <CloseIcon />
+          <span>{labels.reset}</span>
+        </button>
+      </div>
+      {askReset && (
+        <dialog
+          ref={resetDialogRef}
+          className="mtp-dialog"
+          role="alertdialog"
+          aria-labelledby="mtp-reset-title"
+          onClose={() => setAskReset(false)}
+        >
+          <h2 id="mtp-reset-title">{labels.reset}</h2>
+          <p className="mini-help">{labels.resetAsk}</p>
+          <div className="mini-actions-row">
+            <button
+              type="button"
+              className="mini-button mini-button--small"
+              ref={cancelReset}
+              onClick={() => setAskReset(false)}
+            >
+              {labels.cancel}
+            </button>
+            <button
+              type="button"
+              className="mini-button mini-button--small mini-button--danger"
+              onClick={doReset}
+            >
+              <CloseIcon />
+              <span>{labels.resetYes}</span>
+            </button>
+          </div>
+        </dialog>
+      )}
+      <p role="status" className="mini-help">
+        {status}
+      </p>
+    </div>
+  );
+
+  /** The Settings button, always last, and the panel that opens above it (design-guide.md §9). */
+  const settingsPanel = (withProgress: boolean) => (
+    <div className="mtp-settings-wrap">
+      {settingsOpen && (
+        <div id="mtp-settings-panel" className="mtp-panel">
+          <button
+            type="button"
+            className="mtp-panel-close"
+            aria-label={labels.closeSettings}
+            onClick={() => setSettingsOpen(false)}
+          >
+            <CloseIcon />
+          </button>
+          {settings}
+          {withProgress && progressControls}
+        </div>
+      )}
+      <button
+        type="button"
+        className="mini-button mini-button--small mtp-settings-toggle"
+        aria-expanded={settingsOpen}
+        aria-controls={settingsOpen ? 'mtp-settings-panel' : undefined}
+        onClick={() => setSettingsOpen((open) => !open)}
+      >
+        <GearIcon />
+        <span>{labels.settings}</span>
+        <ChevronDownIcon />
+      </button>
+    </div>
+  );
+
   if (phone) {
     return (
       <div className="mtp" data-ready="true">
@@ -747,7 +867,7 @@ export default function MyanmarTypingIsland({
           {!onTrack && <span className="mini-error">{labels.fixHint}</span>}
         </div>
         {board(next, !onTrack)}
-        {settings}
+        {settingsPanel(false)}
         {screen.kind === 'result' && resultDialog(screen)}
       </div>
     );
@@ -859,78 +979,11 @@ export default function MyanmarTypingIsland({
           </details>
         ))}
       </section>
-      <section className="mtp-settings">
-        <h2 className="mini-label">{labels.progressTitle}</h2>
-        <p className="mini-help mini-help--small">{labels.progressHelp}</p>
-        <div className="mini-actions-row">
-          <button
-            type="button"
-            className="mini-button mini-button--small"
-            onClick={doExport}
-          >
-            <DownloadIcon />
-            <span>{labels.export}</span>
-          </button>
-          <button
-            type="button"
-            className="mini-button mini-button--small"
-            onClick={() => fileInput.current?.click()}
-          >
-            <UploadIcon />
-            <span>{labels.import}</span>
-          </button>
-          <input
-            ref={fileInput}
-            type="file"
-            accept="application/json,.json"
-            hidden
-            onChange={(event) => {
-              void doImport(event.currentTarget.files?.[0]);
-              event.currentTarget.value = '';
-            }}
-          />
-          {!askReset && (
-            <button
-              type="button"
-              className="mini-button mini-button--small mini-button--danger"
-              onClick={() => setAskReset(true)}
-            >
-              <CloseIcon />
-              <span>{labels.reset}</span>
-            </button>
-          )}
-        </div>
-        {askReset && (
-          <div role="alertdialog" aria-label={labels.reset}>
-            <p className="mini-help">{labels.resetAsk}</p>
-            <div className="mini-actions-row">
-              <button
-                type="button"
-                className="mini-button mini-button--small mini-button--danger"
-                onClick={doReset}
-              >
-                <CloseIcon />
-                <span>{labels.resetYes}</span>
-              </button>
-              <button
-                type="button"
-                className="mini-button mini-button--small"
-                onClick={() => setAskReset(false)}
-              >
-                <CloseIcon />
-                <span>{labels.cancel}</span>
-              </button>
-            </div>
-          </div>
-        )}
-        <p role="status" className="mini-help">
-          {status}
-        </p>
-      </section>
       <section className="mtp-credits">
         <h2>{labels.creditsTitle}</h2>
         <p className="mini-help mini-help--small">{labels.credits}</p>
       </section>
+      {settingsPanel(true)}
     </div>
   );
 }

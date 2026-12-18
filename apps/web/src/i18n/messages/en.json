@@ -1214,5 +1214,7 @@
   "mtpCancel": "Cancel",
   "mtpLessonList": "Lessons on this keyboard",
   "mtpNeedsJs": "Myanmar Typing Practice needs JavaScript. Please turn it on in your browser.",
-  "mtpBreadcrumb": "You are here"
+  "mtpBreadcrumb": "You are here",
+  "mtpSettings": "Settings",
+  "mtpCloseSettings": "Close"
 }
