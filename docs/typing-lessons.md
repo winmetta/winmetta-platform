@@ -1,6 +1,6 @@
 # Myanmar Typing Practice (mini app, planned)
 
-**Status:** plan written 2026-12-17. Stage 1 of section 11 (the core library, no UI) is built in `apps/web/src/lib/myanmar-typing/`; nothing else is. When built it is a Beta mini app behind `PUBLIC_MINI_APPS`, like the others. This is **not** the [MLR Burmese Typing](typing-practice.md) app: it has nothing to do with MLR and learners never see MLR in it.
+**Status:** plan written 2026-12-17. Stage 1 of section 11 (the core library, no UI) is built in `apps/web/src/lib/myanmar-typing/`; nothing else is. When the app shell is merged it is live as a Beta mini app: the mini-apps switch is already on in production, so merging publishes it (AGENTS.md, "A merged mini app is published"). Stage 3 is therefore merged only with the Tech Lead's go-ahead, and lessons that are not yet `verified` are either left out or shown with an "unchecked" label; that is decided in stage 3. This is **not** the [MLR Burmese Typing](typing-practice.md) app: it has nothing to do with MLR and learners never see MLR in it.
 
 **Working name and slug:** Myanmar Typing Practice, `myanmar-typing-practice` (`/<locale>/mini-apps/myanmar-typing-practice/`). The name is a proposal and can change before the registry entry is added.
 
