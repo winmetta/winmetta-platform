@@ -217,6 +217,8 @@ An "About the sources" section at the bottom of the app, in English and Burmese,
 - the Grade 1 and Grade 2 Burmese reading books (Myanmar Ministry of Education textbooks, as printed on their covers) and the Burmese Practice and Reading Practice booklets (exact titles and author names as printed, to be confirmed before release);
 - the MLR chart, for the consonant groups.
 
+Today (2026-12-18) the app credits only the class, for the lesson order, because no wording or text from the books is used yet. The books are named here once text from them is added.
+
 Credit is not a licence. If a rights holder asks us to remove content, each lesson's `source` tag lets us remove exactly that content. MyanTyper is not a source and is not credited as one (section 9).
 
 ## 9. MyanTyper

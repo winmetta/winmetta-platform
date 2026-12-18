@@ -54,6 +54,7 @@ import {
   outputFor,
   type LayoutId,
 } from '../lib/typing-practice/os-layouts';
+import { ChevronDownIcon } from './icons';
 import '../styles/typing-layouts.css';
 import '../styles/myanmar-typing-practice.css';
 
@@ -728,6 +729,7 @@ export default function MyanmarTypingIsland({
             }}
           >
             <summary>
+              <ChevronDownIcon />
               <span lang={locale}>{categoryName(category)}</span>
               <span className="mtp-count">
                 {format(labels.categoryCount, {
@@ -763,7 +765,6 @@ export default function MyanmarTypingIsland({
         ))}
       </section>
       <section className="mtp-settings">
-        {settings}
         <h2 className="mini-label">{labels.progressTitle}</h2>
         <p className="mini-help mini-help--small">{labels.progressHelp}</p>
         <div className="mini-actions-row">

@@ -18,6 +18,7 @@
 }
 
 .mtp-cat > summary {
+  list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
@@ -222,4 +223,35 @@
 .mtp-credits h2 {
   margin: 0;
   font-size: 1rem;
+}
+
+.mtp-cat > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The arrow says whether the group is open: right while it is closed, down while it is open. */
+.mtp-cat > summary > svg {
+  flex: none;
+  align-self: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  transform: rotate(-90deg);
+  transition: transform 120ms;
+}
+
+[dir='rtl'] .mtp-cat > summary > svg {
+  transform: rotate(90deg);
+}
+
+.mtp-cat[open] > summary > svg {
+  transform: none;
+}
+
+/* Buttons that sit side by side never touch (design-guide.md §9, Buttons in a row). */
+.mtp .mini-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-top: 0;
+  border-top: 0;
 }
