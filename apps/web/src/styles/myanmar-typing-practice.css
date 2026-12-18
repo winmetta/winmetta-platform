@@ -1,0 +1,387 @@
+/* Myanmar Typing Practice (docs/typing-lessons.md section 5). The keyboard itself is `typing-layouts.css`; this
+   file holds the lesson list, the practice text and the result. Colours are the shared --mini-* tokens. */
+
+.mtp {
+  display: grid;
+  gap: 1rem;
+}
+
+.mtp-cats {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mtp-cat {
+  border: 1px solid var(--mini-line);
+  border-radius: 12px;
+  background: var(--mini-surface);
+}
+
+.mtp-cat > summary {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  color: var(--mini-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mtp-cat > summary:focus-visible {
+  outline: 3px solid var(--mini-accent);
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+
+.mtp-count {
+  color: var(--mini-quiet);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.mtp-lessons {
+  display: grid;
+  margin: 0;
+  padding: 0 0.25rem 0.25rem;
+  list-style: none;
+}
+
+.mtp-lesson {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.75rem;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--mini-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.mtp-lesson:focus-visible {
+  outline: 3px solid var(--mini-accent);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .mtp-lesson:hover {
+    background: var(--mini-tile);
+  }
+}
+
+.mtp-lesson-state {
+  color: var(--mini-quiet);
+  font-size: 0.875rem;
+}
+
+.mtp-lesson-state--done {
+  color: var(--mini-accent);
+  font-weight: 600;
+}
+
+.mtp-target,
+.mtp-typed {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  font-size: 1.75rem;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.mtp-target {
+  background: var(--mini-surface);
+  border: 1px solid var(--mini-line);
+}
+
+.mtp-typed {
+  min-height: 4.5rem;
+  border: 1px dashed var(--mini-control-line);
+  white-space: pre-wrap;
+}
+
+.mtp-wrong-key {
+  color: var(--danger);
+  text-decoration: underline wavy;
+}
+
+.mtp-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.2em;
+  margin-inline-start: 1px;
+  vertical-align: text-bottom;
+  background: var(--mini-accent);
+}
+
+.mtp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  color: var(--mini-quiet);
+  font-size: 0.875rem;
+}
+
+.mtp-result {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.mtp-result h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.mtp-settings {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mtp-switch {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mini-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.mtp-switch:focus-visible {
+  outline: 3px solid var(--mini-accent);
+  outline-offset: 2px;
+}
+
+.mtp-switch-track {
+  position: relative;
+  flex: none;
+  width: 2.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--mini-control-line);
+  border-radius: 999px;
+  background: var(--mini-tile);
+}
+
+.mtp-switch-track::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--mini-quiet);
+  transition: transform 120ms;
+}
+
+.mtp-switch[aria-checked='true'] .mtp-switch-track {
+  border-color: var(--mini-accent);
+  background: var(--mini-selected);
+}
+
+.mtp-switch[aria-checked='true'] .mtp-switch-track::before {
+  background: var(--mini-accent);
+  transform: translateX(1rem);
+}
+
+[dir='rtl'] .mtp-switch[aria-checked='true'] .mtp-switch-track::before {
+  transform: translateX(-1rem);
+}
+
+/* The key to press next, when hints are on. A ring and a tint, so it does not rely on colour alone. */
+.tl-key--next {
+  border-color: var(--mini-accent);
+  box-shadow: inset 0 0 0 3px var(--mini-accent);
+  background: var(--mini-selected);
+  color: var(--mini-accent);
+}
+
+.tl-board--dark .tl-key--next {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.mtp-credits {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.mtp-credits h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.mtp-cat > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The arrow says whether the group is open: right while it is closed, down while it is open. */
+.mtp-cat > summary > svg {
+  flex: none;
+  align-self: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  transform: rotate(-90deg);
+  transition: transform 120ms;
+}
+
+[dir='rtl'] .mtp-cat > summary > svg {
+  transform: rotate(90deg);
+}
+
+.mtp-cat[open] > summary > svg {
+  transform: none;
+}
+
+/* Buttons that sit side by side never touch (design-guide.md §9, Buttons in a row). */
+.mtp .mini-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.mtp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* "Lessons > Consonants 1: …": the first part is a link back to the list, the last is where the learner is. */
+.mtp-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 600;
+}
+
+.mtp-crumbs li + li::before {
+  content: '>';
+  margin-inline: 0.5rem;
+  color: var(--mini-quiet);
+  font-weight: 400;
+}
+
+[dir='rtl'] .mtp-crumbs li + li::before {
+  content: '<';
+}
+
+.mtp-crumbs a {
+  color: var(--mini-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The result of a run: a centred modal over the finished lesson (design-guide.md §9, Must-answer prompts). */
+.mtp-dialog {
+  /* Centred in the window, whatever a reset does to a dialog's margins. */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  box-sizing: border-box;
+  width: min(28rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 1px solid var(--mini-line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--mini-ink);
+}
+
+.mtp-dialog[open] {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.mtp-dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.mtp-dialog h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+/* Settings: a button with a gear and a chevron, the panel above it (design-guide.md §9). */
+.mtp-settings-wrap {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.mtp-panel {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+  justify-self: stretch;
+  padding: 12px;
+  border: 1px solid var(--mini-line);
+  border-radius: 13px;
+  background: var(--mini-tile);
+}
+
+.mtp-panel-close {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--mini-accent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mini-accent);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .mtp-panel-close:hover {
+    background: var(--mini-selected);
+  }
+}
+
+.mtp-settings-wrap svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+.mtp-settings-toggle {
+  gap: 0.5rem;
+  background: var(--mini-surface);
+}
+
+/* The panel opens above the button: the chevron points up while closed, down while open. */
+.mtp-settings-toggle svg:last-child {
+  transform: rotate(180deg);
+}
+
+.mtp-settings-toggle[aria-expanded='true'] svg:last-child {
+  transform: none;
+}
+
+.mtp-progress {
+  display: grid;
+  gap: 0.5rem;
+}

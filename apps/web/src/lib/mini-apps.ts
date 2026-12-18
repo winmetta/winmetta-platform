@@ -96,6 +96,14 @@ export const miniApps: readonly MiniApp[] = [
     description: 'miniAppSabbathDescription',
     status: 'beta',
   },
+  {
+    id: 'myanmar-typing-practice',
+    slug: 'myanmar-typing-practice',
+    icon: 'myanmar-typing-practice',
+    name: 'miniAppMtpName',
+    description: 'miniAppMtpDescription',
+    status: 'beta',
+  },
 ];
 
 export const miniAppBySlug = (slug: string): MiniApp | undefined =>

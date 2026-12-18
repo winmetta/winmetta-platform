@@ -1,0 +1,98 @@
+---
+// Myanmar Typing Practice (docs/typing-lessons.md): lessons for typing Myanmar on the four built-in Windows and
+// macOS keyboards. Progress stays on the device. Like every mini app page, a merged page is live (AGENTS.md §6).
+import MiniAppShell from '../../../../layouts/MiniAppShell.astro';
+import MiniAppHeader from '../../../../components/MiniAppHeader.astro';
+import '../../../../styles/mini-app.css';
+import HelpDialog from '../../../../components/HelpDialog.astro';
+import MyanmarTypingIsland, {
+  type Labels,
+} from '../../../../components/MyanmarTypingIsland';
+import { localeCodes, type Locale } from '../../../../i18n/locales';
+import { t, type MessageKey } from '../../../../i18n/messages';
+import { miniAppBySlug } from '../../../../lib/mini-apps';
+export function getStaticPaths() {
+  return localeCodes.map((locale) => ({
+    params: { locale },
+    props: { locale },
+  }));
+}
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const app = miniAppBySlug('myanmar-typing-practice')!;
+const name = t(locale, app.name);
+const text = (key: MessageKey) => t(locale, key);
+const labels: Labels = {
+  intro: text('mtpIntro'),
+  phone: text('typingLayoutsPhone'),
+  pick: text('typingLayoutsPick'),
+  windowsNote: text('typingLayoutsWindowsNote'),
+  board: text('typingLayoutsBoard'),
+  lessons: text('mtpLessons'),
+  settings: text('mtpSettings'),
+  closeSettings: text('mtpCloseSettings'),
+  breadcrumb: text('mtpBreadcrumb'),
+  lessonList: text('mtpLessonList'),
+  continue: text('mtpContinue'),
+  allDone: text('mtpAllDone'),
+  categoryCount: text('mtpCategoryCount'),
+  done: text('mtpDone'),
+  best: text('mtpBest'),
+  skip: text('mtpSkip'),
+  target: text('mtpTarget'),
+  typed: text('mtpTyped'),
+  startHint: text('mtpStartHint'),
+  wrong: text('mtpWrong'),
+  fixHint: text('mtpFixHint'),
+  hints: text('mtpHints'),
+  hintsHelp: text('mtpHintsHelp'),
+  dark: text('typingLayoutsDark'),
+  darkHelp: text('typingLayoutsDarkHelp'),
+  switchOn: text('typingSwitchOn'),
+  switchOff: text('typingSwitchOff'),
+  backspace: text('typingBackspace'),
+  shift: text('typingShift'),
+  space: text('typingSpace'),
+  resultComplete: text('mtpResultComplete'),
+  resultBelow: text('mtpResultBelow'),
+  speed: text('mtpSpeed'),
+  time: text('mtpTime'),
+  repeat: text('mtpRepeat'),
+  next: text('mtpNext'),
+  progressTitle: text('mtpProgressTitle'),
+  progressHelp: text('mtpProgressHelp'),
+  export: text('mtpExport'),
+  import: text('mtpImport'),
+  reset: text('mtpReset'),
+  resetAsk: text('mtpResetAsk'),
+  resetYes: text('mtpResetYes'),
+  cancel: text('mtpCancel'),
+  imported: text('mtpImported'),
+  importBad: text('mtpImportBad'),
+  resetDone: text('mtpResetDone'),
+  saveFailed: text('mtpSaveFailed'),
+  creditsTitle: text('mtpCreditsTitle'),
+  credits: text('mtpCredits'),
+};
+---
+
+<MiniAppShell
+  locale={locale}
+  title={name}
+  path="mini-apps/myanmar-typing-practice/"
+  wide
+>
+  <MiniAppHeader slot="app-header" {locale} title={name} icon={app.icon} />
+  <div class="mini-stack">
+    <noscript>
+      <p class="mini-panel">{text('mtpNeedsJs')}</p>
+    </noscript>
+    {/* An island renders as `display: contents`: a wrapper gives it the page's vertical spacing. */}
+    <div>
+      <MyanmarTypingIsland client:load labels={labels} locale={locale} />
+    </div>
+  </div>
+  <HelpDialog {locale} />
+</MiniAppShell>

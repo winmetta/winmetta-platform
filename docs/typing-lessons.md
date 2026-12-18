@@ -204,8 +204,10 @@ All in the shared `mini-*` look (design-guide.md section 9), white keyboard by d
 
 1. **Lessons.** The layout picker (grouped Windows and macOS) and the categories as sections, each lesson a row with its title, its units, a check mark when done and the best speed. A line "Continue" opens the next lesson the learner has not completed; every row opens its lesson directly. A count such as "5 of 8 done" sits on each category heading.
 2. **Practice.** The target text with the typed part marked, the on-screen board with the next key highlighted (hints can be switched off), a **Skip** button (to the next lesson, without marking this one) and **Back to lessons**. Wrong keys are marked in the text and counted; Backspace removes the last key.
-3. **Result.** Time, speed, wrong keys, and whether the lesson is complete, with **Repeat**, **Next lesson** and **Back to lessons**. Below the pass speed: "Typed. Try again for N WPM." with no penalty.
-4. **Credits** at the end of the app (section 8).
+3. **Result (changed 2026-12-18).** A modal over the finished lesson (Esc leaves for the list): time, speed, wrong keys, and whether the lesson is complete, with **Next lesson** as the main button when complete and **Repeat** as the main button below the pass speed (Enter presses it). The other of the two is the standard button. There is no Back button: the list is one Esc away, and the breadcrumb is behind the modal. Below the pass speed the text says what speed is needed, with no penalty.
+4. **Credits** at the end of the app (section 8), then the **Settings** button, always last (design-guide.md §9): the next-key hint, the dark keyboard and, on the Lessons screen, export, import and reset of progress (reset asks in a modal with Cancel focused).
+
+**Addresses (2026-12-18):** every lesson has its own address, `/<locale>/mini-apps/myanmar-typing-practice/#lesson=<id>`. Opening a lesson adds a history step, so Back returns to the list; a shared link or a reload opens the lesson; and the language switch keeps the fragment, so a learner stays on the same lesson. An unknown or not-offered id shows the list.
 
 Phones see the Layouts view's notice instead of the practice. The page needs a keyboard-first focus model: the practice listens on `window` like the Layouts view, and never traps Tab or Escape.
 
@@ -217,6 +219,8 @@ An "About the sources" section at the bottom of the app, in English and Burmese,
 - the Grade 1 and Grade 2 Burmese reading books (Myanmar Ministry of Education textbooks, as printed on their covers) and the Burmese Practice and Reading Practice booklets (exact titles and author names as printed, to be confirmed before release);
 - the MLR chart, for the consonant groups.
 
+Today (2026-12-18) the app credits only the class, for the lesson order, because no wording or text from the books is used yet. The books are named here once text from them is added.
+
 Credit is not a licence. If a rights holder asks us to remove content, each lesson's `source` tag lets us remove exactly that content. MyanTyper is not a source and is not credited as one (section 9).
 
 ## 9. MyanTyper
@@ -225,18 +229,17 @@ Credit is not a licence. If a rights holder asks us to remove content, each less
 
 ## 10. Counting use
 
-Per AGENTS.md section 6 ("New mini apps"), every feature is counted with a cookieless Umami event and fixed properties only; never the text, a key or a word. The events are added to `docs/analytics.md` sections 3 and 3.1 before the code. Proposed:
+Per AGENTS.md section 6 ("New mini apps"), every feature is counted with a cookieless Umami event and fixed properties only; never the text, a key or a word. The events are in `docs/analytics.md` sections 3 and 3.1 and built in `apps/web/src/lib/myanmar-typing/events.ts` (2026-12-18):
 
 | Event | Properties |
 | --- | --- |
-| `mtp_open` | `layout` (the four ids or `default`), `os` (`windows`, `mac`, `other`) |
+| `mtp_open` | `layout` (the layout shown: the saved one or the guessed default) |
 | `mtp_layout_change` | `layout` |
-| `mtp_lesson_start` | `category`, `lesson` (the stable id), `source` (`list`, `continue`, `repeat`, `next`) |
-| `mtp_lesson_finish` | `category`, `lesson`, `result` (`complete`, `below-speed`), `wpm` (bucket of 5), `wrong` (bucket: 0, 1-2, 3-5, 6+) |
-| `mtp_lesson_skip` | `category`, `lesson` |
-| `mtp_lesson_leave` | `category`, `lesson`, `progress` (bucket of 25%) |
+| `mtp_lesson_start` | `category`, `lesson` (the stable id), `via` (`list`, `continue`, `repeat`, `next`, `link`) |
+| `mtp_lesson_finish` | `category`, `lesson`, `result` (`complete`, `below-speed`), `wpm` (bucket: under 5, 5-9, 10-14, 15-19, 20 or more), `wrong` (bucket: 0, 1-2, 3-5, 6 or more) |
+| `mtp_lesson_leave` | `category`, `lesson`, `how` (`back`, `skip`), `done` (quarter of the text typed: 0-24, 25-49, 50-74, 75-99) |
 | `mtp_setting_change` | `setting` (`dark`, `hints`), `on` |
-| `mtp_progress_export`, `mtp_progress_import`, `mtp_progress_reset` | `result` where it can fail |
+| `mtp_progress` | `action` (`export`, `import`, `import-failed`, `reset`) |
 
 Questions they answer: which categories learners reach and leave, which lessons are hard (below-speed and wrong-key buckets), whether skip and repeat are used, and which layouts are used. The Privacy page gets a paragraph in both languages (the storage key, the layout and the completed lessons, all kept on the device).
 
@@ -246,7 +249,7 @@ Each step is its own pull request through `github-pr-workflow`.
 
 1. **Core library, with tests, no UI (built 2026-12-17):** the lesson model, the key planner (all four layouts, `vowelEOrder` as data), scoring and speed, progress storage with merge and export, and unit tests of those. The lesson-data checks (ids unique and stable, every lesson plannable on every layout, canonical order) arrive with the lesson data in step 2.
 2. **The first lesson data (built 2026-12-17, all set `verified: true` by the Tech Lead the same day, to be fixed later as needed):** `apps/web/src/lib/myanmar-typing/lesson-data.ts` has 228 lessons in categories 2 to 7 (consonants, vowels, medials, endings, stacking, numbers), with tests (unique stable ids, Myanmar Unicode in canonical order, no Zawgyi marker, every lesson typeable on all four layouts, sensible length). These categories need no PDF extraction: the vowel and medial sets are the class lesson titles, and the rest is standard orthography to be checked against the books. The PDF extraction tooling moves to step 4, where words, sentences and reading need it. Keyboard basics (category 1) wait for the app shell, because they differ per layout.
-3. **The app shell:** registry entry, icon (a simple hand-made SVG until a Canva icon exists), the page, the Lessons list and Practice screens, messages in both languages, the settings, Credits, Privacy paragraph and events.
+3. **The app shell (built 2026-12-18, Beta):** registry entry, a hand-made SVG icon (until a Canva icon exists), the page and island `apps/web/src/components/MyanmarTypingIsland.tsx` (Lessons, Practice and Result screens, settings, export, import and reset of progress, Credits), `catalog.ts` (what a layout offers, and which lesson Continue opens), messages in both languages, the Privacy paragraph and the events. Keyboard basics (category 1) are still to come.
 4. **Extraction tooling, then words, sentences and reading data:** the script that builds data from the PDFs (text layer, converter, normaliser, verification report), then category by category, each with its verification report and Gemini review.
 5. **Polish:** the e2e specs, finger guide and Windows verification when available.
 
