@@ -647,16 +647,6 @@ export default function MyanmarTypingIsland({
               <RetryIcon />
               <span>{labels.repeat}</span>
             </button>
-            {following && (
-              <button
-                type="button"
-                className="mini-button"
-                onClick={() => begin(following, 'next')}
-              >
-                <ChevronRightIcon />
-                <span>{labels.next}</span>
-              </button>
-            )}
             <button
               type="button"
               className="mini-button"
@@ -668,6 +658,16 @@ export default function MyanmarTypingIsland({
               <ChevronLeftIcon />
               <span>{labels.back}</span>
             </button>
+            {following && (
+              <button
+                type="button"
+                className="mini-button"
+                onClick={() => begin(following, 'next')}
+              >
+                <ChevronRightIcon />
+                <span>{labels.next}</span>
+              </button>
+            )}
           </div>
         </section>
       </div>
