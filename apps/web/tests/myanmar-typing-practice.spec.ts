@@ -8,6 +8,7 @@ import { progressKey } from '../src/lib/myanmar-typing/progress';
 const PATH = '/en/mini-apps/myanmar-typing-practice/';
 const LAYOUT = 'mac-qwerty';
 const first = catalogFor(LAYOUT)[0]!.lessons[0]!;
+const second = catalogFor(LAYOUT)[0]!.lessons[1]!;
 
 async function open(page: Page, path = PATH) {
   await page.addInitScript(
@@ -195,7 +196,7 @@ test('Enter on the result moves on to the next lesson', async ({ page }) => {
   ).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page).toHaveURL(/#lesson=consonants-02$/);
+  await expect(page).toHaveURL(new RegExp(`#lesson=${second.id}$`));
   await expect(page.getByText('Type this')).toBeVisible();
 });
 

@@ -22,7 +22,7 @@ describe('catalog', () => {
         }
       }
     }
-    expect(catalogFor('windows-visual')[0]?.id).toBe('consonants');
+    expect(catalogFor('windows-visual')[0]?.id).toBe('basics');
   });
 
   it('finds the lesson after one, and none after the last', () => {
