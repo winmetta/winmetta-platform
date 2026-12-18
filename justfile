@@ -141,6 +141,11 @@ validate-posts *files:
 library-manifest:
     npm run library:manifest
 
+# Read a class PDF that has a Win Innwa text layer and write its lines as Unicode to .cache/typing-lessons-source/ (needs uv and the PDF in that folder; nothing is committed): just typing-extract .cache/typing-lessons-source/Burmese-Practice-2026-12-10.pdf
+[group('content')]
+typing-extract file:
+    node scripts/typing-lessons/extract-pdf.mjs {{ file }}
+
 # ---------------------------------------------------------------- Infrastructure (checks only)
 
 # Test the whole feedback feature locally, no AWS: Lambda checks, then the browser tests with the flags on and off.
