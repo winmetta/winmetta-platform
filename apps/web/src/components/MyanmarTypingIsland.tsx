@@ -81,7 +81,6 @@ export interface Labels {
   done: string;
   /** Has {wpm}. */
   best: string;
-  back: string;
   skip: string;
   target: string;
   typed: string;
@@ -213,11 +212,15 @@ export default function MyanmarTypingIsland({
   const [status, setStatus] = useState('');
   const [askReset, setAskReset] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
-  const resultHeading = useRef<HTMLHeadingElement>(null);
+  const resultDialogRef = useRef<HTMLDialogElement>(null);
+  const primaryButton = useRef<HTMLButtonElement>(null);
   const showingResult = screen.kind === 'result';
-  // A keyboard or screen-reader user lands on the result when a run ends.
+  // The result is a modal: open it, with the main button focused so Enter continues.
   useEffect(() => {
-    if (showingResult) resultHeading.current?.focus();
+    const dialog = resultDialogRef.current;
+    if (!showingResult || !dialog || dialog.open) return;
+    dialog.showModal();
+    primaryButton.current?.focus();
   }, [showingResult]);
 
   const numbers = useMemo(
@@ -507,6 +510,81 @@ export default function MyanmarTypingIsland({
   const categoryName = (category: CatalogCategory) =>
     CATEGORY_LABELS[category.id]?.[locale] ?? category.id;
 
+  const toList = () => {
+    setSession(null);
+    setScreen({ kind: 'list' });
+    setAddress(null);
+  };
+
+  /** The end of a run, as a modal over the finished lesson. Enter presses the main button. */
+  const resultDialog = (result: Extract<Screen, { kind: 'result' }>) => {
+    const { lesson, outcome } = result;
+    const following = lessonAfter(catalog, lesson.id);
+    // Complete: go on. Below the speed: the main action is to try again.
+    const goOn = outcome === 'complete' && following !== null;
+    const repeat = (
+      <button
+        type="button"
+        className={'mini-button' + (goOn ? '' : ' mini-button--primary')}
+        ref={goOn ? undefined : primaryButton}
+        onClick={() => begin(lesson, 'repeat')}
+      >
+        <RetryIcon />
+        <span>{labels.repeat}</span>
+      </button>
+    );
+    const nextLesson = following && (
+      <button
+        type="button"
+        className={'mini-button' + (goOn ? ' mini-button--primary' : '')}
+        ref={goOn ? primaryButton : undefined}
+        onClick={() => begin(following, 'next')}
+      >
+        <ChevronRightIcon />
+        <span>{labels.next}</span>
+      </button>
+    );
+    return (
+      <dialog
+        ref={resultDialogRef}
+        className="mtp-dialog"
+        aria-labelledby="mtp-result-title"
+        onCancel={(event) => {
+          // Esc leaves the lesson for the list.
+          event.preventDefault();
+          toList();
+        }}
+      >
+        <h2 id="mtp-result-title">
+          {outcome === 'complete'
+            ? labels.resultComplete
+            : format(labels.resultBelow, {
+                goal: num(PASS_WPM[lesson.category]),
+              })}
+        </h2>
+        <p className="mtp-meta">
+          <span>{format(labels.speed, { wpm: num(result.wpm) })}</span>
+          <span>{format(labels.time, { seconds: num(result.seconds) })}</span>
+          <span>{format(labels.wrong, { n: num(result.wrong) })}</span>
+        </p>
+        {status !== '' && <p className="mini-error">{status}</p>}
+        <div className="mini-actions-row">
+          {goOn ? (
+            <>
+              {repeat}
+              {nextLesson}
+            </>
+          ) : (
+            <>
+              {nextLesson}
+              {repeat}
+            </>
+          )}
+        </div>
+      </dialog>
+    );
+  };
+
   const breadcrumb = (lesson: Lesson, toList: () => void) => (
     <nav aria-label={labels.breadcrumb} className="mtp-crumbs">
       <ol>
@@ -616,7 +694,7 @@ export default function MyanmarTypingIsland({
     );
   }
 
-  if (screen.kind === 'practice' && session) {
+  if ((screen.kind === 'practice' || screen.kind === 'result') && session) {
     const next = nextKey(session);
     const onTrack = session.typed.every((key, i) =>
       samePress(key, session.plan[i]!),
@@ -670,66 +748,7 @@ export default function MyanmarTypingIsland({
         </div>
         {board(next, !onTrack)}
         {settings}
-      </div>
-    );
-  }
-
-  if (screen.kind === 'result') {
-    const lesson = screen.lesson;
-    const following = lessonAfter(catalog, lesson.id);
-    return (
-      <div className="mtp" data-ready="true">
-        {breadcrumb(lesson, () => {
-          setSession(null);
-          setScreen({ kind: 'list' });
-          setAddress(null);
-        })}
-        <section className="mini-panel mtp-result" role="status">
-          <h2 ref={resultHeading} tabIndex={-1}>
-            {screen.outcome === 'complete'
-              ? labels.resultComplete
-              : format(labels.resultBelow, {
-                  goal: num(PASS_WPM[lesson.category]),
-                })}
-          </h2>
-          <p className="mtp-meta">
-            <span>{format(labels.speed, { wpm: num(screen.wpm) })}</span>
-            <span>{format(labels.time, { seconds: num(screen.seconds) })}</span>
-            <span>{format(labels.wrong, { n: num(screen.wrong) })}</span>
-          </p>
-          {status !== '' && <p className="mini-error">{status}</p>}
-          <div className="mini-actions-row">
-            <button
-              type="button"
-              className="mini-button mini-button--primary"
-              onClick={() => begin(lesson, 'repeat')}
-            >
-              <RetryIcon />
-              <span>{labels.repeat}</span>
-            </button>
-            <button
-              type="button"
-              className="mini-button"
-              onClick={() => {
-                setSession(null);
-                setScreen({ kind: 'list' });
-                setAddress(null);
-              }}
-            >
-              {labels.back}
-            </button>
-            {following && (
-              <button
-                type="button"
-                className="mini-button"
-                onClick={() => begin(following, 'next')}
-              >
-                <ChevronRightIcon />
-                <span>{labels.next}</span>
-              </button>
-            )}
-          </div>
-        </section>
+        {screen.kind === 'result' && resultDialog(screen)}
       </div>
     );
   }

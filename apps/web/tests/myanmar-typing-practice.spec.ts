@@ -78,11 +78,10 @@ test('a wrong key is kept until removed, and the lesson completes at 100%', asyn
   await page.keyboard.press('Backspace');
   await expect(page.getByText(/Press Backspace/)).toHaveCount(0);
   await typeKeys(page, plan);
-  await expect(
-    page.getByRole('heading', { name: 'Lesson complete' }),
-  ).toBeVisible();
-  await expect(page.getByText(/Wrong keys: 1/)).toBeVisible();
-  await page.getByRole('button', { name: 'Back to lessons' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Lesson complete' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText(/Wrong keys: 1/)).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(page.getByText(/✓ Done/)).toBeVisible();
   // The completion is saved on the device, per layout.
   const saved = await page.evaluate(
@@ -141,7 +140,7 @@ test('exports, imports and resets progress', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: /^Continue/ }).click();
   await typeKeys(page, planFor());
-  await page.getByRole('button', { name: 'Back to lessons' }).click();
+  await page.keyboard.press('Escape');
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export' }).click();
   expect((await download).suggestedFilename()).toBe(
@@ -182,6 +181,19 @@ test('a lesson address opens that lesson, in either language', async ({
   // An unknown lesson shows the list.
   await open(page, `${PATH}#lesson=nope`);
   await expect(page.getByRole('button', { name: /^Continue/ })).toBeVisible();
+});
+
+test('Enter on the result moves on to the next lesson', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: /^Continue/ }).click();
+  await typeKeys(page, planFor());
+  await expect(
+    page.getByRole('dialog', { name: 'Lesson complete' }),
+  ).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page).toHaveURL(/#lesson=consonants-02$/);
+  await expect(page.getByText('Type this')).toBeVisible();
 });
 
 test('a phone sees the notice instead of the lessons', async ({

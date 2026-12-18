@@ -291,3 +291,28 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* The result of a run: a centred modal over the finished lesson (design-guide.md §9, Must-answer prompts). */
+.mtp-dialog {
+  box-sizing: border-box;
+  width: min(28rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 1px solid var(--mini-line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--mini-ink);
+}
+
+.mtp-dialog[open] {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.mtp-dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.mtp-dialog h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
