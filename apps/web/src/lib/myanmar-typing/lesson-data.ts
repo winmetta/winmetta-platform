@@ -11,7 +11,8 @@
 //    candidates were too rare or too noisy to trust).
 //  - Stacking and numbers: standard orthography written for this app, to be checked against the Grade 2 book and
 //    the Reading Practice booklets.
-// Every lesson is `verified: false` until the Tech Lead has checked its items.
+// The Tech Lead set every lesson to `verified: true` on 2026-12-17 and will fix items later as needed. The stacking
+// and number items were not compared with the books; Pāḷi spellings and the ါ rule are pinned by tests.
 //
 // Ids are append-only once the app is live: never rename, reorder or reuse one, because saved progress refers to them.
 // (They were last reordered on 2026-12-17, before any screen used them.)
@@ -449,7 +450,7 @@ function build(): Lesson[] {
         ...(group.keys ? { keys: group.keys } : {}),
         ...(group.drill ? { drill: group.drill } : {}),
         source: group.source,
-        verified: false,
+        verified: true,
       };
     }),
   );
