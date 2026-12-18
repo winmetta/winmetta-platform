@@ -54,6 +54,8 @@ export interface Lesson {
   keys?: KeyGroup;
   /** How many times the units repeat (section 3.4); chosen from the length when missing. */
   rounds?: number;
+  /** `sweep`: the units once in order, and once more backwards when that is short, instead of repeating each three times. */
+  drill?: 'sweep';
   /** Where the content comes from, for the Credits and for removing it. */
   source: string;
   /** Spelling checked by a person; only verified lessons ship. */
@@ -117,8 +119,16 @@ export function isOffered(lesson: Lesson, layout: LayoutId): boolean {
   return unitsFor(lesson, layout).length >= 2;
 }
 
+/** A sweep types the units once in order, then once backwards if one pass is short (at most about 52 code points). */
+export function buildSweep(units: readonly string[]): string {
+  const forward = units.join(' ');
+  if (Array.from(forward).length > 52) return forward;
+  return `${forward} ${[...units].reverse().join(' ')}`;
+}
+
 export function lessonTarget(lesson: Lesson, layout: LayoutId): string {
   const units = unitsFor(lesson, layout);
+  if (lesson.drill === 'sweep') return buildSweep(units);
   return buildTarget(units, lesson.rounds ?? roundsFor(units));
 }
 

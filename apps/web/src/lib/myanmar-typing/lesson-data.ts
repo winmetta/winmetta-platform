@@ -56,6 +56,8 @@ interface Group {
   keys?: KeyGroup;
   /** Describes a key-position lesson in its title. */
   describe?: Part;
+  /** `sweep`: the units once in order (see lessons.ts); the group is already one lesson. */
+  drill?: 'sweep';
   source: string;
 }
 
@@ -189,11 +191,136 @@ const FINGERS: readonly (readonly [Part, readonly KeyCode[]])[] = [
   ],
 ];
 
+/** The 33 consonants of the chart, in order, by row. */
+const CHART_ROWS: readonly (readonly string[])[] = [
+  '\u1000 \u1001 \u1002 \u1003 \u1004',
+  '\u1005 \u1006 \u1007 \u1008 \u100A',
+  '\u100B \u100C \u100D \u100E \u100F',
+  '\u1010 \u1011 \u1012 \u1013 \u1014',
+  '\u1015 \u1016 \u1017 \u1018 \u1019',
+  '\u101A \u101B \u101C \u101D \u101E',
+  '\u101F \u1020 \u1021',
+].map(split);
+
+/** The round letters ခ ဂ င ဒ ပ ဝ take the tall ါ where the others take ာ (ခါ, ခေါ်, ပေါက်). */
+const ROUND_LETTERS = new Set(
+  split('\u1001 \u1002 \u1004 \u1012 \u1015 \u101D'),
+);
+
+/** The vowel groups of the class lessons 1 to 8, as what follows the consonant; at most three forms each. */
+const VOWEL_FORMS: readonly (readonly string[])[] = [
+  ['', '\u102C', '\u102C\u1038'],
+  ['\u102D', '\u102E', '\u102E\u1038'],
+  ['\u102F', '\u1030', '\u1030\u1038'],
+  ['\u1031', '\u1031\u1037', '\u1031\u1038'],
+  ['\u1032', '\u1032\u1037', '\u101A\u103A'],
+  ['\u1031\u102C', '\u1031\u102C\u1037', '\u1031\u102C\u103A'],
+  ['\u1014\u103A', '\u1014\u103A\u1037', '\u1014\u103A\u1038'],
+  ['\u1019\u103A', '\u1019\u103A\u1037', '\u1019\u103A\u1038'],
+  ['\u1036', '\u1036\u1037'],
+  ['\u102D\u102F', '\u102D\u102F\u1037', '\u102D\u102F\u1038'],
+  ['\u102D\u102F\u101A\u103A', '\u102D\u102F\u101A\u103A\u1037'],
+];
+
+/** The final-consonant groups of the class lessons Grade 2 / 1 to 14, as what follows the consonant. */
+const ENDING_FORMS: readonly (readonly string[])[] = [
+  ['\u1004\u103A', '\u1004\u103A\u1037', '\u1004\u103A\u1038'],
+  [
+    '\u1031\u102C\u1004\u103A',
+    '\u1031\u102C\u1004\u103A\u1037',
+    '\u1031\u102C\u1004\u103A\u1038',
+  ],
+  [
+    '\u102D\u102F\u1004\u103A',
+    '\u102D\u102F\u1004\u103A\u1037',
+    '\u102D\u102F\u1004\u103A\u1038',
+  ],
+  [
+    '\u102D\u1014\u103A',
+    '\u102D\u1014\u103A\u1037',
+    '\u102D\u1014\u103A\u1038',
+  ],
+  [
+    '\u102D\u1019\u103A',
+    '\u102D\u1019\u103A\u1037',
+    '\u102D\u1019\u103A\u1038',
+  ],
+  [
+    '\u102F\u1014\u103A',
+    '\u102F\u1014\u103A\u1037',
+    '\u102F\u1014\u103A\u1038',
+  ],
+  ['\u102F\u1036', '\u102F\u1036\u1037', '\u102F\u1036\u1038'],
+  [
+    '\u103D\u1014\u103A',
+    '\u103D\u1014\u103A\u1037',
+    '\u103D\u1014\u103A\u1038',
+  ],
+  [
+    '\u103D\u1019\u103A',
+    '\u103D\u1019\u103A\u1037',
+    '\u103D\u1019\u103A\u1038',
+  ],
+  ['\u1000\u103A', '\u1005\u103A', '\u1010\u103A'],
+  ['\u1015\u103A', '\u1031\u102C\u1000\u103A', '\u102D\u102F\u1000\u103A'],
+  ['\u102D\u1010\u103A', '\u102D\u1015\u103A', '\u102F\u1010\u103A'],
+  ['\u102F\u1015\u103A', '\u103D\u1010\u103A', '\u103D\u1015\u103A'],
+];
+
+/** One pass of a combination lesson is at most this many code points, so a lesson stays short. */
+const MAX_PASS = 104;
+
+const comboUnit = (consonant: string, suffix: string): string =>
+  consonant +
+  (ROUND_LETTERS.has(consonant)
+    ? suffix.replaceAll('\u102C', '\u102B')
+    : suffix);
+
+/** Lessons that type every consonant with each group of forms, a few consonants at a time. */
+function comboGroups(
+  category: 'vowels' | 'endings',
+  formSets: readonly (readonly string[])[],
+): Group[] {
+  const groups: Group[] = [];
+  for (const forms of formSets) {
+    const shown = forms
+      .filter(Boolean)
+      .map((form) => `\u25CC${form}`)
+      .join(' ');
+    for (const row of CHART_ROWS) {
+      let block: string[] = [];
+      let length = 0;
+      const flush = (): void => {
+        if (block.length === 0) return;
+        const units = block.flatMap((c) => forms.map((f) => comboUnit(c, f)));
+        const text = `${block.join(' ')} + ${shown}`;
+        groups.push({
+          category,
+          units,
+          drill: 'sweep',
+          describe: { en: text, my: text },
+          source: CLASS_TITLES,
+        });
+        block = [];
+        length = 0;
+      };
+      for (const consonant of row) {
+        const cost = forms.reduce(
+          (n, f) => n + Array.from(comboUnit(consonant, f)).length + 1,
+          0,
+        );
+        if (block.length > 0 && length + cost - 1 > MAX_PASS) flush();
+        block.push(consonant);
+        length += cost;
+      }
+      flush();
+    }
+  }
+  return groups;
+}
+
 const GROUPS: readonly Group[] = [
-  // Key positions first, the rows and then the fingers, the way US typing courses teach them.
-  ...ROWS.flatMap(([name, codes]) => keyGroups(name, codes)),
-  ...FINGERS.flatMap(([name, codes]) => keyGroups(name, codes)),
-  // Consonants: one lesson per row of the chart, then mixed reviews.
+  // Consonants first: one lesson per row of the chart, then mixed reviews.
   ...[
     '\u1000 \u1001 \u1002 \u1003 \u1004',
     '\u1005 \u1006 \u1007 \u1008 \u100A',
@@ -208,26 +335,21 @@ const GROUPS: readonly Group[] = [
     units: split(row),
     source: CHART,
   })),
-  // Vowels: the class lesson titles on the base letter က, then the independent vowels.
+  // Then the key positions, the rows and then the fingers, the way US typing courses teach them.
+  ...ROWS.flatMap(([name, codes]) => keyGroups(name, codes)),
+  ...FINGERS.flatMap(([name, codes]) => keyGroups(name, codes)),
+  // Vowels: every consonant of the chart with each vowel group of the class lessons, then the independent vowels.
+  ...comboGroups('vowels', VOWEL_FORMS),
   ...[
-    '\u1000 \u1000\u102C \u1000\u102C\u1038',
-    '\u1000\u102D \u1000\u102E \u1000\u102E\u1038',
-    '\u1000\u102F \u1000\u1030 \u1000\u1030\u1038 \u1025 \u1026 \u1026\u1038',
-    '\u1000\u1031 \u1000\u1031\u1037 \u1000\u1031\u1038 \u1027 \u104D',
-    '\u1000\u1032 \u1000\u1032\u1037 \u1000\u101A\u103A',
-    '\u1000\u1031\u102C \u1000\u1031\u102C\u1037 \u1000\u1031\u102C\u103A \u101E\u103C \u102A',
-    '\u1000\u1014\u103A \u1000\u1014\u103A\u1037 \u1000\u1014\u103A\u1038 \u1000\u1019\u103A \u1000\u1019\u103A\u1037 \u1000\u1019\u103A\u1038 \u1000\u1036 \u1000\u1036\u1037',
-    '\u1000\u102D\u102F \u1000\u102D\u102F\u1037 \u1000\u102D\u102F\u1038 \u1000\u102D\u102F\u101A\u103A \u1000\u102D\u102F\u101A\u103A\u1037',
-  ].map((row): Group => ({
-    category: 'vowels',
-    units: split(row),
-    source: CLASS_TITLES,
-  })),
-  {
-    category: 'vowels',
-    units: split('\u1023 \u1024 \u1025 \u1026 \u1027 \u1029 \u102A \u104D'),
-    source: 'Standard independent vowels',
-  },
+    '\u1025 \u1026 \u1026\u1038 \u1027 \u104D \u101E\u103C \u102A',
+    '\u1023 \u1024 \u1025 \u1026 \u1027 \u1029 \u102A \u104D',
+  ].flatMap((row) =>
+    chunk(split(row), 6).map((units): Group => ({
+      category: 'vowels',
+      units,
+      source: 'Class lesson titles; standard independent vowels',
+    })),
+  ),
   // Medials on the consonants they combine with; long rows are split so no lesson gets too long.
   ...[
     '\u1000\u103B \u1001\u103B \u1002\u103B \u1015\u103B \u1016\u103B \u1017\u103B \u1019\u103B \u101C\u103B',
@@ -244,22 +366,8 @@ const GROUPS: readonly Group[] = [
       source: CLASS_TITLES,
     })),
   ),
-  // Endings: syllables with a final consonant, on the base letter က.
-  ...[
-    '\u1000\u1004\u103A \u1000\u1004\u103A\u1037 \u1000\u1004\u103A\u1038',
-    '\u1000\u1031\u102C\u1004\u103A \u1000\u1031\u102C\u1004\u103A\u1037 \u1000\u1031\u102C\u1004\u103A\u1038',
-    '\u1000\u102D\u102F\u1004\u103A \u1000\u102D\u102F\u1004\u103A\u1037 \u1000\u102D\u102F\u1004\u103A\u1038',
-    '\u1000\u102D\u1014\u103A \u1000\u102D\u1014\u103A\u1037 \u1000\u102D\u1014\u103A\u1038 \u1000\u102D\u1019\u103A \u1000\u102D\u1019\u103A\u1037 \u1000\u102D\u1019\u103A\u1038',
-    '\u1000\u102F\u1014\u103A \u1000\u102F\u1014\u103A\u1037 \u1000\u102F\u1014\u103A\u1038 \u1000\u102F\u1036 \u1000\u102F\u1036\u1037 \u1000\u102F\u1036\u1038',
-    '\u1000\u103D\u1014\u103A \u1000\u103D\u1014\u103A\u1037 \u1000\u103D\u1014\u103A\u1038 \u1000\u103D\u1019\u103A \u1000\u103D\u1019\u103A\u1037 \u1000\u103D\u1019\u103A\u1038',
-    '\u1000\u1000\u103A \u1000\u1005\u103A \u1000\u1010\u103A \u1000\u1015\u103A',
-    '\u1000\u1031\u102C\u1000\u103A \u1000\u102D\u102F\u1000\u103A \u1000\u102D\u1010\u103A \u1000\u102D\u1015\u103A',
-    '\u1000\u102F\u1010\u103A \u1000\u102F\u1015\u103A \u1000\u103D\u1010\u103A \u1000\u103D\u1015\u103A',
-  ].map((row): Group => ({
-    category: 'endings',
-    units: split(row),
-    source: CLASS_TITLES,
-  })),
+  // Endings: every consonant of the chart with each final-consonant group of the class lessons.
+  ...comboGroups('endings', ENDING_FORMS),
   // Stacked letters and kinzi in Pāḷi words the class meets.
   ...[
     '\u1017\u102F\u1012\u1039\u1013 \u1013\u1019\u1039\u1019 \u101E\u1004\u103A\u1039\u1003\u102C \u1012\u102F\u1000\u1039\u1001',
@@ -327,21 +435,23 @@ const maxUnits = (category: CategoryId): number =>
 function build(): Lesson[] {
   const counts = new Map<CategoryId, number>();
   return GROUPS.flatMap((group) =>
-    (group.keys ? [[]] : chunk(group.units, maxUnits(group.category))).map(
-      (units) => {
-        const n = (counts.get(group.category) ?? 0) + 1;
-        counts.set(group.category, n);
-        return {
-          id: `${group.category}-${String(n).padStart(2, '0')}`,
-          category: group.category,
-          title: titleFor({ ...group, units }, n),
-          units,
-          ...(group.keys ? { keys: group.keys } : {}),
-          source: group.source,
-          verified: false,
-        };
-      },
-    ),
+    (group.keys || group.drill
+      ? [group.units]
+      : chunk(group.units, maxUnits(group.category))
+    ).map((units) => {
+      const n = (counts.get(group.category) ?? 0) + 1;
+      counts.set(group.category, n);
+      return {
+        id: `${group.category}-${String(n).padStart(2, '0')}`,
+        category: group.category,
+        title: titleFor({ ...group, units }, n),
+        units,
+        ...(group.keys ? { keys: group.keys } : {}),
+        ...(group.drill ? { drill: group.drill } : {}),
+        source: group.source,
+        verified: false,
+      };
+    }),
   );
 }
 

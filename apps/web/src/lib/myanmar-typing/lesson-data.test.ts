@@ -123,18 +123,47 @@ describe('lesson data', () => {
     }
   });
 
-  it('types vowels and endings on က and medials on a consonant', () => {
-    const signs = LESSONS.filter(
-      (x) => x.category === 'vowels' || x.category === 'endings',
-    ).filter((x) => x.source !== 'Standard independent vowels');
-    for (const l of signs) {
-      for (const unit of l.units) {
-        // The class rows also teach the independent vowels, which have no base letter.
-        if (/^[\u1023-\u102A\u104D]/u.test(unit) || unit === '\u101E\u103C')
-          continue;
-        expect(unit.startsWith('\u1000'), `${l.id} ${unit}`).toBe(true);
-      }
+  it('types every consonant of the chart with every vowel and ending group', () => {
+    const chart = LESSONS.filter((x) => x.source === 'Standard 33-letter chart')
+      .flatMap((x) => x.units)
+      .filter((u) => Array.from(u).length === 1);
+    expect(new Set(chart).size).toBe(33);
+    for (const category of ['vowels', 'endings'] as const) {
+      const sweeps = LESSONS.filter(
+        (x) => x.category === category && x.drill === 'sweep',
+      );
+      expect(sweeps.length, category).toBeGreaterThan(0);
+      const first = new Set(sweeps.flatMap((x) => x.units.map((u) => u[0])));
+      expect([...first].sort(), category).toEqual([...new Set(chart)].sort());
     }
+  });
+
+  it('uses the tall ါ after the round letters ခ ဂ င ဒ ပ ဝ and ာ after the others', () => {
+    const units = new Set(
+      LESSONS.filter((x) => x.drill === 'sweep').flatMap((x) => x.units),
+    );
+    for (const good of [
+      '\u1000\u102C', // ကာ
+      '\u1001\u102B', // ခါ
+      '\u1001\u102B\u1038', // ခါး
+      '\u1001\u1031\u102B\u103A', // ခေါ်
+      '\u1015\u1031\u102B\u1000\u103A', // ပေါက်
+      '\u1000\u1031\u102C\u1004\u103A', // ကောင်
+      '\u1004\u1031\u102B\u1004\u103A', // ငေါင်
+    ]) {
+      expect(units.has(good), good).toBe(true);
+    }
+    for (const bad of [
+      '\u1001\u102C', // ခာ
+      '\u1001\u1031\u102C\u103A', // ခော်
+      '\u1000\u102B', // ကါ
+      '\u1000\u1031\u102B\u1000\u103A', // ကေါက်
+    ]) {
+      expect(units.has(bad), bad).toBe(false);
+    }
+  });
+
+  it('puts medials on consonants and keeps the class medial items', () => {
     for (const l of LESSONS.filter((x) => x.category === 'medials')) {
       for (const unit of l.units) {
         expect(unit, l.id).toMatch(/^[\u1000-\u1021][\u103B-\u103E]+$/u);
@@ -143,17 +172,20 @@ describe('lesson data', () => {
   });
 
   it('computes what a key-position lesson types on each layout', () => {
-    const byId = (id: string) => LESSONS.find((l) => l.id === id)!;
+    const byKeys = (first: string, shift: boolean) =>
+      LESSONS.find(
+        (l) => l.keys?.codes[0] === first && l.keys.shift === shift,
+      )!;
     // Home row, left: ေ ျ ိ ် ါ on the Windows layouts and macOS Myanmar.
-    expect(unitsFor(byId('consonants-01'), 'windows-visual')).toEqual([
+    expect(unitsFor(byKeys('KeyA', false), 'windows-visual')).toEqual([
       '\u1000\u1031',
       '\u1000\u103B',
       '\u1000\u102D',
       '\u1000\u103A',
       '\u1000\u102B',
     ]);
-    // Home row, right, base: ့ ြ ု ူ း; the same fixed order of keys H J K L ;.
-    expect(unitsFor(byId('consonants-03'), 'mac-myanmar')).toEqual([
+    // Home row, right, base: ့ ြ ု ူ း, the keys H J K L ;.
+    expect(unitsFor(byKeys('KeyH', false), 'mac-myanmar')).toEqual([
       '\u1000\u1037',
       '\u1000\u103C',
       '\u1000\u102F',
@@ -161,8 +193,8 @@ describe('lesson data', () => {
       '\u1000\u1038',
     ]);
     // Right middle finger with Shift has one letter on the Myanmar layouts, so it is not offered there.
-    expect(isOffered(byId('consonants-20'), 'windows-visual')).toBe(false);
-    expect(isOffered(byId('consonants-20'), 'mac-myanmar')).toBe(false);
+    expect(isOffered(byKeys('KeyI', true), 'windows-visual')).toBe(false);
+    expect(isOffered(byKeys('KeyI', true), 'mac-myanmar')).toBe(false);
   });
 
   it('has a source, a title in both languages and is not yet verified', () => {
