@@ -1,6 +1,6 @@
 # Myanmar Typing Practice (mini app, planned)
 
-**Status:** plan only, written 2026-12-17. Nothing is built. When built it is a Beta mini app behind `PUBLIC_MINI_APPS`, like the others. This is **not** the [MLR Burmese Typing](typing-practice.md) app: it has nothing to do with MLR and learners never see MLR in it.
+**Status:** plan written 2026-12-17. Stage 1 of section 11 (the core library, no UI) is built in `apps/web/src/lib/myanmar-typing/`; nothing else is. When built it is a Beta mini app behind `PUBLIC_MINI_APPS`, like the others. This is **not** the [MLR Burmese Typing](typing-practice.md) app: it has nothing to do with MLR and learners never see MLR in it.
 
 **Working name and slug:** Myanmar Typing Practice, `myanmar-typing-practice` (`/<locale>/mini-apps/myanmar-typing-practice/`). The name is a proposal and can change before the registry entry is added.
 
@@ -239,7 +239,7 @@ Questions they answer: which categories learners reach and leave, which lessons 
 
 Each step is its own pull request through `github-pr-workflow`.
 
-1. **Core library, with tests, no UI:** the lesson model, the key planner (all four layouts, `vowelEOrder` as data), scoring and speed, progress storage with merge and export, and `lessons.test.ts` checks (ids unique and stable, every lesson plannable on every layout, canonical order).
+1. **Core library, with tests, no UI (built 2026-12-17):** the lesson model, the key planner (all four layouts, `vowelEOrder` as data), scoring and speed, progress storage with merge and export, and unit tests of those. The lesson-data checks (ids unique and stable, every lesson plannable on every layout, canonical order) arrive with the lesson data in step 2.
 2. **Extraction tooling and the first data:** the script that builds data from the PDFs (text layer, converter, normaliser, verification report), then categories 1 to 7 (letters, vowels, medials, endings, stacking, numbers).
 3. **The app shell:** registry entry, icon (a simple hand-made SVG until a Canva icon exists), the page, the Lessons list and Practice screens, messages in both languages, the settings, Credits, Privacy paragraph and events.
 4. **Words, sentences and reading data:** category by category, each with its verification report and Gemini review.
