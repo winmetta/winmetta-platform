@@ -15,6 +15,11 @@ export const studyApps = {
     title: 'TipitakaPali.org',
     aliases: 'ပိဋကတ် ပါဠိ',
   },
+  epitaka: {
+    id: 'epitaka',
+    title: 'E-Piṭaka',
+    aliases: 'ပိဋကတ် ဘာသာပြန် Tipitaka translation',
+  },
   sutamaya: { id: 'sutamaya', title: 'Sutamaya', aliases: 'သုတ္တန် ပါဠိ' },
   dictionary: {
     id: 'digital-pali-dictionary',

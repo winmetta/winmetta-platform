@@ -33,7 +33,7 @@ const platformIcons = {
   linux: linuxIcon,
 };
 
-// Sources: winmetta.org/dhamma-download/ and each project's website; checked 2026-11-19.
+// Sources: winmetta.org/dhamma-download/ and each project's website; checked 2026-11-19; E-Piṭaka (epitaka.org and its GitHub releases) checked 2026-12-18.
 const apps = [
   {
     title: studyApps.reader.title,
@@ -122,6 +122,46 @@ const apps = [
         label: text('studyAppsMacos'),
         icon: 'apple',
         url: 'https://tipitakapali.org/download',
+      },
+    ],
+  },
+  {
+    title: studyApps.epitaka.title,
+    id: studyApps.epitaka.id,
+    description: text('studyAppsEpitaka'),
+    links: [
+      {
+        label: text('studyAppsVisit'),
+        icon: 'website',
+        url:
+          locale === 'my'
+            ? 'https://epitaka.org/my/'
+            : 'https://epitaka.org/en/',
+      },
+      {
+        label: text('studyAppsWindows'),
+        icon: 'windows',
+        url: 'https://apps.microsoft.com/detail/9nr3sjfr6cf9',
+      },
+      {
+        label: text('studyAppsIphoneIpad'),
+        icon: 'apple',
+        url: 'https://apps.apple.com/app/epitaka-tipitaka-ai-trans/id6830715108',
+      },
+      {
+        label: text('studyAppsAndroid'),
+        icon: 'android',
+        url: 'https://play.google.com/store/apps/details?id=com.dn.epitaka',
+      },
+      {
+        label: text('studyAppsMacos'),
+        icon: 'apple',
+        url: 'https://github.com/dhammanana/epitaka_app/releases/tag/latest',
+      },
+      {
+        label: text('studyAppsLinuxGuide'),
+        icon: 'linux',
+        url: 'https://github.com/dhammanana/epitaka_app/releases/tag/latest',
       },
     ],
   },
@@ -219,7 +259,7 @@ const apps = [
   <ul class="grid gap-4 md:grid-cols-2">
     {apps.map((app) => (
       <li id={app.id} class="card space-y-4">
-        {app.image && (
+        {'image' in app && app.image && (
           <Image
             src={app.image}
             width={72}

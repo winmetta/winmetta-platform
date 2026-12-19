@@ -89,6 +89,27 @@ const projects = [
     ],
   },
   {
+    id: 'epitaka',
+    title: 'E-Piṭaka',
+    description: text('digitalTextsEpitaka'),
+    terms: text('digitalTextsEpitakaTerms'),
+    links: [
+      {
+        label: text('digitalTextsSource'),
+        icon: 'github',
+        url: 'https://github.com/dhammanana/epitaka_app',
+      },
+      {
+        label: text('studyAppsVisit'),
+        icon: 'language',
+        url:
+          locale === 'my'
+            ? 'https://epitaka.org/my/'
+            : 'https://epitaka.org/en/',
+      },
+    ],
+  },
+  {
     id: 'pn-daza-source',
     title: 'Pn Daza',
     description: text('digitalTextsPnDaza'),
