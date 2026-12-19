@@ -324,3 +324,6 @@ export const donationSchema = z.object({
 });
 export type Donation = z.infer<typeof donationSchema>;
 export type OtherPayee = Donation['otherPayees'][number];
+
+/** A reference guide page (src/content/guides): the title is the page heading. */
+export const guideSchema = z.object({ title: text });

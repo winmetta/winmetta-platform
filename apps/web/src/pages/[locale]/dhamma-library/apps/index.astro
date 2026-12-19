@@ -1,6 +1,7 @@
 ---
 import Shell from '../../../../layouts/Shell.astro';
 import NavIcon from '../../../../components/NavIcon.astro';
+import DigitalTexts from '../../../../components/DigitalTexts.astro';
 import { localeCodes, type Locale } from '../../../../i18n/locales';
 import { t } from '../../../../i18n/messages';
 import { Image } from 'astro:assets';
@@ -249,56 +250,71 @@ const apps = [
       {text('studyAppsTitle')}
     </h1>
     <p class="lead">{text('studyAppsIntro')}</p>
-    <a
-      class="link inline-block"
-      href={`/${locale}/dhamma-library/digital-texts/`}
-    >
-      {text('digitalTextsLink')} →
-    </a>
+    <nav class="flex flex-col gap-2" aria-label={text('studyAppsTitle')}>
+      <a class="link" href="#study-apps">
+        {text('studyAppsHeading')} →
+      </a>
+      <a class="link" href="#digital-texts">
+        {text('digitalTextsHeading')} →
+      </a>
+    </nav>
   </header>
-  <ul class="grid gap-4 md:grid-cols-2">
-    {apps.map((app) => (
-      <li id={app.id} class="card space-y-4">
-        {'image' in app && app.image && (
-          <Image
-            src={app.image}
-            width={72}
-            height={72}
-            alt=""
-            class="size-18 rounded-lg object-contain"
-          />
-        )}
-        {'imageCaption' in app && (
-          <p class="muted text-sm">{app.imageCaption}</p>
-        )}
-        <h2 class="text-xl font-bold">{app.title}</h2>
-        <p>{app.description}</p>
-        <ul class="flex flex-wrap gap-2">
-          {app.links.map((link) => (
-            <li>
-              <a
-                class="btn btn-outline px-3 py-2 text-sm"
-                href={link.url}
-                aria-label={`${link.label}: ${app.title}`}
-              >
-                {link.icon === 'website' ? (
-                  <LinkIcon name="language" />
-                ) : link.icon === 'windows' ? (
-                  <LinkIcon name="computer" />
-                ) : (
-                  <img
-                    src={platformIcons[link.icon]}
-                    class="size-4"
-                    alt=""
-                    loading="lazy"
-                  />
-                )}
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </li>
-    ))}
-  </ul>
+  <section class="space-y-4" aria-labelledby="study-apps">
+    <h2 id="study-apps" class="text-2xl font-bold">
+      {text('studyAppsHeading')}
+    </h2>
+    <ul class="grid gap-4 md:grid-cols-2">
+      {apps.map((app) => (
+        <li id={app.id} class="card space-y-4">
+          {'image' in app && app.image && (
+            <Image
+              src={app.image}
+              width={72}
+              height={72}
+              alt=""
+              class="size-18 rounded-lg object-contain"
+            />
+          )}
+          {'imageCaption' in app && (
+            <p class="muted text-sm">{app.imageCaption}</p>
+          )}
+          <h3 class="text-xl font-bold">{app.title}</h3>
+          <p>{app.description}</p>
+          <ul class="flex flex-wrap gap-2">
+            {app.links.map((link) => (
+              <li>
+                <a
+                  class="btn btn-outline px-3 py-2 text-sm"
+                  href={link.url}
+                  aria-label={`${link.label}: ${app.title}`}
+                >
+                  {link.icon === 'website' ? (
+                    <LinkIcon name="language" />
+                  ) : link.icon === 'windows' ? (
+                    <LinkIcon name="computer" />
+                  ) : (
+                    <img
+                      src={platformIcons[link.icon]}
+                      class="size-4"
+                      alt=""
+                      loading="lazy"
+                    />
+                  )}
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section class="space-y-4" aria-labelledby="digital-texts">
+    <h2 id="digital-texts" class="text-2xl font-bold">
+      {text('digitalTextsHeading')}
+    </h2>
+    <p>{text('digitalTextsIntro')}</p>
+    <p class="muted text-sm">{text('digitalTextsChecked')}</p>
+    <DigitalTexts locale={locale} />
+  </section>
 </Shell>

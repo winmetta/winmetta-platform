@@ -8,6 +8,7 @@ import {
   teacherSchema,
   retreatSchema,
   postSchema,
+  guideSchema,
 } from './lib/schemas';
 import { postsLoader } from './lib/posts/loader';
 // pages, resources and categories still load Phase 0 fixtures (not read by any page);
@@ -44,6 +45,11 @@ export const collections = {
   retreats: defineCollection({
     loader: file('src/content/retreats.json'),
     schema: retreatSchema,
+  }),
+  // Long reference guides in the Dhamma Library: one markdown file per language, src/content/guides/<locale>/<slug>.md.
+  guides: defineCollection({
+    loader: glob({ pattern: '*/*.md', base: 'src/content/guides' }),
+    schema: guideSchema,
   }),
   // Dhamma posts: src/content/posts/YYYY-MM-DD-slug.md, all languages in one file (AGENTS.md).
   posts: defineCollection({
