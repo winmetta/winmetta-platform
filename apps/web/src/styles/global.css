@@ -95,7 +95,11 @@
     line-height: 1.25;
     letter-spacing: -0.01em;
   }
+  /* --tw-leading too: a size utility such as text-3xl sets its own line height (the Tailwind
+     variable wins over line-height), which was too tight for Burmese and made wrapped title lines
+     overlap. */
   :lang(my) :is(h1, h2, h3) {
+    --tw-leading: 1.6;
     line-height: 1.6;
     letter-spacing: 0;
   }
@@ -210,14 +214,18 @@
   .title-link {
     @apply inline-flex items-center gap-2.5;
   }
+  /* Icon stays level with the first line when a long title wraps. */
   h1.title-link {
-    @apply flex;
+    @apply flex items-start;
   }
   h1.title-link .nav-icon {
-    @apply size-7 sm:size-8;
+    @apply mt-1 size-7 sm:size-8;
   }
   h2.title-link {
-    @apply flex;
+    @apply flex items-start;
+  }
+  h2.title-link .nav-icon {
+    @apply mt-1.5;
   }
   .nav-link,
   .nav-sublink {
@@ -247,10 +255,27 @@
     @apply block;
   }
   .nav-sublink {
-    @apply flex min-h-11 items-center rounded-lg px-4 font-medium transition-colors hover:bg-sky;
+    @apply flex min-h-11 items-start rounded-lg px-4 py-2.5 font-medium transition-colors hover:bg-sky;
+  }
+  /* Icon stays level with the first line when a long label wraps. */
+  .nav-sublink .nav-icon {
+    margin-top: calc((1lh - 1.25rem) / 2);
   }
   .nav-sublink[aria-current] {
     @apply bg-sky font-semibold;
+  }
+  /* A submenu link can have a shorter name in the wide bar (a long one would wrap) and the full
+     name in the phone menu, which does not wrap. */
+  .nav-label-full {
+    @apply hidden;
+  }
+  @media (width < 48rem) {
+    .nav-label-short {
+      @apply hidden;
+    }
+    .nav-label-full {
+      @apply inline;
+    }
   }
   /* A drawn chevron (a rotated corner): the ▾ glyph was too small and read as a dot. */
   .nav-group > .nav-link::after {

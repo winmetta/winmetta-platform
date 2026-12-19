@@ -119,6 +119,13 @@ export default defineConfig({
   server: { host: '127.0.0.1', port: 6001 },
   output: 'static',
   trailingSlash: 'always',
+  // The Digital Pāḷi Texts page moved into the Dhamma Apps page (2026-12-19).
+  redirects: {
+    '/en/dhamma-library/digital-texts/':
+      '/en/dhamma-library/apps/#digital-texts',
+    '/my/dhamma-library/digital-texts/':
+      '/my/dhamma-library/apps/#digital-texts',
+  },
   integrations: [
     react(),
     // Lists every built page with its other-language alternate; robots.txt links to it only when indexing is on.

@@ -12,7 +12,7 @@ export const pagePaths = {
   zoomHelp: 'zoom-help/',
   library: 'dhamma-library/',
   studyApps: 'dhamma-library/apps/',
-  digitalTexts: 'dhamma-library/digital-texts/',
+  paliGrammar: 'dhamma-library/pali-grammar-guide/',
   posts: 'dhamma-posts/',
   donate: 'donate/',
   miniApps: 'mini-apps/',

@@ -1,0 +1,56 @@
+---
+import { getEntry, render, type CollectionEntry } from 'astro:content';
+import Shell from '../../../../layouts/Shell.astro';
+import NavIcon from '../../../../components/NavIcon.astro';
+import { localeCodes, type Locale } from '../../../../i18n/locales';
+import { t } from '../../../../i18n/messages';
+
+export async function getStaticPaths() {
+  return Promise.all(
+    localeCodes.map(async (locale) => {
+      // One guide file per interface language: en/ and my/.
+      const guide = await getEntry('guides', `${locale}/pali-grammar-guide`);
+      if (!guide) throw new Error(`Missing guide for ${locale}`);
+      return { params: { locale }, props: { locale, guide } };
+    }),
+  );
+}
+
+interface Props {
+  locale: Locale;
+  guide: CollectionEntry<'guides'>;
+}
+const { locale, guide } = Astro.props;
+const text = (key: Parameters<typeof t>[1]) => t(locale, key);
+const { Content, headings } = await render(guide);
+const parts = headings.filter((heading) => heading.depth === 2);
+---
+
+<Shell locale={locale} title={guide.data.title} page="paliGrammar">
+  <header class="space-y-4">
+    <a class="link inline-block" href={`/${locale}/dhamma-library/`}>
+      ← {text('studyAppsBack')}
+    </a>
+    <h1 class="title-link text-3xl font-bold sm:text-4xl">
+      <NavIcon name="paliGrammar" />
+      {guide.data.title}
+    </h1>
+  </header>
+  <nav class="card space-y-2" aria-labelledby="guide-contents">
+    <h2 id="guide-contents" class="text-xl font-bold">
+      {text('paliGrammarContents')}
+    </h2>
+    <ul class="space-y-1">
+      {parts.map((part) => (
+        <li>
+          <a class="link" href={`#${part.slug}`}>
+            {part.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <article class="post-body">
+    <Content />
+  </article>
+</Shell>

@@ -33,11 +33,12 @@ test('study apps are reachable from the library in both languages', async ({
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Dhamma Study Apps',
   );
+  const learnerApps = page.locator('section[aria-labelledby="study-apps"]');
   await expect(
-    page.getByRole('heading', { name: 'Tipitaka Pāḷi Reader' }),
+    learnerApps.getByRole('heading', { name: 'Tipitaka Pāḷi Reader' }),
   ).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: 'Digital Pāḷi Dictionary' }),
+    learnerApps.getByRole('heading', { name: 'Digital Pāḷi Dictionary' }),
   ).toBeVisible();
   await expect(page.locator('main li > img')).toHaveCount(5);
   const reader = page.locator('#tipitaka-pali-reader');
@@ -70,18 +71,20 @@ test('study apps are reachable from the library in both languages', async ({
   await expect(page).toHaveURL(/\/my\/dhamma-library\/$/);
 });
 
-test('digital Pāḷi texts are reachable from the library in both languages', async ({
+test('digital Pāḷi texts are a developer section of the Dhamma Apps page', async ({
   page,
 }) => {
-  await page.goto('/en/dhamma-library/');
-  await page
-    .getByRole('link', { name: 'Find digital Pāḷi texts to reuse' })
-    .click();
-  await expect(page).toHaveURL(/\/en\/dhamma-library\/digital-texts\/$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Digital Pāḷi Texts',
-  );
-  await expect(page.locator('main li.card')).toHaveCount(9);
+  await page.goto('/en/dhamma-library/apps/');
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Apps for learners' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', {
+      level: 2,
+      name: 'Digital Pāḷi texts for developers',
+    }),
+  ).toBeVisible();
+  await expect(page.locator('main li[id^="texts-"]')).toHaveCount(9);
   await expect(
     page.getByRole('link', {
       name: 'Burmese-script files: VRI Chaṭṭha Saṅgāyana Tipiṭaka XML',
@@ -98,9 +101,6 @@ test('digital Pāḷi texts are reachable from the library in both languages', a
     'href',
     'https://github.com/winmetta/pali-myanmar-dictionaries/blob/main/DATA-LICENSES.md',
   );
-  await expect(
-    page.getByRole('link', { name: 'Visit website: E-Piṭaka' }),
-  ).toHaveAttribute('href', 'https://epitaka.org/en/');
   const sources = page.getByRole('link', { name: /^Source on GitHub: / });
   await expect(sources).toHaveCount(8);
   for (const link of await sources.all())
@@ -110,12 +110,62 @@ test('digital Pāḷi texts are reachable from the library in both languages', a
       name: 'Digital Texts',
       includeHidden: true,
     }),
-  ).toHaveAttribute('href', '/en/dhamma-library/digital-texts/');
+  ).toHaveCount(0);
+  // The old page address still reaches the section.
+  await page.goto('/en/dhamma-library/digital-texts/');
+  await expect(page).toHaveURL(/\/en\/dhamma-library\/apps\/#digital-texts$/);
   await chooseLanguage(page, 'my');
-  await expect(page).toHaveURL(/\/my\/dhamma-library\/digital-texts\/$/);
+  await expect(page).toHaveURL(/\/my\/dhamma-library\/apps\//);
   await expect(
-    page.getByRole('heading', { name: 'Digital စာပေများ' }),
+    page.getByRole('heading', {
+      level: 2,
+      name: 'ဆော့ဖ်ဝဲရေးသားသူများအတွက် Digital ပါဠိစာပေများ',
+    }),
   ).toBeVisible();
+});
+
+test('the Pāḷi grammar guide is reachable from the library in both languages', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/en/dhamma-library/');
+  await page
+    .getByRole('link', { name: /^Read the Pali Grammar Guide/ })
+    .click();
+  await expect(page).toHaveURL(/\/en\/dhamma-library\/pali-grammar-guide\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Pali Grammar Guide: History, Rules, and English–Myanmar Comparisons',
+  );
+  await expect(
+    page.getByRole('heading', {
+      level: 2,
+      name: 'Part 1: History of Pali Grammar',
+    }),
+  ).toBeVisible();
+  await expect(page.locator('article table')).toHaveCount(4);
+  // The wide bar has the short name; the phone menu does not wrap, so it has the full one.
+  const menuLink = page.locator(
+    '#site-nav .nav-sublink[href="/en/dhamma-library/pali-grammar-guide/"]',
+  );
+  await expect(menuLink.locator('.nav-label-short')).toHaveText('Pali Grammar');
+  await expect(menuLink.locator('.nav-label-full')).toHaveText(
+    'Pali Grammar Guide',
+  );
+  await expect(
+    menuLink.locator(isMobile ? '.nav-label-short' : '.nav-label-full'),
+  ).toBeHidden();
+  await chooseLanguage(page, 'my');
+  await expect(page).toHaveURL(/\/my\/dhamma-library\/pali-grammar-guide\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'ပါဠိသဒ္ဒါ လမ်းညွှန်',
+  );
+  await expect(
+    page.getByRole('heading', {
+      level: 2,
+      name: 'အပိုင်း (၁) - ပါဠိသဒ္ဒါသမိုင်းကြောင်း',
+    }),
+  ).toBeVisible();
+  await expect(page.locator('article table')).toHaveCount(4);
 });
 
 test('search data downloads only when search is used', async ({ page }) => {

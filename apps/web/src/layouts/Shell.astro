@@ -45,7 +45,12 @@ const navItems = [
     label: 'navLibrary',
     children: [
       { page: 'studyApps', icon: 'studyApps', label: 'navStudyApps' },
-      { page: 'digitalTexts', icon: 'digitalTexts', label: 'navDigitalTexts' },
+      {
+        page: 'paliGrammar',
+        icon: 'paliGrammar',
+        label: 'navPaliGrammar',
+        fullLabel: 'navPaliGrammarFull',
+      },
       { page: 'posts', icon: 'posts', label: 'navPosts' },
     ],
   },
@@ -56,7 +61,7 @@ const navItems = [
     children: [
       { page: 'teachers', icon: 'teachers', label: 'navTeachers' },
       { page: 'retreats', icon: 'retreats', label: 'navRetreats' },
-      { page: 'studyGroups', icon: 'studyGroups', label: 'navStudyGroups' },
+      { page: 'studyGroups', icon: 'studyGroups', label: 'navStudyGroupsMenu' },
     ],
   },
   ...(donateEnabled
@@ -66,7 +71,7 @@ const navItems = [
 const inLibrary =
   page === 'library' ||
   page === 'studyApps' ||
-  page === 'digitalTexts' ||
+  page === 'paliGrammar' ||
   Boolean(path?.startsWith('dhamma-library/'));
 const inPosts = page === 'posts' || Boolean(path?.startsWith('dhamma-posts/'));
 // Dhamma post languages ("Read in"): ?lang= first, then the saved choice, then the interface
@@ -201,7 +206,18 @@ const postLanguageScript = postLanguagesHeadScript(defaultPostLanguage(locale));
                         }
                       >
                         <NavIcon name={child.icon} />
-                        {t(locale, child.label)}
+                        {'fullLabel' in child ? (
+                          <>
+                            <span class="nav-label-short">
+                              {t(locale, child.label)}
+                            </span>
+                            <span class="nav-label-full">
+                              {t(locale, child.fullLabel)}
+                            </span>
+                          </>
+                        ) : (
+                          t(locale, child.label)
+                        )}
                       </a>
                     </li>
                   ))}
