@@ -45,6 +45,7 @@ const navItems = [
     label: 'navLibrary',
     children: [
       { page: 'studyApps', icon: 'studyApps', label: 'navStudyApps' },
+      { page: 'paliTipitaka', icon: 'paliTipitaka', label: 'navPaliTipitaka' },
       {
         page: 'paliGrammar',
         icon: 'paliGrammar',
@@ -71,6 +72,7 @@ const navItems = [
 const inLibrary =
   page === 'library' ||
   page === 'studyApps' ||
+  page === 'paliTipitaka' ||
   page === 'paliGrammar' ||
   Boolean(path?.startsWith('dhamma-library/'));
 const inPosts = page === 'posts' || Boolean(path?.startsWith('dhamma-posts/'));

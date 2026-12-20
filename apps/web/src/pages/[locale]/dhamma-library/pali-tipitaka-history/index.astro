@@ -1,0 +1,25 @@
+---
+import { getEntry } from 'astro:content';
+import GuidePage from '../../../../components/GuidePage.astro';
+import { localeCodes } from '../../../../i18n/locales';
+
+export async function getStaticPaths() {
+  return Promise.all(
+    localeCodes.map(async (locale) => {
+      // One guide file per interface language: en/ and my/.
+      const guide = await getEntry('guides', `${locale}/pali-tipitaka-history`);
+      if (!guide) throw new Error(`Missing guide for ${locale}`);
+      return { params: { locale }, props: { locale, guide } };
+    }),
+  );
+}
+
+const { locale, guide } = Astro.props;
+---
+
+<GuidePage
+  locale={locale}
+  guide={guide}
+  page="paliTipitaka"
+  icon="paliTipitaka"
+/>

@@ -168,6 +168,44 @@ test('the Pāḷi grammar guide is reachable from the library in both languages'
   await expect(page.locator('article table')).toHaveCount(4);
 });
 
+test('the Pāḷi Tipiṭaka history is reachable from the library in both languages', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/en/dhamma-library/');
+  await page
+    .getByRole('link', { name: /^Read about the Pāḷi Tipiṭaka/ })
+    .click();
+  await expect(page).toHaveURL(
+    /\/en\/dhamma-library\/pali-tipitaka-history\/$/,
+  );
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Six Buddhist Councils',
+  );
+  await expect(
+    page.getByRole('heading', {
+      level: 2,
+      name: /^The First Council/,
+    }),
+  ).toBeVisible();
+  await expect(page.locator('article table')).toHaveCount(1);
+  await expect(page.locator('article ol').last().locator('li')).toHaveCount(12);
+  const menuLink = page.locator(
+    '#site-nav .nav-sublink[href="/en/dhamma-library/pali-tipitaka-history/"]',
+  );
+  await expect(menuLink).toHaveText('Pāḷi Tipiṭaka', {
+    useInnerText: isMobile,
+  });
+  await chooseLanguage(page, 'my');
+  await expect(page).toHaveURL(
+    /\/my\/dhamma-library\/pali-tipitaka-history\/$/,
+  );
+  await expect(
+    page.getByRole('heading', { level: 2, name: /^၁။ ပဌမသံဂါယနာ/ }),
+  ).toBeVisible();
+  await expect(page.locator('article table')).toHaveCount(1);
+});
+
 test('search data downloads only when search is used', async ({ page }) => {
   const urls = dataRequests(page);
   await page.goto('/en/dhamma-library/');

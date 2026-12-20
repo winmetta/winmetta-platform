@@ -1,0 +1,50 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Shell from '../layouts/Shell.astro';
+import NavIcon from './NavIcon.astro';
+import type { Locale } from '../i18n/locales';
+import { t } from '../i18n/messages';
+import type { PageId } from '../i18n/routes';
+
+// A long reference guide from the `guides` collection: back link, title, a contents card (the
+// level-2 headings) and the markdown body. Used by the Pāḷi guides in the Dhamma Library.
+interface Props {
+  locale: Locale;
+  guide: CollectionEntry<'guides'>;
+  page: PageId;
+  icon: 'paliGrammar' | 'paliTipitaka';
+}
+const { locale, guide, page, icon } = Astro.props;
+const text = (key: Parameters<typeof t>[1]) => t(locale, key);
+const { Content, headings } = await render(guide);
+const parts = headings.filter((heading) => heading.depth === 2);
+---
+
+<Shell locale={locale} title={guide.data.title} page={page}>
+  <header class="space-y-4">
+    <a class="link inline-block" href={`/${locale}/dhamma-library/`}>
+      ← {text('studyAppsBack')}
+    </a>
+    <h1 class="title-link text-3xl font-bold sm:text-4xl">
+      <NavIcon name={icon} />
+      {guide.data.title}
+    </h1>
+  </header>
+  <nav class="card space-y-2" aria-labelledby="guide-contents">
+    <h2 id="guide-contents" class="text-xl font-bold">
+      {text('guideContents')}
+    </h2>
+    <ul class="space-y-1">
+      {parts.map((part) => (
+        <li>
+          <a class="link" href={`#${part.slug}`}>
+            {part.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <article class="post-body">
+    <Content />
+  </article>
+</Shell>

@@ -32,3 +32,29 @@ describe('library links in guides', () => {
     });
   }
 });
+
+// The Pāḷi Tipiṭaka guide links to books outside the library too (publisher and university sites),
+// so only its Dhamma Library link is checked against the manifest.
+describe('Pāḷi Tipiṭaka guide links', () => {
+  for (const locale of ['en', 'my']) {
+    it(`${locale}: twelve source links, the library one is in the manifest`, () => {
+      const markdown = readFileSync(
+        new URL(
+          `../content/guides/${locale}/pali-tipitaka-history.md`,
+          import.meta.url,
+        ),
+        'utf8',
+      );
+      const links = [...markdown.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(
+        (match) => match[1] ?? '',
+      );
+      expect(links.length).toBe(12);
+      const base = 'https://dhamma-library.b-cdn.net/';
+      const library = links.filter((url) => url.startsWith(base));
+      expect(library.length).toBe(1);
+      for (const url of library) {
+        expect(keys.has(decodeURIComponent(url.slice(base.length)))).toBe(true);
+      }
+    });
+  }
+});

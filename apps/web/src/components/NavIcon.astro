@@ -8,6 +8,7 @@ type Name =
   | 'studyGroups'
   | 'library'
   | 'studyApps'
+  | 'paliTipitaka'
   | 'paliGrammar'
   | 'posts'
   | 'donate'
@@ -38,6 +39,12 @@ const paths: Record<Name, string[]> = {
   studyApps: [
     'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z',
     'M12 18h.01',
+  ],
+  // Three stacked layers: the three baskets (Tipiṭaka).
+  paliTipitaka: [
+    'M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z',
+    'm22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65',
+    'm22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65',
   ],
   paliGrammar: ['M17 6H3', 'M21 12H3', 'M15 18H3'],
   posts: [
