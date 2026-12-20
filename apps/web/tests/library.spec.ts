@@ -193,9 +193,15 @@ test('the Pāḷi Tipiṭaka history is reachable from the library in both langu
   const menuLink = page.locator(
     '#site-nav .nav-sublink[href="/en/dhamma-library/pali-tipitaka-history/"]',
   );
-  await expect(menuLink).toHaveText('Pāḷi Tipiṭaka', {
-    useInnerText: isMobile,
-  });
+  await expect(menuLink.locator('.nav-label-short')).toHaveText(
+    'Pāḷi Tipiṭaka',
+  );
+  await expect(menuLink.locator('.nav-label-full')).toHaveText(
+    'Pāḷi Tipiṭaka History',
+  );
+  await expect(
+    menuLink.locator(isMobile ? '.nav-label-short' : '.nav-label-full'),
+  ).toBeHidden();
   await chooseLanguage(page, 'my');
   await expect(page).toHaveURL(
     /\/my\/dhamma-library\/pali-tipitaka-history\/$/,
