@@ -37,7 +37,7 @@ describe('library links in guides', () => {
 // so only its Dhamma Library link is checked against the manifest.
 describe('Pāḷi Tipiṭaka guide links', () => {
   for (const locale of ['en', 'my']) {
-    it(`${locale}: twelve source links, the library one is in the manifest`, () => {
+    it(`${locale}: sixteen source links, the library one is in the manifest`, () => {
       const markdown = readFileSync(
         new URL(
           `../content/guides/${locale}/pali-tipitaka-history.md`,
@@ -48,7 +48,7 @@ describe('Pāḷi Tipiṭaka guide links', () => {
       const links = [...markdown.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(
         (match) => match[1] ?? '',
       );
-      expect(links.length).toBe(12);
+      expect(links.length).toBe(16);
       const base = 'https://dhamma-library.b-cdn.net/';
       const library = links.filter((url) => url.startsWith(base));
       expect(library.length).toBe(1);
