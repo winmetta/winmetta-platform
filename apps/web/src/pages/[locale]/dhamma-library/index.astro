@@ -73,17 +73,21 @@ const bookSearchLabels = {
     </h1>
     <p class="lead">{text('libraryIntro')}</p>
     <p class="flex flex-col gap-2">
-      <a class="link" href={`/${locale}/dhamma-library/apps/`}>
-        {text('studyAppsLink')} →
+      <a class="link icon-link" href={`/${locale}/dhamma-library/apps/`}>
+        <NavIcon name="studyApps" />
+        <span>{text('studyAppsLink')} →</span>
       </a>
-      <a class="link" href={route(locale, 'paliTipitaka')}>
-        {text('paliTipitakaLink')} →
+      <a class="link icon-link" href={route(locale, 'paliTipitaka')}>
+        <NavIcon name="paliTipitaka" />
+        <span>{text('paliTipitakaLink')} →</span>
       </a>
-      <a class="link" href={route(locale, 'paliGrammar')}>
-        {text('paliGrammarLink')} →
+      <a class="link icon-link" href={route(locale, 'paliGrammar')}>
+        <NavIcon name="paliGrammar" />
+        <span>{text('paliGrammarLink')} →</span>
       </a>
-      <a class="link" href={route(locale, 'posts')}>
-        {text('libraryPostsLink')} →
+      <a class="link icon-link" href={route(locale, 'posts')}>
+        <NavIcon name="posts" />
+        <span>{text('libraryPostsLink')} →</span>
       </a>
     </p>
   </header>
