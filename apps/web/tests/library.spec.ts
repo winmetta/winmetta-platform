@@ -129,9 +129,7 @@ test('the Pāḷi grammar guide is reachable from the library in both languages'
   isMobile,
 }) => {
   await page.goto('/en/dhamma-library/');
-  await page
-    .getByRole('link', { name: /^Read the Pali Grammar Guide/ })
-    .click();
+  await page.getByRole('link', { name: /^Pali Grammar Guide/ }).click();
   await expect(page).toHaveURL(/\/en\/dhamma-library\/pali-grammar-guide\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Pali Grammar Guide: History, Rules, and English–Myanmar Comparisons',
@@ -173,9 +171,7 @@ test('the Pāḷi Tipiṭaka history is reachable from the library in both langu
   isMobile,
 }) => {
   await page.goto('/en/dhamma-library/');
-  await page
-    .getByRole('link', { name: /^Read about the Pāḷi Tipiṭaka/ })
-    .click();
+  await page.getByRole('link', { name: /^Pāḷi Tipiṭaka:/ }).click();
   await expect(page).toHaveURL(
     /\/en\/dhamma-library\/pali-tipitaka-history\/$/,
   );

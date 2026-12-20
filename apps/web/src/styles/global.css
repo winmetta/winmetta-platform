@@ -221,6 +221,13 @@
   h1.title-link .nav-icon {
     @apply mt-1 size-7 sm:size-8;
   }
+  /* A text link with its menu icon before it; the icon stays centred on the first line. */
+  .icon-link {
+    @apply flex items-start gap-2.5;
+  }
+  .icon-link .nav-icon {
+    margin-top: calc((1lh - 1.25rem) / 2);
+  }
   h2.title-link {
     @apply flex items-start;
   }
