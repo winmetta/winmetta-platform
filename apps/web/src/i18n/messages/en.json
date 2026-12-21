@@ -901,7 +901,7 @@
   "miniAppEnglishDictionaryDescription": "Look up everyday English words and see their Burmese meanings.",
   "engDictIntro": "English → Burmese. Type an English word and choose Look up, or browse by letter.",
   "engDictNeedsJs": "The English–Myanmar Dictionary needs JavaScript. Please turn it on in your browser.",
-  "engDictNotice": "Burmese meanings were translated with Google Gemini and have not yet been checked by a person.",
+  "engDictNotice": "Burmese meanings were translated with Google Gemini.",
   "engDictLearnMore": "Learn more",
   "engDictFieldLabel": "English word",
   "engDictLookup": "Look up",

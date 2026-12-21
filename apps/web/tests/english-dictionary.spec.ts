@@ -78,7 +78,7 @@ test.describe('lookup and browsing', () => {
   }) => {
     await open(page);
     await expect(page.locator('.mini-notice').first()).toContainText(
-      'translated with Google Gemini and have not yet been checked by a person',
+      'Burmese meanings were translated with Google Gemini.',
     );
     await expect(page.getByText('only a few sample words')).toBeVisible();
     await page.getByRole('button', { name: 'bad', exact: true }).click();
