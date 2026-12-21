@@ -1,0 +1,4 @@
+interface:
+  display_name: "Add Library Book"
+  short_description: "Add a PDF book to the Dhamma Library safely"
+  default_prompt: "Use $add-library-book to add this PDF to the Dhamma Library."
