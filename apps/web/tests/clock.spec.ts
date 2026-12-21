@@ -20,11 +20,13 @@ const saved = (page: Page) =>
   page.evaluate((key) => localStorage.getItem(key), storageKey);
 // The island marks its card `pending` until it has mounted, so wait for that before clicking: a click
 // that arrives before hydration is lost.
-const openSettings = async (page: Page) => {
-  await expect(page.getByTestId('clock')).not.toHaveAttribute(
+const hydrated = (page: Page) =>
+  expect(page.getByTestId('clock')).not.toHaveAttribute(
     'data-phase',
     'pending',
   );
+const openSettings = async (page: Page) => {
+  await hydrated(page);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
 };
 
@@ -49,6 +51,7 @@ test.describe('in Pacific time', () => {
       });
     });
     await page.goto('/en/mini-apps/clock/');
+    await hydrated(page);
     await page.getByRole('button', { name: 'Full screen' }).click();
     const warning = page.getByRole('dialog');
     await expect(warning).toContainText('uses more battery');
@@ -105,6 +108,7 @@ test.describe('in Pacific time', () => {
 
   test('Esc exits full screen', async ({ page }) => {
     await page.goto('/en/mini-apps/clock/');
+    await hydrated(page);
     await page.getByRole('button', { name: 'Full screen' }).click();
     await page
       .getByRole('dialog')
@@ -126,6 +130,7 @@ test.describe('in Pacific time', () => {
     page,
   }) => {
     await page.goto('/my/mini-apps/clock/');
+    await hydrated(page);
     await page.getByRole('button', { name: 'Full screen' }).click();
     await page.getByRole('dialog').getByRole('button').first().click();
     await page.locator('.mini-app-content').click({ position: { x: 5, y: 5 } });
@@ -145,6 +150,7 @@ test.describe('in Pacific time', () => {
     page,
   }) => {
     await page.goto('/my/mini-apps/clock/');
+    await hydrated(page);
     await page.getByRole('button', { name: 'Full screen' }).click();
     await expect(page.getByRole('dialog')).toContainText(
       'မျက်နှာပြင်အပြည့် (Full screen) ဖွင့်ထားပါက ပံ့ပိုးပေးသည့် ဖုန်းနှင့် ကွန်ပျူတာကဲ့သို့သော အီလက်ထရွန်နစ် စက်ပစ္စည်းများတွင် မျက်နှာပြင်ကို ဆက်လက်ပွင့်နေစေပြီး ဘက်ထရီ ပိုကုန်စေပါသည်။ ဖြစ်နိုင်လျှင် စက်ကို အားသွင်းကြိုး တပ်ထားပါ။ မျက်နှာပြင်အပြည့်မှ ထွက်ရန် ညာဘက်အပေါ်ထောင့်ရှိ ထွက်ရန်ခလုတ် (exit button) ပေါ်လာစေရန် နေရာတစ်ခုခုကို နှိပ်ပြီးနောက် ထိုခလုတ်ကို နှိပ်ပါ သို့မဟုတ် Esc ခလုတ်ကို နှိပ်ပါ။',
