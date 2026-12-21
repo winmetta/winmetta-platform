@@ -16,7 +16,7 @@ Five views, switched with the joined choice control (design-guide.md §9):
 
 ## 2. Where MLR comes from
 
-The app uses the published npm package [`@winmetta/mlr`](https://www.npmjs.com/package/@winmetta/mlr) (`^1.1.0`, in `apps/web/package.json`): the codec (`encode`, `decode`), the fuzzy IME, the spec JSON, `MlrError` and the four Help guides and the logo (under `docs/` in the package). The spec is MLR **v1.0.0** (package 1.1.0 added the test-vector and `docs` exports, not spec changes), built from the public repo `winmetta/mlr`; Dependabot proposes updates monthly.
+The app uses the published npm package [`@winmetta/mlr`](https://www.npmjs.com/package/@winmetta/mlr) (`^2.0.0`, in `apps/web/package.json`): the codec (`encode`, `decode`), the fuzzy IME, the spec JSON, `MlrError` and the four Help guides and the logo (under `docs/` in the package). The spec is MLR **v2.0.0** (2.0.0 changed how the tall `ါ` and short `ာ` are written: the top letter of a stack decides, and `ဒွ ခွ ဝှ` are tall; see §3 of the spec), built from the public repo `winmetta/mlr`; Dependabot proposes updates monthly.
 
 - **Never copy it into this repo.** To change MLR, change `winmetta/mlr`, publish a new version (a maintainer does this from their own terminal), then raise the version here. Before 2026-12-16 this was a vendored copy in `packages/mlr`, kept by `npm run mlr:sync`; both are gone.
 - The Help guides are read by the `mlrDocs` content collection and the logo is imported as `@winmetta/mlr/docs/logo.svg` (the package exports `./docs/*`). The collection reads the folder by path, `node_modules/@winmetta/mlr/docs`, because Astro's glob loader needs a directory.
