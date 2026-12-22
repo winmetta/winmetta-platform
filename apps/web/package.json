@@ -18,7 +18,7 @@
     "@fontsource/noto-sans-myanmar": "^5.2.8",
     "@radix-ui/react-slot": "^1.5.0",
     "@tailwindcss/vite": "^4.3.5",
-    "@winmetta/mlr": "^1.1.0",
+    "@winmetta/mlr": "^2.0.0",
     "@winmetta/myanmar-calendar": "^0.1.1",
     "@winmetta/myanmar-convert": "*",
     "@winmetta/myanmar-input": "*",
