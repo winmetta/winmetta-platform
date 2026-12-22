@@ -63,7 +63,7 @@ for (const l of locales) {
       'Monthly Zelle Receipt Registration',
     );
     expect(mailto.searchParams.get('body')).toBe(
-      'Name on Bank Account:\nEmail for Tax Receipt:\nMonthly Amount:\nPurpose (General / Monastic / Other):\nStart Date:',
+      'Name on Bank Account:\r\nEmail for Tax Receipt:\r\nMonthly Amount:\r\nPurpose (General / Monastic / Other. Include the name of the Sayadaw, monastery or program if applicable):\r\nStart Date:',
     );
   });
 

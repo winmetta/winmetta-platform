@@ -6,6 +6,7 @@ import Shell from '../../../layouts/Shell.astro';
 import NavIcon from '../../../components/NavIcon.astro';
 import CopyText from '../../../components/CopyText';
 import LinkIcon from '../../../components/LinkIcon.astro';
+import { ChevronDownIcon } from '../../../components/icons';
 import { localeCodes, type Locale } from '../../../i18n/locales';
 import { format, t } from '../../../i18n/messages';
 import { teacherRoute } from '../../../i18n/routes';
@@ -35,9 +36,9 @@ const receiptBody = [
   'Name on Bank Account:',
   'Email for Tax Receipt:',
   'Monthly Amount:',
-  'Purpose (General / Monastic / Other):',
+  'Purpose (General / Monastic / Other. Include the name of the Sayadaw, monastery or program if applicable):',
   'Start Date:',
-].join('\n');
+].join('\r\n');
 const receiptRegistration = `mailto:${winMetta.receiptEmail}?subject=${encodeURIComponent(receiptSubject)}&body=${encodeURIComponent(receiptBody)}`;
 ---
 
@@ -125,8 +126,11 @@ const receiptRegistration = `mailto:${winMetta.receiptEmail}?subject=${encodeURI
             <li>{text('donateMonthlyMemo')}</li>
           </ol>
           <p class="muted">{text('donateMonthlyNote')}</p>
-          <details>
-            <summary class="cursor-pointer py-2 font-semibold">
+          <details class="group">
+            <summary class="flex cursor-pointer list-none items-center gap-2 py-2 font-semibold [&::-webkit-details-marker]:hidden">
+              <span class="size-5 shrink-0 -rotate-90 group-open:rotate-0">
+                <ChevronDownIcon />
+              </span>
               {text('donateMonthlyBanks')}
             </summary>
             <ul class="list-disc space-y-2 ps-6">
