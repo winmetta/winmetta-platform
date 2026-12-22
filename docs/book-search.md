@@ -1,6 +1,6 @@
 # Book search: searching inside library PDFs
 
-**Status:** the pilot index serves five books. Full-library releases are built locally and published as versioned indexes. The AWS design and rollout checks are in §12. The implementation checklist is in [implementation-plan.md](implementation-plan.md) §5C.
+**Status (2026-12-21):** the live site searches inside **five books only**: the pilot index `2026-11-21-r4` (285 pages, 4,186 passages; `/api/search/health` reports these counts). The other 3,007 books of the library, including the three added on 2026-12-21, are found by title, tags and folder but not by their text. The full-library pipeline (backfill, `build --all`, publish, mounted index) is built, but **no full release has been made or published**. §12 records the measured size of that job and the plan to index every book with the OCR from `winmetta-myanmar-ocr` once it is ready. The AWS design and rollout checks are in §12. The implementation checklist is in [implementation-plan.md](implementation-plan.md) §5C.
 
 **Why:** the Dhamma Library catalog search finds a book by its title, tags and folder ([tech-architecture.md](tech-architecture.md) §3). Readers also need to find a passage _inside_ a book and cite the exact page in notes, articles or Dhamma Posts. Most books are Burmese, many are scans without a text layer, and some text layers are Zawgyi or legacy fonts, so the text has to come from OCR as well as from the PDF itself.
 
@@ -244,12 +244,63 @@ The stage 1 report records:
 - **No Pāḷi detection** inside Burmese-script books (§4), and no fuzzy matching: unlike catalog search, FTS5 matches whole tokens and phrases only.
 - **`#page=N`** opens the right page in desktop Chrome, Firefox and Safari, but most mobile browsers ignore it.
 - **Hyphenated line breaks** in a text layer (`contem- plation`) split a word into two tokens, so the whole word is not found. A repair is a later improvement: joining them would also glue real compounds, so it needs a rule.
-- **Full corpus costs and timing** depend on the real page count, the percentage of scanned pages, and OCR quality. The five-book pilot puts a 750,000-page estimate at roughly 4 GB. At six seconds per OCR page, processing the scans takes months on one core.
+- **Full corpus size and timing** were measured on 2026-11-24 (§12, "Current state"): 865,454 pages in the 3,009 books then in the catalog, 790,470 of them (91%) needing OCR. At six seconds per page on one core that is about 55 core-days, and at about 6 MB per 1,000 pages the index would be about 5 GB.
 - **The golden queries are the indexer author's**, not readers' (§10).
 
 ## 12. Later stages
 
 Stage 1 is the local indexer, API and tests above. Two later stages were chosen by the maintainer on 2026-11-21 and are described in this section: the AWS backend and the Dhamma Library page (§13). The others stay notes, not designs.
+
+### Current state (measured 2026-11-24, checked 2026-12-21)
+
+- **Live:** one pilot index of five books (§10), served by the Lambda behind `https://app.winmetta.org/api/search`. A reader who searches inside PDFs sees only those books, and the page says how many are indexed (§13).
+- **Not searchable by text:** everything else. The three books added to the library on 2026-12-21 (the Dīgha and Aṅguttara Sixth Council question-and-answer books and the Buddhasāsana map, 651 pages) are page images and need OCR; they were not part of the measurement below.
+- **Local seed:** an OCR backfill on a developer machine was stopped on 2026-11-21 with 50 of 3,009 books complete. Those page records are a seed for a later run, not a release.
+- **Measured size of the job:** a text-only pass (`book-search:backfill -- --ocr never`, which records only pages whose text layer passes the quality check and never starts OCR) ran over all 3,009 books on 2026-11-24 in 1,260 seconds with no errors. Its per-book results are kept in the local work folder, not in this repository.
+
+| Class       | Books | Pages   | Pages with a usable text layer | Pages that need OCR |
+| ----------- | ----- | ------- | ------------------------------ | ------------------- |
+| scan        | 2,347 | 711,549 | 158                            | 711,391             |
+| legacy-font | 386   | 69,025  | 42                             | 68,983              |
+| zawgyi      | 31    | 6,287   | 48                             | 6,239               |
+| mixed       | 41    | 7,140   | 4,750                          | 2,390               |
+| mostly-text | 164   | 59,990  | 58,523                         | 1,467               |
+| text        | 40    | 11,463  | 11,463                         | 0                   |
+| **Total**   | 3,009 | 865,454 | 74,984                         | 790,470             |
+
+- **What it means:** 91% of the pages need OCR, 78% of the books are scans, and the scans hold 82% of the pages. Searching the whole library is an OCR job, not an indexing job. The pages with a usable text layer (about 75,000) can be indexed without OCR; that pass took 21 minutes.
+- **Estimates, not measurements of OCR at scale:** 790,470 pages at six seconds per page (§10) is about 4.7 million core-seconds, about 55 core-days, so the speed of the OCR engine and the number of cores decide the schedule. The finished index would be about 5 GB at the §10 rate of about 6 MB per 1,000 pages of OCR'd Burmese.
+- **Quality is the bigger problem:** Tesseract's `mya` model is weak on old print (§10, §11), so an index built with it today would hold much noise. This is why the full run waits for the OCR work below.
+
+### Search every book with winmetta-myanmar-ocr (planned 2026-12-21, not scheduled)
+
+**Goal:** every library PDF searchable inside its text, with results that cite the physical PDF page, once the OCR from the separate `winmetta-myanmar-ocr` repository is good enough.
+
+**What that repository is today:** a benchmark of the six official Tesseract Burmese models on Unicode, Zawgyi and Win Innwa fonts (synthetic pages and a few real ones), a labeling tool for human-verified line text, and a workspace for fine-tuning. It is not finished: no model or engine is chosen. In its benchmark (2026-12-20) the best Tesseract Burmese models read about 14% of characters wrong on synthetic Unicode print, about 20% on real scanned Pāḷi pages and about 6% on real Zawgyi lines; the repository warns that synthetic scores only rank the models against each other. Its output is always Unicode.
+
+**Prerequisites (proposed; the maintainer sets the targets):**
+
+1. **Engine chosen on real library pages.** Compare candidates on held-out real pages from our own classes (scan, legacy-font, Zawgyi), using the repository's frozen page-level train and test split, and record the character error rate per class. Set the target before choosing.
+2. **Rights checked.** The repository's own rules say not to publish a model trained on fonts or scans whose licences are unchecked. Check them, and decide how much OCR'd text the search may show as snippets.
+3. **Same contract as today's indexer.** Each page record keeps `engine`, and the engine or model change bumps the extractor version, so pages read by the old engine are redone (§4).
+4. **Speed measured** per page on the machine that will run the job.
+
+**Steps, in order:**
+
+1. **Add the engine to `apps/book-search`** as an OCR option next to Tesseract, which stays as the fallback. One reviewed PR.
+2. **Index the text-layer pages first** (about 75,000 pages, no OCR) and publish a release, so the live search grows beyond five books at once. Add the three 2026-12-21 books and the other new books to the classification.
+3. **Run OCR in shards with saved checkpoints,** on temporary compute chosen and approved before it starts. The shard runner and the checkpoint sync are designed in the private operations repository but not yet implemented (the AWS and Azure sections below describe the release and compute options).
+4. **Build and publish in stages** with `--allow-incomplete`, so coverage grows release by release. Every publish and every change of `bookSearchIndexVersion` is a production change and needs explicit approval.
+5. **Gate each release** with reader-written golden queries per class: at least 90% with the expected book and page in the first five results (§10), reported separately for scans, legacy-font and Zawgyi pages, plus a spot check of page links. This replaces the author-written queries of the pilot.
+6. **Switch to the mounted index** (`bookSearchUseMountedIndex`) before the file is too large to download on each cold start.
+
+**Decisions still open:**
+
+- **Legacy-font and Zawgyi books** (about 75,000 pages, in 417 books): convert the existing text with `@winmetta/myanmar-convert` instead of OCR, or OCR the page images. Conversion is exact only where the encoding allows it; try it on a sample before choosing.
+- **Pages the engine is unsure of** (`suspect`): index them with a label, or leave them out so noise does not rank.
+- **Where the OCR runs,** and who approves the spend.
+
+Until then, a single new book can be added only by indexing it with today's Tesseract model and publishing a new pilot release. That is a production change and has not been done for the 2026-12-21 books.
 
 ### AWS backend (chosen 2026-11-21)
 
@@ -264,7 +315,9 @@ The same handler (`apps/book-search/src/api/handler.ts`) runs in a Lambda, reach
 
 What this does not stop: a script that sends requests to `app.winmetta.org/api/search` without a browser can fake any header. The concurrency cap and the alarms bound the cost; the effect of abuse is slower search. A public API (its own host, per-IP rules, optional keys) is a later decision if a real need appears.
 
-### Azure backfill pilot (proposed)
+### Azure backfill pilot (proposed 2026-11-21; text-only pass run 2026-11-24)
+
+Only the text-only pass has been run, on one temporary VM; its totals are in "Current state" above. The OCR benchmark and fleet sizing below are still proposals.
 
 Use a temporary Linux VM to run the existing Poppler and Tesseract pipeline against the public CDN. The job produces the same resumable per-book JSONL files and versioned SQLite release used by the AWS search API. Microsoft lists Burmese for language detection, but omits it from the supported printed-text extraction languages in Document Intelligence Read. The existing pipeline already handles scanned Burmese, legacy text layers and links to physical PDF pages. [Microsoft's OCR language support](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/language-support/ocr?view=doc-intel-4.0.0)
 

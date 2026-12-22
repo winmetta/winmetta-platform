@@ -390,6 +390,7 @@ One reviewed PR each, in this order.
 - [x] **4. Builder.** `book-search:build`: the SQLite schema, `optimize`, `VACUUM`, integrity and completeness checks, versioned file name, SHA-256 and the indexing report, with fixture tests. The golden queries run from step 5 and in the pilot.
 - [x] **5. API, client and CLI.** The search core and query parser, the local server (`book-search:serve`), the base-URL client and the CLI (`book-search`), with server, client, CLI and contract tests that run in CI without Tesseract.
 - [~] **6. Pilot (partly).** Done on 2026-11-21 with five books and 15 golden queries written from the indexed text (14 of 15 found in the first five); the plan's 30 books and reader-supplied queries are not done. Results are in [book-search.md](book-search.md) §10. Original text: Index the 30 pilot books, collect at least 30 golden queries from Burmese and English readers, and record the report in [book-search.md](book-search.md) §10.
+- [ ] **7. Search every book (planned 2026-12-21, not scheduled).** Index all library PDFs once the OCR from `winmetta-myanmar-ocr` is ready; the current state, measured size (865,454 pages, 91% needing OCR) and plan are in [book-search.md](book-search.md) §12.
 
 ### Acceptance
 
