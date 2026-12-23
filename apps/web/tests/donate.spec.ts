@@ -24,6 +24,9 @@ for (const l of locales) {
       instructions.getByText('Chase', { exact: true }),
     ).toBeVisible();
     await expect(
+      instructions.getByRole('listitem').filter({ hasText: 'Chase' }),
+    ).toContainText('Duration');
+    await expect(
       instructions.getByText('Bank of America', { exact: true }),
     ).toBeVisible();
     await expect(
@@ -41,6 +44,7 @@ for (const l of locales) {
     await expect(
       tax.locator('a[href="mailto:donate@winmetta.org"]'),
     ).toBeVisible();
+    await expect(tax.getByRole('listitem')).toHaveCount(5);
     const registration = tax.locator('a[href^="mailto:donate@winmetta.org?"]');
     await expect(registration).toBeVisible();
     // Capture the activated mailto without handing it off to the test machine's mail app.

@@ -211,6 +211,13 @@ const receiptRegistration = `mailto:${winMetta.receiptEmail}?subject=${encodeURI
             email: winMetta.receiptEmail,
           })}
         </p>
+        <ul class="max-w-prose list-disc space-y-1 ps-6" role="list">
+          <li>{text('donateMonthlyReceiptName')}</li>
+          <li>{text('donateMonthlyReceiptEmail')}</li>
+          <li>{text('donateMonthlyReceiptAmount')}</li>
+          <li>{text('donateMonthlyReceiptPurpose')}</li>
+          <li>{text('donateMonthlyReceiptStartDate')}</li>
+        </ul>
         <p>
           <a class="link" href={receiptRegistration}>
             {text('donateMonthlyReceiptAction')}
