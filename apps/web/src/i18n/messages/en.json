@@ -431,7 +431,7 @@
   "donateMonthlyRecipient": "Add or select Win Metta using the Zelle® email above or a Win Metta Zelle® QR code if you have one. Verify that the registered name shows WIN METTA.",
   "donateMonthlyAmount": "Enter your monthly amount, for example $15, $25, $50 or $100.",
   "donateMonthlyRepeat": "Turn on Repeat payment or Make payment recurring, choose Monthly and pick your start date. Use your bank’s scheduled payments or activity screen to change or cancel future gifts.",
-  "donateMonthlyMemo": "Keep the Memo short so it fits, for example “Your name - Monthly - General” or “Your name - Monthly - Monastic”. Review and confirm the schedule in your bank app.",
+  "donateMonthlyMemo": "Keep the Memo short. For general support, use “Your name - Monthly - General”. For a specific Sayadaw, monastery or program, include its name, for example “Your name - Monthly - [Monastery name]”. Review and confirm the schedule in your bank app.",
   "donateMonthlyNote": "Some banks let you schedule payments up to one year in advance. If recurring payments are unavailable for your account or recipient, you can send one-time gifts and set a monthly reminder on your phone.",
   "donateMonthlyBanks": "Where is the recurring option in my bank app?",
   "donateMonthlyChase": "Go to Pay & Transfer → Send Money with Zelle®. Select Win Metta, enter the amount and turn on Repeat payment. Choose Monthly, set the start date and use Duration to choose how long the payments should repeat.",
