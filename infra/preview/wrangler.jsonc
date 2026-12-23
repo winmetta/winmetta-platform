@@ -1,0 +1,19 @@
+// Pull request previews on Cloudflare Workers Previews (.github/workflows/preview.yml,
+// infra/preview/README.md). Only previews live here: production is AWS (infra/pulumi), and this
+// Worker is never deployed with `wrangler deploy`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "winmetta-platform-preview",
+  "compatibility_date": "2026-12-17",
+  // No address for the Worker itself, only for its previews.
+  "workers_dev": false,
+  "preview_urls": true,
+  // A static site with no script. The same URL rules as the CloudFront function
+  // (infra/pulumi/functions/viewer-request.js): /en/about redirects to /en/about/.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+  "previews": {},
+}

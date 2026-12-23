@@ -267,7 +267,7 @@ Permanent hosting and media both live in **AWS**, where Win Metta already has an
 
 **Cost policy:** prefer free tiers and nonprofit programs, but spending money on the tech stack is acceptable. Donation funds may pay for development and maintenance.
 
-**Phase 2 scope (decided 2026-10-06):** one production environment, labelled Beta in the UI. There is no staging environment or PR preview host yet (they come with the first API or backend, §10), and no new media infrastructure: the existing library bucket and pull zone keep serving the PDFs, outside Pulumi.
+**Phase 2 scope (decided 2026-10-06):** one production environment, labelled Beta in the UI. There is no staging environment or PR preview host yet (they come with the first API or backend, §10; static PR previews were added on 2026-12-23, §7), and no new media infrastructure: the existing library bucket and pull zone keep serving the PDFs, outside Pulumi.
 
 `winmetta.org` (WordPress) is unchanged by this repo. The platform lives on a subdomain:
 
@@ -318,13 +318,15 @@ Deliberately small, for a volunteer team. Rollout by phase:
 - **Phase 0:** local development plus `ci.yml` (lint, typecheck, tests, build). No deploy.
 - **Phase 1:** no deployment. Pages are built and reviewed locally, and `ci.yml` keeps checking every PR.
 - **Phase 2:** add the deploy workflow (`deploy-web.yml`), static hosting on S3 + CloudFront, Pulumi, the custom domain and one production environment, labelled Beta.
-- **With the first API or backend (§10):** add a staging environment with its own stack, database and integration tests, and consider a PR preview host.
+- **With the first API or backend (§10):** add a staging environment with its own stack, database and integration tests, and give the PR previews a backend if they need one.
 
 | Environment    | Where                                              | Purpose                                                                         |
 | -------------- | -------------------------------------------------- | ------------------------------------------------------------------------------- |
 | **Local**      | `npm run dev`                                      | Development. No Docker, no database.                                            |
-| **PR builds**  | Workflow artifact from `ci.yml` (added in Phase 2) | Per-pull-request check of the built site; no hosted preview in Phase 2.         |
+| **PR previews** | Cloudflare Workers Previews (`preview.yml`) | A temporary static copy per pull request, without `/api/*` (infra/preview).         |
 | **Production** | `app.winmetta.org` (Phase 2)                       | Live site, open to search engines since 2026-10-23 (implementation-plan.md §4). |
+
+**PR previews (added 2026-12-23):** each pull request from a branch of this repository is published to Cloudflare Workers Previews and deleted when it closes ([infra/preview/README.md](../infra/preview/README.md)). It is static hosting only, so it is not staging: nothing behind `/api/*` runs, and the production advice below still applies.
 
 **Why no staging yet:** the site is static with no backend or database, so a second environment would add a bucket, certificate, role and stack without testing much, and the staging bytes could not be promoted anyway because `SITE_URL` and `PUBLIC_ALLOW_INDEXING` are baked in at build time. The safety nets are the PR review and CI before a merge, a post-deploy smoke test against the live site, and rollback by redeploying an earlier ref. Merges deploy without a manual approval (since 2026-11-25); the `production` GitHub environment only limits deploys to `main`. Stack parameters are per stack, so adding `staging` later is a new config file and `pulumi up`.
 
