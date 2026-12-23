@@ -6,6 +6,7 @@ import Shell from '../../../layouts/Shell.astro';
 import NavIcon from '../../../components/NavIcon.astro';
 import CopyText from '../../../components/CopyText';
 import LinkIcon from '../../../components/LinkIcon.astro';
+import { ChevronDownIcon } from '../../../components/icons';
 import { localeCodes, type Locale } from '../../../i18n/locales';
 import { format, t } from '../../../i18n/messages';
 import { teacherRoute } from '../../../i18n/routes';
@@ -30,6 +31,15 @@ const { locale } = Astro.props;
 const text = (key: Parameters<typeof t>[1]) => t(locale, key);
 const { winMetta, otherPayees } = donationData;
 const copyLabels = { copy: text('donateCopy'), copied: text('donateCopied') };
+const receiptSubject = 'Monthly Zelle Receipt Registration';
+const receiptBody = [
+  'Name on Bank Account:',
+  'Email for Tax Receipt:',
+  'Monthly Amount:',
+  'Purpose (General / Monastic / Other. Include the name of the Sayadaw, monastery or program if applicable):',
+  'Start Date:',
+].join('\r\n');
+const receiptRegistration = `mailto:${winMetta.receiptEmail}?subject=${encodeURIComponent(receiptSubject)}&body=${encodeURIComponent(receiptBody)}`;
 ---
 
 <Shell
@@ -99,6 +109,46 @@ const copyLabels = { copy: text('donateCopy'), copied: text('donateCopied') };
             <dd class="font-semibold">{winMetta.zelleName}</dd>
           </div>
         </dl>
+        <section
+          class="max-w-prose space-y-3 pt-3"
+          aria-labelledby="monthly-zelle"
+        >
+          <h4 id="monthly-zelle" class="text-lg font-bold">
+            {text('donateMonthlyTitle')}
+          </h4>
+          <p>{text('donateMonthlyLead')}</p>
+          <p class="font-semibold">{text('donateMonthlySteps')}</p>
+          <ol class="list-decimal space-y-1 ps-6">
+            <li>{text('donateMonthlyOpen')}</li>
+            <li>{text('donateMonthlyRecipient')}</li>
+            <li>{text('donateMonthlyAmount')}</li>
+            <li>{text('donateMonthlyRepeat')}</li>
+            <li>{text('donateMonthlyMemo')}</li>
+          </ol>
+          <p class="muted">{text('donateMonthlyNote')}</p>
+          <details class="group">
+            <summary class="flex cursor-pointer list-none items-center gap-2 py-2 font-semibold [&::-webkit-details-marker]:hidden">
+              <span class="size-5 shrink-0 -rotate-90 group-open:rotate-0">
+                <ChevronDownIcon />
+              </span>
+              {text('donateMonthlyBanks')}
+            </summary>
+            <ul class="list-disc space-y-2 ps-6">
+              <li>
+                <strong>Chase</strong> · {text('donateMonthlyChase')}
+              </li>
+              <li>
+                <strong>Bank of America</strong> · {text('donateMonthlyBofa')}
+              </li>
+              <li>
+                <strong>Wells Fargo</strong> · {text('donateMonthlyWells')}
+              </li>
+              <li>
+                <strong>U.S. Bank</strong> · {text('donateMonthlyUsBank')}
+              </li>
+            </ul>
+          </details>
+        </section>
       </section>
       <section class="card space-y-3" aria-labelledby="check">
         <h3 id="check" class="flex items-center gap-2 text-lg font-bold">
@@ -156,6 +206,24 @@ const copyLabels = { copy: text('donateCopy'), copied: text('donateCopied') };
           {text('donateReceipt')}{' '}
           <a class="link" href={`mailto:${winMetta.receiptEmail}`}>
             {winMetta.receiptEmail}
+          </a>
+        </p>
+        <p class="max-w-prose">
+          <strong>{text('donateMonthlyReceiptLabel')}</strong> ·
+          {format(text('donateMonthlyReceipt'), {
+            email: winMetta.receiptEmail,
+          })}
+        </p>
+        <ul class="max-w-prose list-disc space-y-1 ps-6" role="list">
+          <li>{text('donateMonthlyReceiptName')}</li>
+          <li>{text('donateMonthlyReceiptEmail')}</li>
+          <li>{text('donateMonthlyReceiptAmount')}</li>
+          <li>{text('donateMonthlyReceiptPurpose')}</li>
+          <li>{text('donateMonthlyReceiptStartDate')}</li>
+        </ul>
+        <p>
+          <a class="link" href={receiptRegistration}>
+            {text('donateMonthlyReceiptAction')}
           </a>
         </p>
         <p class="max-w-prose">{text('donateDesignated')}</p>
