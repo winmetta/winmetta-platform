@@ -1,0 +1,11 @@
+{
+  "name": "@winmetta/preview",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  },
+  "engines": {
+    "node": ">=26 <27"
+  }
+}

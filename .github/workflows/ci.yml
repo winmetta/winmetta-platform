@@ -199,7 +199,7 @@ jobs:
           key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
           restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
       - run: npm run build
-      # Lets reviewers download and open a PR's built site (there is no hosted preview).
+      # The default build (flags off); the hosted preview is built by preview.yml.
       - name: Upload the built site
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7

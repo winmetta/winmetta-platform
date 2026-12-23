@@ -41,3 +41,10 @@ updates:
       # Keep in step with the root workspace, which stays on TypeScript 6 until typescript-eslint supports 7.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
+  - package-ecosystem: npm
+    directory: /infra/preview
+    schedule:
+      interval: cron
+      cronjob: '0 9 1 */2 *'
+    commit-message:
+      prefix: 'chore(deps)'
