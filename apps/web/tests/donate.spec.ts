@@ -38,6 +38,9 @@ for (const l of locales) {
     await expect(
       instructions.getByRole('listitem').filter({ hasText: 'Wells Fargo' }),
     ).toContainText('11:30 p.m. PT');
+    await expect(
+      instructions.getByRole('listitem').filter({ hasText: 'U.S. Bank' }),
+    ).toContainText('Repeat this payment');
     for (const region of [zelle, instructions, page.locator('html')]) {
       expect(
         await region.evaluate((element) => element.scrollWidth),
